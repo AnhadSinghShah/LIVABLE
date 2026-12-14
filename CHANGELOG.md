@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — Air quality live, news desk search
+- OpenAQ live test (GitHub Actions): 4 MPPCB reference stations near Bhopal (TT Nagar, Paryavaran Parisar, Idgah Hills, plus Mandideep industrial area) and 1 UKPCB station in Dehradun (Doon University), all reporting.
+- Stations are tied to a city only when their name says so; Mandideep is stored without a city.
+- `search_documents` SQL function and `public_documents` view for the website's news desk: word search (any language, incl. translations), city, topic, label and date filters, paging. See docs/search-api.md.
+- Manual "live smoke test" workflow in GitHub Actions.
+- 37 tests.
+
 ## 2026-12-14 — GDELT live retest
 - GDELT works live: 4 Bhopal items in 1 day (3 Hindi, 1 English), parsed correctly. Coverage looks thin; compare against more sources before relying on it.
 - GDELT throttles harder than documented: 30 s between requests to its host; dropped connections are now retried like HTTP 429.

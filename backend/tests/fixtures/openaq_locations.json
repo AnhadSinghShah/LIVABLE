@@ -1,17 +1,95 @@
-{"meta": {"name": "openaq-api", "page": 1, "limit": 100, "found": 2},
+{
+ "meta": {
+  "name": "openaq-api",
+  "page": 1,
+  "limit": 100,
+  "found": 2
+ },
  "results": [
-  {"id": 900001, "name": "SYNTHETIC Station A", "locality": null, "timezone": "Asia/Kolkata",
-   "country": {"id": 9, "code": "IN", "name": "India"},
-   "owner": {"id": 1, "name": "SYNTHETIC Board"}, "provider": {"id": 2, "name": "SYNTHETIC Provider"},
-   "isMobile": false, "isMonitor": true,
+  {
+   "id": 900001,
+   "name": "SYNTHETIC Station A, Bhopal - SYNTHETIC",
+   "locality": null,
+   "timezone": "Asia/Kolkata",
+   "country": {
+    "id": 9,
+    "code": "IN",
+    "name": "India"
+   },
+   "owner": {
+    "id": 1,
+    "name": "SYNTHETIC Board"
+   },
+   "provider": {
+    "id": 2,
+    "name": "SYNTHETIC Provider"
+   },
+   "isMobile": false,
+   "isMonitor": true,
    "sensors": [
-     {"id": 11, "name": "pm25 µg/m³", "parameter": {"id": 2, "name": "pm25", "units": "µg/m³", "displayName": "PM2.5"}},
-     {"id": 12, "name": "pm10 µg/m³", "parameter": {"id": 1, "name": "pm10", "units": "µg/m³", "displayName": "PM10"}},
-     {"id": 13, "name": "temperature c", "parameter": {"id": 100, "name": "temperature", "units": "c", "displayName": "Temperature"}}
+    {
+     "id": 11,
+     "name": "pm25 µg/m³",
+     "parameter": {
+      "id": 2,
+      "name": "pm25",
+      "units": "µg/m³",
+      "displayName": "PM2.5"
+     }
+    },
+    {
+     "id": 12,
+     "name": "pm10 µg/m³",
+     "parameter": {
+      "id": 1,
+      "name": "pm10",
+      "units": "µg/m³",
+      "displayName": "PM10"
+     }
+    },
+    {
+     "id": 13,
+     "name": "temperature c",
+     "parameter": {
+      "id": 100,
+      "name": "temperature",
+      "units": "c",
+      "displayName": "Temperature"
+     }
+    }
    ],
-   "coordinates": {"latitude": 23.0, "longitude": 77.0},
-   "datetimeFirst": {"utc": "2020-01-01T00:00:00Z", "local": "2020-01-01T05:30:00+05:30"},
-   "datetimeLast": {"utc": "2026-12-14T10:00:00Z", "local": "2026-12-14T15:30:00+05:30"}},
-  {"id": 900002, "name": "SYNTHETIC low-cost sensor", "isMonitor": false, "sensors": [],
-   "coordinates": {"latitude": 23.1, "longitude": 77.1}}
- ]}
+   "coordinates": {
+    "latitude": 23.0,
+    "longitude": 77.0
+   },
+   "datetimeFirst": {
+    "utc": "2020-01-01T00:00:00Z",
+    "local": "2020-01-01T05:30:00+05:30"
+   },
+   "datetimeLast": {
+    "utc": "2026-12-14T10:00:00Z",
+    "local": "2026-12-14T15:30:00+05:30"
+   }
+  },
+  {
+   "id": 900002,
+   "name": "SYNTHETIC low-cost sensor",
+   "isMonitor": false,
+   "sensors": [],
+   "coordinates": {
+    "latitude": 23.1,
+    "longitude": 77.1
+   }
+  },
+  {
+   "id": 900003,
+   "name": "SYNTHETIC Industrial Area, Nearby Town",
+   "isMonitor": true,
+   "sensors": [],
+   "coordinates": {
+    "latitude": 23.05,
+    "longitude": 77.5
+   }
+  }
+ ]
+}

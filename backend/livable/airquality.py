@@ -86,6 +86,11 @@ def run_openaq(
                 for loc in data.get("results", []):
                     if not loc.get("isMonitor"):
                         continue
+                    # A 25 km search also finds stations in nearby towns (the first live
+                    # test found Mandideep for Bhopal). Tie a station to the city only
+                    # when its own name or locality says so; otherwise leave it unassigned.
+                    label = f"{loc.get('name') or ''} {loc.get('locality') or ''}".lower()
+                    station_city_id = city_id if city.lower() in label else None
                     coords = loc.get("coordinates") or {}
                     operator = (loc.get("owner") or {}).get("name") or (loc.get("provider") or {}).get("name")
                     station_id = conn.execute(
@@ -94,9 +99,10 @@ def run_openaq(
                                    CASE WHEN %s::float8 IS NULL THEN NULL
                                         ELSE ST_SetSRID(ST_MakePoint(%s::float8, %s::float8), 4326) END)
                            ON CONFLICT (source_id, external_id) DO UPDATE
-                               SET name = EXCLUDED.name, operator = EXCLUDED.operator, geom = EXCLUDED.geom
+                               SET name = EXCLUDED.name, operator = EXCLUDED.operator, geom = EXCLUDED.geom,
+                                   city_id = EXCLUDED.city_id
                            RETURNING id""",
-                        (source_id, str(loc["id"]), loc.get("name") or str(loc["id"]), city_id, operator,
+                        (source_id, str(loc["id"]), loc.get("name") or str(loc["id"]), station_city_id, operator,
                          coords.get("longitude"), coords.get("longitude"), coords.get("latitude")),
                     ).fetchone()[0]
                     stations += 1

@@ -37,12 +37,15 @@ def test_launch_cities_seeded_without_invented_geometry(conn):
     assert rows == [("Bhopal", True), ("Dehradun", True)]
 
 
-def test_every_source_has_a_licence_and_starts_inactive(conn):
+LIVE_TESTED = {"fpj-news-sitemap", "gdelt-doc", "openaq"}
+
+
+def test_every_source_has_a_licence_and_only_live_tested_ones_are_active(conn):
     rows = conn.execute("SELECT slug, licence, active FROM sources").fetchall()
     assert len(rows) >= 9
     for slug, licence, active in rows:
         assert licence.strip(), slug
-        assert active is False, f"{slug} must stay inactive until its adapter passes a live test"
+        assert active is (slug in LIVE_TESTED), f"{slug}: only live-tested sources may be active"
 
 
 def _insert_document(conn, url="https://example.org/a"):

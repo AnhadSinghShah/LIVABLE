@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14 — Automatic collection (waiting for database)
+- `collect` workflow: hourly, runs migrations, collects due sources, trims old raw bytes. Inactive until the `DATABASE_URL` secret is set.
+- Zero-budget snapshot storage: gzip in Postgres (`snapshot_blobs`), raw bytes kept 30 days, hashes forever.
+- FPJ, GDELT and OpenAQ switched on (migration 0008) after passing live tests.
+- 39 tests.
+
 ## 2026-12-14 — Air quality live, news desk search
 - OpenAQ live test (GitHub Actions): 4 MPPCB reference stations near Bhopal (TT Nagar, Paryavaran Parisar, Idgah Hills, plus Mandideep industrial area) and 1 UKPCB station in Dehradun (Doon University), all reporting.
 - Stations are tied to a city only when their name says so; Mandideep is stored without a city.

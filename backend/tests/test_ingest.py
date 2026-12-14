@@ -149,6 +149,7 @@ def test_gdelt_run_keeps_original_publisher(conn, store):
 
 
 def test_due_sources_only_lists_active_sources_with_adapters(conn, store):
+    conn.execute("UPDATE sources SET active = false")
     assert due_sources(conn) == []
     conn.execute("UPDATE sources SET active = true WHERE slug IN ('fpj-news-sitemap', 'open-meteo')")
     assert due_sources(conn) == ["fpj-news-sitemap"]  # open-meteo has no adapter yet

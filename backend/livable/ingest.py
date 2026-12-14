@@ -18,7 +18,13 @@ from livable.airquality import SLUG as OPENAQ_SLUG, run_openaq
 from livable.fetch import Fetcher, HttpFetcher, RobotsDisallowed, check_robots
 from livable.sources import ADAPTERS
 from livable.sources.base import Adapter
-from livable.storage import LocalSnapshotStore, SnapshotStore, sha256_hex
+from livable.storage import (
+    LocalSnapshotStore,
+    PostgresSnapshotStore,
+    SnapshotStore,
+    prune_snapshot_blobs,
+    sha256_hex,
+)
 
 FAILURE_ALERT_THRESHOLD = 3
 
@@ -139,17 +145,25 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--source", help="run one source by slug, even if inactive (smoke test)")
     group.add_argument("--due", action="store_true", help="run every active source that is due (for cron)")
+    group.add_argument("--prune-snapshots", type=int, metavar="DAYS",
+                       help="delete raw snapshot bytes older than DAYS (hashes are kept)")
     args = parser.parse_args(argv)
 
     url = os.environ.get("DATABASE_URL")
     if not url:
         print("DATABASE_URL is not set.", file=sys.stderr)
         return 2
-    store = LocalSnapshotStore(Path(os.environ.get("SNAPSHOT_DIR", "./snapshots")))
     fetcher = HttpFetcher()
 
     exit_code = 0
     with psycopg.connect(url) as conn:
+        if args.prune_snapshots is not None:
+            print(f"pruned {prune_snapshot_blobs(conn, args.prune_snapshots)} snapshot blob(s)")
+            return 0
+        if os.environ.get("SNAPSHOT_STORE", "local") == "postgres":
+            store: SnapshotStore = PostgresSnapshotStore(conn)
+        else:
+            store = LocalSnapshotStore(Path(os.environ.get("SNAPSHOT_DIR", "./snapshots")))
         slugs = [args.source] if args.source else due_sources(conn)
         for slug in slugs:
             if slug == OPENAQ_SLUG:

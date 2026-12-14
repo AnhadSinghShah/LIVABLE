@@ -1,0 +1,25 @@
+name: live smoke test
+# Run by hand from the Actions tab. Checks that live sources answer and parse.
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        working-directory: backend
+        run: |
+          uv venv
+          uv pip install -e .
+      - name: News sources
+        working-directory: backend
+        continue-on-error: true
+        run: uv run python scripts/smoke_test_sources.py
+      - name: OpenAQ air quality
+        working-directory: backend
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+        run: uv run python scripts/smoke_test_openaq.py

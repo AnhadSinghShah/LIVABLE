@@ -6,10 +6,11 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - Database schema for sources, fetch runs, raw snapshots, documents, translations, places, place links, labels, air quality, tenders and correction history.
 - Migration runner with checksum guard.
 - Seed data: Bhopal and Dehradun city records (no geometry yet); 9 researched sources, all inactive.
-- Schema tests (9).
+- Schema tests.
+- News ingestion (Stage 1): robots.txt check, content-hashed raw snapshots, Free Press Journal Bhopal sitemap adapter, GDELT adapter (Bhopal, India sources), dedupe by URL, run logging, consecutive-failure alerts, `livable-ingest` CLI for smoke tests and cron. 22 tests passing, all against synthetic fixtures.
 
 ## Pending (Phase 1, in order)
-1. News ingestion: FPJ sitemap and GDELT adapters, snapshot store, dedupe (Stage 1).
+0. Live smoke test of FPJ and GDELT from a machine with internet access, then switch them on.
 2. Air quality: live test of OpenAQ and data.gov.in, hourly station readings (Stage 2).
 3. Tenders, Hindi news with translation, Dehradun sources and gazetteer (Stage 3).
 4. Ward boundaries, place and category tagging with evidence (Stage 4).

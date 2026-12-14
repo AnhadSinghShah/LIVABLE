@@ -1,0 +1,170 @@
+"""Run one source: fetch, snapshot, parse, store. Every run is logged in fetch_runs.
+
+A run never half-succeeds silently: on any error the run row records it and no
+documents from that run are kept.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import psycopg
+
+from livable.fetch import Fetcher, HttpFetcher, RobotsDisallowed, check_robots
+from livable.sources import ADAPTERS
+from livable.sources.base import Adapter
+from livable.storage import LocalSnapshotStore, SnapshotStore, sha256_hex
+
+FAILURE_ALERT_THRESHOLD = 3
+
+
+@dataclass
+class RunResult:
+    fetch_run_id: int
+    items_seen: int
+    items_new: int
+    error: str | None
+
+
+def run_source(
+    conn: psycopg.Connection,
+    adapter: Adapter,
+    fetcher: Fetcher,
+    store: SnapshotStore,
+) -> RunResult:
+    source_id = conn.execute("SELECT id FROM sources WHERE slug = %s", (adapter.slug,)).fetchone()
+    if source_id is None:
+        raise ValueError(f"source {adapter.slug!r} is not registered in the sources table")
+    source_id = source_id[0]
+
+    run_id = conn.execute(
+        "INSERT INTO fetch_runs (source_id) VALUES (%s) RETURNING id", (source_id,)
+    ).fetchone()[0]
+    conn.commit()
+
+    seen = new = 0
+    status: int | None = None
+    error: str | None = None
+    try:
+        with conn.transaction():
+            for url in adapter.request_urls():
+                check_robots(fetcher, url)
+                resp = fetcher.get(url)
+                status = resp.status
+                if resp.status != 200:
+                    raise RuntimeError(f"HTTP {resp.status} from {url}")
+
+                digest = sha256_hex(resp.content)
+                row = conn.execute("SELECT id FROM raw_snapshots WHERE sha256 = %s", (digest,)).fetchone()
+                if row:
+                    snapshot_id = row[0]
+                else:
+                    key = store.put(resp.content)
+                    snapshot_id = conn.execute(
+                        """INSERT INTO raw_snapshots (fetch_run_id, url, sha256, storage_key, content_type)
+                           VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+                        (run_id, url, digest, key, resp.content_type),
+                    ).fetchone()[0]
+
+                for doc in adapter.parse(resp.content):
+                    seen += 1
+                    inserted = conn.execute(
+                        """INSERT INTO documents
+                               (source_id, snapshot_id, url, title, extract, language,
+                                published_at, publisher, source_seen_at)
+                           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                           ON CONFLICT (url) DO NOTHING
+                           RETURNING id""",
+                        (source_id, snapshot_id, doc.url, doc.title, doc.extract, doc.language,
+                         doc.published_at, doc.publisher, doc.source_seen_at),
+                    ).fetchone()
+                    if inserted:
+                        new += 1
+    except (RobotsDisallowed, RuntimeError, ValueError, OSError) as exc:
+        error = f"{type(exc).__name__}: {exc}"
+        seen = new = 0
+    except Exception as exc:  # parsing or network errors we did not anticipate
+        error = f"{type(exc).__name__}: {exc}"
+        seen = new = 0
+
+    conn.execute(
+        """UPDATE fetch_runs
+              SET finished_at = now(), http_status = %s, items_seen = %s, items_new = %s, error = %s
+            WHERE id = %s""",
+        (status, seen, new, error, run_id),
+    )
+    conn.commit()
+    return RunResult(run_id, seen, new, error)
+
+
+def consecutive_failures(conn: psycopg.Connection, slug: str) -> int:
+    """How many of the most recent finished runs for this source failed in a row."""
+    rows = conn.execute(
+        """SELECT r.error IS NOT NULL
+             FROM fetch_runs r JOIN sources s ON s.id = r.source_id
+            WHERE s.slug = %s AND r.finished_at IS NOT NULL
+            ORDER BY r.started_at DESC, r.id DESC
+            LIMIT 50""",
+        (slug,),
+    ).fetchall()
+    count = 0
+    for (failed,) in rows:
+        if not failed:
+            break
+        count += 1
+    return count
+
+
+def due_sources(conn: psycopg.Connection) -> list[str]:
+    """Active sources whose poll interval has passed since their last run started."""
+    rows = conn.execute(
+        """SELECT s.slug
+             FROM sources s
+             LEFT JOIN LATERAL (
+                 SELECT max(started_at) AS last FROM fetch_runs WHERE source_id = s.id
+             ) r ON true
+            WHERE s.active AND (r.last IS NULL OR r.last + s.poll_interval <= now())
+            ORDER BY s.slug"""
+    ).fetchall()
+    return [slug for (slug,) in rows if slug in ADAPTERS]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run LIVABLE source ingestion.")
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--source", help="run one source by slug, even if inactive (smoke test)")
+    group.add_argument("--due", action="store_true", help="run every active source that is due (for cron)")
+    args = parser.parse_args(argv)
+
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        print("DATABASE_URL is not set.", file=sys.stderr)
+        return 2
+    store = LocalSnapshotStore(Path(os.environ.get("SNAPSHOT_DIR", "./snapshots")))
+    fetcher = HttpFetcher()
+
+    exit_code = 0
+    with psycopg.connect(url) as conn:
+        slugs = [args.source] if args.source else due_sources(conn)
+        for slug in slugs:
+            if slug not in ADAPTERS:
+                print(f"{slug}: no adapter yet", file=sys.stderr)
+                exit_code = 1
+                continue
+            result = run_source(conn, ADAPTERS[slug](), fetcher, store)
+            if result.error:
+                exit_code = 1
+                failures = consecutive_failures(conn, slug)
+                flag = "  ALERT: failing repeatedly" if failures >= FAILURE_ALERT_THRESHOLD else ""
+                print(f"{slug}: FAILED ({result.error}); {failures} failure(s) in a row{flag}")
+            else:
+                print(f"{slug}: {result.items_seen} seen, {result.items_new} new")
+    return exit_code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

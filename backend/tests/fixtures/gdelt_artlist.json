@@ -1,0 +1,5 @@
+{"articles": [
+  {"url": "https://example-news.test/bhopal-synthetic-1", "url_mobile": "", "title": "SYNTHETIC TEST ITEM: English report", "seendate": "20261214T063000Z", "socialimage": "", "domain": "example-news.test", "language": "English", "sourcecountry": "India"},
+  {"url": "https://example-hindi.test/bhopal-synthetic-2", "url_mobile": "", "title": "सिंथेटिक परीक्षण: हिंदी रिपोर्ट", "seendate": "20261214T070000Z", "socialimage": "", "domain": "example-hindi.test", "language": "Hindi", "sourcecountry": "India"},
+  {"url": "", "title": "missing url, must be skipped", "seendate": "20261214T070000Z", "domain": "x.test", "language": "English"}
+]}

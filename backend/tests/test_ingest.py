@@ -1,0 +1,156 @@
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+
+from livable.fetch import Response
+from livable.ingest import consecutive_failures, due_sources, run_source
+from livable.sources.fpj_sitemap import FpjSitemapAdapter
+from livable.sources.gdelt import GdeltDocAdapter
+from livable.storage import LocalSnapshotStore
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+class FakeFetcher:
+    """Serves canned responses by URL. Unknown robots.txt URLs return 404."""
+
+    def __init__(self, pages: dict[str, tuple[int, bytes]]):
+        self.pages = pages
+        self.requested: list[str] = []
+
+    def get(self, url: str) -> Response:
+        self.requested.append(url)
+        if url in self.pages:
+            status, body = self.pages[url]
+            return Response(url, status, body, "application/xml")
+        if url.endswith("/robots.txt"):
+            return Response(url, 404, b"", "text/plain")
+        return Response(url, 500, b"", None)
+
+
+@pytest.fixture()
+def store(tmp_path):
+    return LocalSnapshotStore(tmp_path / "snapshots")
+
+
+def fpj_fetcher(**extra):
+    pages = {FpjSitemapAdapter.url: (200, (FIXTURES / "fpj_news_sitemap.xml").read_bytes())}
+    pages.update(extra)
+    return FakeFetcher(pages)
+
+
+# --- parsing ---------------------------------------------------------------
+
+def test_fpj_keeps_only_bhopal_section():
+    docs = FpjSitemapAdapter().parse((FIXTURES / "fpj_news_sitemap.xml").read_bytes())
+    assert [d.url.rsplit("/", 1)[1] for d in docs] == ["synthetic-test-item-one", "synthetic-test-item-two"]
+    assert docs[0].language == "en"
+    assert docs[0].publisher == "Free Press Journal"
+    assert docs[0].published_at.isoformat() == "2026-12-14T09:30:00+05:30"
+
+
+def test_gdelt_seen_date_is_not_treated_as_publication_date():
+    docs = GdeltDocAdapter().parse((FIXTURES / "gdelt_artlist.json").read_bytes())
+    assert len(docs) == 2
+    assert all(d.published_at is None for d in docs)
+    assert docs[0].source_seen_at == datetime(2026, 12, 14, 6, 30, tzinfo=timezone.utc)
+    assert [d.language for d in docs] == ["en", "hi"]
+    assert docs[1].publisher == "example-hindi.test"
+
+
+def test_gdelt_query_targets_india_and_city():
+    url = GdeltDocAdapter(city_terms=("Bhopal",)).request_urls()[0]
+    q = parse_qs(urlsplit(url).query)
+    assert q["query"] == ['"Bhopal" sourcecountry:IN']
+    assert q["format"] == ["json"] and q["maxrecords"] == ["250"]
+
+
+def test_gdelt_empty_response_is_no_items():
+    assert GdeltDocAdapter().parse(b"  ") == []
+
+
+# --- running against the database -----------------------------------------
+
+def test_run_stores_documents_and_logs_run(conn, store):
+    result = run_source(conn, FpjSitemapAdapter(), fpj_fetcher(), store)
+    assert result.error is None
+    assert (result.items_seen, result.items_new) == (2, 2)
+
+    run = conn.execute(
+        "SELECT http_status, items_seen, items_new, error, finished_at IS NOT NULL FROM fetch_runs WHERE id = %s",
+        (result.fetch_run_id,),
+    ).fetchone()
+    assert run == (200, 2, 2, None, True)
+
+    rows = conn.execute(
+        """SELECT d.title, s.storage_key FROM documents d
+             JOIN raw_snapshots s ON s.id = d.snapshot_id ORDER BY d.published_at"""
+    ).fetchall()
+    assert len(rows) == 2
+    assert (store.root / rows[0][1]).read_bytes() == (FIXTURES / "fpj_news_sitemap.xml").read_bytes()
+
+
+def test_second_run_dedupes(conn, store):
+    run_source(conn, FpjSitemapAdapter(), fpj_fetcher(), store)
+    again = run_source(conn, FpjSitemapAdapter(), fpj_fetcher(), store)
+    assert (again.items_seen, again.items_new) == (2, 0)
+    assert conn.execute("SELECT count(*) FROM documents").fetchone()[0] == 2
+    assert conn.execute("SELECT count(*) FROM raw_snapshots").fetchone()[0] == 1
+
+
+def test_robots_disallow_stops_the_run(conn, store):
+    robots = b"User-agent: *\nDisallow: /\n"
+    fetcher = fpj_fetcher(**{"https://www.freepressjournal.in/robots.txt": (200, robots)})
+    result = run_source(conn, FpjSitemapAdapter(), fetcher, store)
+    assert result.error and "RobotsDisallowed" in result.error
+    assert FpjSitemapAdapter.url not in fetcher.requested
+    assert conn.execute("SELECT count(*) FROM documents").fetchone()[0] == 0
+
+
+def test_unreadable_robots_is_treated_as_refusal(conn, store):
+    fetcher = fpj_fetcher(**{"https://www.freepressjournal.in/robots.txt": (503, b"")})
+    result = run_source(conn, FpjSitemapAdapter(), fetcher, store)
+    assert result.error and "could not read" in result.error
+
+
+def test_http_error_is_logged_and_nothing_kept(conn, store):
+    fetcher = FakeFetcher({FpjSitemapAdapter.url: (502, b"")})
+    result = run_source(conn, FpjSitemapAdapter(), fetcher, store)
+    assert result.error == f"RuntimeError: HTTP 502 from {FpjSitemapAdapter.url}"
+    assert conn.execute("SELECT count(*) FROM raw_snapshots").fetchone()[0] == 0
+
+
+def test_malformed_feed_is_logged_not_raised(conn, store):
+    fetcher = FakeFetcher({FpjSitemapAdapter.url: (200, b"<not-xml")})
+    result = run_source(conn, FpjSitemapAdapter(), fetcher, store)
+    assert result.error is not None
+    assert conn.execute("SELECT count(*) FROM documents").fetchone()[0] == 0
+
+
+def test_consecutive_failures_counts_until_last_success(conn, store):
+    bad = FakeFetcher({FpjSitemapAdapter.url: (500, b"")})
+    run_source(conn, FpjSitemapAdapter(), fpj_fetcher(), store)
+    for _ in range(3):
+        run_source(conn, FpjSitemapAdapter(), bad, store)
+    assert consecutive_failures(conn, "fpj-news-sitemap") == 3
+    run_source(conn, FpjSitemapAdapter(), fpj_fetcher(), store)
+    assert consecutive_failures(conn, "fpj-news-sitemap") == 0
+
+
+def test_gdelt_run_keeps_original_publisher(conn, store):
+    adapter = GdeltDocAdapter()
+    fetcher = FakeFetcher({adapter.request_urls()[0]: (200, (FIXTURES / "gdelt_artlist.json").read_bytes())})
+    result = run_source(conn, adapter, fetcher, store)
+    assert result.error is None and result.items_new == 2
+    publishers = {r[0] for r in conn.execute("SELECT publisher FROM documents")}
+    assert publishers == {"example-news.test", "example-hindi.test"}
+
+
+def test_due_sources_only_lists_active_sources_with_adapters(conn, store):
+    assert due_sources(conn) == []
+    conn.execute("UPDATE sources SET active = true WHERE slug IN ('fpj-news-sitemap', 'openaq')")
+    assert due_sources(conn) == ["fpj-news-sitemap"]  # openaq has no adapter yet
+    run_source(conn, FpjSitemapAdapter(), fpj_fetcher(), store)
+    assert due_sources(conn) == []  # just ran; 20-minute interval not passed

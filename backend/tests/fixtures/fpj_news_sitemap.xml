@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://www.freepressjournal.in/bhopal/synthetic-test-item-one</loc>
+    <news:news>
+      <news:publication><news:name>Free Press Journal</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-14T09:30:00+05:30</news:publication_date>
+      <news:title>SYNTHETIC TEST ITEM: Bhopal section article one</news:title>
+      <news:keywords>test</news:keywords>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.freepressjournal.in/mumbai/synthetic-test-item-other-city</loc>
+    <news:news>
+      <news:publication><news:name>Free Press Journal</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-14T09:45:00+05:30</news:publication_date>
+      <news:title>SYNTHETIC TEST ITEM: other city, must be skipped</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.freepressjournal.in/bhopal/synthetic-test-item-two</loc>
+    <news:news>
+      <news:publication><news:name>Free Press Journal</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-14T10:00:00+05:30</news:publication_date>
+      <news:title>SYNTHETIC TEST ITEM: Bhopal section article two</news:title>
+    </news:news>
+  </url>
+</urlset>

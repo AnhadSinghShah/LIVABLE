@@ -8,8 +8,9 @@ it so residents can see what is happening, what came before and what is unresolv
 
 Launch cities: **Bhopal** (first) and **Dehradun** (second, from Stage 3).
 
-> Status: Stage 0. The database schema and its tests exist. Nothing is ingested yet,
-> no source is live, and there is no dashboard. See [docs/capabilities.md](docs/capabilities.md).
+> Status: Stage 1 code complete. News collection for Bhopal (Free Press Journal sitemap,
+> GDELT) is built and tested against synthetic fixtures. No source has been switched on
+> yet: each needs one live smoke test first. There is no dashboard yet. See [docs/capabilities.md](docs/capabilities.md).
 
 ## Principles the code enforces
 
@@ -36,6 +37,24 @@ set -a && source ../.env && set +a
 uv run livable-migrate        # applies db/migrations
 uv run pytest -q              # wipes and rebuilds TEST_DATABASE_URL
 ```
+
+## Collect news
+
+```bash
+# One-off live smoke test of a source (works even while the source is inactive):
+uv run livable-ingest --source fpj-news-sitemap
+uv run livable-ingest --source gdelt-doc
+
+# If the smoke test looks right, switch the source on:
+psql "$DATABASE_URL" -c "UPDATE sources SET active = true WHERE slug = 'fpj-news-sitemap'"
+
+# Then run every due source on a schedule, e.g. cron every 5 minutes:
+# */5 * * * * cd /path/to/livable/backend && uv run livable-ingest --due
+```
+
+Every run is logged in `fetch_runs`. robots.txt is checked before every fetch; if it
+cannot be read (other than a 404), the run stops. After 3 failures in a row the command
+prints an ALERT line.
 
 ## Layout
 

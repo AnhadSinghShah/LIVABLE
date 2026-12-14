@@ -20,7 +20,7 @@ class FakeFetcher:
         self.pages = pages
         self.requested: list[str] = []
 
-    def get(self, url: str) -> Response:
+    def get(self, url: str, headers=None) -> Response:
         self.requested.append(url)
         if url in self.pages:
             status, body = self.pages[url]
@@ -150,8 +150,8 @@ def test_gdelt_run_keeps_original_publisher(conn, store):
 
 def test_due_sources_only_lists_active_sources_with_adapters(conn, store):
     assert due_sources(conn) == []
-    conn.execute("UPDATE sources SET active = true WHERE slug IN ('fpj-news-sitemap', 'openaq')")
-    assert due_sources(conn) == ["fpj-news-sitemap"]  # openaq has no adapter yet
+    conn.execute("UPDATE sources SET active = true WHERE slug IN ('fpj-news-sitemap', 'open-meteo')")
+    assert due_sources(conn) == ["fpj-news-sitemap"]  # open-meteo has no adapter yet
     run_source(conn, FpjSitemapAdapter(), fpj_fetcher(), store)
     assert due_sources(conn) == []  # just ran; 20-minute interval not passed
 

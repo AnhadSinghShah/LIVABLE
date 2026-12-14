@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14 — Stage 2 (part 1): air quality from OpenAQ
+- `livable-ingest --source openaq` finds reference monitors within 25 km of Bhopal and Dehradun and stores their latest PM2.5, PM10, NO2, SO2, O3, CO readings.
+- Low-cost sensors excluded for now. Averaging period stored as 'unspecified' because the API does not state it.
+- Needs a free OpenAQ API key (`OPENAQ_API_KEY`). Not yet run live.
+- 4 new tests (29 total), synthetic fixtures.
+
 ## 2026-12-14 — First live test and fixes
 - Live smoke test on the founder's laptop: FPJ sitemap works (robots.txt allows, 46 items). GDELT failed (dropped connection, HTTP 429, then 0 items).
 - Fetcher now spaces requests per host (8 s for GDELT, 1 s default) and backs off on HTTP 429, with a retry limit.

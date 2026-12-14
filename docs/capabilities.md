@@ -9,6 +9,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - Schema tests.
 - News ingestion (Stage 1): robots.txt check, content-hashed raw snapshots, Free Press Journal Bhopal sitemap adapter, GDELT adapter (Bhopal, India sources), dedupe by URL, run logging, consecutive-failure alerts, `livable-ingest` CLI for smoke tests and cron. 22 tests passing, all against synthetic fixtures.
 
+- Air quality runner for OpenAQ reference monitors (Bhopal, Dehradun); synthetic-fixture tests only.
+
 ## Pending (Phase 1, in order)
 0. Live smoke test of FPJ and GDELT from a machine with internet access, then switch them on.
 2. Air quality: live test of OpenAQ and data.gov.in, hourly station readings (Stage 2).

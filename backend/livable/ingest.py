@@ -14,6 +14,7 @@ from pathlib import Path
 
 import psycopg
 
+from livable.airquality import SLUG as OPENAQ_SLUG, run_openaq
 from livable.fetch import Fetcher, HttpFetcher, RobotsDisallowed, check_robots
 from livable.sources import ADAPTERS
 from livable.sources.base import Adapter
@@ -130,7 +131,7 @@ def due_sources(conn: psycopg.Connection) -> list[str]:
             WHERE s.active AND (r.last IS NULL OR r.last + s.poll_interval <= now())
             ORDER BY s.slug"""
     ).fetchall()
-    return [slug for (slug,) in rows if slug in ADAPTERS]
+    return [slug for (slug,) in rows if slug in ADAPTERS or slug == OPENAQ_SLUG]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -151,6 +152,19 @@ def main(argv: list[str] | None = None) -> int:
     with psycopg.connect(url) as conn:
         slugs = [args.source] if args.source else due_sources(conn)
         for slug in slugs:
+            if slug == OPENAQ_SLUG:
+                key = os.environ.get("OPENAQ_API_KEY")
+                if not key:
+                    print("openaq: OPENAQ_API_KEY is not set", file=sys.stderr)
+                    exit_code = 1
+                    continue
+                aq = run_openaq(conn, fetcher, store, key)
+                if aq.error:
+                    exit_code = 1
+                    print(f"openaq: FAILED ({aq.error}); {consecutive_failures(conn, slug)} failure(s) in a row")
+                else:
+                    print(f"openaq: {aq.stations} stations, {aq.readings_new} new readings")
+                continue
             if slug not in ADAPTERS:
                 print(f"{slug}: no adapter yet", file=sys.stderr)
                 exit_code = 1

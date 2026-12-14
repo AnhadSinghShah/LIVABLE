@@ -30,7 +30,7 @@ class Response:
 
 
 class Fetcher(Protocol):
-    def get(self, url: str) -> Response: ...
+    def get(self, url: str, headers: dict[str, str] | None = None) -> Response: ...
 
 
 class HttpFetcher:
@@ -61,11 +61,11 @@ class HttpFetcher:
                 self._sleep(remaining)
         self._last_request[host] = self._clock()
 
-    def get(self, url: str) -> Response:
+    def get(self, url: str, headers: dict[str, str] | None = None) -> Response:
         host = urlsplit(url).netloc
         for attempt in range(MAX_429_RETRIES + 1):
             self._wait_for_host(host)
-            r = self._client.get(url)
+            r = self._client.get(url, headers=headers)
             if r.status_code != 429 or attempt == MAX_429_RETRIES:
                 break
             retry_after = r.headers.get("retry-after", "")

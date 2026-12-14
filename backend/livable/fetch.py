@@ -13,10 +13,10 @@ import httpx
 USER_AGENT = "LIVABLE-civic-bot/0.1 (non-commercial civic research)"
 TIMEOUT_SECONDS = 30.0
 
-# Minimum seconds between two requests to the same host. GDELT asks for at most one
-# request every 5 seconds and cut connections during the first live test, so it gets
-# extra margin. Hosts not listed get a polite default.
-HOST_MIN_INTERVAL = {"api.gdeltproject.org": 8.0}
+# Minimum seconds between two requests to the same host. GDELT says one request every
+# 5 seconds, but in live tests it refused requests 8 seconds apart, so it gets 30.
+# Hosts not listed get a polite default.
+HOST_MIN_INTERVAL = {"api.gdeltproject.org": 30.0}
 DEFAULT_MIN_INTERVAL = 1.0
 MAX_429_RETRIES = 2
 
@@ -65,11 +65,18 @@ class HttpFetcher:
         host = urlsplit(url).netloc
         for attempt in range(MAX_429_RETRIES + 1):
             self._wait_for_host(host)
-            r = self._client.get(url, headers=headers)
+            try:
+                r = self._client.get(url, headers=headers)
+            except (httpx.RemoteProtocolError, httpx.ConnectError, httpx.ReadError):
+                # Some servers (GDELT) drop the connection instead of answering 429.
+                if attempt == MAX_429_RETRIES:
+                    raise
+                self._sleep(30.0 * (attempt + 1))
+                continue
             if r.status_code != 429 or attempt == MAX_429_RETRIES:
                 break
             retry_after = r.headers.get("retry-after", "")
-            delay = float(retry_after) if retry_after.isdigit() else 15.0 * (attempt + 1)
+            delay = float(retry_after) if retry_after.isdigit() else 30.0 * (attempt + 1)
             self._sleep(delay)
         return Response(str(r.url), r.status_code, r.content, r.headers.get("content-type"))
 

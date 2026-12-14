@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 — GDELT live retest
+- GDELT works live: 4 Bhopal items in 1 day (3 Hindi, 1 English), parsed correctly. Coverage looks thin; compare against more sources before relying on it.
+- GDELT throttles harder than documented: 30 s between requests to its host; dropped connections are now retried like HTTP 429.
+- 2 new tests (31 total).
+
 ## 2026-12-14 — Stage 2 (part 1): air quality from OpenAQ
 - `livable-ingest --source openaq` finds reference monitors within 25 km of Bhopal and Dehradun and stores their latest PM2.5, PM10, NO2, SO2, O3, CO readings.
 - Low-cost sensors excluded for now. Averaging period stored as 'unspecified' because the API does not state it.

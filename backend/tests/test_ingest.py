@@ -211,3 +211,36 @@ def test_persistent_429_is_returned_not_looped_forever():
     fetcher, _ = _paced_fetcher(lambda req: calls.append(req) or httpx.Response(429))
     assert fetcher.get("https://example.test/feed").status == 429
     assert len(calls) == MAX_429_RETRIES + 1
+
+
+def test_dropped_connection_is_retried_then_raised():
+    import httpx
+    import pytest
+
+    from livable.fetch import MAX_429_RETRIES
+
+    calls = []
+
+    def handler(req):
+        calls.append(req)
+        raise httpx.RemoteProtocolError("Server disconnected without sending a response.")
+
+    fetcher, sleeps = _paced_fetcher(handler)
+    with pytest.raises(httpx.RemoteProtocolError):
+        fetcher.get("https://example.test/feed")
+    assert len(calls) == MAX_429_RETRIES + 1
+
+
+def test_dropped_connection_then_success():
+    import httpx
+
+    calls = []
+
+    def handler(req):
+        calls.append(req)
+        if len(calls) == 1:
+            raise httpx.RemoteProtocolError("dropped")
+        return httpx.Response(200, content=b"ok")
+
+    fetcher, _ = _paced_fetcher(handler)
+    assert fetcher.get("https://example.test/feed").status == 200

@@ -1,0 +1,18 @@
+services:
+  db:
+    build: ./db/docker
+    environment:
+      POSTGRES_USER: livable
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-livable_local_only}
+      POSTGRES_DB: livable
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U livable"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

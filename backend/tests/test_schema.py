@@ -1,0 +1,91 @@
+import shutil
+
+import psycopg
+import pytest
+
+from livable.migrate import DEFAULT_MIGRATIONS_DIR, apply_migrations
+
+
+def test_migrations_are_idempotent(conn):
+    assert apply_migrations(conn) == []
+
+
+def test_extensions_enabled(conn):
+    names = {r[0] for r in conn.execute("SELECT extname FROM pg_extension")}
+    assert {"postgis", "vector"} <= names
+
+
+def test_core_tables_exist(conn):
+    tables = {
+        r[0]
+        for r in conn.execute(
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'"
+        )
+    }
+    expected = {
+        "sources", "fetch_runs", "raw_snapshots", "documents", "document_translations",
+        "places", "document_places", "labels", "aq_stations", "aq_readings",
+        "tenders", "record_history",
+    }
+    assert expected <= tables
+
+
+def test_launch_cities_seeded_without_invented_geometry(conn):
+    rows = conn.execute(
+        "SELECT name, geom IS NULL FROM places WHERE level = 'city' ORDER BY name"
+    ).fetchall()
+    assert rows == [("Bhopal", True), ("Dehradun", True)]
+
+
+def test_every_source_has_a_licence_and_starts_inactive(conn):
+    rows = conn.execute("SELECT slug, licence, active FROM sources").fetchall()
+    assert len(rows) >= 9
+    for slug, licence, active in rows:
+        assert licence.strip(), slug
+        assert active is False, f"{slug} must stay inactive until its adapter passes a live test"
+
+
+def _insert_document(conn, url="https://example.org/a"):
+    source_id = conn.execute("SELECT id FROM sources WHERE slug = 'gdelt-doc'").fetchone()[0]
+    return conn.execute(
+        "INSERT INTO documents (source_id, url, title, language) VALUES (%s, %s, 'Test', 'en') RETURNING id",
+        (source_id, url),
+    ).fetchone()[0]
+
+
+def test_document_urls_are_unique(conn):
+    _insert_document(conn)
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        _insert_document(conn)
+
+
+def test_unknown_verification_label_is_rejected(conn):
+    doc_id = _insert_document(conn)
+    conn.execute(
+        "INSERT INTO labels (document_id, kind, value, applied_by) VALUES (%s, 'verification', 'officially_reported', 'rule:test')",
+        (doc_id,),
+    )
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            "INSERT INTO labels (document_id, kind, value, applied_by) VALUES (%s, 'verification', 'probably_true', 'rule:test')",
+            (doc_id,),
+        )
+
+
+def test_place_link_requires_evidence(conn):
+    doc_id = _insert_document(conn)
+    place_id = conn.execute("SELECT id FROM places WHERE name = 'Bhopal'").fetchone()[0]
+    with pytest.raises(psycopg.errors.NotNullViolation):
+        conn.execute(
+            "INSERT INTO document_places (document_id, place_id, precision, method) VALUES (%s, %s, 'city', 'rule')",
+            (doc_id, place_id),
+        )
+
+
+def test_edited_applied_migration_is_detected(conn, tmp_path):
+    for f in DEFAULT_MIGRATIONS_DIR.glob("*.sql"):
+        shutil.copy(f, tmp_path / f.name)
+    first = sorted(tmp_path.glob("*.sql"))[0]
+    first.write_text(first.read_text() + "\n-- edited\n")
+    with pytest.raises(RuntimeError, match="changed after it was applied"):
+        apply_migrations(conn, tmp_path)

@@ -1,0 +1,31 @@
+# Architecture decision log
+
+Each entry: date, decision, why, and what would make us revisit it.
+
+## 2026-12-14 — LIVABLE is non-commercial
+- **Why:** founder decision.
+- **Effect:** Open-Meteo free tier becomes usable. Copyright, DPDP and scraping bans still apply in full; Google News remains unusable (its terms forbid robots regardless of purpose).
+
+## 2026-12-14 — Bhopal first, Dehradun second on the same pipeline
+- **Why:** proves repeatable city onboarding early without doubling initial risk.
+- **Effect:** `sources.city_id` and city-level `places` rows from day one. Dehradun sources added in Stage 3.
+
+## 2026-12-14 — Hindi originals with labelled English translations
+- **Why:** much local reporting is in Hindi; English-only would itself create blind spots.
+- **Effect:** `document_translations` table; translations carry their method (`llm:<model>` or `human:<user>`).
+
+## 2026-12-14 — One PostgreSQL database (PostGIS, pgvector) at the centre
+- **Why:** one system for records, geography and later semantic search; nothing else to operate.
+- **Revisit when:** measured load or query patterns outgrow it. No Kafka, Elasticsearch, graph DB or microservices until then.
+
+## 2026-12-14 — Plain SQL migrations with a checksum guard
+- **Why:** readable by anyone; an edited, already-applied migration is an error, not a silent drift.
+
+## 2026-12-14 — Sources start inactive
+- **Why:** no source counts as integrated until its adapter passes a live smoke test. Prevents claiming integrations that don't work.
+
+## 2026-12-14 — Store metadata and short extracts, not full article text
+- **Why:** copyright risk. Revisit only with advice from an Indian media lawyer.
+
+## 2026-12-14 — No "Verified" label in Phase 1
+- **Why:** verification needs human review. Automated ingestion can only honestly say "Officially reported" or "Independently reported".

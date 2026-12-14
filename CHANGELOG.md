@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — First live test and fixes
+- Live smoke test on the founder's laptop: FPJ sitemap works (robots.txt allows, 46 items). GDELT failed (dropped connection, HTTP 429, then 0 items).
+- Fetcher now spaces requests per host (8 s for GDELT, 1 s default) and backs off on HTTP 429, with a retry limit.
+- Smoke test script reports network errors per source instead of crashing.
+- FPJ's /bhopal/ section is treated as a Madhya Pradesh feed, not Bhopal-only (migration 0004).
+- 3 new tests (25 total).
+
 ## 2026-12-14 — Stage 1: Bhopal news collection
 - `livable-ingest` command: smoke-test one source, or run all due sources from cron.
 - Free Press Journal sitemap adapter (Bhopal section only) and GDELT DOC adapter.

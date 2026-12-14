@@ -154,3 +154,60 @@ def test_due_sources_only_lists_active_sources_with_adapters(conn, store):
     assert due_sources(conn) == ["fpj-news-sitemap"]  # openaq has no adapter yet
     run_source(conn, FpjSitemapAdapter(), fpj_fetcher(), store)
     assert due_sources(conn) == []  # just ran; 20-minute interval not passed
+
+
+# --- pacing ------------------------------------------------------------------
+
+def _paced_fetcher(handler):
+    import httpx
+
+    from livable.fetch import HttpFetcher
+
+    sleeps: list[float] = []
+    now = [0.0]
+
+    def sleep(s):
+        sleeps.append(s)
+        now[0] += s
+
+    f = HttpFetcher(transport=httpx.MockTransport(handler), sleep=sleep, clock=lambda: now[0])
+    return f, sleeps
+
+
+def test_gdelt_requests_are_spaced_out():
+    import httpx
+
+    from livable.fetch import HOST_MIN_INTERVAL
+
+    fetcher, sleeps = _paced_fetcher(lambda req: httpx.Response(200, content=b"{}"))
+    fetcher.get("https://api.gdeltproject.org/robots.txt")
+    fetcher.get("https://api.gdeltproject.org/api/v2/doc/doc?query=x")
+    assert sleeps == [HOST_MIN_INTERVAL["api.gdeltproject.org"]]
+
+
+def test_429_is_retried_after_backing_off():
+    import httpx
+
+    calls = []
+
+    def handler(req):
+        calls.append(req)
+        if len(calls) == 1:
+            return httpx.Response(429, headers={"retry-after": "20"})
+        return httpx.Response(200, content=b"ok")
+
+    fetcher, sleeps = _paced_fetcher(handler)
+    resp = fetcher.get("https://example.test/feed")
+    assert resp.status == 200 and len(calls) == 2
+    assert 20.0 in sleeps
+
+
+def test_persistent_429_is_returned_not_looped_forever():
+    import httpx
+
+    from livable.fetch import MAX_429_RETRIES
+
+    calls = []
+    fetcher, _ = _paced_fetcher(lambda req: calls.append(req) or httpx.Response(429))
+    assert fetcher.get("https://example.test/feed").status == 429
+    assert len(calls) == MAX_429_RETRIES + 1

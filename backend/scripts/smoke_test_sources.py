@@ -27,7 +27,16 @@ def main() -> int:
                 print(f"robots.txt: REFUSED ({exc})")
                 ok = False
                 continue
-            resp = fetcher.get(url)
+            except Exception as exc:
+                print(f"robots.txt: NETWORK ERROR ({type(exc).__name__}: {exc})")
+                ok = False
+                continue
+            try:
+                resp = fetcher.get(url)
+            except Exception as exc:
+                print(f"FETCH FAILED: {type(exc).__name__}: {exc}")
+                ok = False
+                continue
             print(f"HTTP {resp.status}, {len(resp.content)} bytes")
             if resp.status != 200:
                 ok = False

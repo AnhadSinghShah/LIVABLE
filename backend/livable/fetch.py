@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Callable, Protocol
 from urllib import robotparser
 from urllib.parse import urlsplit
 
@@ -11,6 +12,13 @@ import httpx
 
 USER_AGENT = "LIVABLE-civic-bot/0.1 (non-commercial civic research)"
 TIMEOUT_SECONDS = 30.0
+
+# Minimum seconds between two requests to the same host. GDELT asks for at most one
+# request every 5 seconds and cut connections during the first live test, so it gets
+# extra margin. Hosts not listed get a polite default.
+HOST_MIN_INTERVAL = {"api.gdeltproject.org": 8.0}
+DEFAULT_MIN_INTERVAL = 1.0
+MAX_429_RETRIES = 2
 
 
 @dataclass(frozen=True)
@@ -26,17 +34,43 @@ class Fetcher(Protocol):
 
 
 class HttpFetcher:
-    """Real network fetcher. Tests use a fake with the same interface."""
+    """Real network fetcher with per-host pacing. Tests use a fake with the same interface."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        transport: httpx.BaseTransport | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
         self._client = httpx.Client(
             headers={"User-Agent": USER_AGENT},
             timeout=TIMEOUT_SECONDS,
             follow_redirects=True,
+            transport=transport,
         )
+        self._sleep = sleep
+        self._clock = clock
+        self._last_request: dict[str, float] = {}
+
+    def _wait_for_host(self, host: str) -> None:
+        interval = HOST_MIN_INTERVAL.get(host, DEFAULT_MIN_INTERVAL)
+        last = self._last_request.get(host)
+        if last is not None:
+            remaining = interval - (self._clock() - last)
+            if remaining > 0:
+                self._sleep(remaining)
+        self._last_request[host] = self._clock()
 
     def get(self, url: str) -> Response:
-        r = self._client.get(url)
+        host = urlsplit(url).netloc
+        for attempt in range(MAX_429_RETRIES + 1):
+            self._wait_for_host(host)
+            r = self._client.get(url)
+            if r.status_code != 429 or attempt == MAX_429_RETRIES:
+                break
+            retry_after = r.headers.get("retry-after", "")
+            delay = float(retry_after) if retry_after.isdigit() else 15.0 * (attempt + 1)
+            self._sleep(delay)
         return Response(str(r.url), r.status_code, r.content, r.headers.get("content-type"))
 
 

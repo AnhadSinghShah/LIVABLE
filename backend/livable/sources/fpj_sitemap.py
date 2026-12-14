@@ -1,4 +1,9 @@
-"""Free Press Journal Google News sitemap. Keeps only Bhopal-section articles.
+"""Free Press Journal Google News sitemap. Keeps only articles in FPJ's /bhopal/ section.
+
+FPJ's Bhopal section is its Madhya Pradesh desk: the first live test (2026-12-14) found
+stories from Chhatarpur and other districts in it. Being in this section says nothing
+about where a story happened; places are decided later, at the geotagging step, from
+the words of the story itself.
 
 Stores title, link and publication time only: article text stays with the publisher.
 """

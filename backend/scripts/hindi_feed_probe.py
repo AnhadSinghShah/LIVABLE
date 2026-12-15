@@ -30,11 +30,23 @@ PUBLISHERS = {
     "Dainik Jagran": ("https://www.jagran.com", []),
     "Garhwal Post": ("https://garhwalpost.in", ["https://garhwalpost.in/feed/"]),
     "Hindustan": ("https://www.livehindustan.com", []),
+    "Free Press Journal": ("https://www.freepressjournal.in", []),
+    "Hindustan Times": ("https://www.hindustantimes.com", []),
+    "Times of India": ("https://timesofindia.indiatimes.com", []),
+    "The Hindu": ("https://www.thehindu.com", []),
+    "Indian Express": ("https://indianexpress.com", []),
+    "Deccan Herald": ("https://www.deccanherald.com", []),
+    "Mid-day": ("https://www.mid-day.com", []),
+    "Loksatta (Marathi)": ("https://www.loksatta.com", []),
+    "Prajavani (Kannada)": ("https://www.prajavani.net", []),
 }
 
 CITY_WORDS = {
     "Bhopal": ("bhopal", "भोपाल"),
     "Dehradun": ("dehradun", "देहरादून", "doon"),
+    "Delhi": ("delhi", "दिल्ली"),
+    "Mumbai": ("mumbai", "मुंबई", "मुंबई"),
+    "Bengaluru": ("bengaluru", "bangalore", "बेंगलुरु", "ಬೆಂಗಳೂರು"),
 }
 AI_BOT_WORDS = ("gpt", "claude", "anthropic", "ccbot", "perplexity", "cohere", "google-extended", "bytespider", "-ai")
 MAX_FETCHES_PER_SITE = 6
@@ -111,7 +123,7 @@ def probe_url(fetcher: HttpFetcher, rp: urllib.robotparser.RobotFileParser, url:
     if kind != "sitemap index" and locs:
         print(f"    web addresses mentioning: {city_counts(locs)}")
         for city, words in CITY_WORDS.items():
-            for loc in [u for u in locs if any(w in u.lower() for w in words[:1])][:3]:
+            for loc in [u for u in locs if any(w in u.lower() for w in words[:1])][:2]:
                 print(f"      {city} address · {loc[:160]}")
     return items if kind == "sitemap index" else []
 
@@ -149,7 +161,7 @@ def main() -> int:
             fetched += 1
             children = probe_url(fetcher, rp, url, label)
             host = urlparse(base).netloc
-            picks = [c for c in children if any(w in c.lower() for w in ("bhopal", "dehradun", "madhya", "uttarakhand"))]
+            picks = [c for c in children if any(w in c.lower() for w in ("bhopal", "dehradun", "delhi", "mumbai", "bengaluru", "bangalore"))]
             picks += [c for c in children if "news" in c.lower() and c not in picks]
             for c in picks[:2]:
                 if urlparse(c).netloc.endswith(host.removeprefix("www.")):

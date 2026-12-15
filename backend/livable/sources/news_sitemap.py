@@ -10,6 +10,11 @@ Checked live on 2026-12-15 (scripts/hindi_feed_probe.py, GitHub Actions run
 49495725230): robots.txt allows these sitemaps for all bots. Dainik Bhaskar is left out
 on purpose: its robots.txt blocks AI and research crawlers by name.
 
+Delhi, Mumbai and Bengaluru added 2026-12-15 (scripts/metro_probe.py): Hindustan Times
+has no robots.txt rules naming AI crawlers. Left out because their robots.txt blocks AI
+crawlers by name: The Hindu, Deccan Herald, Prajavani. Refused robots.txt (HTTP 403):
+Indian Express, Loksatta. Mid-day's sitemap answered HTTP 500.
+
 Stores headline, link and publication time only: article text stays with the publisher.
 """
 
@@ -35,6 +40,11 @@ CITY_DESKS: dict[tuple[str, str], str] = {
     ("www.amarujala.com", "/video/dehradun/"): "Dehradun",
     ("www.jagran.com", "/madhya-pradesh/bhopal-"): "Bhopal",
     ("www.jagran.com", "/uttarakhand/dehradun-city-"): "Dehradun",
+    ("www.jagran.com", "/delhi/"): "Delhi",
+    ("www.amarujala.com", "/delhi/"): "Delhi",
+    ("www.hindustantimes.com", "/cities/delhi-news/"): "Delhi",
+    ("www.hindustantimes.com", "/cities/mumbai-news/"): "Mumbai",
+    ("www.hindustantimes.com", "/cities/bengaluru-news/"): "Bengaluru",
 }
 
 
@@ -109,6 +119,12 @@ class AmarUjalaAdapter(NewsSitemapAdapter):
     slug = "amarujala-news-sitemap"
     url = "https://www.amarujala.com/sitemap-news-v1.xml"
     publisher = "Amar Ujala"
+
+
+class HindustanTimesAdapter(NewsSitemapAdapter):
+    slug = "hindustantimes-news-sitemap"
+    url = "https://www.hindustantimes.com/sitemap/news.xml"
+    publisher = "Hindustan Times"
 
 
 class JagranAdapter(NewsSitemapAdapter):

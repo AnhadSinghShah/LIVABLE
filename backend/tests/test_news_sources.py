@@ -106,3 +106,12 @@ def test_title_tagging_skips_bhopalgarh(conn):
     assert tag_city_mentions(conn) == 1
     tagged = {r[0] for r in conn.execute("SELECT document_id FROM document_places")}
     assert tagged == {vasi} and garh not in tagged
+
+
+def test_metro_city_names_and_desks():
+    from livable.citywords import mentions_a_city
+
+    assert mentions_a_city("SYNTHETIC: Bangalore traffic") and mentions_a_city("सिंथेटिक: नई दिल्ली में धुंध")
+    assert mentions_a_city("ಸಿಂಥೆಟಿಕ್: ಬೆಂಗಳೂರು ಮಳೆ")
+    assert city_desk("https://www.hindustantimes.com/cities/mumbai-news/x-1.html") == "Mumbai"
+    assert city_desk("https://www.hindustantimes.com/cities/pune-news/x-1.html") is None

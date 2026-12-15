@@ -1,4 +1,4 @@
-"""Free Press Journal Google News sitemap. Keeps only articles in FPJ's /bhopal/ section.
+"""Free Press Journal Google News sitemap. Keeps articles in FPJ's /bhopal/ and /mumbai/ sections.
 
 FPJ's Bhopal section is its Madhya Pradesh desk: the first live test (2026-12-14) found
 stories from Chhatarpur and other districts in it. Being in this section says nothing
@@ -26,7 +26,9 @@ NS = {
 class FpjSitemapAdapter:
     slug = "fpj-news-sitemap"
     url = "https://www.freepressjournal.in/news-sitemap.xml"
-    section_prefix = "/bhopal/"
+    # /mumbai/ is FPJ's home desk (it also carries Thane, Navi Mumbai and other
+    # Maharashtra news), kept since Mumbai was added on 2026-12-15.
+    section_prefixes = ("/bhopal/", "/mumbai/")
 
     def request_urls(self) -> list[str]:
         return [self.url]
@@ -36,7 +38,7 @@ class FpjSitemapAdapter:
         out: list[DocumentCandidate] = []
         for node in root.findall("sm:url", NS):
             loc = (node.findtext("sm:loc", default="", namespaces=NS) or "").strip()
-            if not urlsplit(loc).path.startswith(self.section_prefix):
+            if not urlsplit(loc).path.startswith(self.section_prefixes):
                 continue
             news = node.find("news:news", NS)
             if news is None:

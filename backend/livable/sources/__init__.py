@@ -4,6 +4,7 @@ from livable.sources.fpj_sitemap import FpjSitemapAdapter
 from livable.sources.gdelt import GdeltDocAdapter
 from livable.sources.news_sitemap import (
     AmarUjalaAdapter,
+    HindustanTimesAdapter,
     JagranAdapter,
     NaiduniaAdapter,
     PatrikaAdapter,
@@ -18,7 +19,9 @@ ADAPTERS = {
         PatrikaAdapter,
         NaiduniaAdapter,
         AmarUjalaAdapter,
+    HindustanTimesAdapter,
         JagranAdapter,
         GarhwalPostAdapter,
+        HindustanTimesAdapter,
     )
 }

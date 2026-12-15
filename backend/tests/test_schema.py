@@ -34,7 +34,7 @@ def test_launch_cities_seeded_without_invented_geometry(conn):
     rows = conn.execute(
         "SELECT name, geom IS NULL FROM places WHERE level = 'city' ORDER BY name"
     ).fetchall()
-    assert rows == [("Bhopal", True), ("Dehradun", True)]
+    assert rows == [("Bengaluru", True), ("Bhopal", True), ("Dehradun", True), ("Delhi", True), ("Mumbai", True)]
 
 
 LIVE_TESTED = {

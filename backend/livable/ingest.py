@@ -14,7 +14,7 @@ from pathlib import Path
 
 import psycopg
 
-from livable.airquality import SLUG as OPENAQ_SLUG, run_openaq
+from livable.airquality import METRO_CITIES, METRO_SLUG, SLUG as OPENAQ_SLUG, run_openaq
 from livable.fetch import Fetcher, HttpFetcher, RobotsDisallowed, check_robots
 from livable.sources import ADAPTERS
 from livable.tagging import label_sensitive
@@ -140,7 +140,7 @@ def due_sources(conn: psycopg.Connection) -> list[str]:
             WHERE s.active AND (r.last IS NULL OR r.last + s.poll_interval <= now())
             ORDER BY s.slug"""
     ).fetchall()
-    return [slug for (slug,) in rows if slug in ADAPTERS or slug == OPENAQ_SLUG]
+    return [slug for (slug,) in rows if slug in ADAPTERS or slug in (OPENAQ_SLUG, METRO_SLUG)]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -181,20 +181,23 @@ def main(argv: list[str] | None = None) -> int:
             store = LocalSnapshotStore(Path(os.environ.get("SNAPSHOT_DIR", "./snapshots")))
         slugs = [args.source] if args.source else due_sources(conn)
         for slug in slugs:
-            if slug == OPENAQ_SLUG:
+            if slug in (OPENAQ_SLUG, METRO_SLUG):
                 key = os.environ.get("OPENAQ_API_KEY")
                 if not key:
                     print("openaq: OPENAQ_API_KEY is not set", file=sys.stderr)
                     exit_code = 1
                     continue
-                aq = run_openaq(conn, fetcher, store, key)
+                if slug == METRO_SLUG:
+                    aq = run_openaq(conn, fetcher, store, key, METRO_CITIES, METRO_SLUG, city_named_only=True)
+                else:
+                    aq = run_openaq(conn, fetcher, store, key)
                 if aq.error:
                     failures = consecutive_failures(conn, slug)
                     if failures >= FAILURE_ALERT_THRESHOLD or args.source:
                         exit_code = 1
-                    print(f"openaq: FAILED ({aq.error}); {failures} failure(s) in a row")
+                    print(f"{slug}: FAILED ({aq.error}); {failures} failure(s) in a row")
                 else:
-                    print(f"openaq: {aq.stations} stations, {aq.readings_new} new readings")
+                    print(f"{slug}: {aq.stations} stations, {aq.readings_new} new readings")
                 continue
             if slug not in ADAPTERS:
                 print(f"{slug}: no adapter yet", file=sys.stderr)

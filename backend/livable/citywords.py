@@ -11,7 +11,11 @@ from __future__ import annotations
 import re
 
 LETTERS = r"a-zA-Z0-9ऀ-ॿ"
-CITY_NAMES = ("Bhopal", "भोपाल", "Dehradun", "Dehra Dun", "देहरादून")
+CITY_NAMES = (
+    "Bhopal", "भोपाल", "Dehradun", "Dehra Dun", "देहरादून",
+    "Delhi", "दिल्ली", "Mumbai", "Bombay", "मुंबई", "मुम्बई",
+    "Bengaluru", "Bangalore", "बेंगलुरु", "बेंगलूरु", "बंगलूरू", "ಬೆಂಗಳೂರು",
+)
 
 
 def pattern(name: str) -> str:

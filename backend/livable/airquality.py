@@ -28,7 +28,15 @@ POLLUTANTS = {"pm25": "pm25", "pm10": "pm10", "no2": "no2", "so2": "so2", "o3": 
 CITY_SEARCH = {
     "Bhopal": (23.2599, 77.4126),
     "Dehradun": (30.3165, 78.0322),
+    "Delhi": (28.6139, 77.2090),
+    "Mumbai": (19.0760, 72.8777),
+    "Bengaluru": (12.9716, 77.5946),
 }
+# How a station's own name or locality spells each city (OpenAQ uses e.g. "Bengaluru").
+CITY_LABELS = {"Bengaluru": ("bengaluru", "bangalore"), "Mumbai": ("mumbai", "navi mumbai")}
+
+METRO_SLUG = "openaq-metros"
+METRO_CITIES = ("Delhi", "Mumbai", "Bengaluru")
 SEARCH_RADIUS_M = 25000
 
 
@@ -61,8 +69,13 @@ def run_openaq(
     store: SnapshotStore,
     api_key: str,
     cities: tuple[str, ...] = ("Bhopal", "Dehradun"),
+    slug: str = SLUG,
+    city_named_only: bool = False,
 ) -> AqRunResult:
-    source_id = conn.execute("SELECT id FROM sources WHERE slug = %s", (SLUG,)).fetchone()[0]
+    """city_named_only: skip stations whose name does not name the city (used for the
+    metros, where a 25 km circle holds dozens of suburban stations and every station
+    costs one API call)."""
+    source_id = conn.execute("SELECT id FROM sources WHERE slug = %s", (slug,)).fetchone()[0]
     run_id = conn.execute(
         "INSERT INTO fetch_runs (source_id) VALUES (%s) RETURNING id", (source_id,)
     ).fetchone()[0]
@@ -90,7 +103,10 @@ def run_openaq(
                     # test found Mandideep for Bhopal). Tie a station to the city only
                     # when its own name or locality says so; otherwise leave it unassigned.
                     label = f"{loc.get('name') or ''} {loc.get('locality') or ''}".lower()
-                    station_city_id = city_id if city.lower() in label else None
+                    names_city = any(w in label for w in CITY_LABELS.get(city, (city.lower(),)))
+                    if city_named_only and not names_city:
+                        continue
+                    station_city_id = city_id if names_city else None
                     coords = loc.get("coordinates") or {}
                     operator = (loc.get("owner") or {}).get("name") or (loc.get("provider") or {}).get("name")
                     station_id = conn.execute(

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15: public website (web/)
+- Added a static public site: live air quality, latest news, search and an About page, reading only from the public database functions. No sample data. Clear states for not connected, empty and failing.
+- Waiting on: anon access to the read functions, `latest_air_quality` and `air_quality_series`, and city tags on stories.
+
 ## 2026-12-14 — Automatic collection (waiting for database)
 - `collect` workflow: hourly, runs migrations, collects due sources, trims old raw bytes. Inactive until the `DATABASE_URL` secret is set.
 - Zero-budget snapshot storage: gzip in Postgres (`snapshot_blobs`), raw bytes kept 30 days, hashes forever.

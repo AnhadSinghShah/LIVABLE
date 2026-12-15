@@ -53,7 +53,7 @@ function item(d,q){
  const via=d.collected_via&&d.collected_via!==d.publisher?`<span>Found via ${esc(d.collected_via)}</span>`:'';
  const topics=(d.topics||[]).map(t=>`<span class="tp">${esc(topicName(t))}</span>`).join('');
  return `<li class="it">${when}<div>
-  <h3${translated?' lang="en"':''}>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
+  <h3 lang="${translated?'en':esc(d.language||'en')}">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
   ${translated?`<p class="orig" lang="${esc(d.language)}">${hl(d.title,q)} <span class="mt">${human?'Translated by LIVABLE':'Machine-translated'}</span></p>`:''}
   ${d.extract?`<p class="ex">${hl(d.extract,q)}</p>`:''}
   <div class="meta">${lab(d.verification)}<span>${esc(d.publisher||'Publisher not recorded')}</span>${via}${d.event_date?`<span>Happened ${esc(fmtDate(d.event_date))}</span>`:''}${topics}</div>
@@ -102,9 +102,9 @@ async function loadNews(more,auto=true){
  try{
   let rows=await rpc('search_documents',{city:newsCity?CITYN[city]:null,lim:PAGE,off:newsOff});
   if(!more&&!rows.length&&newsCity&&auto){const all=await rpc('search_documents',{lim:PAGE,off:0});
-   if(all.length){setScope(false);rows=all;$('#newsNote').textContent=`No collected story mentions ${CITYN[city]} by name yet, so this shows everything collected.`;$('#newsNote').classList.remove('hide')}}
+   if(all.length){setScope(false);rows=all;$('#newsNote').textContent=`No collected story is tagged ${CITYN[city]} yet, so this shows everything collected.`;$('#newsNote').classList.remove('hide')}}
   if(!more)list.innerHTML='';
-  if(!rows.length&&!more){list.innerHTML=`<li class="state">${newsCity?`No collected story mentions ${esc(CITYN[city])} yet.`:'Nothing has been collected yet.'}</li>`;$('#newsMore').classList.add('hide');return}
+  if(!rows.length&&!more){list.innerHTML=`<li class="state">${newsCity?`No collected story is tagged ${esc(CITYN[city])} yet.`:'Nothing has been collected yet.'}</li>`;$('#newsMore').classList.add('hide');return}
   list.insertAdjacentHTML('beforeend',rows.map(d=>item(d,'')).join(''));
   newsOff+=rows.length;const total=rows[0]?.total_count??newsOff;
   $('#newsMore').classList.toggle('hide',newsOff>=total);
@@ -127,7 +127,7 @@ async function runSearch(more){
   const total=rows[0]?.total_count??0;
   if(!rows.length&&!more){$('#count').textContent='';res.innerHTML=`<li class="state">Nothing found for “${esc(S.q)}”. Try fewer words, another spelling, or any time.</li>`;$('#resMore').classList.add('hide');return}
   res.insertAdjacentHTML('beforeend',rows.map(d=>item(d,S.q)).join(''));
-  S.off+=rows.length;$('#count').textContent=`${total} ${total==1?'result':'results'} for “${S.q}”${newsCity?' mentioning '+CITYN[city]:''}, newest first`;
+  S.off+=rows.length;$('#count').textContent=`${total} ${total==1?'result':'results'} for “${S.q}”${newsCity?' tagged '+CITYN[city]:''}, newest first`;
   $('#resMore').classList.toggle('hide',S.off>=total);
  }catch(e){if(my!==seq)return;if(!more){$('#count').textContent='';res.innerHTML=`<li class="state">${esc(failText(e,'Search results'))} ${e.status===-1||e.status>=500?retryBtn('search'):''}</li>`}}
  finally{$('#resMore').disabled=false}}

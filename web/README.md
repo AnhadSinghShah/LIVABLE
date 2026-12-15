@@ -18,8 +18,8 @@ It shows no sample data. If the database is not connected, empty or failing, the
   plus when LIVABLE first saw it. `source_seen_at` is never shown as a publication date.
 - Machine translations are marked. The original Hindi title is always shown too.
 - Items without a verification label show "Not yet labelled", which is not one of the seven labels.
-- City filter means "mentions the city by name" (the backend tags a city when the title names it),
-  so the page says "Mentioning Bhopal". Readers can switch to "Everything collected". If nothing
+- City filter means "tagged": the headline names the city, or the paper filed it under its city desk
+  (which also carries state news). The page says "Tagged Bhopal" and explains this. Readers can switch to "Everything collected". If nothing
   mentions the city yet, the page switches to everything and says so.
 - No cookies, analytics or third-party requests except the database. A Content-Security-Policy
   allows only `*.supabase.co`.

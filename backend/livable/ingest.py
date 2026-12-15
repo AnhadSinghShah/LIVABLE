@@ -174,8 +174,10 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 aq = run_openaq(conn, fetcher, store, key)
                 if aq.error:
-                    exit_code = 1
-                    print(f"openaq: FAILED ({aq.error}); {consecutive_failures(conn, slug)} failure(s) in a row")
+                    failures = consecutive_failures(conn, slug)
+                    if failures >= FAILURE_ALERT_THRESHOLD or args.source:
+                        exit_code = 1
+                    print(f"openaq: FAILED ({aq.error}); {failures} failure(s) in a row")
                 else:
                     print(f"openaq: {aq.stations} stations, {aq.readings_new} new readings")
                 continue
@@ -185,8 +187,12 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             result = run_source(conn, ADAPTERS[slug](), fetcher, store)
             if result.error:
-                exit_code = 1
                 failures = consecutive_failures(conn, slug)
+                # One failed run is logged, not alarmed: sources like GDELT throttle
+                # shared cloud IPs. Fail the job (and email the owner) only when a
+                # source keeps failing.
+                if failures >= FAILURE_ALERT_THRESHOLD or args.source:
+                    exit_code = 1
                 flag = "  ALERT: failing repeatedly" if failures >= FAILURE_ALERT_THRESHOLD else ""
                 print(f"{slug}: FAILED ({result.error}); {failures} failure(s) in a row{flag}")
             else:

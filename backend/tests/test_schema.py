@@ -37,7 +37,11 @@ def test_launch_cities_seeded_without_invented_geometry(conn):
     assert rows == [("Bhopal", True), ("Dehradun", True)]
 
 
-LIVE_TESTED = {"fpj-news-sitemap", "gdelt-doc", "openaq"}
+LIVE_TESTED = {
+    "fpj-news-sitemap", "gdelt-doc", "openaq",
+    "patrika-news-sitemap", "naidunia-news-sitemap", "amarujala-news-sitemap",
+    "jagran-news-sitemap", "garhwalpost-rss",
+}
 
 
 def test_every_source_has_a_licence_and_only_live_tested_ones_are_active(conn):

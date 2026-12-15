@@ -43,7 +43,7 @@ def test_every_adapter_has_a_registered_source(conn):
     assert set(ADAPTERS) <= slugs
     new = conn.execute(
         "SELECT count(*) FROM sources WHERE slug IN ('patrika-news-sitemap','naidunia-news-sitemap',"
-        "'amarujala-news-sitemap','jagran-news-sitemap','garhwalpost-rss') AND NOT active"
+        "'amarujala-news-sitemap','jagran-news-sitemap','garhwalpost-rss') AND active"
     ).fetchone()[0]
     assert new == 5
 

@@ -1,4 +1,7 @@
-"""Probe: can IndicTrans2 (distilled, Hindi->English) run on a free GitHub runner?
+"""Probe: can a free Hindi->English model run on a free GitHub runner?
+
+Tries Helsinki-NLP/opus-mt-hi-en (CC BY 4.0, not gated) first, then IndicTrans2
+(MIT, gated on Hugging Face: needs HF_TOKEN).
 
 Usage (from backend/, with the 'translate' extra installed):
     python scripts/translate_probe.py
@@ -21,7 +24,25 @@ HEADLINES = [
 ]
 
 
+def opus() -> None:
+    from transformers import MarianMTModel, MarianTokenizer
+
+    name = "Helsinki-NLP/opus-mt-hi-en"
+    t0 = time.time()
+    tok = MarianTokenizer.from_pretrained(name)
+    model = MarianMTModel.from_pretrained(name)
+    print(f"\n[{name}] loaded in {time.time() - t0:.1f}s")
+    t1 = time.time()
+    out = model.generate(**tok(HEADLINES, return_tensors="pt", padding=True), num_beams=4, max_length=128)
+    result = tok.batch_decode(out, skip_special_tokens=True)
+    dt = time.time() - t1
+    print(f"{len(HEADLINES)} headlines in {dt:.1f}s ({dt / len(HEADLINES):.2f}s each)")
+    for src, en in zip(HEADLINES, result):
+        print(f"  {src}\n    -> {en}")
+
+
 def main() -> int:
+    opus()
     t0 = time.time()
     import torch
     from IndicTransToolkit.processor import IndicProcessor

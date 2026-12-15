@@ -36,7 +36,7 @@ CITY_WORDS = {
     "Bhopal": ("bhopal", "भोपाल"),
     "Dehradun": ("dehradun", "देहरादून", "doon"),
 }
-AI_BOT_WORDS = ("gpt", "claude", "anthropic", "ccbot", "ai", "bot")
+AI_BOT_WORDS = ("gpt", "claude", "anthropic", "ccbot", "perplexity", "cohere", "google-extended", "bytespider", "-ai")
 MAX_FETCHES_PER_SITE = 6
 
 
@@ -107,6 +107,12 @@ def probe_url(fetcher: HttpFetcher, rp: urllib.robotparser.RobotFileParser, url:
     print(f"    HTTP {resp.status}, {len(resp.content)} bytes, {kind}, {len(items)} entries; mentions: {city_counts(items)}")
     for it in items[:4]:
         print(f"      · {it[:140]}")
+    locs = re.findall(r"<loc>\s*(.*?)\s*</loc>", text)
+    if kind != "sitemap index" and locs:
+        print(f"    web addresses mentioning: {city_counts(locs)}")
+        for city, words in CITY_WORDS.items():
+            for loc in [u for u in locs if any(w in u.lower() for w in words[:1])][:3]:
+                print(f"      {city} address · {loc[:160]}")
     return items if kind == "sitemap index" else []
 
 
@@ -127,7 +133,7 @@ def main() -> int:
         star, named, sitemaps = robots_summary(text)
         print(f"robots.txt rules for all bots ({len(star)}): " + "; ".join(star[:20]))
         if named:
-            print(f"rules naming AI/other bots ({len(named)}): " + "; ".join(named[:15]))
+            print(f"rules naming AI crawlers ({len(named)}): " + "; ".join(named[:15]))
         print(f"declared sitemaps ({len(sitemaps)}):")
         for s in sitemaps:
             print(f"    {s}")

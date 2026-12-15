@@ -70,3 +70,61 @@ p{margin:0}
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);opacity:0;transition:.2s;background:#1d1c1a;border:1px solid var(--ld);padding:10px 16px;border-radius:999px;font-size:14px;z-index:7;pointer-events:none;max-width:92vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (min-width:900px){.card{align-items:center}}
+
+/* ---------- motion ---------- */
+.card{position:relative;overflow:hidden;isolation:isolate}
+.card::before{content:"";position:absolute;z-index:-1;width:140vmax;height:140vmax;left:50%;top:62%;transform:translate(-50%,-50%) scale(.9);border-radius:50%;opacity:0;transition:opacity 1.2s ease,transform 1.6s cubic-bezier(.2,.7,.2,1);pointer-events:none;
+ background:radial-gradient(closest-side,rgba(196,83,42,.26),rgba(196,83,42,.06) 55%,transparent 72%)}
+.card.in::before{opacity:1;transform:translate(-50%,-50%) scale(1);animation:breathe 7s ease-in-out 1.6s infinite}
+.t-air::before{background:radial-gradient(closest-side,rgba(150,205,170,.2),rgba(150,205,170,.05) 55%,transparent 72%)}
+.t-desk::before{background:radial-gradient(closest-side,rgba(236,230,217,.09),transparent 70%)}
+.sample::before{display:none}
+@keyframes breathe{50%{transform:translate(-50%,-48%) scale(1.06)}}
+
+/* contents build in, one after another */
+.card .ci>*{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.75,.25,1)}
+.card.in .ci>*{opacity:1;transform:none}
+.card.in .ci>*:nth-child(2){transition-delay:.08s}.card.in .ci>*:nth-child(3){transition-delay:.18s}
+.card.in .ci>*:nth-child(4){transition-delay:.28s}.card.in .ci>*:nth-child(5){transition-delay:.38s}
+.card.in .ci>*:nth-child(6){transition-delay:.46s}.card.in .ci>*:nth-child(7){transition-delay:.54s}.card.in .ci>*:nth-child(n+8){transition-delay:.6s}
+.card h2{transition:opacity .7s ease,transform .8s cubic-bezier(.2,.75,.25,1),filter .8s ease;filter:blur(6px)}
+.card.in h2{filter:none}
+.facts div{transition:background .3s}
+.card.in .facts div{animation:tile .6s cubic-bezier(.2,.75,.25,1) both}
+.card.in .facts div:nth-child(2){animation-delay:.08s}.card.in .facts div:nth-child(3){animation-delay:.16s}.card.in .facts div:nth-child(4){animation-delay:.24s}
+@keyframes tile{from{opacity:0;transform:scale(.94)}}
+.n{font-variant-numeric:tabular-nums}
+
+/* air bars: the tick in the middle is the 24-hour limit */
+.bar{display:block;position:relative;height:4px;margin:6px 0 0 auto;width:72px;background:#1f1e1c;border-radius:2px;overflow:visible}
+.bar::after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:10px;background:var(--mut)}
+.bar b{display:block;height:100%;width:0;border-radius:2px;background:var(--mint);transition:width 1.1s cubic-bezier(.2,.75,.25,1)}
+.bar.hi b{background:var(--rust2)}
+
+/* outgoing card sinks back as the next one slides over it (browsers with scroll-driven animations) */
+@supports (animation-timeline: view()){
+ .card>.ci{animation:sink linear both;animation-timeline:view();animation-range:exit 10% exit 90%}
+ @keyframes sink{to{transform:scale(.9) translateY(-6%);opacity:.15;filter:blur(2px)}}
+}
+
+/* intro: the city sky, slowly drifting */
+.c-intro .sky{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;animation:drift 24s ease-in-out infinite alternate;transform-origin:70% 60%}
+.c-intro::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,11,10,.55) 0%,rgba(11,11,10,0) 30%,rgba(11,11,10,.35) 55%,rgba(11,11,10,.95) 85%)}
+.c-intro::before{display:none}
+@keyframes drift{from{transform:scale(1.04)}to{transform:scale(1.16) translate(-2%,1%)}}
+.c-intro h2{text-shadow:0 2px 30px rgba(0,0,0,.5)}
+
+/* progress and taps */
+.prog i{transition:background .3s,height .3s}
+.prog i.on:last-of-type,.prog i.on{height:14px}
+.act,.chip{transition:transform .15s,background .2s,color .2s}
+.act:active,.chip:active{transform:scale(.94)}
+.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{40%{transform:scale(1.12)}}
+
+@media (prefers-reduced-motion:reduce){
+ .card .ci>*,.card h2{transform:none!important;filter:none!important;transition:opacity .3s}
+ .card.in::before,.c-intro .sky{animation:none}
+ .card.in .facts div{animation:none}
+ .card>.ci{animation:none!important}
+}

@@ -1,8 +1,8 @@
 /* LIVABLE service worker: makes the reel installable and lets the page shell open offline.
    Database answers are never cached: stale public records would be shown as current. */
 'use strict';
-const V='livable-shell-v1';
-const SHELL=['reel.html','reel.css','reel.js','reel-cards.js','config.js','manifest.webmanifest','icon.svg','icon-192.png','fonts/inter-tight-latin.woff2'];
+const V='livable-shell-v2';
+const SHELL=['reel.html','reel.css','reel.js','reel-cards.js','sky.js','config.js','manifest.webmanifest','icon.svg','icon-192.png','fonts/inter-tight-latin.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

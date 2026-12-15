@@ -11,6 +11,12 @@ A swipeable, one-card-per-screen feed for a city. Built 2026-12-15 as a prototyp
 | `record` | `web/reel-cards.js`, researched by hand | Must cite a working source URL with its publication date and the date LIVABLE checked it. Allegations are attributed ("the petitioner says"), never in our words. |
 | `sample` | `web/reel-cards.js` | Format preview. Says "Sample · format preview, no real data" on screen. Contains no numbers. |
 
+## Motion (built)
+- Cards build in as they arrive (staggered fade and rise, headline unblurs), numbers count up, air bars grow towards a tick at the 24-hour limit, soft glow per card type.
+- The outgoing card sinks back as the next slides over it (CSS scroll-driven animations; Chrome on Android, desktop Chrome and Edge. Other browsers just snap).
+- Intro card shows the drawn city sky from sky.js, slowly drifting.
+- Reduced-motion setting: only fades, no movement.
+
 ## Return and growth features (built)
 - **Since you last looked**: the last visit time per city is stored on the device; the next visit says how many records are newer.
 - **Follow a topic**: stored on the device; followed topics come first. No account.

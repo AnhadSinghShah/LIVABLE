@@ -33,7 +33,10 @@ async function rpc(fn,p){
 
 /* ---------- card pieces ---------- */
 const lab=v=>v&&LABELS[v]?`<span class="lab ${v}">${LABELS[v]}</span>`:`<span class="lab none">Not yet labelled</span>`;
-const factsHtml=f=>f&&f.length?`<dl class="facts">${f.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:'';
+// wrap numbers so they can count up when the card arrives (text stays correct without JS)
+// dates and years are left alone: a counting year looks like a glitch
+const nums=t=>/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/.test(t)?esc(t):esc(t).replace(/(?<![A-Za-z\d.])\d[\d,]*(\.\d+)?(?![A-Za-z\d])/g,m=>/^(19|20)\d\d$/.test(m)?m:`<span class="n" data-count="${m}">${m}</span>`);
+const factsHtml=f=>f&&f.length?`<dl class="facts">${f.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${nums(v)}</dd></div>`).join('')}</dl>`:'';
 const actions=(c)=>`<div class="acts">
  ${c.topic?`<button type="button" class="act fol" data-follow="${esc(c.topic)}" aria-pressed="${follows.has(c.topic)}">${follows.has(c.topic)?'Following':'Follow'} ${esc(TOPICS[c.topic]||'')}</button>`:''}
  <button type="button" class="act" data-share="${esc(c.id)}">Share</button></div>`;
@@ -44,7 +47,7 @@ function cardHtml(c){
  return `<section class="card t-${esc(c.type)}${sample?' sample':''}" id="card-${esc(c.id)}" data-id="${esc(c.id)}" aria-roledescription="card">
  <div class="ci">
   <p class="kick">${sample?'<span class="smp">Sample · format preview, no real data</span>':''}${esc(c.kicker)}</p>
-  <h2 ${c.lang?`lang="${esc(c.lang)}"`:''}>${esc(c.title)}</h2>
+  <h2 ${c.lang?`lang="${esc(c.lang)}"`:''}>${c.type==='desk'?esc(c.title):nums(c.title)}</h2>
   ${c.sub?`<p class="sub" ${c.subLang?`lang="${esc(c.subLang)}"`:''}>${c.sub}</p>`:''}
   ${c.html||''}
   ${c.body?`<p class="body">${esc(c.body)}</p>`:''}
@@ -72,8 +75,8 @@ async function airCard(){
  const title=over.length?`${over.length} of ${verdicts.length} 24-hour averages are above India's limit right now.`
   :verdicts.length?`All ${verdicts.length} 24-hour averages are within India's limit.`
   :`Dirtiest reading now: ${STD[worst.pollutant].name} ${Math.round(worst.value)} at ${worst.station_name.split(',')[0]}.`;
- const tbl=`<table class="air"><thead><tr><th>Station</th><th>PM2.5</th><th>PM10</th></tr></thead><tbody>${stations.map(st=>{const g=p=>{const r=rows.find(x=>x.station_name===st&&x.pollutant===p);return r?`<span class="${r.value>STD[p].lim?'hi':''}">${Math.round(r.value)}</span>`:'—'};return`<tr><td>${esc(st.split(',')[0])}</td><td>${g('pm25')}</td><td>${g('pm10')}</td></tr>`}).join('')}</tbody></table>
- <p class="note">Latest hourly readings, µg/m³, ${esc(fmtTime(worst.measured_at))} ${esc(fmtDate(worst.measured_at))}. India's 24-hour limits: PM2.5 ${STD.pm25.lim}, PM10 ${STD.pm10.lim}. ${verdicts.length?'':'One hour is not a 24-hour average, so no reading is judged yet; numbers above the limit are only highlighted.'}</p>`;
+ const tbl=`<table class="air"><thead><tr><th>Station</th><th>PM2.5</th><th>PM10</th></tr></thead><tbody>${stations.map(st=>{const g=p=>{const r=rows.find(x=>x.station_name===st&&x.pollutant===p);return r?`<span class="n ${r.value>STD[p].lim?'hi':''}" data-count="${Math.round(r.value)}">${Math.round(r.value)}</span><i class="bar${r.value>STD[p].lim?' hi':''}" data-w="${Math.min(1,r.value/STD[p].lim/2).toFixed(3)}"><b></b></i>`:'—'};return`<tr><td>${esc(st.split(',')[0])}</td><td>${g('pm25')}</td><td>${g('pm10')}</td></tr>`}).join('')}</tbody></table>
+ <p class="note">Bars: the tick in the middle is India's 24-hour limit. Latest hourly readings, µg/m³, ${esc(fmtTime(worst.measured_at))} ${esc(fmtDate(worst.measured_at))}. India's 24-hour limits: PM2.5 ${STD.pm25.lim}, PM10 ${STD.pm10.lim}. ${verdicts.length?'':'One hour is not a 24-hour average, so no reading is judged yet; numbers above the limit are only highlighted.'}</p>`;
  return {id:'air-now',kind:'live',type:'air',kicker:'Air, measured now',title,html:tbl,label:'officially_reported',
   sources:[{name:`${[...new Set(rows.map(r=>r.operator).filter(Boolean))].join(', ')||'State pollution board'} stations via OpenAQ`,url:'https://explore.openaq.org/'}],topic:'air_pollution'}}
 
@@ -125,7 +128,7 @@ async function build(){
  while(recs.length||desk.length){if(recs.length)cards.push(recs.shift());cards.push(...desk.splice(0,2));if(++i>20)break}
  cards.push(...samples);
  const n=cards.length;
- const intro=`<section class="card c-intro" id="card-intro"><div class="ci">
+ const intro=`<section class="card c-intro" id="card-intro"><canvas class="sky" aria-hidden="true"></canvas><div class="ci">
   <p class="kick">Know your city · ${esc(CITYN[city])}</p>
   <h2>${n} cards. About ${Math.max(1,Math.round(n*20/60))} minute${n>3?'s':''}.</h2>
   <p class="body">Measured air, follow-ups on money and promises, and local stories from the city's Hindi and English papers, all in English. Every card says where it came from and how sure we are.</p>
@@ -141,7 +144,22 @@ async function build(){
  if(!air&&!news.cards.length)reel.querySelector('#card-intro .body').insertAdjacentHTML('afterend','<p class="status">Live data could not be loaded just now, so only researched cards are shown.</p>');
  sinceBanner(news.docs);
  setupProgress();updateInstallUi();
+ const sky=reel.querySelector('.sky');if(sky&&typeof drawSky==='function')requestAnimationFrame(()=>{try{drawSky(sky,city,innerWidth<=720?560:900)}catch(e){}});
  const h=location.hash.slice(1);if(h){const t=document.getElementById(h);if(t)t.scrollIntoView()}}
+
+/* ---------- motion: cards build in as they arrive ---------- */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el){
+ const raw=el.dataset.count,dec=(raw.split('.')[1]||'').length,commas=raw.includes(','),to=parseFloat(raw.replace(/,/g,''));
+ if(!isFinite(to)||still)return;
+ const fmt=v=>commas?v.toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec}):v.toFixed(dec);
+ const t0=performance.now(),dur=900+Math.min(600,String(Math.round(to)).length*90);
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(step);else el.textContent=raw};
+ requestAnimationFrame(step)}
+function arrive(card){
+ if(card.classList.contains('in'))return;card.classList.add('in');
+ card.querySelectorAll('[data-count]').forEach((el,i)=>setTimeout(()=>countUp(el),still?0:250+i*60));
+ card.querySelectorAll('.bar[data-w]').forEach((b,i)=>setTimeout(()=>b.firstElementChild.style.width=(parseFloat(b.dataset.w)*100)+'%',still?0:300+i*70))}
 
 /* ---------- progress, keys ---------- */
 let io;
@@ -149,7 +167,7 @@ function setupProgress(){
  const cards=[...document.querySelectorAll('.card')],prog=$('#prog');
  prog.innerHTML=cards.map(()=>'<i></i>').join('');
  io&&io.disconnect();
- io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=cards.indexOf(e.target);[...prog.children].forEach((x,j)=>x.classList.toggle('on',j<=k));
+ io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=cards.indexOf(e.target);arrive(e.target);[...prog.children].forEach((x,j)=>x.classList.toggle('on',j<=k));
   if(e.target.id&&e.target.id!=='card-intro')history.replaceState(null,'',`?city=${city}#${e.target.id}`)}},{threshold:.6});
  cards.forEach(c=>io.observe(c))}
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
@@ -162,6 +180,7 @@ document.addEventListener('click',async e=>{
  const f=e.target.closest('[data-follow]');
  if(f){const t=f.dataset.follow;follows.has(t)?follows.delete(t):follows.add(t);store.set('livable-follows',[...follows]);
   document.querySelectorAll(`[data-follow="${t}"]`).forEach(b=>{b.setAttribute('aria-pressed',follows.has(t));if(b.classList.contains('fol'))b.textContent=`${follows.has(t)?'Following':'Follow'} ${TOPICS[t]}`});
+  if(navigator.vibrate)navigator.vibrate(8);f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');
   toast(follows.has(t)?`Following ${TOPICS[t]}. These cards will come first.`:`Stopped following ${TOPICS[t]}.`);return}
  const s=e.target.closest('[data-share]');
  if(s){const id=s.dataset.share,card=id==='reel'?null:document.getElementById('card-'+id);

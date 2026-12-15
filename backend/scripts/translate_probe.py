@@ -41,8 +41,34 @@ def opus() -> None:
         print(f"  {src}\n    -> {en}")
 
 
+def nllb(name: str) -> None:
+    import torch
+    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
+    t0 = time.time()
+    tok = AutoTokenizer.from_pretrained(name, src_lang="hin_Deva")
+    model = AutoModelForSeq2SeqLM.from_pretrained(name).eval()
+    print(f"\n[{name}] loaded in {time.time() - t0:.1f}s")
+    t1 = time.time()
+    with torch.inference_mode():
+        out = model.generate(**tok(HEADLINES, return_tensors="pt", padding=True),
+                             forced_bos_token_id=tok.convert_tokens_to_ids("eng_Latn"),
+                             num_beams=4, max_length=128)
+    result = tok.batch_decode(out, skip_special_tokens=True)
+    dt = time.time() - t1
+    print(f"{len(HEADLINES)} headlines in {dt:.1f}s ({dt / len(HEADLINES):.2f}s each)")
+    for src, en in zip(HEADLINES, result):
+        print(f"  {src}\n    -> {en}")
+
+
 def main() -> int:
-    opus()
+    import os
+
+    nllb("facebook/nllb-200-distilled-600M")
+    nllb("facebook/nllb-200-distilled-1.3B")
+    if not os.environ.get("HF_TOKEN"):
+        print("\nHF_TOKEN not set: skipping gated IndicTrans2")
+        return 0
     t0 = time.time()
     import torch
     from IndicTransToolkit.processor import IndicProcessor

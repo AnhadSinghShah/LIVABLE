@@ -20,6 +20,8 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: hf-models-v1
+      - name: Is the IndicTrans2 Fairseq checkpoint downloadable without an account?
+        run: curl -sIL "https://huggingface.co/datasets/ai4bharat/BPCC/resolve/main/additional/indic-en-dist.tar.gz" | grep -iE "^HTTP|content-length|x-error" || true
       - name: Translate test headlines
         working-directory: backend
         env:

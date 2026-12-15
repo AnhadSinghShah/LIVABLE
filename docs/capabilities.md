@@ -30,3 +30,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - Hides sexual-violence stories from public search automatically (keyword rule, leans
   towards over-hiding). Not yet reviewed by a person; no review screen exists yet.
 - Does not yet: read article text, translate headlines, tag wards or topics.
+
+## Added 2026-12-15 (reel prototype)
+- IMPLEMENTED: swipeable reel at web/reel.html with live air and news cards, 3 researched follow-up cards, follow/share/install, "since you last looked".
+- MVP NEXT: promises/issues table in the database so follow-up cards are data, not a JS file; English translation for every Hindi headline; daily "what changed" card.
+- FUTURE: ward cards, promise clock linked to tenders, push alerts for followed topics, share images.

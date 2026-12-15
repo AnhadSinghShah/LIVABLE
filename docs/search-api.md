@@ -18,7 +18,7 @@ website does not change.
 | --- | --- |
 | `q` | Words in any language. Supports `"exact phrase"` and `-exclude`. Also matches English translations of Hindi headlines. |
 | `city` | `Bhopal` or `Dehradun`. Matches items tagged to the city or any ward/locality inside it. |
-| `topic` | A category label, e.g. `water_sanitation`. |
+| `topic` | One of: `air_pollution`, `water_sanitation`, `lakes_rivers`, `trees_forests_wildlife`, `waste_cleanliness`, `roads_transport`, `housing_land_construction`, `disaster_weather`, `health`, `power_electricity`, `civic_governance`, `crime_safety`, `education`. Set by headline keywords (English and Hindi); a story can have several or none. |
 | `label` | A verification label, e.g. `officially_reported`. |
 | `date_from`, `date_to` | Inclusive dates on `sort_date`. |
 | `lim`, `off` | Paging. `lim` is capped at 100. |

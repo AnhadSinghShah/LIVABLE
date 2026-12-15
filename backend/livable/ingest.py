@@ -168,6 +168,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"labelled {label_sensitive(conn)} sensitive item(s), hidden from public search")
             print(f"tagged {tag_city_mentions(conn)} city mention(s)")
             print(f"tagged {tag_city_desks(conn)} city-desk item(s)")
+            from livable.topics import label_topics
+
+            print(f"added {label_topics(conn)} topic label(s)")
             return 0
         if args.prune_snapshots is not None:
             print(f"pruned {prune_snapshot_blobs(conn, args.prune_snapshots)} snapshot blob(s)")

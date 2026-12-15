@@ -1,0 +1,36 @@
+# LIVABLE public website
+
+A static site with no build step and no server of its own: `index.html`, `styles.css`,
+`app.js`, `sky.js`, `config.js` and the self-hosted Inter Tight font.
+
+## What it shows
+- **Air**: latest PM2.5 per official station from `latest_air_quality(city)`, and the last
+  24 hours for the main station from `air_quality_series(city, pollutant, hours)`.
+  The 24-hour average is compared with India's PM2.5 standard (60 µg/m³) only when
+  at least 16 hourly readings exist. A single hourly reading is never judged against it.
+- **Latest news** and **Search**, both from `search_documents` (see `docs/search-api.md`).
+- **About**: what is collected now, the seven verification labels, and what comes next.
+
+It shows no sample data. If the database is not connected, empty or failing, the page says so.
+
+## Rules the page follows
+- Publication date only when the publisher states it. Otherwise "Date not given by publisher"
+  plus when LIVABLE first saw it. `source_seen_at` is never shown as a publication date.
+- Machine translations are marked. The original Hindi title is always shown too.
+- Items without a verification label show "Not yet labelled", which is not one of the seven labels.
+- City filter means "tagged": the headline names the city, or the paper filed it under its city desk
+  (which also carries state news). The page says "Tagged Bhopal" and explains this. Readers can switch to "Everything collected". If nothing
+  mentions the city yet, the page switches to everything and says so.
+- No cookies, analytics or third-party requests except the database. A Content-Security-Policy
+  allows only `*.supabase.co`.
+
+## Connect
+Put the Supabase project URL and the **publishable** (anon) key in `config.js`. Never the service_role key.
+The anon role must only be able to EXECUTE the read functions, with no direct table access.
+
+## Put it online (free)
+Any static host works. For a private GitHub repository, Cloudflare Pages or Netlify:
+connect the repository, set no build command, and set the output directory to `web`.
+
+## Test locally
+Serve the folder, for example with `python3 -m http.server -d web 8000`, and open http://localhost:8000.

@@ -6,6 +6,10 @@
 - Rule-based city tagging from titles (English and Hindi spellings), run after each collection.
 - 45 tests.
 
+## 2026-12-15: public website (web/)
+- Added a static public site: live air quality, latest news, search and an About page, reading only from the public database functions. No sample data. Clear states for not connected, empty and failing.
+- Uses the public functions above; connection details go in `web/config.js`.
+
 ## 2026-12-14 — Automatic collection (waiting for database)
 - `collect` workflow: hourly, runs migrations, collects due sources, trims old raw bytes. Inactive until the `DATABASE_URL` secret is set.
 - Zero-budget snapshot storage: gzip in Postgres (`snapshot_blobs`), raw bytes kept 30 days, hashes forever.

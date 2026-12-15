@@ -1,0 +1,21 @@
+name: feed probe
+# Run by hand from the Actions tab. Reads robots.txt and feeds of candidate
+# newspapers and prints what LIVABLE would be allowed to collect. Stores nothing.
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        working-directory: backend
+        run: |
+          uv venv
+          uv pip install -e .
+      - name: Hindi and Dehradun newspapers
+        working-directory: backend
+        run: uv run python scripts/hindi_feed_probe.py

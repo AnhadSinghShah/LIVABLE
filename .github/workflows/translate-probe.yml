@@ -1,0 +1,25 @@
+name: translate probe
+# Run by hand. Checks that the free Hindi->English model runs on a GitHub runner.
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        working-directory: backend
+        run: |
+          uv venv --python 3.12
+          uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -e . "transformers>=4.40,<5" sentencepiece IndicTransToolkit
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-indictrans2-indic-en-dist-200M
+      - name: Translate test headlines
+        working-directory: backend
+        run: uv run --no-sync python scripts/translate_probe.py

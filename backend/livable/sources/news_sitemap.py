@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 
 from defusedxml import ElementTree as ET
 
+from livable.citywords import mentions_a_city
 from livable.sources.base import DocumentCandidate
 
 # (host, path prefix) -> city. Shared with tagging.py so filter and tag never disagree.
@@ -36,7 +37,6 @@ CITY_DESKS: dict[tuple[str, str], str] = {
     ("www.jagran.com", "/uttarakhand/dehradun-city-"): "Dehradun",
 }
 
-CITY_HEADLINE_WORDS = ("bhopal", "भोपाल", "dehradun", "dehra dun", "देहरादून")
 
 
 def city_desk(url: str) -> str | None:
@@ -76,7 +76,7 @@ class NewsSitemapAdapter:
             title = " ".join((news.findtext("{*}title") or "").split())
             if not title:
                 continue
-            if city_desk(loc) is None and not any(w in title.lower() for w in CITY_HEADLINE_WORDS):
+            if city_desk(loc) is None and not mentions_a_city(title):
                 continue
             pub = news.find("{*}publication")
             language = (pub.findtext("{*}language") if pub is not None else None) or "hi"

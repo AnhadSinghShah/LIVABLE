@@ -1,7 +1,8 @@
 """Rule-based place tagging (first pass, no AI).
 
 Tags a document to a city when the city's name appears in its title, in any spelling
-listed in places.aliases (English or Hindi). The matched word is stored as evidence.
+listed in places.aliases (English or Hindi), as a whole word (see citywords.py). The
+matched word is stored as evidence.
 This says the story *mentions* the city; it does not claim the event happened there,
 so confidence is moderate. AI-assisted tagging with ward-level places comes later.
 """
@@ -9,6 +10,8 @@ so confidence is moderate. AI-assisted tagging with ward-level places comes late
 from __future__ import annotations
 
 import psycopg
+
+from livable.citywords import LETTERS
 
 RULE = "rule:title-mentions-city"
 CONFIDENCE = 0.6
@@ -23,12 +26,12 @@ def tag_city_mentions(conn: psycopg.Connection) -> int:
           FROM documents d
           JOIN places p ON p.level = 'city'
           CROSS JOIN LATERAL unnest(p.aliases || p.name) AS a(alias)
-         WHERE d.title ILIKE '%%' || a.alias || '%%'
+         WHERE d.title ~* ('(^|[^' || %s || '])' || a.alias || '($|[^' || %s || ']|वास)')
            AND NOT EXISTS (SELECT 1 FROM document_places x
                             WHERE x.document_id = d.id AND x.place_id = p.id)
         ON CONFLICT DO NOTHING
         """,
-        (RULE, CONFIDENCE),
+        (RULE, CONFIDENCE, LETTERS, LETTERS),
     )
     conn.commit()
     return cur.rowcount

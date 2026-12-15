@@ -88,3 +88,21 @@ def test_sensitive_stories_are_labelled_and_hidden(conn):
     tag_city_mentions(conn)
     public = {r[0] for r in conn.execute("SELECT id FROM public_documents_safe")}
     assert safe in public and not public & {hindi, slug_only, english}
+
+
+def test_city_names_must_be_whole_words():
+    from livable.citywords import mentions_a_city
+
+    assert not mentions_a_city("भोपालगढ़: रक्त के लिए भटकते मरीज")  # Bhopalgarh, Rajasthan (seen live)
+    assert mentions_a_city("भोपाल मेट्रो से बदला ट्रैफिक रूट")
+    assert mentions_a_city("भोपालवासियों को राहत")
+    assert mentions_a_city("Bhopal's lakes") and mentions_a_city("IMA Dehradun; officers")
+    assert not mentions_a_city("Bhopalgarh fair")
+
+
+def test_title_tagging_skips_bhopalgarh(conn):
+    garh = _doc(conn, "https://www.patrika.com/x/1", "सिंथेटिक: भोपालगढ़ में मेला")
+    vasi = _doc(conn, "https://www.patrika.com/x/2", "सिंथेटिक: भोपालवासियों को राहत")
+    assert tag_city_mentions(conn) == 1
+    tagged = {r[0] for r in conn.execute("SELECT document_id FROM document_places")}
+    assert tagged == {vasi} and garh not in tagged

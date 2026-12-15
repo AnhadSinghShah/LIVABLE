@@ -60,3 +60,8 @@
 - Sexual-violence stories are labelled automatically, in the same step that stores
   them, and never appear in public search.
 - Raw snapshots kept 14 days instead of 30, to fit the free database.
+- Topic labels (13 topics, English and Hindi headline keywords, matched word kept as
+  the reason). The website can filter on them.
+- Government tender portals (CPPP, MP and Uttarakhand e-procurement) checked live from
+  GitHub's servers: two reset the connection and one returned an empty page. Tenders
+  are on hold.

@@ -43,7 +43,8 @@ const lab=v=>v&&LABELS[v]?`<span class="lab ${v}">${LABELS[v]}</span>`:`<span cl
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
 const words=q=>(q||'').replace(/["“”]/g,' ').split(/\s+/).filter(w=>w.length>1&&!w.startsWith('-')).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 const hl=(t,q)=>{const e=esc(t),w=words(q);return w.length?e.replace(new RegExp('('+w.map(esc).join('|')+')','gi'),'<mark>$1</mark>'):e};
-const topicName=t=>String(t).replace(/_/g,' ');
+const TOPICS={air_pollution:'Air',water_sanitation:'Water and drains',lakes_rivers:'Lakes and rivers',trees_forests_wildlife:'Trees and wildlife',waste_cleanliness:'Garbage',roads_transport:'Roads and transport',housing_land_construction:'Land and construction',disaster_weather:'Weather and disasters',health:'Health',power_electricity:'Electricity',civic_governance:'City government',crime_safety:'Crime and safety',education:'Education'};
+const topicName=t=>TOPICS[t]||String(t).replace(/_/g,' ');
 function item(d,q){
  const url=safeUrl(d.url),translated=d.title_en&&d.language&&d.language!=='en';
  const human=translated&&String(d.title_en_method||'').startsWith('human:');
@@ -114,25 +115,27 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');i
 $('#newsMore').addEventListener('click',()=>loadNews(true));
 
 /* ---------- search ---------- */
-let S={q:'',when:'',off:0},seq=0;
+let S={q:'',when:'',topic:'',off:0},seq=0;
 async function runSearch(more){
  const my=++seq,res=$('#results');
- if(!more){S.off=0;if(!S.q){res.innerHTML='';$('#count').textContent='';$('#resMore').classList.add('hide');return}res.innerHTML='<li class="state">Searching…</li>'}
+ if(!more){S.off=0;if(!S.q&&!S.topic){res.innerHTML='';$('#count').textContent='';$('#resMore').classList.add('hide');return}res.innerHTML='<li class="state">Searching…</li>'}
  $('#resMore').disabled=true;
  try{
-  const p={q:S.q,lim:PAGE,off:S.off,date_from:S.when?isoDaysAgo(+S.when):null};
+  const p={q:S.q,topic:S.topic,lim:PAGE,off:S.off,date_from:S.when?isoDaysAgo(+S.when):null};
   let rows=await rpc('search_documents',{...p,city:newsCity?CITYN[city]:null});
   if(my!==seq)return;
   if(!more)res.innerHTML='';
   const total=rows[0]?.total_count??0;
-  if(!rows.length&&!more){$('#count').textContent='';res.innerHTML=`<li class="state">Nothing found for “${esc(S.q)}”. Try fewer words, another spelling, or any time.</li>`;$('#resMore').classList.add('hide');return}
+  if(!rows.length&&!more){$('#count').textContent='';res.innerHTML=`<li class="state">Nothing found${S.q?` for “${esc(S.q)}”`:''}${S.topic?` in ${esc(topicName(S.topic))}`:''}. Try fewer words, another subject, or any time.</li>`;$('#resMore').classList.add('hide');return}
   res.insertAdjacentHTML('beforeend',rows.map(d=>item(d,S.q)).join(''));
-  S.off+=rows.length;$('#count').textContent=`${total} ${total==1?'result':'results'} for “${S.q}”${newsCity?' tagged '+CITYN[city]:''}, newest first`;
+  S.off+=rows.length;$('#count').textContent=`${total} ${total==1?'result':'results'}${S.q?` for “${S.q}”`:''}${S.topic?` in ${topicName(S.topic)}`:''}${newsCity?', tagged '+CITYN[city]:''}, newest first`;
   $('#resMore').classList.toggle('hide',S.off>=total);
  }catch(e){if(my!==seq)return;if(!more){$('#count').textContent='';res.innerHTML=`<li class="state">${esc(failText(e,'Search results'))} ${e.status===-1||e.status>=500?retryBtn('search'):''}</li>`}}
  finally{$('#resMore').disabled=false}}
 const startSearch=q=>{S.q=q.trim();$('#q').value=S.q;runSearch(false)};
-$('#sform').addEventListener('submit',e=>{e.preventDefault();S.when=$('#when').value;startSearch($('#q').value)});
+$('#sform').addEventListener('submit',e=>{e.preventDefault();S.when=$('#when').value;S.topic=$('#topic').value;startSearch($('#q').value)});
+$('#topic').innerHTML='<option value="">Any subject</option>'+Object.entries(TOPICS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+$('#topic').addEventListener('change',e=>{S.topic=e.target.value;S.q=$('#q').value.trim();runSearch(false)});
 $('#when').addEventListener('change',e=>{S.when=e.target.value;if(S.q)runSearch(false)});
 $('#hform').addEventListener('submit',e=>{e.preventDefault();const q=$('#hq').value;S.when='';$('#when').value='';startSearch(q);$('#search').scrollIntoView();setTimeout(()=>$('#q').focus({preventScroll:true}),300)});
 $('#resMore').addEventListener('click',()=>runSearch(true));

@@ -108,7 +108,7 @@ button,input,select{font:inherit;color:inherit}
 /* search */
 .sp{display:grid;gap:14px}
 .sbar{display:flex;gap:8px;flex-wrap:wrap}
-.sbar input{flex:1 1 260px;min-height:48px;border:1px solid var(--ll);background:var(--iv2);border-radius:999px;padding:0 18px}
+.sbar input{flex:1 1 240px;min-height:48px;border:1px solid var(--ll);background:var(--iv2);border-radius:999px;padding:0 18px}
 .sbar select{min-height:48px;border:1px solid var(--ll);background:var(--iv2);border-radius:999px;padding:0 14px}
 .count{margin:0;font-size:15px;color:var(--mut2)}
 .lt{border-color:rgba(17,17,16,.16)}
@@ -153,3 +153,4 @@ footer{border-top:1px solid var(--ld);padding:28px 0 40px}
 .scope button{border:0;background:none;padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px;color:#d2cbbe}
 .scope button[aria-pressed=true]{background:var(--iv);color:var(--ink)}
 .scopenote{margin:-8px 0 18px;max-width:70ch}
+.sbar select{flex:0 1 auto}

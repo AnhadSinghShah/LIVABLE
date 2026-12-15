@@ -65,10 +65,11 @@
 
 <section class="sec" id="search" aria-labelledby="h-search">
  <div class="wrap">
-  <div class="sh"><h2 id="h-search">Search the record</h2><p>Everything LIVABLE has collected, in English and Hindi. Use quotes for an exact phrase and a minus sign to leave a word out.</p></div>
+  <div class="sh"><h2 id="h-search">Search the record</h2><p>Everything LIVABLE has collected, in English and Hindi. Search by words, by subject, or both. Subjects are matched from headlines, so some stories have none.</p></div>
   <div class="pn sp">
    <form class="sbar" id="sform" role="search">
     <label class="sr" for="q">Search words</label><input id="q" type="search" placeholder="drain, “upper lake”, tender -bus" autocomplete="off">
+    <label class="sr" for="topic">Subject</label><select id="topic"></select>
     <label class="sr" for="when">When</label><select id="when"><option value="">Any time</option><option value="7">Past week</option><option value="31">Past month</option><option value="365">Past year</option></select>
     <button class="btn ink" type="submit">Search</button>
    </form>

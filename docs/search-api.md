@@ -12,7 +12,7 @@ website does not change.
 
 ## Call
 
-`search_documents(q, city, topic, label, date_from, date_to, lim, off)` — all optional.
+`search_documents(q, city, topic, label, date_from, date_to, lim, off, lang)` — all optional.
 
 | Param | Meaning |
 | --- | --- |
@@ -22,6 +22,7 @@ website does not change.
 | `label` | A verification label, e.g. `officially_reported`. |
 | `date_from`, `date_to` | Inclusive dates on `sort_date`. |
 | `lim`, `off` | Paging. `lim` is capped at 100. |
+| `lang` | Original language of the story: `en` or `hi`. Null or empty = all. |
 
 Over HTTP via a REST layer: `GET /rpc/search_documents?q=drain&city=Bhopal&lim=20`.
 

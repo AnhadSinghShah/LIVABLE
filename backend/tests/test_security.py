@@ -11,10 +11,14 @@ def anon(conn):
     conn.execute("GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO anon")
     # Re-run the lock-down as a deployment would after the role exists.
     from livable.migrate import DEFAULT_MIGRATIONS_DIR
+    conn.execute("DROP FUNCTION IF EXISTS search_documents(text, text, text, text, date, date, int, int, text)")
     conn.execute((DEFAULT_MIGRATIONS_DIR / "0010_lock_down_public_access.sql").read_text()
+                 .replace("ALTER FUNCTION search_documents(text, text, text, text, date, date, int, int)\n    SECURITY DEFINER SET search_path = public, pg_temp;", "")
                  .replace("CREATE FUNCTION latest_air_quality", "CREATE OR REPLACE FUNCTION latest_air_quality")
                  .replace("CREATE FUNCTION air_quality_series", "CREATE OR REPLACE FUNCTION air_quality_series")
                  .replace("CREATE OR REPLACE VIEW public_documents_safe", "CREATE OR REPLACE VIEW public_documents_safe"))
+    for later in ("0013_search_language_filter.sql",):  # migrations that replace public functions
+        conn.execute((DEFAULT_MIGRATIONS_DIR / later).read_text())
     conn.commit()
     yield conn
     conn.rollback()
@@ -55,3 +59,15 @@ def test_sensitive_items_never_in_public_search(anon):
     anon.execute("INSERT INTO labels (document_id, kind, value, applied_by) VALUES (%s, 'category', 'sensitive_sexual_violence', 'rule:test')", (doc,))
     anon.commit()
     assert _as_anon(anon, "SELECT title FROM search_documents(q => 'sensitive')") == []
+
+
+def test_anon_can_filter_search_by_language(anon):
+    sid = anon.execute("SELECT id FROM sources WHERE slug = 'fpj-news-sitemap'").fetchone()[0]
+    anon.execute("INSERT INTO documents (source_id, url, title, language, published_at) VALUES "
+                 "(%s, 'https://x.test/en', 'SYNTHETIC english item', 'en', now()), "
+                 "(%s, 'https://x.test/hi', 'सिंथेटिक हिंदी', 'hi', now())", (sid, sid))
+    anon.commit()
+    assert _as_anon(anon, "SELECT title FROM search_documents(lang => 'en')") == [("SYNTHETIC english item",)]
+    assert _as_anon(anon, "SELECT title FROM search_documents(lang => 'hi')") == [("सिंथेटिक हिंदी",)]
+    assert len(_as_anon(anon, "SELECT title FROM search_documents()")) == 2
+    assert len(_as_anon(anon, "SELECT title FROM search_documents(lang => '')")) == 2

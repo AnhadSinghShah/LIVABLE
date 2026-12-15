@@ -53,3 +53,14 @@
 - Project scaffold: Docker Compose (Postgres 16 + PostGIS + pgvector), Python backend package, CI workflow.
 - Initial schema and seed of launch cities and researched sources.
 - Schema tests: 9 passing locally against PostgreSQL 16 with PostGIS 3 and pgvector.
+
+## 2026-12-15 — Hindi and Dehradun newspapers
+- Added Patrika, Naidunia, Amar Ujala and Dainik Jagran (Google News sitemaps, kept to
+  Bhopal and Dehradun city desks or headlines naming a city) and Garhwal Post (RSS).
+  Each was checked live (robots.txt, feed format) before being switched on.
+- Left out Dainik Bhaskar: its robots.txt blocks AI and research crawlers by name.
+- New weak place tag: "filed under the publisher's city desk" (confidence 0.4).
+- City names in headlines must now be whole words (fixes Bhopalgarh matching Bhopal).
+- Sexual-violence stories are labelled automatically, in the same step that stores
+  them, and never appear in public search.
+- Raw snapshots kept 14 days instead of 30, to fit the free database.

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+  <url>
+    <loc>https://www.naidunia.com/madhya-pradesh/bhopal-synthetic-lake-cleanup-100001</loc>
+    <news:news>
+      <news:publication><news:name>Naidunia</news:name><news:language>hi</news:language></news:publication>
+      <news:publication_date>2026-12-15T09:30:00+05:30</news:publication_date>
+      <news:title><![CDATA[ सिंथेटिक: बड़े तालाब की सफाई शुरू ]]></news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.naidunia.com/madhya-pradesh/indore-synthetic-road-100002</loc>
+    <news:news>
+      <news:publication><news:name>Naidunia</news:name><news:language>hi</news:language></news:publication>
+      <news:publication_date>2026-12-15T10:00:00+05:30</news:publication_date>
+      <news:title>सिंथेटिक: इंदौर में सड़क चौड़ीकरण</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.naidunia.com/madhya-pradesh/state-synthetic-meeting-100003</loc>
+    <news:news>
+      <news:publication><news:name>Naidunia</news:name><news:language>hi</news:language></news:publication>
+      <news:publication_date>2026-12-15T11:00:00Z</news:publication_date>
+      <news:title>सिंथेटिक: भोपाल में कैबिनेट बैठक</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.naidunia.com/madhya-pradesh/bhopal-synthetic-no-news-block-100004</loc>
+  </url>
+</urlset>

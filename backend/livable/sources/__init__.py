@@ -2,8 +2,23 @@
 
 from livable.sources.fpj_sitemap import FpjSitemapAdapter
 from livable.sources.gdelt import GdeltDocAdapter
+from livable.sources.news_sitemap import (
+    AmarUjalaAdapter,
+    JagranAdapter,
+    NaiduniaAdapter,
+    PatrikaAdapter,
+)
+from livable.sources.rss import GarhwalPostAdapter
 
 ADAPTERS = {
-    FpjSitemapAdapter.slug: FpjSitemapAdapter,
-    GdeltDocAdapter.slug: GdeltDocAdapter,
+    cls.slug: cls
+    for cls in (
+        FpjSitemapAdapter,
+        GdeltDocAdapter,
+        PatrikaAdapter,
+        NaiduniaAdapter,
+        AmarUjalaAdapter,
+        JagranAdapter,
+        GarhwalPostAdapter,
+    )
 }

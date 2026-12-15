@@ -23,3 +23,10 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - Issue tracking, satellite comparisons, tree-cover layers (Phase 3).
 - Citizen submissions with privacy controls (Phase 4).
 - Investigation dossiers (Phase 5).
+
+## Added 2026-12-15
+- Collects headlines from Patrika, Naidunia, Amar Ujala, Dainik Jagran (Hindi) and
+  Garhwal Post (English, Dehradun) every 3 hours. Live-tested on GitHub Actions.
+- Hides sexual-violence stories from public search automatically (keyword rule, leans
+  towards over-hiding). Not yet reviewed by a person; no review screen exists yet.
+- Does not yet: read article text, translate headlines, tag wards or topics.

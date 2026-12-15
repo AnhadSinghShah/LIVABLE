@@ -20,6 +20,8 @@ Stores headline, link and publication time only: article text stays with the pub
 
 from __future__ import annotations
 
+import html
+import re
 from datetime import datetime
 from typing import ClassVar
 from urllib.parse import urlsplit
@@ -83,7 +85,9 @@ class NewsSitemapAdapter:
             news = node.find("{*}news")
             if not loc or news is None:
                 continue
-            title = " ".join((news.findtext("{*}title") or "").split())
+            # Some publishers put HTML in headlines (Hindustan Times, live 2026-12-15).
+            title = html.unescape(re.sub(r"<[^>]*>", " ", news.findtext("{*}title") or ""))
+            title = " ".join(title.split())
             if not title:
                 continue
             if city_desk(loc) is None and not mentions_a_city(title):

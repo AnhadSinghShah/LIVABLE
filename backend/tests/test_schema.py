@@ -40,7 +40,7 @@ def test_launch_cities_seeded_without_invented_geometry(conn):
 LIVE_TESTED = {
     "fpj-news-sitemap", "gdelt-doc", "openaq",
     "patrika-news-sitemap", "naidunia-news-sitemap", "amarujala-news-sitemap",
-    "jagran-news-sitemap", "garhwalpost-rss",
+    "jagran-news-sitemap", "garhwalpost-rss", "hindustantimes-news-sitemap", "openaq-metros",
 }
 
 

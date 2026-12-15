@@ -74,3 +74,13 @@
 - Translation step (IndicTrans2 distilled, Hindi to English) built and tested with a
   stand-in translator; waits for the HF_TOKEN secret. A non-gated alternative
   (opus-mt-hi-en) was tested live and rejected: it dropped place names entirely.
+
+## 2026-12-15 — Translation without an account; Delhi, Mumbai, Bengaluru
+- Translation now uses NLLB-200 distilled 600M (Meta, CC BY-NC 4.0, not gated); first
+  live run translated 116 Hindi headlines. IndicTrans2 stays an optional upgrade.
+- Added Delhi, Mumbai and Bengaluru: city names in English, Hindi and Kannada; Hindustan
+  Times city desks; FPJ's Mumbai desk; OpenAQ stations that name the city and reported
+  in the last 7 days, every 3 hours.
+- Left out for the metros: The Hindu, Deccan Herald, Prajavani (block AI crawlers by
+  name), Indian Express and Loksatta (robots.txt refused), Mid-day (sitemap error),
+  Times of India (only very large monthly sitemaps).

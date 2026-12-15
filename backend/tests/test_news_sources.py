@@ -115,3 +115,13 @@ def test_metro_city_names_and_desks():
     assert mentions_a_city("ಸಿಂಥೆಟಿಕ್: ಬೆಂಗಳೂರು ಮಳೆ")
     assert city_desk("https://www.hindustantimes.com/cities/mumbai-news/x-1.html") == "Mumbai"
     assert city_desk("https://www.hindustantimes.com/cities/pune-news/x-1.html") is None
+
+
+def test_html_in_headlines_is_removed():
+    from livable.sources.news_sitemap import HindustanTimesAdapter
+
+    xml = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'
+           '<url><loc>https://www.hindustantimes.com/cities/delhi-news/synthetic-1.html</loc><news:news>'
+           "<news:title>SYNTHETIC rates raised to &lt;span class='x'&gt;₹10&lt;/span&gt; &amp;amp; more</news:title>"
+           '</news:news></url></urlset>').encode()
+    assert HindustanTimesAdapter().parse(xml)[0].title == "SYNTHETIC rates raised to ₹10 & more"

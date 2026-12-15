@@ -36,6 +36,12 @@ CITY_SEARCH = {
 CITY_LABELS = {"Bengaluru": ("bengaluru", "bangalore"), "Mumbai": ("mumbai", "navi mumbai")}
 
 METRO_SLUG = "openaq-metros"
+
+
+def STALE_BEFORE() -> str:  # noqa: N802 - reads like a constant at the call site
+    from datetime import date, timedelta
+
+    return (date.today() - timedelta(days=7)).isoformat()
 METRO_CITIES = ("Delhi", "Mumbai", "Bengaluru")
 SEARCH_RADIUS_M = 25000
 
@@ -105,6 +111,12 @@ def run_openaq(
                     label = f"{loc.get('name') or ''} {loc.get('locality') or ''}".lower()
                     names_city = any(w in label for w in CITY_LABELS.get(city, (city.lower(),)))
                     if city_named_only and not names_city:
+                        continue
+                    # Many metro stations stopped reporting years ago (live check
+                    # 2026-12-15: 32 of 81 Delhi-area stations last reported in 2018 to
+                    # 2022). Skip those to save API calls.
+                    last = ((loc.get("datetimeLast") or {}).get("utc") or "")[:10]
+                    if city_named_only and last < STALE_BEFORE():
                         continue
                     station_city_id = city_id if names_city else None
                     coords = loc.get("coordinates") or {}

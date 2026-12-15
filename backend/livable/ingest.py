@@ -17,6 +17,7 @@ import psycopg
 from livable.airquality import SLUG as OPENAQ_SLUG, run_openaq
 from livable.fetch import Fetcher, HttpFetcher, RobotsDisallowed, check_robots
 from livable.sources import ADAPTERS
+from livable.tagging import label_sensitive
 from livable.sources.base import Adapter
 from livable.storage import (
     LocalSnapshotStore,
@@ -91,6 +92,8 @@ def run_source(
                     ).fetchone()
                     if inserted:
                         new += 1
+            if new:
+                label_sensitive(conn, commit=False)
     except (RobotsDisallowed, RuntimeError, ValueError, OSError) as exc:
         error = f"{type(exc).__name__}: {exc}"
         seen = new = 0
@@ -159,9 +162,12 @@ def main(argv: list[str] | None = None) -> int:
     exit_code = 0
     with psycopg.connect(url) as conn:
         if args.tag:
-            from livable.tagging import tag_city_mentions
+            from livable.tagging import tag_city_desks, tag_city_mentions
 
+            # Hide sensitive stories first, so nothing is ever public before this rule ran.
+            print(f"labelled {label_sensitive(conn)} sensitive item(s), hidden from public search")
             print(f"tagged {tag_city_mentions(conn)} city mention(s)")
+            print(f"tagged {tag_city_desks(conn)} city-desk item(s)")
             return 0
         if args.prune_snapshots is not None:
             print(f"pruned {prune_snapshot_blobs(conn, args.prune_snapshots)} snapshot blob(s)")

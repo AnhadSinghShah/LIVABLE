@@ -51,4 +51,4 @@ jobs:
       - name: Trim old raw snapshot bytes
         if: steps.cfg.outputs.ready == 'true'
         working-directory: backend
-        run: uv run livable-ingest --prune-snapshots 30
+        run: uv run livable-ingest --prune-snapshots 14

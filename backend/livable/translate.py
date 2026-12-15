@@ -1,9 +1,12 @@
-"""English machine translation of Hindi headlines.
+"""English machine translation of Hindi (and other Indian-language) headlines.
 
-Model: IndicTrans2 distilled Hindi->English (ai4bharat/indictrans2-indic-en-dist-200M),
-by AI4Bharat. Model checkpoints are MIT-licensed (IndicTrans2 README). On Hugging Face
-the model is gated, so the runner needs an HF_TOKEN from an account that accepted its
-terms. Runs on CPU in GitHub Actions.
+Default model: NLLB-200 distilled 600M by Meta (facebook/nllb-200-distilled-600M),
+CC BY-NC 4.0: free for LIVABLE's non-commercial use, with credit to Meta; it would have
+to be replaced if LIVABLE ever earns money from the translations. Not gated, so it needs
+no account. Live test on a GitHub runner (2026-12-15): place names kept, about 3 s per
+headline on CPU. Rejected: opus-mt-hi-en (dropped place names). Possible upgrade:
+IndicTrans2 (MIT) once someone with a Hugging Face account accepts its terms
+(set HF_TOKEN and TRANSLATE_MODEL=indictrans2).
 
 Each translation is stored in document_translations with method 'mt:<model>', so the
 website always marks it "Machine-translated" and shows the Hindi original with it.
@@ -23,16 +26,20 @@ from collections.abc import Callable, Sequence
 import psycopg
 
 MODEL = "ai4bharat/indictrans2-indic-en-dist-200M"
+NLLB_MODEL = "facebook/nllb-200-distilled-600M"
 METHOD = f"mt:{MODEL.split('/', 1)[1]}"
+NLLB_METHOD = f"mt:{NLLB_MODEL.split('/', 1)[1]}"
+# documents.language -> NLLB source code. Only these languages are translated.
+NLLB_CODES = {"hi": "hin_Deva", "mr": "mar_Deva", "kn": "kan_Knda"}
 
 Translator = Callable[[Sequence[str]], list[str]]
 
 
-def pending(conn: psycopg.Connection, limit: int) -> list[tuple[int, str]]:
+def pending(conn: psycopg.Connection, limit: int, languages: Sequence[str] = ("hi",)) -> list[tuple[int, str]]:
     return conn.execute(
         """
         SELECT d.id, d.title FROM documents d
-         WHERE d.language = 'hi'
+         WHERE d.language = ANY(%s)
            AND NOT EXISTS (SELECT 1 FROM document_translations t
                             WHERE t.document_id = d.id AND t.target_lang = 'en')
            AND NOT EXISTS (SELECT 1 FROM labels l
@@ -40,13 +47,13 @@ def pending(conn: psycopg.Connection, limit: int) -> list[tuple[int, str]]:
          ORDER BY coalesce(d.published_at, d.source_seen_at, d.collected_at) DESC, d.id DESC
          LIMIT %s
         """,
-        (limit,),
+        (list(languages), limit),
     ).fetchall()
 
 
 def translate_pending(conn: psycopg.Connection, translate: Translator, method: str,
-                      limit: int = 300, batch: int = 16) -> int:
-    rows = pending(conn, limit)
+                      limit: int = 300, batch: int = 16, language: str = "hi") -> int:
+    rows = pending(conn, limit, (language,))
     saved = 0
     for i in range(0, len(rows), batch):
         chunk = rows[i:i + batch]
@@ -85,6 +92,32 @@ class IndicTrans2:
         return self.ip.postprocess_batch(decoded, lang="eng_Latn")
 
 
+class Nllb:
+    def __init__(self, model: str = NLLB_MODEL) -> None:
+        import torch
+        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
+        self.torch = torch
+        self.model_name = model
+        self.model = AutoModelForSeq2SeqLM.from_pretrained(model).eval()
+        self.toks: dict[str, object] = {}
+
+    def for_language(self, language: str) -> Translator:
+        from transformers import AutoTokenizer
+
+        tok = self.toks.setdefault(
+            language, AutoTokenizer.from_pretrained(self.model_name, src_lang=NLLB_CODES[language]))
+
+        def run(titles: Sequence[str]) -> list[str]:
+            inputs = tok(list(titles), return_tensors="pt", padding=True, truncation=True, max_length=128)
+            with self.torch.inference_mode():
+                out = self.model.generate(**inputs, num_beams=4, max_length=128,
+                                          forced_bos_token_id=tok.convert_tokens_to_ids("eng_Latn"))
+            return tok.batch_decode(out, skip_special_tokens=True)
+
+        return run
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Translate Hindi headlines to English.")
     parser.add_argument("--limit", type=int, default=300)
@@ -94,13 +127,19 @@ def main(argv: list[str] | None = None) -> int:
         print("DATABASE_URL is not set.", file=sys.stderr)
         return 2
     with psycopg.connect(url) as conn:
-        if not pending(conn, 1):
+        if not pending(conn, 1, list(NLLB_CODES)):
             print("nothing to translate")
             return 0
         t0 = time.time()
-        translator = IndicTrans2()
-        print(f"model loaded in {time.time() - t0:.0f}s")
-        n = translate_pending(conn, translator, METHOD, args.limit)
+        if os.environ.get("TRANSLATE_MODEL") == "indictrans2":
+            n = translate_pending(conn, IndicTrans2(), METHOD, args.limit)
+        else:
+            nllb = Nllb()
+            print(f"model loaded in {time.time() - t0:.0f}s")
+            n = 0
+            for lang in NLLB_CODES:
+                if pending(conn, 1, (lang,)):
+                    n += translate_pending(conn, nllb.for_language(lang), NLLB_METHOD, args.limit, language=lang)
         print(f"translated {n} headline(s) in {time.time() - t0:.0f}s")
     return 0
 

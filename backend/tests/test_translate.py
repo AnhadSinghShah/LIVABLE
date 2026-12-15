@@ -1,4 +1,4 @@
-from livable.translate import METHOD, pending, translate_pending
+from livable.translate import NLLB_METHOD as METHOD, pending, translate_pending
 
 
 def _doc(conn, url, title, lang):
@@ -22,7 +22,7 @@ def test_translates_only_untranslated_non_sensitive_hindi(conn):
     assert translate_pending(conn, fake, METHOD) == 1
     assert translate_pending(conn, fake, METHOD) == 0
     row = conn.execute("SELECT title_en, title_en_method FROM public_documents WHERE id = %s", (hi,)).fetchone()
-    assert row == ("EN(सिंथेटिक: भोपाल में सड़क)", "mt:indictrans2-indic-en-dist-200M")
+    assert row == ("EN(सिंथेटिक: भोपाल में सड़क)", "mt:nllb-200-distilled-600M")
 
 
 def test_empty_output_is_not_stored(conn):

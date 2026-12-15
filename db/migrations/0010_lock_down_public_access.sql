@@ -11,7 +11,10 @@
 DO $$
 DECLARE t record;
 BEGIN
-    FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+    -- Only tables we own: PostGIS's spatial_ref_sys (public reference data, owned by
+    -- the provider) is left as the provider set it.
+    FOR t IN SELECT tablename FROM pg_tables
+              WHERE schemaname = 'public' AND tableowner = current_user LOOP
         EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t.tablename);
     END LOOP;
 END $$;
@@ -97,12 +100,15 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
 $$;
 
 DO $$
-DECLARE r text;
+DECLARE r text; t record;
 BEGIN
     FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
         IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
-            EXECUTE format('REVOKE ALL ON ALL TABLES IN SCHEMA public FROM %I', r);
-            EXECUTE format('REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM %I', r);
+            FOR t IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                      WHERE n.nspname = 'public' AND c.relkind IN ('r', 'v', 'm', 'S', 'p')
+                        AND pg_get_userbyid(c.relowner) = current_user LOOP
+                EXECUTE format('REVOKE ALL ON public.%I FROM %I', t.relname, r);
+            END LOOP;
             EXECUTE format('REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM %I', r);
             EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM %I', r);
             EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM %I', r);

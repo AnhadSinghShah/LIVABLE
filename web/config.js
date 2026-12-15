@@ -4,6 +4,6 @@
    It must never be replaced with the service_role key. Leave both empty and
    the site shows "not connected yet" instead of any data. */
 window.LIVABLE_CONFIG={
- supabaseUrl:'',
- supabaseAnonKey:''
+ supabaseUrl:'https://zmpjzdvcmwggvpdovdzw.supabase.co',
+ supabaseAnonKey:'sb_publishable_WBhp8ZDYloyJBWSKtMhkDg_7TAcFRi6'
 };

@@ -77,7 +77,7 @@ async function loadAir(){
   :`<p class="small limnote">The safe limit of ${SAFE24} µg/m³ applies to a 24-hour average. There are not yet enough readings today to work one out, so this single hourly reading is not judged against it.</p>`;
  box.innerHTML=`<div>
    <div class="big">${Math.round(top.value)}</div>
-   <p class="unit">${esc(top.unit||'µg/m³')} fine dust (PM2.5), ${esc(top.averaging==='1h'?'hourly reading':(top.averaging||'reading'))}<br>${esc(top.station_name)}, ${esc(fmtWhen(top.measured_at))}${stale?' · no newer reading yet':''}</p>
+   <p class="unit">${esc(top.unit||'µg/m³')} fine dust (PM2.5), ${top.averaging==='1h'?'hourly reading':top.averaging==='24h'?'24-hour average':'latest reading'}<br>${esc(top.station_name)}, ${esc(fmtWhen(top.measured_at))}${stale?' · no newer reading yet':''}</p>
    ${verdict}
   </div>
   <div>${series.length>1?chart(series):''}

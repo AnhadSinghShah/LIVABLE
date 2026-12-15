@@ -145,6 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--source", help="run one source by slug, even if inactive (smoke test)")
     group.add_argument("--due", action="store_true", help="run every active source that is due (for cron)")
+    group.add_argument("--tag", action="store_true", help="run rule-based place tagging")
     group.add_argument("--prune-snapshots", type=int, metavar="DAYS",
                        help="delete raw snapshot bytes older than DAYS (hashes are kept)")
     args = parser.parse_args(argv)
@@ -157,6 +158,11 @@ def main(argv: list[str] | None = None) -> int:
 
     exit_code = 0
     with psycopg.connect(url) as conn:
+        if args.tag:
+            from livable.tagging import tag_city_mentions
+
+            print(f"tagged {tag_city_mentions(conn)} city mention(s)")
+            return 0
         if args.prune_snapshots is not None:
             print(f"pruned {prune_snapshot_blobs(conn, args.prune_snapshots)} snapshot blob(s)")
             return 0

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15 — Public access lock-down, website functions, city tagging
+- Row-level security on every table; public role can only run `search_documents`, `latest_air_quality`, `air_quality_series`.
+- Sensitive items (label `sensitive*`) are excluded from public search.
+- Rule-based city tagging from titles (English and Hindi spellings), run after each collection.
+- 45 tests.
+
 ## 2026-12-14 — Automatic collection (waiting for database)
 - `collect` workflow: hourly, runs migrations, collects due sources, trims old raw bytes. Inactive until the `DATABASE_URL` secret is set.
 - Zero-budget snapshot storage: gzip in Postgres (`snapshot_blobs`), raw bytes kept 30 days, hashes forever.

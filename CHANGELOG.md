@@ -69,3 +69,8 @@
 - Government tender portals (CPPP, MP and Uttarakhand e-procurement) checked live from
   GitHub's servers: two reset the connection and one returned an empty page. Tenders
   are on hold.
+- Search: `lang` filter. `lang=en` also returns Hindi stories that have an English
+  machine translation.
+- Translation step (IndicTrans2 distilled, Hindi to English) built and tested with a
+  stand-in translator; waits for the HF_TOKEN secret. A non-gated alternative
+  (opus-mt-hi-en) was tested live and rejected: it dropped place names entirely.

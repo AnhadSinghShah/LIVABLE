@@ -1,0 +1,50 @@
+name: translate
+# English machine translation of new Hindi headlines (IndicTrans2, CPU).
+# Every 6 hours to stay inside the private-repo free minutes. Does nothing until both
+# the DATABASE_URL and HF_TOKEN secrets exist.
+on:
+  schedule:
+    - cron: "37 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: translate
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$HF_TOKEN" ]; then
+            echo "DATABASE_URL or HF_TOKEN secret not set yet; skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@v5
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: actions/cache@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          path: ~/.cache/huggingface
+          key: hf-indictrans2-indic-en-dist-200M-v1
+      - name: Install
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        run: |
+          uv venv --python 3.12
+          uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -e ".[translate]"
+      - name: Translate new Hindi headlines
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        run: uv run --no-sync livable-translate --limit 300

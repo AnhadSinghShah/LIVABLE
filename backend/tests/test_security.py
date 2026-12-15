@@ -17,7 +17,7 @@ def anon(conn):
                  .replace("CREATE FUNCTION latest_air_quality", "CREATE OR REPLACE FUNCTION latest_air_quality")
                  .replace("CREATE FUNCTION air_quality_series", "CREATE OR REPLACE FUNCTION air_quality_series")
                  .replace("CREATE OR REPLACE VIEW public_documents_safe", "CREATE OR REPLACE VIEW public_documents_safe"))
-    for later in ("0013_search_language_filter.sql",):  # migrations that replace public functions
+    for later in ("0013_search_language_filter.sql", "0014_english_view_includes_translations.sql"):  # migrations that replace public functions
         conn.execute((DEFAULT_MIGRATIONS_DIR / later).read_text())
     conn.commit()
     yield conn

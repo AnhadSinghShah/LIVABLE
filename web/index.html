@@ -22,10 +22,11 @@
    <a href="#search">Search</a>
    <a href="#about">About</a>
   </nav>
-  <div class="city" role="group" aria-label="Choose city">
-   <button type="button" data-city="bhopal" aria-pressed="true">Bhopal</button>
-   <button type="button" data-city="dehradun" aria-pressed="false">Dehradun</button>
-  </div>
+  <label class="sr" for="citySel">City</label>
+  <select class="city" id="citySel">
+   <option value="bhopal">Bhopal</option><option value="dehradun">Dehradun</option>
+   <option value="delhi">Delhi · early coverage</option><option value="mumbai">Mumbai · early coverage</option><option value="bengaluru">Bengaluru · early coverage</option>
+  </select>
  </div>
 </header>
 
@@ -39,6 +40,7 @@
    <h1 class="hword" id="h-hero"><span class="sr">LIVABLE: </span><span id="hcity">Bhopal</span><sup><a href="#pic" aria-label="About this picture">*</a></sup></h1>
    <div class="hside">
     <p><b>Know your city. Beyond what you’re told.</b>LIVABLE collects what is published about <span data-cityname>Bhopal</span> and keeps it in one place, with the source and the date for every item.</p>
+    <p class="early hide" id="early">Early coverage: fewer sources so far, and no local-language papers yet.</p>
     <form class="hsearch" id="hform" role="search"><label class="sr" for="hq">Search the record</label><input id="hq" type="search" placeholder="Search a street, lake, ward or word" autocomplete="off"><button class="btn iv" type="submit">Search</button></form>
    </div>
   </div>
@@ -87,9 +89,9 @@
   <div class="cols">
    <div class="pn dkp"><h3>What we collect now</h3><p>Local news in English and Hindi from Free Press Journal, Patrika, Naidunia, Amar Ujala, Dainik Jagran and Garhwal Post, found through their own sitemaps, plus the GDELT news index, and hourly readings from official air monitoring stations through OpenAQ. Collection runs every hour. We follow each site’s rules and keep a dated copy of what we read.</p></div>
    <div class="pn dkp"><h3>How we label</h3><p>Every item will carry one of seven labels. They are never used interchangeably. Labelling has not started yet, so for now items show <i>Not yet labelled</i>.</p><ul class="legend" id="legend"></ul></div>
-   <div class="pn dkp" id="pic"><h3>What comes next</h3><ul class="next"><li>English translations of Hindi headlines, clearly marked</li><li>Public tenders</li><li>Tagging each story by area and subject</li><li>A city map and tracking of issues over time</li><li>Reports from residents, with privacy protections</li></ul><p class="small"><span class="ast">*</span> The picture at the top is drawn by a computer. It is not a photograph.</p></div>
+   <div class="pn dkp" id="pic"><h3>What comes next</h3><ul class="next"><li>More sources for Delhi, Mumbai and Bengaluru</li><li>Public tenders</li><li>Tagging each story by area and subject</li><li>A city map and tracking of issues over time</li><li>Reports from residents, with privacy protections</li></ul><p class="small"><span class="ast">*</span> The picture at the top is drawn by a computer. It is not a photograph.</p></div>
   </div>
-  <p class="small privacy">This site sets no cookies and uses no tracking or analytics. Your city choice is remembered only in your own browser. Corrections sit beside the original, with a date, and records are never silently edited.</p>
+  <p class="small privacy">Hindi headlines are machine-translated into English with Meta NLLB-200 and marked as such; the Hindi original is always shown. This site sets no cookies and uses no tracking or analytics. Your city choice is remembered only in your own browser. Corrections sit beside the original, with a date, and records are never silently edited.</p>
  </div>
 </section>
 </main>
@@ -97,7 +99,7 @@
 <footer>
  <div class="wrap fb">
   <a class="brand" href="#top">LIVABLE<sup aria-hidden="true">*</sup></a>
-  <p>Know your city. Beyond what you’re told. Bhopal and Dehradun.</p>
+  <p>Know your city. Beyond what you’re told. Bhopal, Dehradun, Delhi, Mumbai and Bengaluru.</p>
  </div>
 </footer>
 

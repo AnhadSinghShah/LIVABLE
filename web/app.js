@@ -5,7 +5,9 @@
 const CFG=window.LIVABLE_CONFIG||{};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CITYN={bhopal:'Bhopal',dehradun:'Dehradun'};
+const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',bengaluru:'Bengaluru'};
+const EARLY=new Set(['delhi','mumbai','bengaluru']); // fewer sources so far: no local-language papers yet
+const MT_CREDIT={'mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const LDESC={verified:'Checked against primary records and, where possible, on the ground.',officially_reported:'Stated by a government body. Not yet checked independently.',independently_reported:'Reported by a credible outlet or researcher outside government.',citizen_submitted:'Sent by a resident. Shown with care until confirmed.',unconfirmed:'Heard, but not yet supported by evidence.',disputed:'Credible sources disagree. We show both.',no_public_update_found:'We looked. Nothing has been said since.'};
 const SAFE24=60; // India's national standard for PM2.5, 24-hour average, µg/m³
@@ -55,7 +57,7 @@ function item(d,q){
  const topics=(d.topics||[]).map(t=>`<span class="tp">${esc(topicName(t))}</span>`).join('');
  return `<li class="it">${when}<div>
   <h3 lang="${translated?'en':esc(d.language||'en')}">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
-  ${translated?`<p class="orig" lang="${esc(d.language)}">${hl(d.title,q)} <span class="mt">${human?'Translated by LIVABLE':'Machine-translated'}</span></p>`:''}
+  ${translated?`<p class="orig" lang="${esc(d.language)}">${hl(d.title,q)} <span class="mt" title="${esc(MT_CREDIT[d.title_en_method]||'Machine-translated')}">${human?'Translated by LIVABLE':'Machine-translated'}</span></p>`:''}
   ${d.extract?`<p class="ex">${hl(d.extract,q)}</p>`:''}
   <div class="meta">${lab(d.verification)}<span>${esc(d.publisher||'Publisher not recorded')}</span>${via}${d.event_date?`<span>Happened ${esc(fmtDate(d.event_date))}</span>`:''}${topics}</div>
  </div></li>`}
@@ -75,7 +77,7 @@ async function loadAir(){
  const day=series.filter(s=>hoursAgo(s.measured_at)<=24),avg=day.length>=16?day.reduce((a,s)=>a+s.value,0)/day.length:null;
  const stale=hoursAgo(top.measured_at)>3;
  const verdict=avg!=null?`<span class="verdict${avg>SAFE24?' over':''}">24-hour average ${Math.round(avg)}: ${avg>SAFE24?'above':'within'} the safe limit of ${SAFE24}</span>`
-  :`<p class="small limnote">The safe limit of ${SAFE24} µg/m³ applies to a 24-hour average. There are not yet enough readings today to work one out, so this single hourly reading is not judged against it.</p>`;
+  :`<p class="small limnote">The safe limit of ${SAFE24} µg/m³ applies to a 24-hour average. There are not enough readings from the last 24 hours to work one out, so this single reading is not judged against it.</p>`;
  box.innerHTML=`<div>
    <div class="big">${Math.round(top.value)}</div>
    <p class="unit">${esc(top.unit||'µg/m³')} fine dust (PM2.5), ${top.averaging==='1h'?'hourly reading':top.averaging==='24h'?'24-hour average':'latest reading'}<br>${esc(top.station_name)}, ${esc(fmtWhen(top.measured_at))}${stale?' · no newer reading yet':''}</p>
@@ -83,8 +85,8 @@ async function loadAir(){
   </div>
   <div>${series.length>1?chart(series):''}
    <table class="stations"><thead><tr><th>Station</th><th>Latest PM2.5</th><th>How it measures</th></tr></thead><tbody>
-   ${pm.map(r=>`<tr><td>${esc(r.station_name)}</td><td>${Math.round(r.value)} <span class="small">at ${esc(fmtWhen(r.measured_at))}</span></td><td>${esc([r.operator,r.monitoring==='continuous'?'continuous monitor':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(' · '))}</td></tr>`).join('')}
-   </tbody></table>
+   ${pm.map((r,i)=>`<tr${i>=8?' class="hide xs"':''}><td>${esc(r.station_name)}</td><td>${Math.round(r.value)} <span class="small">at ${esc(fmtWhen(r.measured_at))}</span></td><td>${esc([r.operator,r.monitoring==='continuous'?'continuous monitor':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(' · '))}</td></tr>`).join('')}
+   </tbody></table>${pm.length>8?`<button type="button" class="btn ink sm allst">Show all ${pm.length} stations</button>`:''}
   </div>
   <p class="src">Source: ${esc([...new Set(pm.map(r=>r.source_name).filter(Boolean))].join(', ')||'official monitoring stations')}. ${pm.length} ${pm.length===1?'station':'stations'} in ${esc(CITYN[city])}. Parts of the city with no station are not measured, and LIVABLE does not estimate them.</p>`;}
 function chart(s){
@@ -164,10 +166,12 @@ function fitWord(){const h=$('.hword'),box=h.parentElement;h.style.fontSize='100
 function heroPic(){const ph=PHOTO[city],img=$('#heroPhoto'),cv=$('#heroCv');if(ph){img.src=ph;img.classList.remove('hide');cv.classList.add('hide');return}img.classList.add('hide');cv.classList.remove('hide');requestAnimationFrame(()=>drawSky(cv,city,innerWidth<=720?520:960))}
 function setCity(c){city=c;try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
- for(const b of $$('[data-city]'))b.setAttribute('aria-pressed',b.dataset.city===city);
+ $('#citySel').value=city;$('#early').classList.toggle('hide',!EARLY.has(city));
  $('#hcity').textContent=CITYN[city];document.title=`LIVABLE · ${CITYN[city]}`;fitWord();heroPic();
  setScope(true);loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
-document.addEventListener('click',e=>{const c=e.target.closest('[data-city]');if(c&&c.dataset.city!==city){setCity(c.dataset.city);return}
+$('#citySel').addEventListener('change',e=>setCity(e.target.value));
+document.addEventListener('click',e=>{
+ const as=e.target.closest('.allst');if(as){for(const t of $$('#airp tr.xs'))t.classList.remove('hide');as.remove();return}
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)},{rootMargin:'-45% 0px -50% 0px'});

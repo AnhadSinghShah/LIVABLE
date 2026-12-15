@@ -29,7 +29,7 @@ async function rpc(fn,params){
  const u=new URL(`${CFG.supabaseUrl.replace(/\/$/,'')}/rest/v1/rpc/${fn}`);
  for(const [k,v] of Object.entries(params))if(v!==null&&v!==undefined&&v!=='')u.searchParams.set(k,v);
  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
- try{const r=await fetch(u,{headers:{apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+CFG.supabaseAnonKey,Accept:'application/json'},signal:ac.signal});
+ try{const r=await fetch(u,{headers:Object.assign({apikey:CFG.supabaseAnonKey,Accept:'application/json'},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{}),signal:ac.signal});
   if(!r.ok)throw new ApiError('HTTP '+r.status,r.status);return await r.json()}
  catch(e){if(e instanceof ApiError)throw e;throw new ApiError(e.name==='AbortError'?'timeout':'network',-1)}
  finally{clearTimeout(t)}}
@@ -95,21 +95,22 @@ function chart(s){
 
 /* ---------- latest news ---------- */
 let newsOff=0,newsCity=true;
-async function loadNews(more){
- const list=$('#newsList');if(!more){newsOff=0;newsCity=true;list.innerHTML='<li class="state">Loading…</li>';$('#newsNote').classList.add('hide')}
+function setScope(c){newsCity=c;for(const b of $$('[data-scope]'))b.setAttribute('aria-pressed',(b.dataset.scope==='city')===c)}
+async function loadNews(more,auto=true){
+ const list=$('#newsList');if(!more){newsOff=0;list.innerHTML='<li class="state">Loading…</li>';$('#newsNote').classList.add('hide')}
  $('#newsMore').disabled=true;
  try{
   let rows=await rpc('search_documents',{city:newsCity?CITYN[city]:null,lim:PAGE,off:newsOff});
-  if(!more&&!rows.length&&newsCity){const all=await rpc('search_documents',{lim:PAGE,off:0});
-   // Fall back to everything only while stories carry no city tags at all.
-   if(all.length&&!all.some(d=>(d.cities||[]).length)){newsCity=false;rows=all;$('#newsNote').textContent=`Stories are not yet sorted by city, so this shows everything LIVABLE has collected for Bhopal and Dehradun.`;$('#newsNote').classList.remove('hide')}}
+  if(!more&&!rows.length&&newsCity&&auto){const all=await rpc('search_documents',{lim:PAGE,off:0});
+   if(all.length){setScope(false);rows=all;$('#newsNote').textContent=`No collected story mentions ${CITYN[city]} by name yet, so this shows everything collected.`;$('#newsNote').classList.remove('hide')}}
   if(!more)list.innerHTML='';
-  if(!rows.length&&!more){list.innerHTML=`<li class="state">Nothing has been collected for ${esc(CITYN[city])} yet.</li>`;$('#newsMore').classList.add('hide');return}
+  if(!rows.length&&!more){list.innerHTML=`<li class="state">${newsCity?`No collected story mentions ${esc(CITYN[city])} yet.`:'Nothing has been collected yet.'}</li>`;$('#newsMore').classList.add('hide');return}
   list.insertAdjacentHTML('beforeend',rows.map(d=>item(d,'')).join(''));
   newsOff+=rows.length;const total=rows[0]?.total_count??newsOff;
   $('#newsMore').classList.toggle('hide',newsOff>=total);
  }catch(e){if(!more)list.innerHTML=`<li class="state">${esc(failText(e,'News stories'))} ${e.status===-1||e.status>=500?retryBtn('news'):''}</li>`}
  finally{$('#newsMore').disabled=false}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(!b)return;setScope(b.dataset.scope==='city');loadNews(false,false);if(S.q)runSearch(false)});
 $('#newsMore').addEventListener('click',()=>loadNews(true));
 
 /* ---------- search ---------- */
@@ -126,7 +127,7 @@ async function runSearch(more){
   const total=rows[0]?.total_count??0;
   if(!rows.length&&!more){$('#count').textContent='';res.innerHTML=`<li class="state">Nothing found for “${esc(S.q)}”. Try fewer words, another spelling, or any time.</li>`;$('#resMore').classList.add('hide');return}
   res.insertAdjacentHTML('beforeend',rows.map(d=>item(d,S.q)).join(''));
-  S.off+=rows.length;$('#count').textContent=`${total} ${total==1?'result':'results'} for “${S.q}”${newsCity?' in '+CITYN[city]:''}, newest first`;
+  S.off+=rows.length;$('#count').textContent=`${total} ${total==1?'result':'results'} for “${S.q}”${newsCity?' mentioning '+CITYN[city]:''}, newest first`;
   $('#resMore').classList.toggle('hide',S.off>=total);
  }catch(e){if(my!==seq)return;if(!more){$('#count').textContent='';res.innerHTML=`<li class="state">${esc(failText(e,'Search results'))} ${e.status===-1||e.status>=500?retryBtn('search'):''}</li>`}}
  finally{$('#resMore').disabled=false}}
@@ -143,7 +144,7 @@ function setCity(c){city=c;try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
  for(const b of $$('[data-city]'))b.setAttribute('aria-pressed',b.dataset.city===city);
  $('#hcity').textContent=CITYN[city];document.title=`LIVABLE · ${CITYN[city]}`;fitWord();heroPic();
- loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
+ setScope(true);loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-city]');if(c&&c.dataset.city!==city){setCity(c.dataset.city);return}
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');

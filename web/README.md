@@ -18,13 +18,14 @@ It shows no sample data. If the database is not connected, empty or failing, the
   plus when LIVABLE first saw it. `source_seen_at` is never shown as a publication date.
 - Machine translations are marked. The original Hindi title is always shown too.
 - Items without a verification label show "Not yet labelled", which is not one of the seven labels.
-- Until stories carry city tags, Latest shows every collected story with a note saying so.
-  Once any story is tagged, the city filter is strict.
+- City filter means "mentions the city by name" (the backend tags a city when the title names it),
+  so the page says "Mentioning Bhopal". Readers can switch to "Everything collected". If nothing
+  mentions the city yet, the page switches to everything and says so.
 - No cookies, analytics or third-party requests except the database. A Content-Security-Policy
   allows only `*.supabase.co`.
 
 ## Connect
-Put the Supabase project URL and the **anon** key in `config.js`. Never the service_role key.
+Put the Supabase project URL and the **publishable** (anon) key in `config.js`. Never the service_role key.
 The anon role must only be able to EXECUTE the read functions, with no direct table access.
 
 ## Put it online (free)

@@ -79,21 +79,26 @@ async function airCard(){
 
 async function newsCards(skipUrls){
  let docs=[];
- try{docs=(await rpc('search_documents',{city:CITYN[city],lim:40,date_from:new Date(Date.now()-3*864e5).toISOString().slice(0,10)}))||[]}catch(e){return {cards:[],docs:[]}}
+ try{docs=(await rpc('search_documents',{city:CITYN[city],lim:60,date_from:new Date(Date.now()-3*864e5).toISOString().slice(0,10)}))||[]}catch(e){return {cards:[],docs:[],waiting:0}}
  // the reel is for knowing the city, so leave crime and court stories to the news page
  // and skip stories that already have a researched card
- const useful=docs.filter(d=>!(d.topics||[]).includes('crime_safety')&&!skipUrls.has(d.url));
- const rank=d=>((d.topics||[]).some(t=>follows.has(t))?2:0)+(d.language!=='en'?1:0)+((d.topics||[]).length?1:0);
+ // English first: a story is shown only in English, as published or machine-translated;
+ // Hindi stories still waiting for translation are counted, not shown
+ const garbled=t=>/(\b\w+\b)(\W+\1\b){3,}/i.test(t||'');
+ const english=d=>d.language==='en'||(d.title_en&&!garbled(d.title_en));
+ const useful=docs.filter(d=>english(d)&&!(d.topics||[]).includes('crime_safety')&&!skipUrls.has(d.url));
+ const rank=d=>((d.topics||[]).some(t=>follows.has(t))?2:0)+((d.topics||[]).length?1:0);
  const pick=useful.slice().sort((a,b)=>rank(b)-rank(a)||new Date(b.sort_date)-new Date(a.sort_date)).slice(0,6);
  const cards=pick.map(d=>{
   const tr=d.language!=='en'&&d.title_en,hi=d.language==='hi';
   const when=d.published_at?fmtDate(d.published_at):`date not given, first seen ${fmtDate(d.source_seen_at)}`;
-  return {id:'doc-'+d.id,kind:'live',type:'desk',kicker:hi?`From the Hindi city desk · ${d.publisher||''}`:`City desk · ${d.publisher||''}`,
+  return {id:'doc-'+d.id,kind:'live',type:'desk',kicker:tr?`Local desk · ${d.publisher||''} · translated from ${hi?'Hindi':d.language}`:`Local desk · ${d.publisher||''}`,
    title:(tr?d.title_en:d.title).replace(/^[A-Za-z ]{3,20} News\s+/,''),lang:tr?'en':d.language,
-   sub:tr?`${esc(d.title)} <span class="mt">Machine-translated</span>`:hi?'<span class="mt">English translation not ready yet</span>':'',subLang:tr?d.language:'',
+   sub:tr?`<span class="mt">Machine-translated</span> <span class="orig">${esc(d.title)}</span>`:'',subLang:tr?d.language:'',
    label:d.verification,sources:[{name:`${d.publisher||'Publisher'}, ${when}`,url:d.url}],
    topic:(d.topics||[])[0]||null}});
- return {cards,docs}}
+ const waiting=docs.filter(d=>!english(d)&&!skipUrls.has(d.url)).length;
+ return {cards,docs,waiting}}
 
 /* ---------- "since your last visit" ---------- */
 function sinceBanner(docs){
@@ -123,13 +128,14 @@ async function build(){
  const intro=`<section class="card c-intro" id="card-intro"><div class="ci">
   <p class="kick">Know your city · ${esc(CITYN[city])}</p>
   <h2>${n} cards. About ${Math.max(1,Math.round(n*20/60))} minute${n>3?'s':''}.</h2>
-  <p class="body">Measured air, follow-ups on money and promises, and local stories from the Hindi city desks. Every card says where it came from and how sure we are.</p>
+  <p class="body">Measured air, follow-ups on money and promises, and local stories from the city's Hindi and English papers, all in English. Every card says where it came from and how sure we are.</p>
   <p class="hint" aria-hidden="true">Swipe up ↑</p></div></section>`;
  const end=`<section class="card c-end" id="card-end"><div class="ci">
   <p class="kick">You're caught up</p><h2>Come back tomorrow. We'll show you only what changed.</h2>
   <p class="body">Follow what matters to you and those cards come first.</p>
   <div class="chips">${Object.entries(TOPICS).filter(([t])=>t!=='crime_safety').map(([t,nm])=>`<button type="button" class="chip" data-follow="${t}" aria-pressed="${follows.has(t)}">${esc(nm)}</button>`).join('')}</div>
   <div class="acts"><button type="button" class="act" data-share="reel">Share LIVABLE</button><button type="button" class="act" data-install hidden>Add to home screen</button></div>
+  ${news.waiting?`<p class="note">${news.waiting} more Hindi stor${news.waiting>1?'ies are':'y is'} waiting for an English translation and will appear once translated.</p>`:''}
   <p class="note">LIVABLE stores your follows and last visit on this phone only. No account, no tracking.</p></div></section>`;
  reel.innerHTML=intro+cards.map(cardHtml).join('')+end;
  if(!air&&!news.cards.length)reel.querySelector('#card-intro .body').insertAdjacentHTML('afterend','<p class="status">Live data could not be loaded just now, so only researched cards are shown.</p>');

@@ -7,7 +7,7 @@ A swipeable, one-card-per-screen feed for a city. Built 2026-12-15 as a prototyp
 | Kind | Where it comes from | What it may say |
 | --- | --- | --- |
 | `live` air | `latest_air_quality`, `air_quality_series` | Hourly readings are highlighted above India's 24-hour limits (PM2.5 60, PM10 100) but only *judged* when one station has 16+ hourly readings in the last 24 hours. |
-| `live` desk | `search_documents` (city, last 3 days, max 6) | Headline as published, publisher, date rule from the main site. Crime stories are left out of the reel. Stories that already have a researched card are skipped. |
+| `live` desk | `search_documents` (city, last 3 days, max 6) | English only: English headlines, or Hindi ones with a machine translation (labelled; garbled translations dropped). Untranslated Hindi stories are counted on the last card, not shown. Headline as published, publisher, date rule from the main site. Crime stories are left out of the reel. Stories that already have a researched card are skipped. |
 | `record` | `web/reel-cards.js`, researched by hand | Must cite a working source URL with its publication date and the date LIVABLE checked it. Allegations are attributed ("the petitioner says"), never in our words. |
 | `sample` | `web/reel-cards.js` | Format preview. Says "Sample · format preview, no real data" on screen. Contains no numbers. |
 
@@ -24,5 +24,5 @@ A swipeable, one-card-per-screen feed for a city. Built 2026-12-15 as a prototyp
 - Shareable card images for WhatsApp/Instagram.
 
 ## Known limits
-- Most desk stories are Hindi with no English yet: translation coverage is thin.
+- Untranslated Hindi stories are hidden until the translation job reaches them.
 - Records in `reel-cards.js` are static. They belong in the database (an `issues` / `promises` table with evidence rows) once the backend has one.

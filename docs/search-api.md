@@ -44,6 +44,30 @@ Over HTTP via a REST layer: `GET /rpc/search_documents?q=drain&city=Bhopal&lim=2
 
 Results are newest first.
 
+## Air quality
+
+`latest_air_quality(city)` → one row per station and pollutant: `station_name, operator,
+monitoring, city_name, latitude, longitude, pollutant, value, unit, averaging,
+measured_at, is_measured, source_name`. `city` null = all stations, including nearby
+stations not tied to a city (e.g. Mandideep).
+
+`air_quality_series(city, pollutant, hours)` → `station_name, measured_at, value, unit,
+is_measured`, oldest first; `hours` capped at 744 (31 days). History only exists from
+2026-12-15, when hourly collection started.
+
+## Access and security
+
+Hosted REST: `GET https://<project>.supabase.co/rest/v1/rpc/<function>?param=value`
+with the public (anon/publishable) key. Every table has row-level security and no
+public grants; the public role can only execute these three read functions.
+Items labelled `sensitive*` never appear in search.
+
+## City tagging
+
+Cities are tagged by a rule when the title mentions the city (English or Hindi
+spelling); `places[].evidence` holds the matched word and `method`-level detail is
+`rule:title-mentions-city`. This means "mentions", not "happened in". Ward-level
+tagging comes later.
+
 ## Not in this API yet
-- Air quality readings (next: a `latest_air_quality(city)` function).
 - "Earlier on this" related stories: needs event matching (Phase 2).

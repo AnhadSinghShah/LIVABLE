@@ -44,6 +44,10 @@ jobs:
         if: steps.cfg.outputs.ready == 'true'
         working-directory: backend
         run: uv run livable-ingest --due
+      - name: Tag places mentioned in titles
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        run: uv run livable-ingest --tag
       - name: Trim old raw snapshot bytes
         if: steps.cfg.outputs.ready == 'true'
         working-directory: backend

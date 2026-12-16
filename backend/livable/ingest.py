@@ -149,6 +149,8 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--source", help="run one source by slug, even if inactive (smoke test)")
     group.add_argument("--due", action="store_true", help="run every active source that is due (for cron)")
     group.add_argument("--tag", action="store_true", help="run rule-based place tagging")
+    group.add_argument("--verify-all", action="store_true",
+                       help="re-check verification labels of every story (after changing the rules)")
     group.add_argument("--prune-snapshots", type=int, metavar="DAYS",
                        help="delete raw snapshot bytes older than DAYS (hashes are kept)")
     args = parser.parse_args(argv)
@@ -171,6 +173,16 @@ def main(argv: list[str] | None = None) -> int:
             from livable.topics import label_topics
 
             print(f"added {label_topics(conn)} topic label(s)")
+            from livable.verify import run as verify
+
+            stories, labels = verify(conn)
+            print(f"grouped new items into {stories} story(ies); {labels} verification label(s) set or changed")
+            return 0
+        if args.verify_all:
+            from livable.verify import run as verify
+
+            stories, labels = verify(conn, full=True)
+            print(f"re-checked every story; {labels} verification label(s) set or changed")
             return 0
         if args.prune_snapshots is not None:
             print(f"pruned {prune_snapshot_blobs(conn, args.prune_snapshots)} snapshot blob(s)")

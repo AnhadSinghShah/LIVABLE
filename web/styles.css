@@ -355,3 +355,30 @@ details.lg .legend{margin-top:12px}
  .tdf .chips::-webkit-scrollbar{display:none}
  .chip{flex:none}
 }
+/* why this label (story_details) */
+details.why{margin-top:8px;font-size:14px;color:var(--mut)}
+details.why summary{cursor:pointer;list-style:none;font-size:13px}
+details.why summary::-webkit-details-marker{display:none}
+details.why summary::before{content:'+ ';opacity:.7}
+details.why[open] summary::before{content:'– '}
+details.why p{margin:6px 0}
+details.why .also{margin:4px 0 0;padding-left:18px}
+details.why .also li{margin:2px 0}
+details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* about, methodology, corrections, privacy */
+.docpage .doc{max-width:760px;padding-top:clamp(40px,7vw,88px);padding-bottom:64px}
+.doc h1{font-size:clamp(40px,6vw,72px);letter-spacing:-.05em;line-height:1;margin:0 0 20px}
+.doc .lede{font-size:clamp(19px,2.2vw,23px);color:var(--iv);max-width:60ch;margin:0 0 40px}
+.doc h2{font-size:24px;letter-spacing:-.02em;margin:44px 0 12px;padding-top:18px;border-top:1px solid var(--ld)}
+.doc p,.doc li{color:#cfc8ba}
+.doc ul{padding-left:20px}.doc li{margin:6px 0}
+.doc a{color:var(--iv);text-underline-offset:3px}
+.doc .mt-table{width:100%;border-collapse:collapse;font-size:15px}
+.doc .mt-table th,.doc .mt-table td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--ld)}
+.doc .mt-table th{color:var(--mut);font-weight:500;font-size:13px}
+.doc .mt-table td:first-child{white-space:nowrap}
+.doc .scope{margin:0 0 16px}
+.fb p a{color:inherit}
+@media (max-width:640px){.doc .mt-table td:first-child{white-space:normal}}
+.corr .it{display:block}.corr .it .ex{margin:6px 0}

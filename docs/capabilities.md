@@ -49,3 +49,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-16 (verification)
 - IMPLEMENTED: automatic verification labels (Officially reported / Independently reported / Unconfirmed) with reasons; story grouping across outlets; owner groups; copy detection; label change log; public `story_details` and `public_corrections`; About, Methodology, Corrections, Privacy pages.
 - NOT YET: a review screen for a person to set Verified / Disputed / No public update found or to split a wrong grouping (today this needs a SQL insert with `applied_by 'user:<name>'`); article-text comparison to detect shared press releases; a contact email for corrections (GitHub issues for now); lawyer review of the policy pages.
+
+## Added 2026-12-16 (water)
+- IMPLEMENTED: "Water in <city>" tiles (stored water; water lost or misused) in web/city-numbers.js, hand-researched with sources, dates and labels; live news counts.
+- PENDING: official daily lake and reservoir readings (CWC, BMC, KSNDMC) and CGWB groundwater; these sites refuse connections from outside India, so they cannot be collected automatically from GitHub Actions. Bhopal Upper Lake, Kolar and Kerwa daily levels; Dehradun water figures.
+- PROPOSED: a collector run from a machine in India, or a free Indian-hosted relay, if one can be found that respects the sites' terms.

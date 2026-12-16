@@ -178,7 +178,11 @@ function drawToday(){
  $('#tdUpd').textContent=`Updated ${fmtTime(new Date())}`;
  $('#tdWhen').textContent='The short version, counted from public records. Nothing here is written by a machine.';
  drawLatest(n);drawCards(n);
- $('#tdReel').classList.toggle('hide',!REEL.has(city));$('#tdReel').href=`reel.html?city=${city}`}
+ for(const a of $$('#tdReel,#heroReel')){a.classList.toggle('hide',!REEL.has(city));a.href=`reel.html?city=${city}`}
+ drawFan(n)}
+// The swipe entrance previews the newest real headlines, leaving out crime like the swipe view does; until they load it shows what kinds of cards are inside.
+function drawFan(n){const g=n&&n.rows?dedupe(n.rows.filter(d=>readable(d)&&!(d.topics||[]).includes('crime_safety'))).slice(0,3):[],kinds=['Air now','Follow-ups','Local stories'];
+ $$('#enFan .en-c').forEach((c,i)=>{const d=g[i]&&g[i].d;c.innerHTML=d?`<small>${esc(d.publisher||'')} · ${esc(ago(d.sort_date))}</small>${esc(headOf(d))}`:`<small>${kinds[i]}</small>`})}
 // Latest changes: newest readable stories, one per event. Two papers' headlines about the same thing share most words.
 const sig=d=>new Set(headOf(d).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g)||[]);
 const same=(a,b)=>{let k=0;for(const w of a)if(b.has(w))k++;return k/Math.max(1,Math.min(a.size,b.size))>=.5};

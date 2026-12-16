@@ -13,7 +13,7 @@ const LDESC={verified:'A person at LIVABLE checked it against a primary record p
 const stn=s=>String(s||'').replace(/,\s*[^,]+?\s+-\s+[A-Z]{2,}$/,''); // "T T Nagar, Bhopal - MPPCB" -> "T T Nagar"
 const SAFE24=60; // India's national standard for PM2.5, 24-hour average, µg/m³
 const PAGE=10;
-let city='bhopal';try{const s=localStorage.getItem('livable-city');if(CITYN[s])city=s}catch(e){}
+let city='bhopal'; // every visit opens on Bhopal; a city picked here is still remembered for the swipe view
 
 /* ---------- dates, always shown in India time ---------- */
 const TZ='Asia/Kolkata';
@@ -442,24 +442,40 @@ function fitWord(){const h=$('.hword'),box=h.parentElement;h.style.fontSize='100
 // A sky takes ~150-300 ms to paint on a phone. paintSky (sky.js) paints it off the page in a worker and keeps
 // each city's picture, so switching cities never freezes the page.
 const skyMax=()=>innerWidth<=720?520:960;
-function heroPic(){const c=city,ph=PHOTO[c],img=$('#heroPhoto'),cv=$('#heroCv');if(ph){img.src=ph;img.classList.remove('hide');cv.classList.add('hide');return}img.classList.add('hide');cv.classList.remove('hide');
- const r=cv.getBoundingClientRect();
- paintSky(cv,c,skyMax(),r,()=>c===city).then(()=>warmSkies(ORDER.filter(k=>k!==c&&!PHOTO[k]),skyMax(),r)).catch(()=>{})}
+// The hero opens full screen from a card once its sky is ready (at most ~0.9 s wait, then it goes on without it).
+// On a city change it closes, swaps city, sky and text out of sight, and opens again. The motion is CSS (.hero.pre).
+const hero=$('#top'),hcv=$('#heroCv'),wait=ms=>new Promise(r=>setTimeout(r,ms));let heroSeq=0;
+LIVABLE_HERO.init($('#top .frame'),$('#hsky'),$('#heroFx'),$('#hbot'));
+// The right-hand line is the city's first "Good to know" figure from city-numbers.js, with its source and label.
+function heroFact(c){const D=window.LIVABLE_CITY_NUMBERS,g=D&&D.cities[c]&&(D.cities[c].good||[])[0],el=$('#hfact');if(!g){el.classList.add('hide');return}
+ const s=D.sources[g.src]||{},u=safeUrl(s.url),n=esc(String(s.name||'').split(',')[0]);
+ el.innerHTML=`<span class="hfk">Good to know</span>${esc(g.title)}.<span class="hfs"><span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`:n}${s.published&&s.published.length===10?', '+esc(fmtDate(s.published)):''}</span>${lab(g.label)}</span>`;el.classList.remove('hide')}
+function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto');
+ if(again){hero.classList.add('pre');hcv.classList.remove('lit')}
+ const [w,h]=skySize({width:hcv.offsetWidth,height:hcv.offsetHeight},skyMax());
+ const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null);
+ Promise.all([Promise.race([pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
+  $('#hcity').textContent=$('#hname').textContent=CITYN[c];heroFact(c);$('#early').classList.toggle('hide',!EARLY.has(c));fitWord();
+  img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);if(ph)img.src=ph;
+  pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');
+   if(!again)warmSkies(ORDER.filter(k=>k!==c&&!PHOTO[k]),skyMax(),{width:hcv.offsetWidth,height:hcv.offsetHeight})});
+  LIVABLE_HERO.set(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(my===heroSeq)hero.classList.remove('pre')}))})}
+// picking a city in the header brings its hero back into view
+const toTop=()=>{if(scrollY>0)scrollTo({top:0,behavior:RMQ.matches||scrollY>innerHeight*2?'instant':'smooth'})};
 const ORDER=Object.keys(CITYN);
 function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns){const a=b.dataset.city===city;b.setAttribute('aria-current',a?'true':'false');if(a)on=b}
  const pill=$('.cpill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft}px)`;
   const tr=$('#cities');const l=on.offsetLeft-tr.clientWidth/2+on.offsetWidth/2;tr.scrollTo({left:l,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
 function setCity(c,dir=0){city=c;try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
- markCity();$('#early').classList.toggle('hide',!EARLY.has(city));
+ markCity();
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
- $('#hcity').textContent=CITYN[city];if(dir&&!RMQ.matches){$('#hcity').animate([{opacity:0,transform:`translateX(${dir*24}px)`},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.75,.25,1)'});
-  for(const el of $$('.pulse,#airp,.dash3'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'})}
- document.title=`LIVABLE · ${CITYN[city]}`;fitWord();heroPic();
+ if(dir&&!RMQ.matches)for(const el of $$('.pulse,#airp,.dash3'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
+ document.title=`LIVABLE · ${CITYN[city]}`;heroGo(!!dir);
  setScope(true);loadToday();loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city)setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city){toTop();setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)}});
 document.addEventListener('livable:step',e=>{const i=ORDER.indexOf(city)+e.detail.dir;if(i>=0&&i<ORDER.length)setCity(ORDER[i],e.detail.dir)});
-document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-city]');if(!b||!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=ORDER.indexOf(city)+(e.key==='ArrowRight'?1:-1);if(i>=0&&i<ORDER.length){setCity(ORDER[i],e.key==='ArrowRight'?1:-1);$(`[data-city="${ORDER[i]}"]`).focus()}});
+document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-city]');if(!b||!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=ORDER.indexOf(city)+(e.key==='ArrowRight'?1:-1);if(i>=0&&i<ORDER.length){toTop();setCity(ORDER[i],e.key==='ArrowRight'?1:-1);$(`[data-city="${ORDER[i]}"]`).focus()}});
 document.addEventListener('click',e=>{
  const as=e.target.closest('.allst');if(as){for(const t of $$('#airp tr.xs'))t.classList.remove('hide');as.remove();return}
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
@@ -489,7 +505,7 @@ document.addEventListener('click',e=>{if(hd.classList.contains('hs-open')&&!hs.c
 document.addEventListener('keydown',e=>{const t=e.target,typing=t.closest&&t.closest('input,textarea,select,[contenteditable]');
  if(e.key==='Escape'&&hd.classList.contains('hs-open')){hsOpen(false);return}
  if((e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();hsOpen(true)}});
-let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();navPill();hsSize();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroPic()}},200)});
+let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();navPill();hsSize();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroGo(false)}},200)});
 if(document.fonts)document.fonts.ready.then(()=>{fitWord();markCity();navPill()});
 const prog=$('.hprog');let rq=0;
 const onScroll=()=>{hd.classList.toggle('scrolled',scrollY>8);if(!rq)rq=requestAnimationFrame(()=>{rq=0;const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${m>0?Math.min(1,scrollY/m):0})`})};

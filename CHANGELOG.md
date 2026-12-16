@@ -9,6 +9,15 @@
 - Website search now reads a question: a year becomes a date range, a city name picks the city, filler words ("case", "what happened", "मामला") are dropped, BDA/नगर निगम map to the names courts use. It says what it understood, shows archive records under news, explains plainly why sexual-violence items are not listed (BNS section 72) with counts where held, and when nothing is found it lists what was searched and what is not collected yet.
 - Not yet: older news, Bhopal district (trial) court cases (not in the open dataset), criminal cases whose title does not name Bhopal, topic labels for archive records, safe case summaries for sexual-violence cases.
 
+## 2026-12-16 — Verification labels, story grouping, corrections, policy pages
+- Every story now gets a verification label automatically after each collection (`backend/livable/verify.py`, migration 0017): government publication → Officially reported; two or more outlets with different owners, headlines not copies → Independently reported; otherwise Unconfirmed. Verified, Disputed, Citizen submitted and No public update found are only ever set by a person, and a person's label always wins.
+- Headlines from different outlets are grouped into stories with a cautious rule (shared distinctive words, 3-day window, no conflicting city or numbers). Outlets with the same owner (e.g. Dainik Jagran and Nai Dunia) and near-identical headlines count as one source.
+- Label changes are logged in `record_history`; new public functions `story_details` and `public_corrections`. Sensitive items never appear in either.
+- Website: "Why this label" under each story with the reason, other outlets and label history; new About, Methodology, Corrections and Privacy pages, linked from the footer.
+- Hand-researched figures and reel cards that rest on one newspaper report are relabelled Unconfirmed (were Independently reported), per the pre-publish checklist.
+- Label descriptions on the site rewritten to match the rules.
+- 13 new tests (78 total).
+
 ## 2026-12-16 — Daily check for new crime and tree figures
 - `check-stat-releases` workflow (daily, 09:10 India time) runs `backend/scripts/check_stat_releases.py`: looks for a newer Mumbai Police monthly report, a new NCRB "Crime in India" edition and a new Global Forest Watch year. If one is out, it opens or comments on a GitHub issue. It never edits the figures: a person reads the release and updates `web/city-numbers.js`.
 

@@ -58,15 +58,15 @@ cities:{
   note:'Bhopal is not one of the 19 cities in the government\'s yearly crime book (NCRB), and its police do not publish monthly figures that LIVABLE has found. The figures here are what newspapers printed. LIVABLE is looking for official district figures.',
   metrics:{
    murder:{rows:[
-    {kind:'press',headline:true,value:49,unit:'murders',unitShort:'murders',periodShort:'2025',period:'2025, Bhopal district (1 Jan to mid-Dec)',label:'independently_reported',src:'fpjBpl25',note:'Free Press Journal, citing senior police officers.'},
-    {kind:'press',value:7,unit:'murders',period:'Jan–Feb 2026 (6 in Jan–Feb 2025, 6 in Jan–Feb 2024)',label:'independently_reported',src:'fpjBpl26',note:'Free Press Journal, citing police records.'}],
+    {kind:'press',headline:true,value:49,unit:'murders',unitShort:'murders',periodShort:'2025',period:'2025, Bhopal district (1 Jan to mid-Dec)',label:'unconfirmed',src:'fpjBpl25',note:'Free Press Journal, citing senior police officers.'},
+    {kind:'press',value:7,unit:'murders',period:'Jan–Feb 2026 (6 in Jan–Feb 2025, 6 in Jan–Feb 2024)',label:'unconfirmed',src:'fpjBpl26',note:'Free Press Journal, citing police records.'}],
     monthlyWhy:'Bhopal police do not publish monthly figures that LIVABLE has found.'},
    rape:{rows:[
-    {kind:'press',headline:true,value:51,unit:'cases',unitShort:'cases',periodShort:'Jan–Feb 2026',period:'Jan–Feb 2026 (57 in Jan–Feb 2025, 48 in Jan–Feb 2024)',label:'independently_reported',src:'fpjBpl26',note:'Free Press Journal, citing police records.'}],
+    {kind:'press',headline:true,value:51,unit:'cases',unitShort:'cases',periodShort:'Jan–Feb 2026',period:'Jan–Feb 2026 (57 in Jan–Feb 2025, 48 in Jan–Feb 2024)',label:'unconfirmed',src:'fpjBpl26',note:'Free Press Journal, citing police records.'}],
     monthlyWhy:'Bhopal police do not publish monthly figures that LIVABLE has found.'},
    kidnap:{why:'No police or newspaper figure found yet',monthlyWhy:'No monthly figures found.'},
    theft:{rows:[
-    {kind:'press',headline:true,value:80,unit:'thefts',unitShort:'thefts',periodShort:'Jan–Feb 2026',period:'Jan–Feb 2026 (71 in 2025, 115 in 2024, same months)',label:'independently_reported',src:'fpjBpl26',note:'Free Press Journal, citing police records. Vehicle thefts are counted separately: 268 in Jan–Feb 2026 and 348 in Jan–Feb 2025.'}],
+    {kind:'press',headline:true,value:80,unit:'thefts',unitShort:'thefts',periodShort:'Jan–Feb 2026',period:'Jan–Feb 2026 (71 in 2025, 115 in 2024, same months)',label:'unconfirmed',src:'fpjBpl26',note:'Free Press Journal, citing police records. Vehicle thefts are counted separately: 268 in Jan–Feb 2026 and 348 in Jan–Feb 2025.'}],
     monthlyWhy:'Bhopal police do not publish monthly figures that LIVABLE has found.'},
    trees:{why:'Satellites cannot see city trees here',rows:[
     {kind:'satellite',headline:false,value:0,unit:'hectares',period:'every year 2016–2025, Bhopal district',label:'independently_reported',src:'gfw',note:'This zero does not mean no trees were cut. Bhopal district had only about 411 hectares of dense tree cover in 2000 by this measure, and street and garden trees are too scattered for the satellite to see.'}],
@@ -96,12 +96,12 @@ cities:{
   metrics:{
    murder:{rows:[
     {kind:'fir',value:504,unit:'cases',unitShort:'cases',period:'2024 (Jan–Dec)',label:'officially_reported',src:'ncrb24',note:'3.1 per lakh people (2011 census population).'},
-    {kind:'press',value:491,unit:'cases',period:'2025 (Delhi Police figure, 504 in 2024)',label:'independently_reported',src:'delpol25'}],
+    {kind:'press',value:491,unit:'cases',period:'2025 (Delhi Police figure, 504 in 2024)',label:'unconfirmed',src:'delpol25'}],
     yearly:{src:'ncrb24',points:[[2022,501],[2023,503],[2024,504]],note:'NCRB, Delhi City.'},rate:{2024:3.1},
     monthlyWhy:'Delhi Police publish some periodic figures, but LIVABLE has not added them yet.'},
    rape:{rows:[
     {kind:'fir',value:1058,unit:'cases',unitShort:'cases',period:'2024 (Jan–Dec)',label:'officially_reported',src:'ncrb24',note:'NCRB counts a case only under its most serious crime, and most rapes of children fall under the child-protection law (POCSO), which it counts separately. This is one reason its figure is lower than the police figure below.'},
-    {kind:'press',value:1901,unit:'cases',period:'2025 (Delhi Police figure, 2,076 in 2024)',label:'independently_reported',src:'delpol25',note:'A different count from NCRB\'s; the two should not be compared directly.'}],
+    {kind:'press',value:1901,unit:'cases',period:'2025 (Delhi Police figure, 2,076 in 2024)',label:'unconfirmed',src:'delpol25',note:'A different count from NCRB\'s; the two should not be compared directly.'}],
     monthlyWhy:'Delhi Police publish some periodic figures, but LIVABLE has not added them yet.'},
    kidnap:{rows:[
     {kind:'fir',value:5580,unit:'cases',unitShort:'cases',period:'2024 (Jan–Dec)',label:'officially_reported',src:'ncrb24',note:'34.2 per lakh people.'}],
@@ -116,7 +116,7 @@ cities:{
     monthlyWhy:'Satellite tree loss is published once a year.'}
   },
   good:[
-   {title:'Fewer murders in 2025',body:'Delhi Police figures reported in January 2026 showed 491 murders in 2025, down from 504 in 2024.',label:'independently_reported',src:'delpol25'}
+   {title:'Fewer murders in 2025',body:'Delhi Police figures reported in January 2026 showed 491 murders in 2025, down from 504 in 2024.',label:'unconfirmed',src:'delpol25'}
   ]},
 
  mumbai:{name:'Mumbai',

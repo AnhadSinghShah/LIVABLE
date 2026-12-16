@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LIVABLE · Know your city</title>
 <meta name="description" content="LIVABLE collects the public record of Bhopal, Dehradun, Delhi, Mumbai and Bengaluru: registered crime, tree loss, local news and official air quality readings, each linked to its source and dated honestly.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b0b0a">
@@ -25,7 +25,7 @@
    <a href="#numbers">Numbers</a>
    <a href="#air">Conditions</a>
    <a href="#news">Feed</a>
-   <a href="#news" data-focus="q">Memory</a>
+   <a href="#promises">Promises</a>
    <a href="#next">Coming</a>
   </nav>
   <nav class="cities" id="cities" aria-label="Choose a city">
@@ -84,9 +84,20 @@
   <div class="pn mint airp" id="airp" aria-live="polite"><p class="state">Loading the latest readings…</p></div>
   <div class="dash3">
    <article class="pn lav" aria-labelledby="h-money"><div class="pn-h"><span class="pill" id="h-money">Public money</span><span class="small">₹ crore</span></div><div id="cMoney" class="cbody"></div></article>
-   <article class="pn rust" aria-labelledby="h-cov"><div class="pn-h"><span class="pill" id="h-cov">In the papers</span><span class="small">Last 24 hours</span></div><div id="cTopics" class="cbody"></div></article>
+   <article class="pn dkp" aria-labelledby="h-cov"><div class="pn-h"><span class="pill" id="h-cov">In the papers</span><span class="small">Last 24 hours</span></div><div id="cTopics" class="cbody"></div></article>
    <article class="pn" aria-labelledby="h-open"><div class="pn-h"><span class="pill" id="h-open">Still open</span><span class="small">Follow-up</span></div><div id="cOpen" class="cbody"></div></article>
   </div>
+  <div class="dash2 hide" id="civicRow">
+   <article class="pn" aria-labelledby="h-water"><div class="pn-h"><span class="pill" id="h-water">Water</span><span class="small" id="wYear"></span></div><div id="cWater" class="cbody"></div></article>
+   <article class="pn rust" aria-labelledby="h-comp"><div class="pn-h"><span class="pill" id="h-comp">Civic complaints</span><span class="small" id="compSys"></span></div><div id="cComp" class="cbody"></div></article>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="promises" aria-labelledby="h-prom">
+ <div class="wrap">
+  <div class="sh"><div><span class="pill">Projects and promises</span><h2 id="h-prom">What was promised, and what happened</h2><p>Each project moves through five steps: announced, money set aside, tender issued, money spent, work checked. A step is filled only when a public record shows it. Tap a project to see each step and its sources.</p></div></div>
+  <div id="prom" aria-live="polite"><p class="state">Loading…</p></div>
  </div>
 </section>
 
@@ -141,7 +152,7 @@
   <div class="sh"><div><span class="pill">Coming next</span><h2 id="h-next">Being built</h2><p>These parts of LIVABLE are designed but not live yet. Nothing here is shown with made-up numbers.</p></div></div>
   <div class="dash3">
    <article class="pn"><div class="pn-h"><span class="pill">City map</span><span class="soon">Not built yet</span></div><h3>Where it is happening</h3><p>Every record pinned to its ward or landmark, with the records it connects to.</p></article>
-   <article class="pn"><div class="pn-h"><span class="pill">Investigations</span><span class="soon">Not built yet</span></div><h3>Promises and projects</h3><p>Each project traced through five public steps: announced, money set aside, tender, money spent, work checked.</p></article>
+   <article class="pn"><div class="pn-h"><span class="pill">Investigations</span><span class="soon">Not built yet</span></div><h3>Long reads that connect records</h3><p>When many records point the same way, LIVABLE will write it up, with every claim linked to its source.</p></article>
    <article class="pn"><div class="pn-h"><span class="pill">Take part</span><span class="soon">Not built yet</span></div><h3>Seen something? Tell us.</h3><p>Send a note or a photo. It is shown as “Citizen submitted”, never as fact, until it is checked.</p></article>
   </div>
  </div>

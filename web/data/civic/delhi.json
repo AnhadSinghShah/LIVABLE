@@ -1,0 +1,594 @@
+{
+ "city": "Delhi",
+ "checked": "2026-12-16",
+ "about": "Promises: Delhi government hospital building, from the CAG audit of public health infrastructure (Officially reported, status as of August 2023), followed up with 2026 news. Two outlets with different owners reporting the same statement count as Independently reported.",
+ "sources": {
+  "cag-dl": {
+   "name": "CAG Performance Audit on Public Health Infrastructure and Management of Health Services, Government of NCT of Delhi, Report No. 3 of 2024, Chapter 5 (Table 5.9 and section 5.2)",
+   "url": "https://d1jmc0u14z2tmp.cloudfront.net/uploads/download_audit_report/2024/9_Chapter-5-Healthcare-Infrastructure-067c18f351ccef5.69772505.pdf",
+   "publisher": "Comptroller and Auditor General of India",
+   "published": "2025-02-28",
+   "checked": "2026-12-16",
+   "official": true,
+   "note": "Tabled in the Delhi Assembly on 28 February 2025. Construction status is as of August 2023; bed figures cover 2016-17 to 2021-22. Linked from https://cag.gov.in/ag/new-delhi/en/audit-report/details/121538"
+  },
+  "md-jan26": {
+   "name": "Four Delhi hospitals to add 3,237 beds; PWD seeks Rs 600 crore plus amid delays",
+   "url": "https://medicaldialogues.in/news/health/hospital-diagnostics/four-delhi-hospitals-to-add-3237-beds-pwd-seeks-rs-600-crore-plus-amid-delays-162690",
+   "publisher": "Medical Dialogues",
+   "published": "2026-01-15",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "md-apr26": {
+   "name": "Delhi Govt to spend Rs 7 crore on security for partially constructed hospitals",
+   "url": "https://medicaldialogues.in/news/health/hospital-diagnostics/delhi-govt-to-spend-rs-7-crore-on-security-for-partially-constructed-hospitals-168145",
+   "publisher": "Medical Dialogues",
+   "published": "2026-04-07",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "rep-nov26": {
+   "name": "Delhi to Get Two New Hospitals with 1,815 Beds in 2027; 40 Ayushman Arogya Mandirs to Open in December",
+   "url": "https://www.republicworld.com/india/delhi-to-get-two-new-hospitals-with-1815-beds-in-2027-40-ayushman-arogya-mandirs-to-open-in-december-2026-11-25-141852",
+   "publisher": "Republic World",
+   "published": "2026-11-25",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "pio-nov26": {
+   "name": "2 hospitals in Siraspur, Hastal to open next year: CM Rekha",
+   "url": "https://dailypioneer.com/india/2-hospitals-in-siraspur-hastal-to-open-next-year-cm-rekha",
+   "publisher": "The Pioneer",
+   "published": "2026-11-26",
+   "checked": "2026-12-16",
+   "official": false
+  }
+ },
+ "promises": [
+  {
+   "id": "dl-beds-32000",
+   "title": "Add 32,000 hospital beds",
+   "place": "Delhi government hospitals",
+   "agency": "Delhi Health Department",
+   "summary": "Budget speeches promised 10,000 beds (2016-17), 15,000 (2017-18) and 7,000 more (2019-20 and 2020-21).",
+   "cost": null,
+   "deadline": null,
+   "steps": {
+    "announced": {
+     "date": "2016",
+     "text": "10,000 beds announced in the 2016-17 budget speech, then 15,000 in 2017-18 and 7,000 in 2019-20 and 2020-21.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2022-06",
+     "text": "Audit: only 1,357 beds added in 2016-17 to 2020-21; the health directorate itself confirmed 1,235. Nine hospitals ran at 101–189% bed occupancy in 2018-19.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2025-02-28",
+    "text": "The CAG audit was tabled; it found the bed promises unmet.",
+    "sources": [
+     "cag-dl"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update found on the 32,000-bed promise since the audit was tabled in February 2025."
+  },
+  {
+   "id": "dl-siraspur",
+   "title": "New hospital at Siraspur",
+   "place": "Siraspur",
+   "agency": "Delhi Health Department; built by PWD",
+   "summary": "A 1505-bed Delhi government hospital (bed count as in the CAG audit).",
+   "cost": {
+    "crore": 384.4,
+    "what": "tendered cost",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "deadline": {
+    "date": "2023-05-09",
+    "text": "Stipulated completion date in the contract.",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": null,
+    "tendered": {
+     "date": "2020-08-10",
+     "text": "Work started, tendered at ₹384.4 crore.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-08",
+     "text": "₹284.83 crore spent; physical progress 74% (August 2023).",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-11-25",
+    "text": "The Chief Minister said the hospital (now described as 1,164 beds) is ready, with equipment being bought, and should open in 2027.",
+    "sources": [
+     "rep-nov26",
+     "pio-nov26"
+    ],
+    "label": "independently_reported"
+   },
+   "status": "delayed",
+   "status_why": "Due May 2023; still not open in November 2026.",
+   "history": [
+    {
+     "date": "2026-01-15",
+     "text": "80% complete; completion expected July 2026.",
+     "sources": [
+      "md-jan26"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "id": "dl-hastsal",
+   "title": "New hospital at Hastsal",
+   "place": "Hastsal",
+   "agency": "Delhi Health Department; built by PWD",
+   "summary": "A 691-bed Delhi government hospital (bed count as in the CAG audit).",
+   "cost": {
+    "crore": 211.12,
+    "what": "tendered cost",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "deadline": {
+    "date": "2023-06-16",
+    "text": "Stipulated completion date in the contract.",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": null,
+    "tendered": {
+     "date": "2021-06-17",
+     "text": "Work started, tendered at ₹211.12 crore.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-08",
+     "text": "₹64.48 crore spent; physical progress 39% (August 2023).",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-11-25",
+    "text": "Nearing completion; expected to open in 2027 (now described as 651 beds).",
+    "sources": [
+     "rep-nov26",
+     "pio-nov26"
+    ],
+    "label": "independently_reported"
+   },
+   "status": "delayed",
+   "status_why": "Due June 2023; still not open in November 2026.",
+   "history": [
+    {
+     "date": "2026-01-15",
+     "text": "65% complete; completion expected September 2026.",
+     "sources": [
+      "md-jan26"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "id": "dl-madipur",
+   "title": "New hospital at Madipur",
+   "place": "Madipur",
+   "agency": "Delhi Health Department; built by PWD",
+   "summary": "A 691-bed Delhi government hospital (bed count as in the CAG audit).",
+   "cost": {
+    "crore": 269.71,
+    "what": "tendered cost",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "deadline": {
+    "date": "2022-11-10",
+    "text": "Stipulated completion date in the contract.",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": null,
+    "tendered": {
+     "date": "2020-11-11",
+     "text": "Work started, tendered at ₹269.71 crore.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-08",
+     "text": "₹178.43 crore spent; physical progress 86% (August 2023).",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-11-25",
+    "text": "Now estimated at ₹466.50 crore, with completion by 2028.",
+    "sources": [
+     "rep-nov26",
+     "pio-nov26"
+    ],
+    "label": "independently_reported"
+   },
+   "status": "delayed",
+   "status_why": "Due November 2022. In April 2026 the site was reported stalled for two years and needing ₹2.43 crore of security. A January 2026 report put progress at 75%, below the audit's 86% for August 2023.",
+   "history": [
+    {
+     "date": "2026-01-15",
+     "text": "75% complete; completion expected July 2026.",
+     "sources": [
+      "md-jan26"
+     ],
+     "label": "unconfirmed"
+    },
+    {
+     "date": "2026-04-07",
+     "text": "Partly built and stalled for two years; ₹2.43 crore for security.",
+     "sources": [
+      "md-apr26"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "id": "dl-jwalapuri",
+   "title": "New hospital at Jwalapuri",
+   "place": "Jwalapuri",
+   "agency": "Delhi Health Department; built by PWD",
+   "summary": "A 691-bed Delhi government hospital (bed count as in the CAG audit).",
+   "cost": {
+    "crore": 269.5,
+    "what": "tendered cost",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "deadline": {
+    "date": "2022-08-13",
+    "text": "Stipulated completion date in the contract.",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": null,
+    "tendered": {
+     "date": "2020-08-14",
+     "text": "Work started, tendered at ₹269.5 crore.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-08",
+     "text": "₹191.73 crore spent; physical progress 87% (August 2023).",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-11-25",
+    "text": "Now estimated at ₹484.04 crore, with completion by 2028.",
+    "sources": [
+     "rep-nov26",
+     "pio-nov26"
+    ],
+    "label": "independently_reported"
+   },
+   "status": "delayed",
+   "status_why": "Due August 2022. In April 2026 the site was reported stalled for two years and needing ₹2.39 crore of security.",
+   "history": [
+    {
+     "date": "2026-01-15",
+     "text": "75% complete; completion expected July 2026.",
+     "sources": [
+      "md-jan26"
+     ],
+     "label": "unconfirmed"
+    },
+    {
+     "date": "2026-04-07",
+     "text": "Partly built and stalled for two years; ₹2.39 crore for security.",
+     "sources": [
+      "md-apr26"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "id": "dl-dwarka-igh",
+   "title": "New hospital at Indira Gandhi Hospital, Dwarka Sector 9",
+   "place": "Indira Gandhi Hospital, Dwarka Sector 9",
+   "agency": "Delhi Health Department; built by PWD",
+   "summary": "A 1241-bed Delhi government hospital (bed count as in the CAG audit).",
+   "cost": {
+    "crore": 522.49,
+    "what": "tendered cost",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "deadline": {
+    "date": "2017-02-26",
+    "text": "Stipulated completion date in the contract.",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": null,
+    "tendered": {
+     "date": "2014-08-27",
+     "text": "Work started, tendered at ₹522.49 crore.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-08",
+     "text": "₹837.39 crore spent; physical progress 100% (August 2023).",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": {
+     "date": "2023-08",
+     "text": "Audit: completed five to six years late because beds were added; ₹837.39 crore spent against a ₹522.49 crore tender.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2022-08-31",
+    "text": "Completed on 31 August 2022.",
+    "sources": [
+     "cag-dl"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2025-02-28",
+    "text": "CAG audit tabled.",
+    "sources": [
+     "cag-dl"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Completed in August 2022, five years after the stipulated date.",
+   "history": []
+  },
+  {
+   "id": "dl-burari",
+   "title": "New hospital at Burari",
+   "place": "Burari",
+   "agency": "Delhi Health Department; built by PWD",
+   "summary": "A 800-bed Delhi government hospital (bed count as in the CAG audit).",
+   "cost": {
+    "crore": 95.15,
+    "what": "tendered cost",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "deadline": {
+    "date": "2015-08-06",
+    "text": "Stipulated completion date in the contract.",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": null,
+    "tendered": {
+     "date": "2013-02-07",
+     "text": "Work started, tendered at ₹95.15 crore.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-08",
+     "text": "₹136.41 crore spent; physical progress 100% (August 2023).",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": {
+     "date": "2021",
+     "text": "Audit: completed about six years late; in 2020-21 only 320 of 768 sanctioned beds were working.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2021-07-20",
+    "text": "Completed on 20 July 2021.",
+    "sources": [
+     "cag-dl"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2025-02-28",
+    "text": "CAG audit tabled.",
+    "sources": [
+     "cag-dl"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Completed in July 2021, six years after the stipulated date.",
+   "history": []
+  },
+  {
+   "id": "dl-icu-hospitals",
+   "title": "Five semi-permanent ICU hospitals",
+   "place": "Shalimar Bagh, Kirari, Sultanpuri, Sarita Vihar, Raghubir Nagar",
+   "agency": "Delhi Health Department; built by PWD",
+   "summary": "Covid-era ICU hospitals with 4,328 beds across five sites.",
+   "cost": null,
+   "deadline": {
+    "date": "2022-02-22",
+    "text": "Stipulated completion 22 February 2022.",
+    "sources": [
+     "cag-dl"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": null,
+    "tendered": {
+     "date": "2021-09",
+     "text": "Work started in September 2021.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": null,
+    "checked": {
+     "date": "2023-08",
+     "text": "Audit: 76% done at Shalimar Bagh and Sultanpuri, 83% at Sarita Vihar, 49% at Raghubir Nagar; Kirari not started.",
+     "sources": [
+      "cag-dl"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2023-08",
+    "text": "Still under construction, 18 months after the deadline.",
+    "sources": [
+     "cag-dl"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Due February 2022. No public update found since the audit."
+  }
+ ],
+ "promise_counts": {
+  "tracked": 8,
+  "delivered": 2,
+  "delivered_checked": 2,
+  "in_progress": 0,
+  "delayed": 4,
+  "gone_quiet": 2
+ },
+ "money": {
+  "programme": {
+   "name": "Seven Delhi government hospital projects in the CAG audit",
+   "budget": {
+    "value": 1803.58,
+    "unit": "₹ crore",
+    "what": "total tendered cost",
+    "date": "2023-08",
+    "sources": [
+     "cag-dl"
+    ],
+    "label": "officially_reported"
+   },
+   "spent": {
+    "value": 1770.84,
+    "unit": "₹ crore",
+    "what": "spent by August 2023, with four of the seven unfinished",
+    "date": "2023-08",
+    "sources": [
+     "cag-dl"
+    ],
+    "label": "officially_reported"
+   }
+  },
+  "budgets": [],
+  "spent_this_year": {
+   "value": null,
+   "missing": "LIVABLE has not yet collected the Delhi government's or the municipal corporation's budget and spending figures."
+  },
+  "claims": []
+ },
+ "complaints": {
+  "value": null,
+  "missing": "LIVABLE has not yet collected public complaint figures for Delhi."
+ },
+ "water": {
+  "value": null,
+  "missing": "LIVABLE has not yet collected water supply disruptions for Delhi."
+ },
+ "recurring": []
+}

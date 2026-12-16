@@ -1,0 +1,1068 @@
+{
+ "city": "Mumbai",
+ "checked": "2026-12-16",
+ "about": "Hand-researched from public records. Most records rest on one newspaper (Free Press Journal) and are labelled Unconfirmed until a second outlet or the official document is found.",
+ "sources": {
+  "road-may31": {
+   "name": "BMC Commissioner Sets Deadline To Complete Road Concretisation In Mumbai By May 31",
+   "url": "https://www.freepressjournal.in/mumbai/bmc-commissioner-sets-deadline-to-complete-road-concretisation-in-mumbai-by-may-31",
+   "publisher": "Free Press Journal",
+   "published": "2025-02-12",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "road-49": {
+   "name": "Mumbai Road Concretisation: BMC Completes Only 49% Work, Full Project Now Pushed To 2027",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-road-concretisation-bmc-completes-only-49-work-full-project-now-pushed-to-2027",
+   "publisher": "Free Press Journal",
+   "published": "2025-06-17",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "road-576": {
+   "name": "Mumbai: BMC Completes 576 Km Of Road Concretisation, Builds 681 Soak Pits Under ₹17,000-Crore Pothole-Free Initiative",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-bmc-completes-576-km-of-road-concretisation-builds-681-soak-pits-under-17000-crore-pothole-free-initiative",
+   "publisher": "Free Press Journal",
+   "published": "2026-07-02",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "road-may27": {
+   "name": "Mumbai Road Concretisation To Resume From October 1; BMC Targets Completion Of All Roads By May 2027",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-road-concretisation-to-resume-from-october-1-bmc-targets-completion-of-all-roads-by-may-2027",
+   "publisher": "Free Press Journal",
+   "published": "2026-09-30",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "carnac-49": {
+   "name": "Mumbai News: BMC's ₹49-Crore Carnac Bunder Bridge Nears Completion After 10-Year Delay; To Open For Traffic On June 10",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-news-bmcs-49-crore-carnac-bunder-bridge-nears-completion-after-10-year-delay-to-open-for-traffic-on-june-10",
+   "publisher": "Free Press Journal",
+   "published": "2025-04-19",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "carnac-open": {
+   "name": "Mumbai: CM Fadnavis Inaugurates Much-Awaited Carnac Bridge, Renamed As 'Sindoor'",
+   "url": "https://www.freepressjournal.in/mumbai/cm-devendra-fadnavis-inaugurates-most-awaited-carnac-bridge-renamed-as-sindoor-opens-for-commuters-today-video",
+   "publisher": "Free Press Journal",
+   "published": "2025-07-10",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "sion-may31": {
+   "name": "BMC & Central Railway Set May 31, 2026 Deadline To Complete Sion East–West Railway Overbridge Reconstruction",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-infrastructure-news-bmc-central-railway-set-may-31-2026-deadline-to-complete-sion-eastwest-railway-overbridge-reconstruction",
+   "publisher": "Free Press Journal",
+   "published": "2025-12-02",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "sion-aug": {
+   "name": "Sion ROB Delayed Yet Again, Opening Now Expected By August 15",
+   "url": "https://www.freepressjournal.in/mumbai/sion-rob-delayed-yet-again-opening-now-expected-by-august-15-commuters-face-longer-wait",
+   "publisher": "Free Press Journal",
+   "published": "2026-05-31",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "LIVABLE read the headline in the publisher's sitemap, not the full story."
+  },
+  "sion-open": {
+   "name": "BEST Restores Original Routes Of 14 Bus Services As Sion Bridge Reopens After 28 Months",
+   "url": "https://www.freepressjournal.in/mumbai/good-news-mumbaikars-best-restores-original-routes-of-14-bus-services-as-sion-bridge-reopens-after-28-months-check-details-mumbai-news",
+   "publisher": "Free Press Journal",
+   "published": "2026-10-24",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "manori-deal": {
+   "name": "BMC Finalises ₹11,166 Crore Manori Desalination Plant Deal With GVPR Engineers",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-news-bmc-finalises-11166-crore-manori-desalination-plant-deal-with-gvpr-engineers-after-bid-cut-of-494-cr",
+   "publisher": "Free Press Journal",
+   "published": "2025-12-05",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "manori-mczma": {
+   "name": "BMC Gets MCZMA Nod For ₹11,166 Crore Manori Desalination Plant, Awaits Final MoEFCC Clearance",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-news-bmc-gets-mczma-nod-for-11166-crore-manori-desalination-plant-awaits-final-moefcc-clearance",
+   "publisher": "Free Press Journal",
+   "published": "2026-04-07",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "manori-protest": {
+   "name": "Chalo Bandra: Fishermen, Gorai Villagers Oppose BMC's ₹11,166 Crore Manori Desalination Plant",
+   "url": "https://www.freepressjournal.in/mumbai/chalo-bandra-fishermen-gorai-villagers-oppose-bmcs-11166-crore-manori-desalination-plant",
+   "publisher": "Free Press Journal",
+   "published": "2026-10-19",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "LIVABLE read the headline in the publisher's sitemap, not the full story."
+  },
+  "budget-desal": {
+   "name": "BJP's Historic BMC Budget: ₹6,475 Crore Allocated For Mega Desalination Plant, Gargai Dam, And Major Water Tunnel Projects",
+   "url": "https://www.freepressjournal.in/mumbai/bjps-historic-bmc-budget-6475-crore-allocated-for-mega-desalination-plant-gargai-dam-and-major-water-tunnel-projects",
+   "publisher": "Free Press Journal",
+   "published": "2026-02-25",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "gargai-ok": {
+   "name": "BMC Clears Gargai Dam Project After Debate, Cost Cut By ₹345 Crore",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-news-bmc-clears-gargai-dam-project-after-debate-cost-cut-by-345-crore-amid-opposition-concerns",
+   "publisher": "Free Press Journal",
+   "published": "2026-04-02",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "gargai-2029": {
+   "name": "Gargai Dam Project To Be Operational By May 2029",
+   "url": "https://www.freepressjournal.in/mumbai/gargai-dam-project-to-be-operational-by-may-2029-fadnavis-directs-officials-to-expedite-work",
+   "publisher": "Free Press Journal",
+   "published": "2026-07-28",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "gargai-wildlife": {
+   "name": "Gargai Dam Project Gets Wildlife Clearance; BMC Targets Early 2027 Construction",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-gargai-dam-project-gets-wildlife-clearance-bmc-targets-early-2027-construction-440-mld-water-supply-by-2029",
+   "publisher": "Free Press Journal",
+   "published": "2026-11-27",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "LIVABLE read the headline in the publisher's sitemap, not the full story."
+  },
+  "gmlr-2028": {
+   "name": "Goregaon-Mulund Link Road Delayed Till 2028",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-infra-news-goregaon-mulund-link-road-delayed-till-2028-project-to-link-versova-dahisar-coastal-road",
+   "publisher": "Free Press Journal",
+   "published": "2026-03-02",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "The paper attributes the progress figures to Loksatta."
+  },
+  "gmlr-oct": {
+   "name": "GMLR Tunnel Boring Machine 'Tulsi' Completes 183-Metre Excavation",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-infra-update-gmlr-tunnel-boring-machine-tulsi-completes-183-metre-excavation-vihar-clears-key-test",
+   "publisher": "Free Press Journal",
+   "published": "2026-10-19",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "mulund-feb": {
+   "name": "BMC Extends Mulund Dumping Ground Waste Processing Deadline To Feb 2026",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-news-bmc-extends-mulund-dumping-ground-waste-processing-deadline-to-feb-2026-32-per-cent-legacy-waste-still-pending",
+   "publisher": "Free Press Journal",
+   "published": "2025-12-06",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "mulund-216": {
+   "name": "BMC Seeks 216-Day Extension For Mulund Dumping Ground Biomining",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-bmc-seeks-216-day-extension-for-mulund-dumping-ground-biomining-5586-crore-additional-work",
+   "publisher": "Free Press Journal",
+   "published": "2026-08-24",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "budget-fpj": {
+   "name": "BMC Budget 2026: Mumbai Civic Body Tables Whopping ₹80,952 Cr Budget For City",
+   "url": "https://www.freepressjournal.in/mumbai/bmc-budget-2026-mumbai-civic-body-tables-whopping-80952-cr-budget-for-city",
+   "publisher": "Free Press Journal",
+   "published": "2026-02-25",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "LIVABLE read the headline in search results."
+  },
+  "budget-bs": {
+   "name": "BMC presents ₹80,952.56 cr budget for 2026-27, up 8.7% from current fiscal",
+   "url": "https://www.business-standard.com/budget/news/bmc-presents-rs-80952-crore-budget-for-2026-27-up-8-7-pc-126022500692_1.html",
+   "publisher": "Business Standard",
+   "published": "2026-02-25",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "LIVABLE read the headline in search results."
+  },
+  "budget-capex": {
+   "name": "Capex pegged at Rs 48,164 crore in BMC's Rs 80,952 crore budget",
+   "url": "https://theprint.in/india/capex-pegged-at-rs-48164-crore-in-bmcs-rs-80952-crore-budget/2863587",
+   "publisher": "ThePrint (PTI)",
+   "published": "2026-02-25",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "LIVABLE read the headline in search results; date assumed from the budget day."
+  },
+  "praja-2026": {
+   "name": "Mumbai Improves Civic Services But Lags In Environmental Performance: Praja Foundation Civic Report 2026",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-improves-civic-services-but-lags-in-environmental-performance-praja-foundation-civic-report-2026",
+   "publisher": "Free Press Journal",
+   "published": "2026-07-01",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Reports Praja Foundation's report, made with BMC data. LIVABLE has not read the report itself."
+  },
+  "water-10pc": {
+   "name": "Mumbai Continues To Face 10 Per Cent Water Cut Amid Rainfall Deficit",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-continues-to-face-10-per-cent-water-cut-amid-rainfall-deficit-bmc-urges-conservation",
+   "publisher": "Free Press Journal",
+   "published": "2026-10-12",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "sitemaps": {
+   "name": "Free Press Journal daily sitemaps, 1 January 2025 to 16 December 2026 (Mumbai section)",
+   "url": "https://www.freepressjournal.in/sitemap.xml",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Used to find stories. Water events below marked with this note were read from the story headline in the sitemap."
+  },
+  "w1": {
+   "name": "Attention mumbaikars bmc announces 10 per cent water cut in island city and eastern suburbs for 12 days from january 27 ",
+   "url": "https://www.freepressjournal.in/mumbai/attention-mumbaikars-bmc-announces-10-per-cent-water-cut-in-island-city-and-eastern-suburbs-for-12-days-from-january-27-check-affected-areas",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-01-27."
+  },
+  "w2": {
+   "name": "Mumbai pipe burst near mahim causeway disrupts water supply at khar bandra",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-pipe-burst-near-mahim-causeway-disrupts-water-supply-at-khar-bandra",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-02-09."
+  },
+  "w3": {
+   "name": "Bmc announces 30 hour water cut in parts of mumbai on february 1213 check details",
+   "url": "https://www.freepressjournal.in/mumbai/bmc-announces-30-hour-water-cut-in-parts-of-mumbai-on-february-1213-check-details",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-02-12."
+  },
+  "w4": {
+   "name": "Mumbai news bmc announces 24 hour water cut in parts of goregaon east on march 1011 for pipeline work check affected are",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-news-bmc-announces-24-hour-water-cut-in-parts-of-goregaon-east-on-march-1011-for-pipeline-work-check-affected-areas",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-03-10."
+  },
+  "w5": {
+   "name": "Mumbai news bmc to shut water supply in bandra khar on march 28 for pipeline work check affected areas",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-news-bmc-to-shut-water-supply-in-bandra-khar-on-march-28-for-pipeline-work-check-affected-areas",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-03-28."
+  },
+  "w6": {
+   "name": "Attention mumbaikars bmc announces 18 hour water cut on april 1617 for pipeline upgrade work check affected areas",
+   "url": "https://www.freepressjournal.in/mumbai/attention-mumbaikars-bmc-announces-18-hour-water-cut-on-april-1617-for-pipeline-upgrade-work-check-affected-areas",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-04-16."
+  },
+  "w7": {
+   "name": "Water supply hit near prabhadevi station after pipeline leak on elphinstone bridge repairs underway",
+   "url": "https://www.freepressjournal.in/mumbai/water-supply-hit-near-prabhadevi-station-after-pipeline-leak-on-elphinstone-bridge-repairs-underway",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-04-19."
+  },
+  "w8": {
+   "name": "Attention mumbaikars bmc to cut water supply in south mumbai for 18 hours from april 22 for pipeline work check affected",
+   "url": "https://www.freepressjournal.in/mumbai/attention-mumbaikars-bmc-to-cut-water-supply-in-south-mumbai-for-18-hours-from-april-22-for-pipeline-work-check-affected-areas",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-04-22."
+  },
+  "w9": {
+   "name": "Attention mumbaikars bmc announces 30 hour water cut in 6 wards from may 5 for new tunnel works check affected areas",
+   "url": "https://www.freepressjournal.in/mumbai/attention-mumbaikars-bmc-announces-30-hour-water-cut-in-6-wards-from-may-5-for-new-tunnel-works-check-affected-areas",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-05-05."
+  },
+  "w10": {
+   "name": "Major water pipeline leak disrupts supply in south mumbai several areas to face water cut today check details",
+   "url": "https://www.freepressjournal.in/mumbai/major-water-pipeline-leak-disrupts-supply-in-south-mumbai-several-areas-to-face-water-cut-today-check-details",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-05-07."
+  },
+  "w11": {
+   "name": "Attention mumbaikars bmc announces 10 per cent water cut from may 15 amid falling reservoir levels",
+   "url": "https://www.freepressjournal.in/mumbai/attention-mumbaikars-bmc-announces-10-per-cent-water-cut-from-may-15-amid-falling-reservoir-levels",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-05-15."
+  },
+  "w12": {
+   "name": "Mumbai bmc announces 12 hour water cut in chembur govandi and mankhurd on may 18 for tunnel commissioning work",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-bmc-announces-12-hour-water-cut-in-chembur-govandi-and-mankhurd-on-may-18-for-tunnel-commissioning-work",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-05-18."
+  },
+  "w13": {
+   "name": "1200 mm water main line damaged during bridge work in kurla water supply hit in l ward areas including sakinaka",
+   "url": "https://www.freepressjournal.in/mumbai/1200-mm-water-main-line-damaged-during-bridge-work-in-kurla-water-supply-hit-in-l-ward-areas-including-sakinaka",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-06-07."
+  },
+  "w14": {
+   "name": "Valve fault at malabar hill reservoir hits water supply in several areas of south mumbais walkeshwar bmc shares major up",
+   "url": "https://www.freepressjournal.in/mumbai/valve-fault-at-malabar-hill-reservoir-hits-water-supply-in-several-areas-of-south-mumbais-walkeshwar-bmc-shares-major-update",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-06-09."
+  },
+  "w15": {
+   "name": "Mumbais reservoir levels reach 8840 per cent capacity bmc announces 15 pc water cut during panjrapur maintenance",
+   "url": "https://www.freepressjournal.in/mumbai/mumbais-reservoir-levels-reach-8840-per-cent-capacity-bmc-announces-15-pc-water-cut-during-panjrapur-maintenance",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-07-27."
+  },
+  "w16": {
+   "name": "Mumbai bmc announces water supply disruption in andheri santacruz bandra bkc on august 11 12 check details",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-bmc-announces-water-supply-disruption-in-andheri-santacruz-bandra-bkc-on-august-11-12-check-details",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-08-11."
+  },
+  "w17": {
+   "name": "Mumbai water cut supply disrupted in m east ward after pipeline leak near ashish talav bmc begins emergency repairs",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-water-cut-supply-disrupted-in-m-east-ward-after-pipeline-leak-near-ashish-talav-bmc-begins-emergency-repairs",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-10-16."
+  },
+  "w18": {
+   "name": "Mumbai civic body warns of muddy supply low pressure 3 4 days after november 26 27 water cut",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-civic-body-warns-of-muddy-supply-low-pressure-3-4-days-after-november-26-27-water-cut",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-11-26."
+  },
+  "w19": {
+   "name": "Mumbai water supply update parts of kurla sakinaka to face water cut on december 15 16 due to repair work",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-water-supply-update-parts-of-kurla-sakinaka-to-face-water-cut-on-december-15-16-due-to-repair-work",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Headline from the publisher's sitemap; LIVABLE has not read the full story. Listed in the sitemap around 2026-12-15."
+  }
+ },
+ "promises": [
+  {
+   "id": "mum-roads",
+   "title": "Concrete all roads, end potholes",
+   "place": "City-wide, 2,179 roads, about 715 km",
+   "agency": "Brihanmumbai Municipal Corporation",
+   "summary": "Replace asphalt and paver-block roads with cement concrete so they stop forming potholes.",
+   "cost": {
+    "crore": 17700,
+    "what": "project cost as reported in September 2026 (earlier reports say ₹17,000 crore)",
+    "sources": [
+     "road-may27",
+     "road-576"
+    ]
+   },
+   "deadline": {
+    "date": "2024-07-23",
+    "text": "On 23 July 2022 the then Chief Minister directed BMC to concrete all roads within two years.",
+    "sources": [
+     "road-49"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2022-07-23",
+     "text": "The Chief Minister directed the corporation to concrete all roads within two years.",
+     "sources": [
+      "road-49"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": null,
+    "tendered": {
+     "date": "2023-02",
+     "text": "Phase 1 work began in February 2023 and Phase 2 in September 2024, under work orders already given.",
+     "sources": [
+      "road-49",
+      "road-may31"
+     ],
+     "label": "unconfirmed"
+    },
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-09-30",
+    "text": "81% of roads complete, 10% partly done, 9% not started. New targets: Phase 1 by December 2026, Phase 2 by May 2027.",
+    "sources": [
+     "road-may27"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "delayed",
+   "status_why": "The two-year target of July 2024 passed; the May 2025 target was also missed (49% then). Now due May 2027.",
+   "history": [
+    {
+     "date": "2025-02-11",
+     "text": "The commissioner set 31 May 2025 for 75% of Phase 1 and 50% of Phase 2.",
+     "sources": [
+      "road-may31"
+     ],
+     "label": "unconfirmed"
+    },
+    {
+     "date": "2025-06-17",
+     "text": "At the 31 May 2025 deadline, 49% of the work was done.",
+     "sources": [
+      "road-49"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "id": "mum-carnac",
+   "title": "Rebuild Carnac Bunder bridge",
+   "place": "Near Masjid Bunder station, P D'Mello Road",
+   "agency": "Brihanmumbai Municipal Corporation, Central Railway",
+   "summary": "Replace the 150-year-old bridge closed to heavy vehicles since 2014.",
+   "cost": {
+    "crore": 49,
+    "what": "estimated cost",
+    "sources": [
+     "carnac-49"
+    ]
+   },
+   "deadline": {
+    "date": "2025-06-10",
+    "text": "BMC said it would open to traffic on 10 June 2025.",
+    "sources": [
+     "carnac-49"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2025-07-10",
+     "text": "The bridge passed load testing and received the required safety certificates before opening.",
+     "sources": [
+      "carnac-open"
+     ],
+     "label": "unconfirmed"
+    }
+   },
+   "completed": {
+    "date": "2025-07-10",
+    "text": "Opened by the Chief Minister on 10 July 2025, renamed Sindoor bridge.",
+    "sources": [
+     "carnac-open"
+    ],
+    "label": "unconfirmed"
+   },
+   "latest": {
+    "date": "2025-07-10",
+    "text": "Open to traffic.",
+    "sources": [
+     "carnac-open"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "delivered",
+   "status_why": "Opened a month after the 10 June 2025 target, about ten years after it was closed to heavy vehicles."
+  },
+  {
+   "id": "mum-sion-rob",
+   "title": "Rebuild Sion railway overbridge",
+   "place": "Sion, between Dharavi and LBS Road",
+   "agency": "Brihanmumbai Municipal Corporation, Central Railway",
+   "summary": "Replace the 112-year-old bridge over the railway, closed since 30 June 2024.",
+   "cost": null,
+   "deadline": {
+    "date": "2026-05-31",
+    "text": "BMC said the bridge would be complete by 31 May 2026 and open from 1 June.",
+    "sources": [
+     "sion-may31"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": null
+   },
+   "completed": {
+    "date": "2026-10-22",
+    "text": "Vehicles back on the bridge from Thursday 22 October 2026; bus routes restored the next day.",
+    "sources": [
+     "sion-open"
+    ],
+    "label": "unconfirmed"
+   },
+   "latest": {
+    "date": "2026-10-24",
+    "text": "Open after 28 months.",
+    "sources": [
+     "sion-open"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "delivered",
+   "status_why": "Opened almost five months after the 31 May 2026 target. LIVABLE found no public record of a post-construction inspection.",
+   "history": [
+    {
+     "date": "2026-05-31",
+     "text": "Opening pushed to 15 August 2026.",
+     "sources": [
+      "sion-aug"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "id": "mum-manori",
+   "title": "Seawater desalination plant at Manori",
+   "place": "Manori, 12 hectares",
+   "agency": "Brihanmumbai Municipal Corporation",
+   "summary": "A 200 million litres a day plant, expandable to 400, to add to the lake supply.",
+   "cost": {
+    "crore": 11166.17,
+    "what": "total including ₹4,077 crore construction, 20 years of maintenance, power and taxes",
+    "sources": [
+     "manori-deal"
+    ]
+   },
+   "deadline": null,
+   "steps": {
+    "announced": {
+     "date": "2007",
+     "text": "The idea was first proposed in 2007.",
+     "sources": [
+      "budget-desal"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": {
+     "date": "2026-02-25",
+     "text": "The 2026-27 budget set aside ₹6,475 crore for the desalination plant, Gargai dam and water tunnels together.",
+     "sources": [
+      "budget-desal"
+     ],
+     "label": "unconfirmed"
+    },
+    "tendered": {
+     "date": "2025-12-04",
+     "text": "Contract awarded to GVPR Engineers after five tender attempts since December 2023.",
+     "sources": [
+      "manori-deal",
+      "manori-mczma"
+     ],
+     "label": "unconfirmed"
+    },
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-10-19",
+    "text": "Fishermen and Gorai villagers protested against the plant. In April 2026 work was waiting for central environmental clearance.",
+    "sources": [
+     "manori-protest",
+     "manori-mczma"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "in_progress",
+   "status_why": "Contract signed; no construction start date or completion deadline has been published."
+  },
+  {
+   "id": "mum-gargai",
+   "title": "Gargai dam",
+   "place": "Wada, Palghar district",
+   "agency": "Brihanmumbai Municipal Corporation",
+   "summary": "A 69 m dam to add about 440–450 million litres a day to Mumbai's supply.",
+   "cost": {
+    "crore": 3065,
+    "what": "cost after negotiation; quoted at ₹3,276 crore",
+    "sources": [
+     "gargai-ok",
+     "gargai-2029"
+    ]
+   },
+   "deadline": {
+    "date": "2029-05-31",
+    "text": "The Chief Minister set May 2029 for the dam to be operational.",
+    "sources": [
+     "gargai-2029"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017",
+     "text": "First proposed in 2017; shelved, then revived in 2025.",
+     "sources": [
+      "gargai-ok"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": {
+     "date": "2026-02-25",
+     "text": "Included in ₹6,475 crore set aside for water projects in the 2026-27 budget.",
+     "sources": [
+      "budget-desal"
+     ],
+     "label": "unconfirmed"
+    },
+    "tendered": {
+     "date": "2026-04-01",
+     "text": "Standing committee approved the contract with Soma Enterprises.",
+     "sources": [
+      "gargai-ok"
+     ],
+     "label": "unconfirmed"
+    },
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-11-27",
+    "text": "National wildlife clearance received; construction targeted for early 2027.",
+    "sources": [
+     "gargai-wildlife"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "in_progress",
+   "status_why": "Contract approved; the May 2029 deadline has not passed."
+  },
+  {
+   "id": "mum-gmlr-flyover",
+   "title": "Goregaon–Mulund Link Road: Dindoshi to Film City flyover",
+   "place": "Dindoshi Court to Dadasaheb Phalke Film City, Goregaon",
+   "agency": "Brihanmumbai Municipal Corporation",
+   "summary": "A 1.26 km six-lane flyover, part of the 12.2 km east–west link whose twin tunnels run under Sanjay Gandhi National Park.",
+   "cost": {
+    "crore": 2650,
+    "what": "set aside for the whole link road in the 2026-27 budget",
+    "sources": [
+     "gmlr-2028"
+    ]
+   },
+   "deadline": {
+    "date": "2026-05-31",
+    "text": "BMC planned to open the flyover by 31 May 2026.",
+    "sources": [
+     "gmlr-2028"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": {
+     "date": "2026-02-25",
+     "text": "₹2,650 crore for the link road in the 2026-27 budget.",
+     "sources": [
+      "gmlr-2028"
+     ],
+     "label": "unconfirmed"
+    },
+    "tendered": null,
+    "spent": null,
+    "checked": null
+   },
+   "completed": {
+    "date": "2026-10-19",
+    "text": "BMC reported the flyover complete.",
+    "sources": [
+     "gmlr-oct"
+    ],
+    "label": "unconfirmed"
+   },
+   "latest": {
+    "date": "2026-10-19",
+    "text": "Flyover complete; the first tunnel boring machine had dug 183 m. The full link road is now expected in 2028.",
+    "sources": [
+     "gmlr-oct",
+     "gmlr-2028"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "delivered",
+   "status_why": "Reported complete in October 2026, after a ₹50 lakh penalty on the contractor for slow work. LIVABLE has not found when it opened to traffic."
+  },
+  {
+   "id": "mum-mulund-landfill",
+   "title": "Clear the Mulund dumping ground",
+   "place": "Mulund, 24 hectares",
+   "agency": "Brihanmumbai Municipal Corporation",
+   "summary": "Bio-mine the legacy waste at a landfill closed in 2018 and reclaim the land.",
+   "cost": {
+    "crore": 731,
+    "what": "contract value; a further ₹55.86 crore proposed in 2026",
+    "sources": [
+     "mulund-feb",
+     "mulund-216"
+    ]
+   },
+   "deadline": {
+    "date": "2025-06-30",
+    "text": "The contractor was to finish by June 2025.",
+    "sources": [
+     "mulund-feb"
+    ]
+   },
+   "steps": {
+    "announced": null,
+    "funded": null,
+    "tendered": {
+     "date": "2018-10",
+     "text": "₹731 crore contract awarded; work began only in 2021.",
+     "sources": [
+      "mulund-feb"
+     ],
+     "label": "unconfirmed"
+    },
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-08-24",
+    "text": "The 70 lakh tonnes in the contract are done, but a survey found 7 lakh tonnes more. BMC sought a 216-day extension and ₹55.86 crore more for the same contractor without a new tender.",
+    "sources": [
+     "mulund-216"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "delayed",
+   "status_why": "June 2025 deadline missed; extended to February 2026 and May 2026; more extension sought.",
+   "history": [
+    {
+     "date": "2025-12-06",
+     "text": "Deadline extended to February 2026 with 32% of legacy waste pending; ₹8 crore fine on the contractor.",
+     "sources": [
+      "mulund-feb"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  }
+ ],
+ "promise_counts": {
+  "tracked": 7,
+  "delivered": 3,
+  "delivered_checked": 1,
+  "in_progress": 2,
+  "delayed": 2,
+  "gone_quiet": 0
+ },
+ "money": {
+  "budgets": [
+   {
+    "year": "2026-27",
+    "value": 80952.56,
+    "unit": "₹ crore",
+    "what": "budget presented by the commissioner, of which ₹48,164 crore is capital spending",
+    "date": "2026-02-25",
+    "sources": [
+     "budget-fpj",
+     "budget-bs",
+     "budget-capex"
+    ],
+    "label": "independently_reported"
+   }
+  ],
+  "spent_this_year": {
+   "value": null,
+   "missing": "BMC does not publish how much of this year's budget has been spent during the year. LIVABLE has not yet read the actual-spending figures in BMC's budget books."
+  },
+  "claims": []
+ },
+ "complaints": {
+  "system": "BMC's civic complaint system, as analysed by Praja Foundation",
+  "open_now": {
+   "value": null,
+   "missing": "Not published as a live count."
+  },
+  "closure_rate": {
+   "value": 92,
+   "unit": "%",
+   "what": "complaints closed in 2025 (86% in 2023)",
+   "date": "2026-07-01",
+   "sources": [
+    "praja-2026"
+   ],
+   "label": "unconfirmed"
+  },
+  "resolution_days": {
+   "value": 30,
+   "unit": "days",
+   "what": "average time to resolve a complaint in 2025 (48 days earlier)",
+   "date": "2026-07-01",
+   "sources": [
+    "praja-2026"
+   ],
+   "label": "unconfirmed"
+  },
+  "growth": {
+   "value": 59,
+   "unit": "%",
+   "what": "rise in complaints registered, 2016 to 2025",
+   "date": "2026-07-01",
+   "sources": [
+    "praja-2026"
+   ],
+   "label": "unconfirmed"
+  },
+  "silent_90_days": {
+   "value": null,
+   "missing": "Not published."
+  },
+  "reopened": {
+   "value": null,
+   "missing": "Not published by any source LIVABLE found."
+  }
+ },
+ "water": {
+  "what": "Water cuts and supply disruptions in Mumbai (BMC area) that LIVABLE found reported in 2026",
+  "method": "Mumbai does not publish a log of disruptions. LIVABLE read every Mumbai story headline in the Free Press Journal's 2026 sitemaps and kept those announcing a cut or disruption in BMC's area, one entry per event. Most entries rest on the headline alone. Unreported cuts are not counted, so this is a floor.",
+  "events": [
+   {
+    "date": "2026-01-27",
+    "kind": "planned cut",
+    "text": "10% cut for 12 days in the island city and eastern suburbs.",
+    "sources": [
+     "w1"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-02-09",
+    "kind": "pipe burst",
+    "text": "Pipe burst near Mahim Causeway disrupts supply in Khar and Bandra.",
+    "sources": [
+     "w2"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-02-12",
+    "kind": "planned cut",
+    "text": "30-hour cut in parts of the city, including Chembur, on 12–13 February.",
+    "sources": [
+     "w3"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-03-10",
+    "kind": "planned cut",
+    "text": "24-hour cut in parts of Goregaon East for pipeline work.",
+    "sources": [
+     "w4"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-03-28",
+    "kind": "planned cut",
+    "text": "Supply shut in Bandra and Khar for pipeline work.",
+    "sources": [
+     "w5"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-04-16",
+    "kind": "planned cut",
+    "text": "18-hour cut on 16–17 April for pipeline upgrade.",
+    "sources": [
+     "w6"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-04-19",
+    "kind": "pipe burst",
+    "text": "Leak on the Elphinstone bridge pipeline hits supply near Prabhadevi.",
+    "sources": [
+     "w7"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-04-22",
+    "kind": "planned cut",
+    "text": "18-hour cut in south Mumbai for pipeline work.",
+    "sources": [
+     "w8"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-05-05",
+    "kind": "planned cut",
+    "text": "30-hour cut in six wards, including Ghatkopar, Chembur and Mankhurd, for tunnel works.",
+    "sources": [
+     "w9"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-05-07",
+    "kind": "pipe burst",
+    "text": "Major pipeline leak on E Moses Road disrupts south Mumbai; restored after 44 hours.",
+    "sources": [
+     "w10"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-05-15",
+    "kind": "city-wide cut",
+    "text": "10% city-wide cut from 15 May as lake levels fell; still in force in October 2026.",
+    "sources": [
+     "w11",
+     "water-10pc"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-05-18",
+    "kind": "planned cut",
+    "text": "12-hour cut in Chembur, Govandi and Mankhurd for tunnel commissioning.",
+    "sources": [
+     "w12"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-06-07",
+    "kind": "pipe burst",
+    "text": "1,200 mm main damaged by bridge work in Kurla; supply hit in L ward including Sakinaka.",
+    "sources": [
+     "w13"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-06-09",
+    "kind": "equipment fault",
+    "text": "Valve fault at Malabar Hill reservoir hits supply around Walkeshwar.",
+    "sources": [
+     "w14"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-07-27",
+    "kind": "planned cut",
+    "text": "15% cut during Panjrapur maintenance.",
+    "sources": [
+     "w15"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-08-11",
+    "kind": "planned cut",
+    "text": "Disruption in Andheri, Santacruz, Bandra and BKC on 11–12 August.",
+    "sources": [
+     "w16"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-10-16",
+    "kind": "pipe burst",
+    "text": "Pipeline leak near Ashish Talav disrupts supply in M East ward.",
+    "sources": [
+     "w17"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-11-26",
+    "kind": "planned cut",
+    "text": "Water cut on 26–27 November, with muddy, low-pressure supply warned for days after.",
+    "sources": [
+     "w18"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-12-15",
+    "kind": "planned cut",
+    "text": "Cut in parts of Kurla and Sakinaka on 15–16 December for repairs.",
+    "sources": [
+     "w19"
+    ],
+    "label": "unconfirmed"
+   }
+  ],
+  "by_month": {
+   "2026-01": 1,
+   "2026-02": 2,
+   "2026-03": 2,
+   "2026-04": 3,
+   "2026-05": 4,
+   "2026-06": 2,
+   "2026-07": 1,
+   "2026-08": 1,
+   "2026-10": 1,
+   "2026-11": 1,
+   "2026-12": 1
+  }
+ },
+ "recurring": []
+}

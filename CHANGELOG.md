@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-16 — Real records for promises, public money, complaints and water (all five cities)
+- New `web/data/civic/bhopal.json`: 10 real projects and promises (metro first stretch, GG flyover, Kolar six-lane road, AMRUT 2.0 water works, Bhoj–Narmada gate, 100 e-buses, Mayor Pass, Adampur legacy waste, Smart City TT Nagar, Lower and Shahpura lakes), each step tied to a source; budgets for three years, opposition claims with the mayor's replies; CM Helpline figures; 8 water supply disruptions found in 2026; one recurring issue (the Kolar water line).
+- Counts: 10 tracked, 2 delivered (1 with an inspection record), 3 delayed, 3 gone quiet, 2 in progress. Status is derived from the records by a fixed rule, not chosen.
+- `backend/livable/civic_data.py` checks every file (sources, labels, dates, status, derived counts); `tests/test_civic_data.py` runs it in CI. Rules in `docs/civic-data.md`.
+- Not available, said so in the file: share of this year's budget spent, open/closed/reopened complaint counts, tender records.
+- `web/data/civic/dehradun.json`: 12 Smart Cities Mission projects from the CAG performance audit (Report 5 of 2025), with sanction, contract, spending, scheduled and actual completion, and the auditors' own inspections. 5 delivered (4 inspected), 7 gone quiet (the audit is the last public word). Mission money: ₹1,000 crore budget, ₹737.50 crore released, ₹634.11 crore spent to March 2023.
+- `web/data/civic/bengaluru.json`: the 22 goals in Bengaluru's Smart City Proposal with the CAG audit's verdict for each (Report 11 of 2025, as of June 2024): 5 achieved, 17 partly achieved, unachieved or not assessable. Mission money: ₹988 crore received, ₹812.06 crore spent. Promise records can now carry `kind: goal` and the auditor's `verdict`.
+- `web/data/civic/mumbai.json`: 7 projects (road concreting, Carnac bridge, Sion overbridge, Manori desalination, Gargai dam, GMLR flyover, Mulund dumping ground): 3 delivered, 2 delayed, 2 in progress; 2026-27 budget ₹80,952.56 crore; complaint figures from Praja Foundation's 2026 report; 19 water cuts and disruptions in 2026. Deadlines may now lie in the future.
+- `web/data/civic/delhi.json`: Delhi government hospital building from the CAG health audit (Report 3 of 2024, tabled February 2025) with 2026 follow-ups: the 32,000-bed budget promise (1,357 added), six hospitals and five ICU hospitals. 2 delivered (both years late), 4 delayed, 2 gone quiet.
+
 ## 2026-12-16 — City archive (court orders) and search that understands questions
 - Why: searching "2014 rape case Bhopal" found nothing. Two reasons: news collection only began in December 2026, and sexual-violence stories are never listed (survivor protection). The site gave no explanation for either.
 - New `archive_records` table (migration 0018) and `livable-archive` job: orders of the High Court of Madhya Pradesh that name a public body or organisation in Bhopal, from the open Indian High Court Judgments dataset (CC-BY-4.0, AWS Open Data; free). Live test on 2026-12-16: 650,724 orders read for 2010 to 2026, 1,224 kept, dated 2011 to 2025. Each links to the judgment PDF.

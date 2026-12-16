@@ -1,0 +1,1239 @@
+{
+ "city": "Bhopal",
+ "checked": "2026-12-16",
+ "about": "Hand-researched by LIVABLE from public records. Every step, figure and update names its sources. A step is filled only when a public record shows it happened; otherwise it is null. Labels follow LIVABLE's methodology: a story in one newspaper is Unconfirmed, the same fact from two outlets with different owners is Independently reported, a government's own publication is Officially reported.",
+ "sources": {
+  "fpj-metro-open": {
+   "name": "Bhopal Metro News: CM Mohan Yadav, Union Minister Khattar Inaugurate Bhopal Metro Orange Line; Commercial Run From December 21",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-metro-news-cm-mohan-yadav-union-minister-khattar-innagurate-bhopal-metro-orange-line-commercial-run-from-december-21-check-route-timings-more",
+   "publisher": "Free Press Journal",
+   "published": "2025-12-20",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "air-metro-open": {
+   "name": "Metro train services officially commenced in Bhopal, Madhya Pradesh",
+   "url": "https://www.newsonair.gov.in/metro-train-services-officially-commenced-in-bhopal-madhya-pradesh",
+   "publisher": "All India Radio News (Prasar Bharati)",
+   "published": "2025-12-20",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Public broadcaster, not the metro's own publication. LIVABLE read the headline and date in search results, not the full page."
+  },
+  "fpj-metro-cmrs": {
+   "name": "Bhopal News: CMRS Begins Final Inspection Of Bhopal Metro; Commercial Run After Approval",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-news-cmrs-begins-final-inspection-of-bhopal-metro-commercial-run-after-approval",
+   "publisher": "Free Press Journal",
+   "published": "2025-11-13",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-metro-skywalk": {
+   "name": "Bhopal: Seamless Rail-To-Metro Travel Soon Via 70m Sky Walk; Launch Expected By September-End",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-seamless-rail-to-metro-travel-soon-via-70m-sky-walk-launch-expected-by-september-end",
+   "publisher": "Free Press Journal",
+   "published": "2025-07-07",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-metro-afc": {
+   "name": "Bhopal News: Metro Lags As AFC System Remains Non-Operational, Focus Shifts To Indore",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-news-metro-lags-as-afc-system-remains-non-operational-focus-shifts-to-indore",
+   "publisher": "Free Press Journal",
+   "published": "2026-02-23",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-metro-cut": {
+   "name": "Bhopal Metro Cuts Weekday Services Amid Low Ridership, Trains To Start At Noon Instead Of 9 AM From November 16",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-metro-cuts-weekday-services-amid-low-ridership-trains-to-start-at-noon-instead-of-9-am-from-november-16",
+   "publisher": "Free Press Journal",
+   "published": "2026-11-15",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-gg-today": {
+   "name": "Bhopal: CM Mohan Yadav To Inaugurate GG Flyover Today",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-cm-mohan-yadav-to-inaugurate-gg-flyover-today",
+   "publisher": "Free Press Journal",
+   "published": "2025-01-23",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-gg-open": {
+   "name": "CM Mohan Yadav Inaugurates 2.75-Km GG Flyover In Bhopal To Ease Traffic Congestion",
+   "url": "https://www.freepressjournal.in/bhopal/cm-mohan-yadav-inaugurates-275-km-gg-flyover-in-bhopal-to-ease-traffic-congestion-watch",
+   "publisher": "Free Press Journal",
+   "published": "2025-01-23",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-gg-problems": {
+   "name": "No Traffic Signal, Inconvenient Divider & More, Bhopal's Longest Flyover Faces Problems After Opening",
+   "url": "https://www.freepressjournal.in/bhopal/no-traffic-signal-inconvenient-divider-more-bhopals-longest-flyover-faces-problems-after-opening",
+   "publisher": "Free Press Journal",
+   "published": "2025-01-24",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-kolar-bhoomipujan": {
+   "name": "MP: CM to perform Bhoomi Pujan of Bhopal's longest six-lane road in Kolar",
+   "url": "https://www.freepressjournal.in/amp/bhopal/mp-cm-to-perform-bhoomi-pujan-of-bhopals-longest-six-lane-road-in-kolar",
+   "publisher": "Free Press Journal",
+   "published": "2022-10-28",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-kolar-slow": {
+   "name": "Rs 222-crore Kolar six-lane project: MLA pulls up construction agency for slow work",
+   "url": "https://www.freepressjournal.in/bhopal/rs-222-crore-kolar-six-lane-project-mla-pulls-up-construction-agency-for-slow-work",
+   "publisher": "Free Press Journal",
+   "published": "2023-05-31",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-kolar-monsoon": {
+   "name": "MP: Kolar Six-Lane Project Drags On Commuters For Second Consecutive Year",
+   "url": "https://www.freepressjournal.in/bhopal/mp-kolar-six-lane-project-drags-on-commuters-for-second-consecutive-year-another-monsoon-of-struggle-on-board",
+   "publisher": "Free Press Journal",
+   "published": "2024-05-31",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-kolar-cag": {
+   "name": "MP News: CAG Objects To Kolar Road Contract Given To Bansal Constructions",
+   "url": "https://www.freepressjournal.in/bhopal/mp-news-cag-objects-to-kolar-road-contract-given-to-bansal-constructions",
+   "publisher": "Free Press Journal",
+   "published": "2026-02-22",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Reports a CAG audit report. LIVABLE has not yet found the CAG report itself, so this is not marked Officially reported."
+  },
+  "fpj-council-oct26": {
+   "name": "Bhopal BMC Council Meeting On October 24 To Discuss 22 Proposals, ₹493.49 Crore AMRUT 2.0 Funding Plan",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-bmc-council-meeting-on-october-24-to-discuss-22-proposals-49349-crore-amrut-20-funding-plan-uproar-likely-over-tenders",
+   "publisher": "Free Press Journal",
+   "published": "2026-10-24",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-amrut-dpr": {
+   "name": "Amrut 2.0: BMC To Lay 600-Km Water Pipeline At ₹380 Crore",
+   "url": "https://www.freepressjournal.in/bhopal/amrut-20-bmc-to-lay-600-km-water-pipeline-at-380-crore",
+   "publisher": "Free Press Journal",
+   "published": "2025-07-02",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-amrut-launch": {
+   "name": "Bhopal To Roll Out ₹582 Crore AMRUT 2.0 Plan; CM Mohan Yadav To Lay Foundation Stone",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-to-roll-out-582-crore-amrut-20-plan-today-cm-mohan-yadav-to-lay-foundation-stone",
+   "publisher": "Free Press Journal",
+   "published": "2025-08-20",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-uadd-review": {
+   "name": "Clearances Stall ₹6,637 Crore Urban Projects Across Madhya Pradesh, 23 Major Works Delayed",
+   "url": "https://www.freepressjournal.in/bhopal/clearances-stall-6637-crore-urban-projects-across-madhya-pradesh-23-major-works-delayed",
+   "publisher": "Free Press Journal",
+   "published": "2026-09-17",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Reports a review by the state Urban Administration and Development Department. LIVABLE has not seen the review document."
+  },
+  "fpj-gate-bhoomipujan": {
+   "name": "Madhya Pradesh: CM Mohan Yadav Performs Bhumi Pujan For Bhoj-Narmada Gate; Inaugurates Solar Plant",
+   "url": "https://www.freepressjournal.in/bhopal/madhya-pradesh-cm-mohan-yadav-performs-bhumi-pujan-for-bhoj-narmada-gate-inaugurates-solar-plant",
+   "publisher": "Free Press Journal",
+   "published": "2025-05-19",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-gate-stalled": {
+   "name": "Bhopal's 1st 'Bhoj–Narmada' Heritage Gate Stalled Amid Metro, NHAI Projects",
+   "url": "https://www.freepressjournal.in/bhopal/bhopals-1st-bhojnarmada-heritage-gate-stalled-amid-metro-nhai-projects",
+   "publisher": "Free Press Journal",
+   "published": "2025-12-13",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-budget-90pc": {
+   "name": "MP News: ₹3,611 Crore Budget, But 90% Of Development Yet To Start",
+   "url": "https://www.freepressjournal.in/bhopal/mp-news-3611-crore-budget-but-90-of-development-yet-to-start",
+   "publisher": "Free Press Journal",
+   "published": "2025-12-08",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-ebus-2025": {
+   "name": "Bhopal Municipal Corporation Likely To Launch 100 E-Buses Next Year",
+   "url": "https://www.freepressjournal.in/amp/bhopal/bhopal-municipal-corporation-likely-to-launch-100-e-buses-next-year",
+   "publisher": "Free Press Journal",
+   "published": "2025-09-17",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-mayor-pass": {
+   "name": "Dispute Causes Mayor Pass Launch Delay; 70-80K Commuters Affected",
+   "url": "https://www.freepressjournal.in/bhopal/dispute-causes-mayor-pass-launch-delay-70-80k-commuters-affected",
+   "publisher": "Free Press Journal",
+   "published": "2025-05-04",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-ebus-start": {
+   "name": "Bhopal's Electric Bus Service Begins Today With 10 E-Buses On Two Routes",
+   "url": "https://www.freepressjournal.in/bhopal/bhopals-electric-bus-service-begins-today-with-10-e-buses-on-two-routes",
+   "publisher": "Free Press Journal",
+   "published": "2026-07-30",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-ebus-40": {
+   "name": "Bhopal Gets 10 More E-Buses, New 33.6-Km Bairagarh-Mandideep Route Starts September 18",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-gets-10-more-e-buses-new-336-km-bairagarh-mandideep-route-starts-september-18",
+   "publisher": "Free Press Journal",
+   "published": "2026-09-18",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-adampur-deadline": {
+   "name": "Collector Deadline: Clear Bhopal's Adampur Landfill Waste In 1.5 Years",
+   "url": "https://www.freepressjournal.in/bhopal/collector-deadline-clear-bhopals-adampur-landfill-waste-in-15-years",
+   "publisher": "Free Press Journal",
+   "published": "2025-01-08",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-adampur-bids": {
+   "name": "Bhopal News: Eight Firms Eye Adampur Landfill Deal, Want Easier Terms; Bids To Be Submitted By October 28",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-news-eight-firms-eye-adampur-landfill-deal-want-easier-terms-bids-to-be-submitted-by-october-28",
+   "publisher": "Free Press Journal",
+   "published": "2025-10-15",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-adampur-loi": {
+   "name": "Bhopal News: State Govt Clears Adampur Legacy Waste Project; Project Targets Disposal Of 7.5 Lakh Metric Tonnes Of Waste By December 5",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-news-state-govt-clears-adampur-legacy-waste-project-project-targets-disposal-of-75-lakh-metric-tonnes-of-waste-by-december-5",
+   "publisher": "Free Press Journal",
+   "published": "2026-03-27",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-adampur-mar31": {
+   "name": "New Agreement To Clear Aadampur Legacy Waste; Bhopal Municipal Corporation Sets March 31 Deadline",
+   "url": "https://www.freepressjournal.in/bhopal/new-agreement-to-clear-aadampur-legacy-waste-bhopal-municipal-corporation-sets-march-31-deadline",
+   "publisher": "Free Press Journal",
+   "published": "2026-10-09",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-adampur-sc": {
+   "name": "Bhopal Adampur Landfill Cleanup Gets Supreme Court Praise As BMC Processes 2.64 Lakh Tonnes Of Legacy Waste",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-adampur-landfill-cleanup-gets-supreme-court-praise-as-bmc-processes-264-lakh-tonnes-of-legacy-waste",
+   "publisher": "Free Press Journal",
+   "published": "2026-11-18",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-smartcity-9yrs": {
+   "name": "9 Years On, Bhopal's Smart City Dream Stuck In Limbo",
+   "url": "https://www.freepressjournal.in/bhopal/9-years-on-bhopals-smart-city-dream-stuck-in-limbo",
+   "publisher": "Free Press Journal",
+   "published": "2025-07-03",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-lakes-12cr": {
+   "name": "Bhopal News: City Water Bodies Set For ₹12 Crore Rejuvenation",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-news-city-water-bodies-set-for-12-crore-rejuvenation",
+   "publisher": "Free Press Journal",
+   "published": "2026-04-09",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-budget-2627": {
+   "name": "Bhopal Municipal Corporation Budget 2026-2027: Mayor Malti Rai Proposes Budget Of ₹3,938 Crore, Over 10% More Than Last Year",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-municipal-corporation-budget-2026-2027-mayor-malti-rail-proposes-budget-of-3938-crore-over-10-more-than-last-year",
+   "publisher": "Free Press Journal",
+   "published": "2026-03-23",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "hitavada-budget-2627": {
+   "name": "BMC unveils Rs 3,938 crore budget: massive push for water, sewage and lake rejuvenation",
+   "url": "https://www.thehitavada.com/Encyc/2026/3/24/bmc-unveils-rs-3938-crore-budget-massive-push-for-water-sewage-and-lake-rejuvenation-mayor-malti-rai-presents-.html",
+   "publisher": "The Hitavada",
+   "published": "2026-03-24",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "LIVABLE read the headline and date, not the full article."
+  },
+  "fpj-budget-2526": {
+   "name": "Bhopal Municipal Corporation Proposes ₹3,611.9 Crore Budget For 2025-26, 10% Hike In Property Tax",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-municipal-corporation-budget-session-begins-amid-festive-cheers-mic-glitch-oppositions-criticism-over-waqf-amendment-bill",
+   "publisher": "Free Press Journal",
+   "published": "2025-04",
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Day of publication not checked; LIVABLE read the headline in search results."
+  },
+  "fpj-budget-unused-2425": {
+   "name": "40% Of Bhopal Municipal Corporation Budget Unused, Says Opposition",
+   "url": "https://www.freepressjournal.in/amp/bhopal/40-of-bhopal-municipal-corporation-budget-unused-says-opposition",
+   "publisher": "Free Press Journal",
+   "published": "2025-03-30",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-helpline-2800": {
+   "name": "Bhopal News: Over 2,800 CM Helpline Complaints Pending In BMC, Commissioner Seeks Status Report From Officials",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-news-over-2800-cm-helpline-complaints-pending-in-bmc-commissioner-seeks-status-report-from-officials",
+   "publisher": "Free Press Journal",
+   "published": "2025-10-16",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-helpline-rank": {
+   "name": "Bhopal Municipal Corporation Slips To 11th Spot In CM Helpline Ranking, Jabalpur Tops MP",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-municipal-corporation-slips-to-11th-spot-in-cm-helpline-ranking-jabalpur-tops-mp",
+   "publisher": "Free Press Journal",
+   "published": "2026-08-29",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-mayor-helpline": {
+   "name": "Civic Woes Persist In Bhopal As Over 2,300 Complaints Remain Unresolved; 850 Pending Since 2024",
+   "url": "https://www.freepressjournal.in/bhopal/civic-woes-persist-in-bhopal-as-over-2300-complaints-remain-unresolved-850-pending-since-2024",
+   "publisher": "Free Press Journal",
+   "published": "2025-02-21",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-sewage-complaints": {
+   "name": "Sewage Complaints Surge In Bhopal By 255% Amid AMRUT 2.0 Works",
+   "url": "https://www.freepressjournal.in/bhopal/sewage-complaints-surge-in-bhopal-by-255-amid-amrut-20-works",
+   "publisher": "Free Press Journal",
+   "published": "2026-05-22",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-water-bacteria-jan": {
+   "name": "MP News: Bacteria Detected In Four Water Samples In Bhopal, Supply Restricted By BMC",
+   "url": "https://www.freepressjournal.in/bhopal/mp-news-bacteria-detected-in-four-water-samples-in-bhopal-supply-restricted-by-bmc",
+   "publisher": "Free Press Journal",
+   "published": "2026-01-08",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-water-ayodhya-burst": {
+   "name": "Bhopal News: Ayodhya Nagar Water Pipeline Bursts — 4th Case In Four Days; BMC Fines NHAI ₹19.49 Lakh",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-news-ayodhya-nagar-water-pipeline-bursts-4th-case-in-four-days-bmc-fines-nhai-1949-lakh",
+   "publisher": "Free Press Journal",
+   "published": "2026-04-07",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-water-lokbhavan": {
+   "name": "Bhopal News: VIP Movement Road Caves In Near Lok Bhavan After Pipeline Leak; Raw Water Line From Upper Lake To Vidhan Sabha Plant Ruptures",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-news-vip-movement-road-caves-in-near-lok-bhavan-after-pipeline-leak-raw-water-line-from-upper-lake-to-vidhan-sabha-plant-ruptures",
+   "publisher": "Free Press Journal",
+   "published": "2026-04-08",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-water-kolar-power": {
+   "name": "Over Five Lakh Residents Hit As Kolar Water Supply Suffers Due To Delayed Forest Clearance",
+   "url": "https://www.freepressjournal.in/bhopal/over-five-lakh-residents-hit-as-kolar-water-supply-suffers-due-to-delayed-forest-clearance",
+   "publisher": "Free Press Journal",
+   "published": "2026-05-26",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-water-kolar-day3": {
+   "name": "Water Woes Deepen: Third Day Of Kolar Disruption Leaves Large Parts Of City Parched",
+   "url": "https://www.freepressjournal.in/bhopal/water-woes-deepen-third-day-of-kolar-disruption-leaves-large-parts-of-city-parched",
+   "publisher": "Free Press Journal",
+   "published": "2026-06-04",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-water-kolar-restored": {
+   "name": "Bhopal's Kolar Pipeline Restored After Four-Day Water Crisis",
+   "url": "https://www.freepressjournal.in/bhopal/bhopals-kolar-pipeline-restored-after-four-day-water-crisis",
+   "publisher": "Free Press Journal",
+   "published": "2026-06-06",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-water-sep2": {
+   "name": "Bhopal Water Supply To Remain Disrupted On Sept 2; Check Areas",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-water-cut-today-kolar-pumping-station-maintenance-to-hit-several-areas",
+   "publisher": "Free Press Journal",
+   "published": "2026-09-01",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-water-borewells": {
+   "name": "Bhopal Water Contamination Scare After Indore Tragedy As Coliform Bacteria Detected In Six Borewells; BMC Shuts Sources, Deploys Tankers",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-water-contamination-scare-after-indore-tragedy-as-coliform-bacteria-detected-in-six-borewells-bmc-shuts-sources-deploys-tankers",
+   "publisher": "Free Press Journal",
+   "published": "2026-11-22",
+   "checked": "2026-12-16",
+   "official": false
+  },
+  "fpj-sitemaps": {
+   "name": "Free Press Journal daily sitemaps, 1 January 2025 to 16 December 2026 (every Bhopal-section story address)",
+   "url": "https://www.freepressjournal.in/sitemap.xml",
+   "publisher": "Free Press Journal",
+   "published": null,
+   "checked": "2026-12-16",
+   "official": false,
+   "note": "Used to find stories, not as evidence. The sitemap lists each day's stories; LIVABLE searched the story addresses for water supply disruptions and read every match."
+  }
+ },
+ "promises": [
+  {
+   "id": "bpl-metro-orange",
+   "title": "Metro, first stretch (Subhash Nagar to AIIMS)",
+   "place": "Subhash Nagar to AIIMS, Orange Line",
+   "agency": "Madhya Pradesh Metro Rail Corporation",
+   "summary": "The first 6–7 km of Bhopal's metro, with eight elevated stations. Work began in 2018.",
+   "cost": null,
+   "deadline": {
+    "date": "2025-10-31",
+    "text": "The government had targeted October 2025 for the launch.",
+    "sources": [
+     "fpj-metro-cmrs"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2018",
+     "text": "Work on the metro began in 2018.",
+     "sources": [
+      "fpj-metro-cmrs"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2025-11-13",
+     "text": "The Commissioner of Metro Rail Safety began the third and final safety inspection, after two in September and October.",
+     "sources": [
+      "fpj-metro-cmrs"
+     ],
+     "label": "unconfirmed"
+    }
+   },
+   "completed": {
+    "date": "2025-12-21",
+    "text": "Inaugurated on 20 December 2025; passenger service from 21 December.",
+    "sources": [
+     "fpj-metro-open",
+     "air-metro-open"
+    ],
+    "label": "independently_reported"
+   },
+   "latest": {
+    "date": "2026-11-15",
+    "text": "Weekday trains now start at noon instead of 9 am, after low ridership. In February 2026 the automatic ticket gates and platform safety doors were still not working.",
+    "sources": [
+     "fpj-metro-cut",
+     "fpj-metro-afc"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "delivered",
+   "status_why": "Running since 21 December 2025, about two months after the October 2025 target. Only the first stretch of the 16 km Orange Line is open."
+  },
+  {
+   "id": "bpl-gg-flyover",
+   "title": "GG flyover, Gayatri Mandir to Ganesh Mandir",
+   "place": "MP Nagar, DB Mall, Board Office Square",
+   "agency": "Public Works Department",
+   "summary": "A 2.75–2.9 km flyover with three arms through MP Nagar.",
+   "cost": {
+    "crore": 154,
+    "what": "total cost including GST, as PWD officials gave it. Boards at the site showed ₹126 crore and ₹140 crore.",
+    "sources": [
+     "fpj-gg-today",
+     "fpj-gg-problems"
+    ]
+   },
+   "deadline": null,
+   "steps": {
+    "announced": {
+     "date": "2021-02",
+     "text": "Foundation stone laid in February 2021.",
+     "sources": [
+      "fpj-gg-today"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": null
+   },
+   "completed": {
+    "date": "2025-01-23",
+    "text": "Construction finished on 31 December 2024; opened by the Chief Minister on 23 January 2025.",
+    "sources": [
+     "fpj-gg-today",
+     "fpj-gg-open"
+    ],
+    "label": "unconfirmed"
+   },
+   "latest": {
+    "date": "2025-01-24",
+    "text": "A day after opening, the paper reported no traffic signal where the three arms meet and a new divider blocking right turns near Ganesh Mandir.",
+    "sources": [
+     "fpj-gg-problems"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "delivered",
+   "status_why": "Open since 23 January 2025. LIVABLE found no public record of an inspection of the finished work."
+  },
+  {
+   "id": "bpl-kolar-sixlane",
+   "title": "Kolar six-lane road",
+   "place": "Kolar Tiraha to Gol Jod, about 15 km",
+   "agency": "Public Works Department",
+   "summary": "A 15 km, 35 m wide cement-concrete six-lane road through Kolar.",
+   "cost": {
+    "crore": 222,
+    "what": "sanctioned cost at the foundation ceremony. The CAG later reported the contract cost rising from ₹182 crore to ₹302 crore.",
+    "sources": [
+     "fpj-kolar-bhoomipujan",
+     "fpj-kolar-cag"
+    ]
+   },
+   "deadline": {
+    "date": "2023-11-11",
+    "text": "The contract said the work was to be finished by 11 November 2023.",
+    "sources": [
+     "fpj-kolar-slow"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2022-10-29",
+     "text": "Foundation ceremony by the then Chief Minister.",
+     "sources": [
+      "fpj-kolar-bhoomipujan"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": null,
+    "tendered": {
+     "date": null,
+     "text": "Contract awarded to Bansal Constructions Works for ₹182.36 crore, 18.04% below the estimated cost, as a CAG report describes it.",
+     "sources": [
+      "fpj-kolar-cag"
+     ],
+     "label": "unconfirmed"
+    },
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-10-24",
+    "text": "The municipal council's agenda included extra spending to move a water pipeline that blocks the six-lane road, so the work was still not finished three years after the deadline.",
+    "sources": [
+     "fpj-council-oct26"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "delayed",
+   "status_why": "Deadline was 11 November 2023. In May 2024 the PWD blamed encroachments and extended it to June 2024; that also passed.",
+   "history": [
+    {
+     "date": "2023-05-31",
+     "text": "The local MLA said the contractor had one concrete plant and one paver for 15 km and asked for a notice to be issued.",
+     "sources": [
+      "fpj-kolar-slow"
+     ],
+     "label": "unconfirmed"
+    },
+    {
+     "date": "2024-05-31",
+     "text": "PWD engineer: deadline extended to the end of June 2024; delay due to encroachments.",
+     "sources": [
+      "fpj-kolar-monsoon"
+     ],
+     "label": "unconfirmed"
+    },
+    {
+     "date": "2026-02-22",
+     "text": "A CAG report objected to the contractor's ₹23.84 crore GST claim and noted the contract cost had risen to ₹302 crore. The claim is in court.",
+     "sources": [
+      "fpj-kolar-cag"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "id": "bpl-amrut2-water",
+   "title": "New water pipes, tanks and filter plants (AMRUT 2.0)",
+   "place": "City-wide, including Ratibad, Neelbad, Danish Hills and Laharpur",
+   "agency": "Bhopal Municipal Corporation",
+   "summary": "36 overhead tanks, 600–700 km of pipes, four intake wells and four filter plants, for 30,000 new household connections.",
+   "cost": {
+    "crore": 582.31,
+    "what": "project cost",
+    "sources": [
+     "fpj-amrut-launch",
+     "fpj-uadd-review"
+    ]
+   },
+   "deadline": null,
+   "steps": {
+    "announced": {
+     "date": "2025-07-02",
+     "text": "BMC's water department said work would begin within three months and finish within two years.",
+     "sources": [
+      "fpj-amrut-dpr"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": {
+     "date": "2026-10-24",
+     "text": "The council was asked to approve raising ₹493.49 crore, through green bonds or loans, for the corporation's share of AMRUT 2.0 projects.",
+     "sources": [
+      "fpj-council-oct26"
+     ],
+     "label": "unconfirmed"
+    },
+    "tendered": null,
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-09-17",
+    "text": "A state review found 24.8% progress against 26.8% expected. A water treatment plant in Kolar is held up by forest clearance in the Ratapani Tiger Reserve.",
+    "sources": [
+     "fpj-uadd-review"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "in_progress",
+   "status_why": "Foundation stone laid on 21 August 2025. The two-year timeline was given as an expectation, not a dated deadline, so LIVABLE does not yet count it as late.",
+   "history": [
+    {
+     "date": "2025-08-21",
+     "text": "Foundation stone laid by the Chief Minister.",
+     "sources": [
+      "fpj-amrut-launch"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "id": "bpl-bhoj-narmada-gate",
+   "title": "Bhoj–Narmada heritage gate",
+   "place": "Samardha, Hoshangabad Road",
+   "agency": "Bhopal Municipal Corporation",
+   "summary": "A red-stone entrance gate to the city, the first of several planned.",
+   "cost": {
+    "crore": 5,
+    "what": "estimated cost",
+    "sources": [
+     "fpj-gate-bhoomipujan"
+    ]
+   },
+   "deadline": {
+    "date": "2025-11-18",
+    "text": "To be completed within six months of the 18 May 2025 ceremony.",
+    "sources": [
+     "fpj-gate-bhoomipujan"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2025-05-18",
+     "text": "Foundation ceremony by the Chief Minister.",
+     "sources": [
+      "fpj-gate-bhoomipujan"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2025-12-13",
+    "text": "On hold indefinitely: the planned metro line towards Mandideep and a possible NHAI flyover cross the site, and NHAI has not given its no-objection certificate.",
+    "sources": [
+     "fpj-gate-stalled"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update found since December 2025, when the project was put on hold. The six-month deadline passed in November 2025."
+  },
+  {
+   "id": "bpl-ebuses",
+   "title": "100 electric city buses",
+   "place": "City-wide; depots at Bairagarh and Kasturba Nagar",
+   "agency": "Bhopal Municipal Corporation, Bhopal City Link Limited",
+   "summary": "100 air-conditioned electric buses under the PM e-Bus Sewa scheme, to replace a city bus fleet that had shrunk.",
+   "cost": null,
+   "deadline": {
+    "date": "2026-01-01",
+    "text": "The corporation announced the buses would run from the New Year.",
+    "sources": [
+     "fpj-ebus-2025"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2025-05-04",
+     "text": "BMC said it planned to bring in 100 electric buses and had finalised the operator tender.",
+     "sources": [
+      "fpj-mayor-pass"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": {
+     "date": "2026-05-08",
+     "text": "The state government approved the e-bus project on 8 May 2026.",
+     "sources": [
+      "fpj-ebus-start"
+     ],
+     "label": "unconfirmed"
+    },
+    "tendered": {
+     "date": "2025-05-04",
+     "text": "Operator tender finalised; an operator from Delhi selected.",
+     "sources": [
+      "fpj-mayor-pass"
+     ],
+     "label": "unconfirmed"
+    },
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-09-18",
+    "text": "40 of the 100 buses in service after the first 10 started on 30 July 2026.",
+    "sources": [
+     "fpj-ebus-40",
+     "fpj-ebus-start"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "delayed",
+   "status_why": "Promised from January 2026; the first buses ran in late July 2026 and 40 of 100 were running by September."
+  },
+  {
+   "id": "bpl-mayor-pass",
+   "title": "Mayor Pass: half fares on city buses",
+   "place": "City buses",
+   "agency": "Bhopal Municipal Corporation, Bhopal City Link Limited",
+   "summary": "50% off bus fares for students, women, children and senior citizens; 70% off for disabled passengers.",
+   "cost": null,
+   "deadline": {
+    "date": "2025-05-31",
+    "text": "A council member said the passes would launch by the end of May 2025.",
+    "sources": [
+     "fpj-mayor-pass"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2025-04",
+     "text": "Announced by the mayor at the budget meeting, about a month before 4 May 2025.",
+     "sources": [
+      "fpj-mayor-pass"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2025-12-08",
+    "text": "Reported as still not implemented.",
+    "sources": [
+     "fpj-budget-90pc"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update found since December 2025, when it was reported as not implemented. Bus operators had resisted the discounts."
+  },
+  {
+   "id": "bpl-adampur-legacy",
+   "title": "Clear the old garbage mountain at Adampur",
+   "place": "Adampur Chhawani landfill, 45 acres",
+   "agency": "Bhopal Municipal Corporation",
+   "summary": "Process the legacy waste that built up at Adampur after the Bhanpur landfill closed.",
+   "cost": {
+    "crore": 55,
+    "what": "contract value; the tender estimate was ₹33 crore",
+    "sources": [
+     "fpj-adampur-loi",
+     "fpj-adampur-mar31"
+    ]
+   },
+   "deadline": {
+    "date": "2026-07-08",
+    "text": "In January 2025 the Collector gave agencies 1.5 years to finish.",
+    "sources": [
+     "fpj-adampur-deadline"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2025-01-08",
+     "text": "Collector and BMC commissioner set a 1.5-year deadline.",
+     "sources": [
+      "fpj-adampur-deadline"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": null,
+    "tendered": {
+     "date": "2026-03-26",
+     "text": "Letter of intent issued to Saurashtra Company at ₹55 crore, 67% above the estimate, after the state government approved it.",
+     "sources": [
+      "fpj-adampur-loi"
+     ],
+     "label": "unconfirmed"
+    },
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-11-18",
+    "text": "2,64,577 tonnes processed. The deadline has been reset to 31 March 2027 under a new agreement, after two earlier agencies did not finish.",
+    "sources": [
+     "fpj-adampur-sc",
+     "fpj-adampur-mar31"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "delayed",
+   "status_why": "The January 2025 deadline (mid-2026) and the contract target of 5 December 2026 both passed. The new target is 31 March 2027.",
+   "history": [
+    {
+     "date": "2025-10-15",
+     "text": "Eight firms attended a pre-bid meeting for a ₹62 crore tender and asked for easier terms.",
+     "sources": [
+      "fpj-adampur-bids"
+     ],
+     "label": "unconfirmed"
+    },
+    {
+     "date": "2026-10-09",
+     "text": "New agreement; target to clear the site by 31 March 2027.",
+     "sources": [
+      "fpj-adampur-mar31"
+     ],
+     "label": "unconfirmed"
+    },
+    {
+     "date": "2026-11-17",
+     "text": "In a hearing the Supreme Court commended the progress; the corporation said 2,64,577 tonnes had been processed.",
+     "sources": [
+      "fpj-adampur-sc"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "id": "bpl-smart-city-abd",
+   "title": "Smart City area redevelopment, TT Nagar",
+   "place": "North and South TT Nagar, 342 acres",
+   "agency": "Bhopal Smart City Development Corporation",
+   "summary": "24x7 water, underground utility corridors, cycle tracks, smart lighting and an 11-acre central park, built by redeveloping government quarters.",
+   "cost": {
+    "crore": 1778,
+    "what": "sanctioned budget",
+    "sources": [
+     "fpj-smartcity-9yrs"
+    ]
+   },
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The central Smart Cities Mission ended in March 2025, halting further funding.",
+    "sources": [
+     "fpj-smartcity-9yrs"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2016",
+     "text": "Bhopal selected under the Smart Cities Mission.",
+     "sources": [
+      "fpj-smartcity-9yrs"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": {
+     "date": null,
+     "text": "Budget of ₹1,778 crore sanctioned.",
+     "sources": [
+      "fpj-smartcity-9yrs"
+     ],
+     "label": "unconfirmed"
+    },
+    "tendered": null,
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2025-07-03",
+    "text": "Only Haat Bazaar, one smart road, Boulevard Road and Dussehra Ground were complete; three smart roads pending; 2,000 of 3,146 old quarters cleared; 20% of commercial plots sold.",
+    "sources": [
+     "fpj-smartcity-9yrs"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update on the area plan found since July 2025. The mission's funding ended in March 2025 with most of the plan unbuilt."
+  },
+  {
+   "id": "bpl-lower-shahpura-lakes",
+   "title": "Lower Lake and Shahpura Lake clean-up",
+   "place": "Lower Lake, Shahpura Lake",
+   "agency": "Bhopal Municipal Corporation",
+   "summary": "Desilting, stone pitching, sewage diversion, a 10 MLD treatment plant for the Banganga drain, paths and fountains.",
+   "cost": {
+    "crore": 12,
+    "what": "about ₹4.97 crore at Lower Lake and ₹6.5 crore at Shahpura",
+    "sources": [
+     "fpj-lakes-12cr"
+    ]
+   },
+   "deadline": null,
+   "steps": {
+    "announced": {
+     "date": "2026-04-09",
+     "text": "BMC announced the rejuvenation plan.",
+     "sources": [
+      "fpj-lakes-12cr"
+     ],
+     "label": "unconfirmed"
+    },
+    "funded": {
+     "date": "2026-03-23",
+     "text": "The 2026-27 budget set aside ₹9 crore for Shahpura Lake; Lower Lake is to be redeveloped under the CM Infra scheme.",
+     "sources": [
+      "fpj-budget-2627"
+     ],
+     "label": "unconfirmed"
+    },
+    "tendered": null,
+    "spent": null,
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2026-04-09",
+    "text": "Works worth ₹4.97 crore under way along about 1.4 km of Lower Lake.",
+    "sources": [
+     "fpj-lakes-12cr"
+    ],
+    "label": "unconfirmed"
+   },
+   "status": "in_progress",
+   "status_why": "Work reported under way in April 2026; no completion date was given."
+  }
+ ],
+ "promise_counts": {
+  "tracked": 10,
+  "delivered": 2,
+  "delivered_checked": 1,
+  "in_progress": 2,
+  "delayed": 3,
+  "gone_quiet": 3
+ },
+ "money": {
+  "budgets": [
+   {
+    "year": "2026-27",
+    "value": 3938,
+    "unit": "₹ crore",
+    "what": "proposed budget presented to the council",
+    "date": "2026-03-23",
+    "sources": [
+     "fpj-budget-2627",
+     "hitavada-budget-2627"
+    ],
+    "label": "independently_reported"
+   },
+   {
+    "year": "2025-26",
+    "value": 3611.99,
+    "unit": "₹ crore",
+    "what": "budget",
+    "date": "2026-03-23",
+    "sources": [
+     "fpj-budget-2627"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "year": "2024-25",
+    "value": 3353,
+    "unit": "₹ crore",
+    "what": "budget",
+    "date": "2025-03-30",
+    "sources": [
+     "fpj-budget-unused-2425"
+    ],
+    "label": "unconfirmed"
+   }
+  ],
+  "spent_this_year": {
+   "value": null,
+   "missing": "Bhopal Municipal Corporation does not publish how much of this year's budget has been spent. Actual spending appears in later budget documents, which LIVABLE has not yet obtained."
+  },
+  "claims": [
+   {
+    "date": "2025-03-30",
+    "who": "Leader of Opposition in the municipal council",
+    "text": "About 40% of the 2024-25 budget (₹1,300–1,500 crore meant for infrastructure) was not used. The mayor said the issues would be addressed in the budget meeting.",
+    "sources": [
+     "fpj-budget-unused-2425"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2025-12-08",
+    "who": "Leader of Opposition in the municipal council",
+    "text": "Nearly 60% of the previous year's budget lapsed, and over 70% of 2025-26 may go unused. The mayor denied it, saying most works were under way.",
+    "sources": [
+     "fpj-budget-90pc"
+    ],
+    "label": "disputed"
+   }
+  ],
+  "projects_behind": {
+   "value": 1537.44,
+   "unit": "₹ crore",
+   "what": "four Bhopal water and sewer projects behind schedule in a state review",
+   "date": "2026-09-17",
+   "sources": [
+    "fpj-uadd-review"
+   ],
+   "label": "unconfirmed"
+  }
+ },
+ "complaints": {
+  "system": "CM Helpline (181), complaints about the Bhopal Municipal Corporation",
+  "open_now": {
+   "value": null,
+   "missing": "The CM Helpline does not publish open complaint counts by city. Newspapers report figures from official reviews now and then; the latest LIVABLE found are below."
+  },
+  "received": {
+   "value": 5903,
+   "what": "complaints received by the corporation in the period covered by the state's monthly CM Helpline ranking, which placed Bhopal 11th of 16 municipal corporations",
+   "date": "2026-08-29",
+   "sources": [
+    "fpj-helpline-rank"
+   ],
+   "label": "unconfirmed"
+  },
+  "pending_50_days": {
+   "value": 1464,
+   "what": "complaints pending more than 50 days (of over 2,800 pending), at an October 2025 review",
+   "date": "2025-10-16",
+   "sources": [
+    "fpj-helpline-2800"
+   ],
+   "label": "unconfirmed"
+  },
+  "pending_100_days": {
+   "value": 837,
+   "what": "complaints pending more than 100 days, at the same review",
+   "date": "2025-10-16",
+   "sources": [
+    "fpj-helpline-2800"
+   ],
+   "label": "unconfirmed"
+  },
+  "silent_90_days": {
+   "value": null,
+   "missing": "No public count of complaints with no reply for 90 days exists. The nearest figures are the 50-day and 100-day counts above."
+  },
+  "closed_this_month": {
+   "value": null,
+   "missing": "Not published."
+  },
+  "reopened": {
+   "value": null,
+   "missing": "Not published by any source LIVABLE found."
+  },
+  "notes": [
+   {
+    "date": "2026-05-22",
+    "text": "Sewage complaints on the CM Helpline rose from 106 in April to 483 by 20 May 2026 during AMRUT 2.0 digging; 110 had passed 50 days. Officials said many fixed complaints are never closed on the portal by the people who filed them.",
+    "sources": [
+     "fpj-sewage-complaints"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2025-02-21",
+    "text": "The mayor's own helpline had about 2,300 complaints pending, including about 25 from 2023 and over 850 from 2024.",
+    "sources": [
+     "fpj-mayor-helpline"
+    ],
+    "label": "unconfirmed"
+   }
+  ]
+ },
+ "water": {
+  "what": "Water supply cuts and contamination shutdowns in Bhopal that LIVABLE found reported in 2026",
+  "method": "Bhopal does not publish a log of supply disruptions. LIVABLE searched every Bhopal story address in the Free Press Journal's sitemaps for 2026 and read each match. Other papers and unreported cuts are not counted, so this is a floor, not a total.",
+  "events": [
+   {
+    "date": "2026-01-07",
+    "kind": "contamination",
+    "text": "Bacteria found in four groundwater samples in Adampur Cantonment, Bajpai Nagar and Khanu village; supply from those sources stopped.",
+    "sources": [
+     "fpj-water-bacteria-jan"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-04-06",
+    "kind": "pipe burst",
+    "text": "Fourth water main damaged in four days by highway work around Ayodhya Nagar, disrupting supply to several areas. BMC fined NHAI ₹19.49 lakh.",
+    "sources": [
+     "fpj-water-ayodhya-burst"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-04-07",
+    "kind": "pipe burst",
+    "text": "Raw water line from the Upper Lake to the Vidhan Sabha filter plant ruptured near Lok Bhavan; the road caved in.",
+    "sources": [
+     "fpj-water-lokbhavan"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-05-25",
+    "kind": "power cuts",
+    "text": "Power tripped 13 times in 25 days at the Kolar pump house, lowering pressure across the city.",
+    "sources": [
+     "fpj-water-kolar-power"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-06-01",
+    "end": "2026-06-05",
+    "kind": "pipe burst",
+    "text": "The 1,650 mm Kolar main burst near Sankhedi. Supply to areas serving about 30% of the city stopped for four days; more than 75 localities relied on tankers.",
+    "sources": [
+     "fpj-water-kolar-day3",
+     "fpj-water-kolar-restored"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-06-05",
+    "kind": "pipe burst",
+    "text": "Road work caused several leaks in the Narmada line on Ayodhya Bypass; supply from Asaram Tiraha to Ratnagiri Tiraha suspended.",
+    "sources": [
+     "fpj-water-kolar-restored"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-09-02",
+    "kind": "planned cut",
+    "text": "Planned cut for Kolar pumping station maintenance across Arera Colony, Shivaji Nagar, Tulsi Nagar, Ward 49 and other areas.",
+    "sources": [
+     "fpj-water-sep2"
+    ],
+    "label": "unconfirmed"
+   },
+   {
+    "date": "2026-11-21",
+    "kind": "contamination",
+    "text": "Coliform bacteria found in six private borewells in Ashoka Colony (Ward 9); all shut and tankers sent.",
+    "sources": [
+     "fpj-water-borewells"
+    ],
+    "label": "unconfirmed"
+   }
+  ],
+  "by_month": {
+   "2026-01": 1,
+   "2026-04": 2,
+   "2026-05": 1,
+   "2026-06": 2,
+   "2026-09": 1,
+   "2026-11": 1
+  }
+ },
+ "recurring": [
+  {
+   "id": "bpl-kolar-line",
+   "title": "The Kolar water line keeps failing",
+   "place": "Kolar pump house and gravity main, which serve about 30% of the city",
+   "summary": "Three disruptions on the same supply line in four months of 2026.",
+   "status": "No public update found on a permanent fix",
+   "events": [
+    {
+     "date": "2026-05-25",
+     "text": "13 power trips in 25 days at the Kolar pump house; tree-pruning near the power line awaits forest clearance because the pump house is inside Ratapani Tiger Reserve.",
+     "sources": [
+      "fpj-water-kolar-power"
+     ],
+     "label": "unconfirmed"
+    },
+    {
+     "date": "2026-06-01",
+     "text": "The 1,650 mm main bursts near Sankhedi; four days without regular supply.",
+     "sources": [
+      "fpj-water-kolar-day3"
+     ],
+     "label": "unconfirmed"
+    },
+    {
+     "date": "2026-06-05",
+     "text": "Supply restored; a storm damaged the repaired wall the same evening.",
+     "sources": [
+      "fpj-water-kolar-restored"
+     ],
+     "label": "unconfirmed"
+    },
+    {
+     "date": "2026-09-02",
+     "text": "Planned shutdown of the Kolar pumping station for maintenance.",
+     "sources": [
+      "fpj-water-sep2"
+     ],
+     "label": "unconfirmed"
+    }
+   ]
+  }
+ ]
+}

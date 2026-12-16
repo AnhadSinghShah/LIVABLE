@@ -1,0 +1,1211 @@
+{
+ "city": "Bengaluru",
+ "checked": "2026-12-16",
+ "about": "Promises: the goals Bengaluru set itself in its Smart City Proposal, each with the verdict of the CAG performance audit of the Smart Cities Mission in Karnataka (Report No. 11 of 2025), which checked progress up to June 2024. The audit is the government auditor's own publication, so it is Officially reported. Where the audit is the last public word on an unmet goal, the status says No public update found.",
+ "sources": {
+  "cag-ka": {
+   "name": "Report of the Comptroller and Auditor General of India on Implementation of Smart City Mission, Government of Karnataka, Report No. 11 of 2025 (Tables 1.1 and 3.1; appendix on goals, items 21–42)",
+   "url": "https://cag.gov.in/uploads/download_audit_report/2025/English-Print-final-06981dd464a8a09.83668109.pdf",
+   "publisher": "Comptroller and Auditor General of India",
+   "published": "2025",
+   "checked": "2026-12-16",
+   "official": true,
+   "note": "The printed signature dates are blank in the PDF; the file is in CAG's 2025 reports. Covers 2015-16 to June 2024."
+  }
+ },
+ "promises": [
+  {
+   "id": "blr-scm-housing",
+   "kind": "goal",
+   "title": "Create 50,000 new homes",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Affordable housing",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. No housing projects were taken up, and the money set aside could not have built 50,000 homes at about ₹5 lakh each.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "No housing projects were taken up, and the money set aside could not have built 50,000 homes at about ₹5 lakh each.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-sure-roads",
+   "kind": "goal",
+   "title": "Rebuild major roads to TenderSURE standards",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Roads",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Achieved.",
+   "verdict": "Achieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Achieved. 12 road projects worth ₹454.99 crore taken up by the Smart City company.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2024-06",
+    "text": "The CAG audit rated this goal achieved.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2024-06",
+    "text": "12 road projects worth ₹454.99 crore taken up by the Smart City company.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Rated achieved by the CAG audit (June 2024)."
+  },
+  {
+   "id": "blr-scm-walkability",
+   "kind": "goal",
+   "title": "Continuous walkable footpaths with safe crossings, including for disabled people",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Roads",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Achieved.",
+   "verdict": "Achieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Achieved. Four road works of ₹91.83 crore by BBMP. The audit separately criticised the lack of disabled-friendly roads.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2024-06",
+    "text": "The CAG audit rated this goal achieved.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2024-06",
+    "text": "Four road works of ₹91.83 crore by BBMP. The audit separately criticised the lack of disabled-friendly roads.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Rated achieved by the CAG audit (June 2024)."
+  },
+  {
+   "id": "blr-scm-e-mobility",
+   "kind": "goal",
+   "title": "Electric transport and better last-mile links",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Transport",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Achieved.",
+   "verdict": "Achieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Achieved. One BMTC electric bus project of ₹50 crore.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2024-06",
+    "text": "The CAG audit rated this goal achieved.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2024-06",
+    "text": "One BMTC electric bus project of ₹50 crore.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Rated achieved by the CAG audit (June 2024)."
+  },
+  {
+   "id": "blr-scm-cycling",
+   "kind": "goal",
+   "title": "Connect landmarks with walking and cycling routes",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Transport",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Achieved.",
+   "verdict": "Achieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Achieved. 2 km of cycle track built across the 12 road projects.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2024-06",
+    "text": "The CAG audit rated this goal achieved.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2024-06",
+    "text": "2 km of cycle track built across the 12 road projects.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Rated achieved by the CAG audit (June 2024)."
+  },
+  {
+   "id": "blr-scm-water-135",
+   "kind": "goal",
+   "title": "Assured 135 litres of water per person per day",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Water",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. No money set aside and no project taken up; the audit could not assess it for lack of information.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "No money set aside and no project taken up; the audit could not assess it for lack of information.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-sewage-70",
+   "kind": "goal",
+   "title": "Cut untreated sewage into drains and lakes by 70% in the Smart City area",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Sewage",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. No project taken up.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "No project taken up.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-toilets",
+   "kind": "goal",
+   "title": "Public toilets in all public places of the Smart City area, cutting open defecation by 70%",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Sanitation",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Partly achieved.",
+   "verdict": "Partly achieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Partly achieved. Toilets only as part of the KR Market mobility hub and junction project.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "Toilets only as part of the KR Market mobility hub and junction project.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated partly achieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-garbage-dumps",
+   "kind": "goal",
+   "title": "Fewer open garbage dumps on roads and in markets",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Waste",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Partly achieved.",
+   "verdict": "Partly achieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Partly achieved. Dry and wet waste bins on the 32 roads of the 12 road projects.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "Dry and wet waste bins on the 32 roads of the 12 road projects.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated partly achieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-garbage-12h",
+   "kind": "goal",
+   "title": "Every garbage complaint resolved within 12 hours",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Complaints",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Partly achieved.",
+   "verdict": "Partly achieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Partly achieved. Command centre (₹118.87 crore) built with grievance handling, but the waste component was dropped when a separate waste company was formed.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "Command centre (₹118.87 crore) built with grievance handling, but the waste component was dropped when a separate waste company was formed.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated partly achieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-bulk-waste",
+   "kind": "goal",
+   "title": "40% less garbage sent to landfill from bulk producers",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Waste",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. No money set aside and no project taken up.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "No money set aside and no project taken up.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-crime",
+   "kind": "goal",
+   "title": "Fewer crimes, including against women and children",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Safety",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Not known.",
+   "verdict": "Not known",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Not known. The audit lacked the information to assess it. A ₹8.73 crore traffic technology project for police was taken up.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "The audit lacked the information to assess it. A ₹8.73 crore traffic technology project for police was taken up.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated not known by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-neighbourhood-safety",
+   "kind": "goal",
+   "title": "Safer neighbourhoods",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Safety",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. The project was dropped at the 7th board meeting.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "The project was dropped at the 7th board meeting.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-power",
+   "kind": "goal",
+   "title": "Uninterrupted power for all citizens",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Power",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. The audit lacked the information to assess it.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "The audit lacked the information to assess it.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-renewables",
+   "kind": "goal",
+   "title": "10% of power demand from renewable sources",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Power",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. No project taken up. A ₹1.9 crore LED lighting project at Vidhana Soudha did not serve this goal.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "No project taken up. A ₹1.9 crore LED lighting project at Vidhana Soudha did not serve this goal.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-participatory-budget",
+   "kind": "goal",
+   "title": "30% of city budgets spent through participatory budgeting",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Governance",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. No project taken up.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "No project taken up.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-e-governance",
+   "kind": "goal",
+   "title": "More services through e-governance",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Governance",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Achieved.",
+   "verdict": "Achieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Achieved. One City One Number, One City One Portal and One City One App, and an open data portal.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2024-06",
+    "text": "The CAG audit rated this goal achieved.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2024-06",
+    "text": "One City One Number, One City One Portal and One City One App, and an open data portal.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Rated achieved by the CAG audit (June 2024)."
+  },
+  {
+   "id": "blr-scm-own-revenue",
+   "kind": "goal",
+   "title": "Own revenue up 40% a year; establishment costs up no more than 10% a year",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Governance",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. Integration of 14 departments into the command centre still in progress.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "Integration of 14 departments into the command centre still in progress.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-land-monetisation",
+   "kind": "goal",
+   "title": "Earn from land and property (floor area, leases, partnerships)",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Governance",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. Data not provided to the auditors.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "Data not provided to the auditors.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-credit-rating",
+   "kind": "goal",
+   "title": "Better municipal credit rating",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Governance",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. Left to BBMP.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "Left to BBMP.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-economic-centre",
+   "kind": "goal",
+   "title": "A model revitalised market centre (KR Market, Malleswaram Market)",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Economy",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Unachieved.",
+   "verdict": "Unachieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Unachieved. Two KR Market projects of ₹57.72 crore; none for Malleswaram Market. Hospital retrofit deleted; 11 health projects of ₹92.79 crore did not serve the goal.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "Two KR Market projects of ₹57.72 crore; none for Malleswaram Market. Hospital retrofit deleted; 11 health projects of ₹92.79 crore did not serve the goal.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated unachieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  },
+  {
+   "id": "blr-scm-landmarks",
+   "kind": "goal",
+   "title": "Rejuvenate five historic landmarks",
+   "place": "Bengaluru Smart City area or city-wide",
+   "agency": "Bengaluru Smart City Limited",
+   "sector": "Heritage",
+   "summary": "A goal in Bengaluru's Smart City Proposal. Audit verdict: Partly achieved.",
+   "verdict": "Partly achieved",
+   "cost": null,
+   "deadline": {
+    "date": "2025-03-31",
+    "text": "The Smart Cities Mission was extended to March 2025.",
+    "sources": [
+     "cag-ka"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Goal set in the Smart City Proposal; Bengaluru was selected in June 2017.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": null,
+    "tendered": null,
+    "spent": null,
+    "checked": {
+     "date": "2024-06",
+     "text": "CAG audit, as of June 2024: Partly achieved. Two Cubbon Park projects of ₹43.61 crore and two mobility projects at Shivajinagar and KR Market of ₹25.12 crore.",
+     "sources": [
+      "cag-ka"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06",
+    "text": "Two Cubbon Park projects of ₹43.61 crore and two mobility projects at Shivajinagar and KR Market of ₹25.12 crore.",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "Rated partly achieved by the CAG audit in June 2024; no public update found since. The mission ended in March 2025."
+  }
+ ],
+ "promise_counts": {
+  "tracked": 22,
+  "delivered": 5,
+  "delivered_checked": 5,
+  "in_progress": 0,
+  "delayed": 0,
+  "gone_quiet": 17
+ },
+ "money": {
+  "programme": {
+   "name": "Smart Cities Mission, Bengaluru",
+   "released": {
+    "value": 988.0,
+    "unit": "₹ crore",
+    "what": "Mission funds received (₹488 crore central, ₹500 crore state)",
+    "date": "2024-06",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "spent": {
+    "value": 812.06,
+    "unit": "₹ crore",
+    "what": "spent from Mission funds",
+    "date": "2024-06",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   },
+   "projects": {
+    "value": 46,
+    "unit": "projects",
+    "what": "29 area projects (₹662.30 crore) and 17 city-wide projects (₹262.02 crore)",
+    "date": "2024-06",
+    "sources": [
+     "cag-ka"
+    ],
+    "label": "officially_reported"
+   }
+  },
+  "budgets": [],
+  "spent_this_year": {
+   "value": null,
+   "missing": "BBMP (now the Greater Bengaluru Authority's corporations) does not publish how much of this year's budget has been spent in a form LIVABLE has collected yet."
+  },
+  "claims": []
+ },
+ "complaints": {
+  "value": null,
+  "missing": "BBMP publishes every complaint as open data (via OpenCity), which would allow open, closed and 90-day counts. LIVABLE has not processed it yet."
+ },
+ "water": {
+  "value": null,
+  "missing": "LIVABLE has not yet collected water supply disruptions for Bengaluru."
+ },
+ "recurring": []
+}

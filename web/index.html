@@ -21,19 +21,21 @@
  <div class="bar">
   <a class="brand" href="#top" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
   <nav class="nav" aria-label="Main">
-   <a href="#today">Today</a>
+   <a href="#today">Pulse</a>
    <a href="#numbers">Numbers</a>
-   <a href="#air">Air</a>
-   <a href="#news">News</a>
-   <a href="#about">About</a>
+   <a href="#air">Conditions</a>
+   <a href="#news">Feed</a>
+   <a href="#news" data-focus="q">Memory</a>
+   <a href="#next">Coming</a>
   </nav>
+  <nav class="cities" id="cities" aria-label="Choose a city">
+   <div class="ctrack">
+    <button type="button" data-city="bhopal">Bhopal</button><button type="button" data-city="dehradun">Dehradun</button><button type="button" data-city="delhi">Delhi</button><button type="button" data-city="mumbai">Mumbai</button><button type="button" data-city="bengaluru">Bengaluru</button>
+    <span class="cpill" aria-hidden="true"></span>
+   </div>
+  </nav>
+  <a class="ib" href="#news" data-focus="q" aria-label="Search the city’s memory"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l4 4"/></svg></a>
  </div>
- <nav class="cities" id="cities" aria-label="Choose a city">
-  <div class="ctrack">
-   <button type="button" data-city="bhopal">Bhopal</button><button type="button" data-city="dehradun">Dehradun</button><button type="button" data-city="delhi">Delhi</button><button type="button" data-city="mumbai">Mumbai</button><button type="button" data-city="bengaluru">Bengaluru</button>
-   <span class="cpill" aria-hidden="true"></span>
-  </div>
- </nav>
 </header>
 
 <main id="main">
@@ -47,7 +49,7 @@
    <div class="hside">
     <p><b>Know your city. Beyond what you’re told.</b>What is published about <span data-cityname>Bhopal</span>, kept in one place, with a source and a date for everything.</p>
     <p class="early hide" id="early">Early coverage: fewer sources so far, and no local-language papers yet.</p>
-    <a class="btn iv" href="#today">Today in 30 seconds</a>
+    <a class="btn iv" href="#today">See what changed<span class="arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a>
    </div>
   </div>
  </div>
@@ -55,34 +57,50 @@
 
 <section class="sec today" id="today" aria-labelledby="h-today">
  <div class="wrap">
-  <div class="sh"><h2 id="h-today"><span data-cityname>Bhopal</span> today</h2><p id="tdWhen">What changed, in 30 seconds.</p></div>
-  <ul class="tdl" id="tdList" aria-live="polite"><li class="state">Loading…</li></ul>
-  <div class="tdf">
-   <p class="small">Follow what you care about. Saved on this device only, no account.</p>
-   <div class="chips" id="tdChips"></div>
+  <div class="sh"><div><span class="pill">City pulse</span><h2 id="h-today">What changed in <span data-cityname>Bhopal</span></h2><p id="tdWhen">What changed, in 30 seconds.</p></div></div>
+  <div class="pulse">
+   <div class="pn">
+    <div class="pn-h"><span class="pill">Today</span><span class="small" id="tdUpd"></span></div>
+    <ul class="tdl" id="tdList" aria-live="polite"><li class="state">Loading…</li></ul>
+    <div class="tdf">
+     <p class="small">Follow what you care about. Saved on this device only, no account.</p>
+     <div class="chips" id="tdChips"></div>
+    </div>
+    <div class="tdacts"><a class="btn sm ink hide" id="tdReel" href="reel.html">Swipe through today</a><button type="button" class="btn sm hide" id="tdInstall">Add to home screen</button></div>
+   </div>
+   <div class="pn dkp">
+    <div class="pn-h"><span class="pill">Latest changes</span><a class="btn sm" href="#news">Full feed</a></div>
+    <ol class="chg" id="tdLatest"><li class="small">Loading…</li></ol>
+    <div class="pn-f"><span>Newest first. Each one links to the publisher.</span></div>
+   </div>
   </div>
-  <div class="tdacts"><a class="btn iv hide" id="tdReel" href="reel.html">Swipe through today</a><button type="button" class="btn hide" id="tdInstall">Add to home screen</button></div>
- </div>
-</section>
-
-<section class="sec" id="numbers" aria-labelledby="h-num">
- <div class="wrap">
-  <div class="sh"><h2 id="h-num"><span data-cityname>Bhopal</span> in numbers</h2><p>Counted only from published records. Tap a number to see its sources.</p></div>
-  <div id="nbody" class="nbody"><p class="state">Loading…</p></div>
-  <p class="small nfine">Figures checked by LIVABLE on <span id="nCheck"></span>. Crime counts are cases registered by police, not all crimes that happened. Cities differ in size and in how willing people are to report, so a bigger number does not on its own mean a less safe city.</p>
  </div>
 </section>
 
 <section class="sec" id="air" aria-labelledby="h-air">
  <div class="wrap">
-  <div class="sh"><h2 id="h-air">Air in <span data-cityname>Bhopal</span></h2><p>Fine dust (PM2.5), measured by official stations.</p></div>
+  <div class="sh"><div><span class="pill">Conditions now</span><h2 id="h-air">How <span data-cityname>Bhopal</span> is doing</h2><p>Air measured by official stations, public money, what the papers are covering, and what is still open.</p></div></div>
+  <div class="pn-h airh"><span class="pill lt">Air quality</span></div>
   <div class="pn mint airp" id="airp" aria-live="polite"><p class="state">Loading the latest readings…</p></div>
+  <div class="dash3">
+   <article class="pn lav" aria-labelledby="h-money"><div class="pn-h"><span class="pill" id="h-money">Public money</span><span class="small">₹ crore</span></div><div id="cMoney" class="cbody"></div></article>
+   <article class="pn rust" aria-labelledby="h-cov"><div class="pn-h"><span class="pill" id="h-cov">In the papers</span><span class="small">Last 24 hours</span></div><div id="cTopics" class="cbody"></div></article>
+   <article class="pn" aria-labelledby="h-open"><div class="pn-h"><span class="pill" id="h-open">Still open</span><span class="small">Follow-up</span></div><div id="cOpen" class="cbody"></div></article>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="numbers" aria-labelledby="h-num">
+ <div class="wrap">
+  <div class="sh"><div><span class="pill">Numbers</span><h2 id="h-num"><span data-cityname>Bhopal</span> in numbers</h2><p>Counted only from published records. Tap a number to see its sources.</p></div></div>
+  <div id="nbody" class="nbody"><p class="state">Loading…</p></div>
+  <p class="small nfine">Figures checked by LIVABLE on <span id="nCheck"></span>. Crime counts are cases registered by police, not all crimes that happened. Cities differ in size and in how willing people are to report, so a bigger number does not on its own mean a less safe city.</p>
  </div>
 </section>
 
 <section class="sec" id="news" aria-labelledby="h-news">
  <div class="wrap">
-  <div class="sh"><h2 id="h-news">News</h2><p>Newest first, each linked to the publisher.</p></div>
+  <div class="sh"><div><span class="pill">Feed and memory</span><h2 id="h-news">Everything, with its source</h2><p>Newest first, each linked to the publisher. Search goes back through the archive.</p></div></div>
   <form class="sbar" id="sform" role="search">
    <label class="sr" for="q">Search the news</label><input id="q" type="search" placeholder="Search: drain, upper lake 2019, BDA court case" autocomplete="off">
    <button type="button" class="linkb hide" id="qclear">Clear</button>
@@ -118,9 +136,20 @@
  </div>
 </section>
 
+<section class="sec" id="next" aria-labelledby="h-next">
+ <div class="wrap">
+  <div class="sh"><div><span class="pill">Coming next</span><h2 id="h-next">Being built</h2><p>These parts of LIVABLE are designed but not live yet. Nothing here is shown with made-up numbers.</p></div></div>
+  <div class="dash3">
+   <article class="pn"><div class="pn-h"><span class="pill">City map</span><span class="soon">Not built yet</span></div><h3>Where it is happening</h3><p>Every record pinned to its ward or landmark, with the records it connects to.</p></article>
+   <article class="pn"><div class="pn-h"><span class="pill">Investigations</span><span class="soon">Not built yet</span></div><h3>Promises and projects</h3><p>Each project traced through five public steps: announced, money set aside, tender, money spent, work checked.</p></article>
+   <article class="pn"><div class="pn-h"><span class="pill">Take part</span><span class="soon">Not built yet</span></div><h3>Seen something? Tell us.</h3><p>Send a note or a photo. It is shown as “Citizen submitted”, never as fact, until it is checked.</p></article>
+  </div>
+ </div>
+</section>
+
 <section class="sec" id="about" aria-labelledby="h-about">
  <div class="wrap">
-  <div class="sh"><h2 id="h-about">How LIVABLE works</h2><p>An independent project to make a city’s public record easy to read and hard to forget. We follow roads, lakes, offices and public money. Never private people.</p></div>
+  <div class="sh"><div><span class="pill">About</span><h2 id="h-about">How LIVABLE works</h2><p>An independent project to make a city’s public record easy to read and hard to forget. We follow roads, lakes, offices and public money. Never private people.</p></div></div>
   <div class="cols">
    <div><h3>What we collect</h3><p>Local news in English and Hindi from six newspapers and the GDELT news index, official air readings through OpenAQ, and crime and tree-loss figures checked by hand. Collection runs every hour. For older years, an archive of Madhya Pradesh High Court orders that name a public body in Bhopal, from an open court dataset. Private people are never named.</p></div>
    <div><h3>How we label</h3><p>Every story carries one of seven labels, never used interchangeably. One outlet alone is “Unconfirmed”; two outlets with different owners make it “Independently reported”. Tap “Why” under a story to see the reason and who else reported it. <a href="methodology.html">How labels work</a></p><details class="lg"><summary>The seven labels</summary><ul class="legend" id="legend"></ul></details></div>

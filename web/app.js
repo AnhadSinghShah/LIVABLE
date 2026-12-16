@@ -10,6 +10,7 @@ const EARLY=new Set(['delhi','mumbai','bengaluru']); // fewer sources so far: no
 const MT_CREDIT={'mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const LDESC={verified:'A person at LIVABLE checked it against a primary record plus an independent check. Never given automatically.',officially_reported:'Comes from a government body\'s own publication. Says what the government says, not that it is true.',independently_reported:'Reported separately by at least two outlets with different owners, not copies of one another.',citizen_submitted:'Sent by a resident. Shown only after LIVABLE checks place and date.',unconfirmed:'Reported by one outlet so far, or only by copies of one report. Read as “reported by”, not as fact.',disputed:'Credible sources disagree. Both are shown. Set by a person.',no_public_update_found:'We searched and found nothing said since. Set by a person, with the date of the search.'};
+const stn=s=>String(s||'').replace(/,\s*[^,]+?\s+-\s+[A-Z]{2,}$/,''); // "T T Nagar, Bhopal - MPPCB" -> "T T Nagar"
 const SAFE24=60; // India's national standard for PM2.5, 24-hour average, µg/m³
 const PAGE=10;
 let city='bhopal';try{const s=localStorage.getItem('livable-city');if(CITYN[s])city=s}catch(e){}
@@ -97,12 +98,12 @@ async function loadAir(){
   :`<p class="small limnote">The safe limit of ${SAFE24} µg/m³ applies to a 24-hour average. There are not enough readings from the last 24 hours to work one out, so this single reading is not judged against it.</p>`;
  box.innerHTML=`<div>
    <div class="big cnt" data-n="${Math.round(top.value)}">${Math.round(top.value)}</div>
-   <p class="unit">${esc(top.unit||'µg/m³')} fine dust (PM2.5), ${top.averaging==='1h'?'hourly reading':top.averaging==='24h'?'24-hour average':'latest reading'}<br>${esc(top.station_name)}, ${esc(fmtWhen(top.measured_at))}${stale?' · no newer reading yet':''}</p>
+   <p class="unit">${esc(top.unit||'µg/m³')} fine dust (PM2.5), ${top.averaging==='1h'?'hourly reading':top.averaging==='24h'?'24-hour average':'latest reading'}<br>${esc(stn(top.station_name))}, ${esc(fmtWhen(top.measured_at))}${stale?' · no newer reading yet':''}</p>
    ${verdict}
   </div>
   <div>${series.length>1?chart(series):''}
    <table class="stations"><thead><tr><th>Station</th><th>PM2.5</th></tr></thead><tbody>
-   ${pm.map((r,i)=>`<tr${i>=3?' class="hide xs"':''}><td>${esc(r.station_name)}<span class="small">${esc([r.operator,r.monitoring==='continuous'?'continuous monitor':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(' · '))}</span></td><td><b class="cnt" data-n="${Math.round(r.value)}">${Math.round(r.value)}</b> <span class="small">${esc(fmtTime(r.measured_at))}</span></td></tr>`).join('')}
+   ${pm.map((r,i)=>`<tr${i>=3?' class="hide xs"':''}><td>${esc(stn(r.station_name))}<span class="small">${esc([r.operator,r.monitoring==='continuous'?'continuous monitor':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(' · '))}</span></td><td><b class="cnt" data-n="${Math.round(r.value)}">${Math.round(r.value)}</b> <span class="small">${esc(fmtTime(r.measured_at))}</span></td></tr>`).join('')}
    </tbody></table>${pm.length>3?`<button type="button" class="linkb allst">All ${pm.length} stations</button>`:''}
   </div>
   <p class="src">Source: ${esc([...new Set(pm.map(r=>r.source_name).filter(Boolean))].join(', ')||'official monitoring stations')} · ${pm.length} ${pm.length===1?'station':'stations'}. Areas without a station are not estimated.</p>`;
@@ -153,7 +154,7 @@ function drawToday(){
  const a=T.air&&T.air.city===city?T.air:null;
  if(!a)row('Air','<span class="small">Loading…</span>');
  else if(a.fail||a.none)row('Air',`<span class="small">${a.none?'No official fine dust reading for '+esc(CITYN[city])+' yet.':'Air readings could not load just now.'}</span>`);
- else row('Air',`<b>${Math.round(a.top.value)}</b> µg/m³ fine dust at ${esc(a.top.station_name)}, ${esc(fmtWhen(a.top.measured_at))}.${a.avg!=null?` ${a.avg>SAFE24?'<b class="over">Above</b>':'Within'} the safe 24-hour limit.`:''}${a.stale?' <span class="small">No newer reading yet.</span>':''}`,'#air');
+ else row('Air',`<b>${Math.round(a.top.value)}</b> µg/m³ fine dust at ${esc(stn(a.top.station_name))}, ${esc(fmtWhen(a.top.measured_at))}.${a.avg!=null?` ${a.avg>SAFE24?'<b class="over">Above</b>':'Within'} the safe 24-hour limit.`:''}${a.stale?' <span class="small">No newer reading yet.</span>':''}`,'#air');
  const n=T.news;
  if(!n)row('News','<span class="small">Loading…</span>');
  else if(n.fail)row('News',`<span class="small">${esc(failText(n.fail,'News stories'))}</span>`);
@@ -170,13 +171,37 @@ function drawToday(){
    row('For you',mine.length?`<span class="fy">${mine.map(d=>{const u=safeUrl(d.url);return `<span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(headOf(d))}</a>`:esc(headOf(d))} <span class="small">${esc(topicName((d.topics||[]).find(t=>follows.has(t))))} · ${esc(fmtDate(d.sort_date))}</span></span>`}).join('')}</span>`
     :`<span class="small">Nothing new lately about ${esc([...follows].map(topicName).join(', '))}.</span>`)}
  }
- // still open: a hand-checked follow-up with its source
- const open=(window.LIVABLE_REEL_CARDS||[]).find(c=>c.kind==='record'&&c.type==='followup'&&c.city===city);
- if(open){const src=(open.sources||[])[0],u=src&&safeUrl(src.url);
-  row('Still open',`${esc(open.title)} <span class="small">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(src.name)}</a>, `:''}checked by LIVABLE ${esc(fmtDate(open.checked))}.</span>`,REEL.has(city)?`reel.html?city=${city}`:'')}
  $('#tdList').innerHTML=L.join('');
- $('#tdWhen').textContent=`What changed, in 30 seconds. Updated ${fmtTime(new Date())}.`;
+ $('#tdUpd').textContent=`Updated ${fmtTime(new Date())}`;
+ $('#tdWhen').textContent='The short version, counted from public records. Nothing here is written by a machine.';
+ drawLatest(n);drawCards(n);
  $('#tdReel').classList.toggle('hide',!REEL.has(city));$('#tdReel').href=`reel.html?city=${city}`}
+// Latest changes: newest readable stories, one per event. Two papers' headlines about the same thing share most words.
+const sig=d=>new Set(headOf(d).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g)||[]);
+const same=(a,b)=>{let k=0;for(const w of a)if(b.has(w))k++;return k/Math.max(1,Math.min(a.size,b.size))>=.5};
+function dedupe(rows){const out=[];for(const d of rows){const s=sig(d),hit=out.find(o=>same(o.s,s));if(hit)hit.more.push(d.publisher);else out.push({d,s,more:[]})}return out}
+function drawLatest(n){const box=$('#tdLatest');
+ if(!n){box.innerHTML='<li class="small">Loading…</li>';return}
+ if(n.fail){box.innerHTML=`<li class="small">${esc(failText(n.fail,'News stories'))}</li>`;return}
+ const g=dedupe(n.rows.filter(readable)).slice(0,6);
+ box.innerHTML=g.length?g.map(({d,more})=>{const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
+  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(headOf(d))}</a>`:esc(headOf(d))}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''}</span></div></li>`}).join('')
+  :`<li class="small">No new stories tagged ${esc(CITYN[city])} lately.</li>`}
+// The three cards under the air panel. Each shows only checked records, or says plainly that there are none yet.
+const HANDC=t=>(window.LIVABLE_REEL_CARDS||[]).find(c=>c.kind==='record'&&c.type===t&&c.city===city);
+const srcLine=c=>{const s=(c.sources||[])[0],u=s&&safeUrl(s.url);return `${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`:esc(s?s.name:'')}${s&&s.published?`, ${esc(fmtDate(s.published))}`:''}. Checked by LIVABLE ${esc(fmtDate(c.checked))}.`};
+const cardRec=c=>`<h3>${esc(c.title)}</h3>${c.facts&&c.facts.length?`<dl class="facts">${c.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}${c.status?`<p class="small">${esc(c.status)}</p>`:''}<p class="small cs">${lab(c.label)} ${srcLine(c)}</p>`;
+const none=what=>`<p class="empty">LIVABLE has not checked ${what} for ${esc(CITYN[city])} yet.</p><p class="small">It will show here with its source once it has. No estimates in the meantime.</p>`;
+function drawCards(n){
+ const m=HANDC('money');$('#cMoney').innerHTML=m?cardRec(m):none('the city budget');
+ const o=HANDC('followup');$('#cOpen').innerHTML=o?cardRec(o):none('an open follow-up');
+ const box=$('#cTopics');
+ if(!n||n.fail){box.innerHTML=`<p class="small">${n?'Could not load the stories just now.':'Loading…'}</p>`;return}
+ const day=n.rows.filter(d=>hoursAgo(d.sort_date)<=24),tc={};for(const d of day)for(const t of d.topics||[])tc[t]=(tc[t]||0)+1;
+ const top=Object.entries(tc).sort((x,y)=>y[1]-x[1]).slice(0,5),mx=top.length?top[0][1]:1;
+ box.innerHTML=top.length?`<div class="big"><span class="cnt" data-n="${day.length}">${day.length}</span></div><p class="small">stories about ${esc(CITYN[city])}. The subjects that came up most:</p><ul class="hb">${top.map(([t,k])=>`<li><span>${esc(topicName(t))}</span><i><b data-w="${Math.round(k/mx*100)}"></b></i><em>${k}</em></li>`).join('')}</ul>`
+  :`<p class="empty">No stories with a subject in the last 24 hours.</p>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of box.querySelectorAll('[data-w]'))b.style.width=b.dataset.w+'%'}))}
 function drawChips(){$('#tdChips').innerHTML=Object.entries(TOPICS).filter(([t])=>t!=='crime_safety').map(([t,nm])=>`<button type="button" class="chip" data-follow="${t}" aria-pressed="${follows.has(t)}">${esc(nm)}</button>`).join('')}
 drawChips();
 // remember this visit when the person leaves, so the next visit can say what is new
@@ -379,7 +404,8 @@ document.addEventListener('click',e=>{
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)},{rootMargin:'-45% 0px -50% 0px'});
-for(const id of ['today','numbers','air','news','about'])io.observe(document.getElementById(id));
+document.addEventListener('click',e=>{if(e.target.closest('[data-focus]'))setTimeout(()=>$('#q').focus({preventScroll:true}),400)});
+for(const id of ['today','numbers','air','news','next','about'])io.observe(document.getElementById(id));
 let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;SKY={};heroPic()}},200)});
 if(document.fonts)document.fonts.ready.then(()=>{fitWord();markCity()});
 setCity(city);

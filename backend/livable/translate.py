@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import time
 from collections.abc import Callable, Sequence
@@ -49,6 +50,47 @@ def pending(conn: psycopg.Connection, limit: int, languages: Sequence[str] = ("h
         """,
         (list(languages), limit),
     ).fetchall()
+
+
+# NLLB often stops at a dash or colon inside a headline: "…, कमलेश्वर पटेल बोले- सुविधाएं
+# नहीं तो कर किस बात का" came back as "…, Kamleshwar Patel said:" (seen live 2026-12-16).
+# So headlines are translated part by part, split at a separator followed by a space.
+SEPARATOR = re.compile(r"\s*([:\-–—|])\s+")
+
+
+def split_parts(title: str) -> tuple[list[str], list[str]]:
+    """Return (parts, separators) so that parts[0] sep[0] parts[1] ... rebuilds the title."""
+    pieces = SEPARATOR.split(title)
+    parts, seps = pieces[0::2], pieces[1::2]
+    return [p.strip() for p in parts], seps
+
+
+def by_parts(translate: Translator) -> Translator:
+    def run(titles: Sequence[str]) -> list[str]:
+        layout = [split_parts(t) for t in titles]
+        flat = [p for parts, _ in layout for p in parts if p]
+        done = iter(translate(flat) if flat else [])
+        out = []
+        for parts, seps in layout:
+            en = [next(done).strip().rstrip(":-–—|").strip() if p else "" for p in parts]
+            text = en[0]
+            for sep, piece in zip(seps, en[1:]):
+                text += (": " if sep == ":" else f" {sep} ") + piece
+            out.append(text.strip(" :-–—|"))
+        return out
+
+    return run
+
+
+def drop_truncated(conn: psycopg.Connection, method: str) -> int:
+    """Delete machine translations that end in a dangling separator, so they are redone."""
+    cur = conn.execute(
+        """DELETE FROM document_translations
+            WHERE method = %s AND target_lang = 'en' AND title ~ '[:\-–—|]\s*$'""",
+        (method,),
+    )
+    conn.commit()
+    return cur.rowcount
 
 
 def translate_pending(conn: psycopg.Connection, translate: Translator, method: str,
@@ -115,7 +157,7 @@ class Nllb:
                                           forced_bos_token_id=tok.convert_tokens_to_ids("eng_Latn"))
             return tok.batch_decode(out, skip_special_tokens=True)
 
-        return run
+        return by_parts(run)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -127,6 +169,9 @@ def main(argv: list[str] | None = None) -> int:
         print("DATABASE_URL is not set.", file=sys.stderr)
         return 2
     with psycopg.connect(url) as conn:
+        redo = drop_truncated(conn, NLLB_METHOD)
+        if redo:
+            print(f"{redo} cut-off translation(s) queued to be redone")
         if not pending(conn, 1, list(NLLB_CODES)):
             print("nothing to translate")
             return 0

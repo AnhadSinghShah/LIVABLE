@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-16 — Daily check for new crime and tree figures
+- `check-stat-releases` workflow (daily, 09:10 India time) runs `backend/scripts/check_stat_releases.py`: looks for a newer Mumbai Police monthly report, a new NCRB "Crime in India" edition and a new Global Forest Watch year. If one is out, it opens or comments on a GitHub issue. It never edits the figures: a person reads the release and updates `web/city-numbers.js`.
+
 ## 2026-12-16 — City in numbers, city switcher
 - New section at the top of the home page: murders, rapes, kidnappings and abductions, thefts and tree cover lost, for each city. Tap a number to see every source behind it in fixed rows: registered by police (FIRs), other official statements, figures printed by newspapers, stories LIVABLE collected (live count from the database) and alleged or unconfirmed (no public count, said plainly).
 - Year-by-year, month-by-month and compare-cities bar charts where real figures exist. Compare uses NCRB per-lakh rates when NCRB gives them.

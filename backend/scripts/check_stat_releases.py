@@ -1,0 +1,100 @@
+"""Check whether the publishers behind the website's "City in numbers" figures have
+released anything newer than what web/city-numbers.js holds.
+
+It never changes the figures. A person reads each new release and copies the numbers
+by hand (see the rules at the top of web/city-numbers.js). When something new is found,
+it prints a line per release and, on GitHub Actions, writes them to $GITHUB_OUTPUT so the
+workflow can open an issue.
+
+Standard library only. Run: python backend/scripts/check_stat_releases.py
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+
+# What web/city-numbers.js was last updated from. Bump these when you add a release.
+LATEST_READ = {
+    "mumbai_police_pdf": 114,   # Cstat/114.pdf = October 2026
+    "ncrb_edition": 2024,       # Crime in India 2024
+    "gfw_year": 2025,           # tree cover loss data through 2025
+}
+
+UA = "LIVABLE-release-check/1.0 (public-interest city data project)"
+
+
+def get(url: str, method: str = "GET") -> tuple[int, str]:
+    req = urllib.request.Request(url, method=method, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as r:
+            body = r.read().decode("utf-8", "replace") if method == "GET" else ""
+            return r.status, body
+    except urllib.error.HTTPError as e:
+        return e.code, ""
+    except (urllib.error.URLError, OSError):
+        return 0, ""  # could not connect
+
+
+def mumbai() -> tuple[str | None, str | None]:
+    url = "https://mumbaipolice.gov.in/CrimeStatistics"
+    status, html = get(url)
+    if status != 200:
+        return None, f"Mumbai Police page could not be read (HTTP {status or 'no connection'})"
+    nums = [int(n) for n in re.findall(r"files/Cstat/(\d+)\.pdf", html)]
+    if not nums:
+        return None, "Mumbai Police page has no report links (layout changed?)"
+    top = max(nums)
+    if top > LATEST_READ["mumbai_police_pdf"]:
+        return (f"Mumbai Police: new monthly crime report(s) up to "
+                f"https://mumbaipolice.gov.in/files/Cstat/{top}.pdf "
+                f"(we last read Cstat/{LATEST_READ['mumbai_police_pdf']}.pdf)"), None
+    return None, None
+
+
+def ncrb() -> tuple[str | None, str | None]:
+    nxt = LATEST_READ["ncrb_edition"] + 1
+    for url in ("https://www.ncrb.gov.in/", "https://www.ncrb.mha.gov.in/"):
+        status, html = get(url)
+        if status == 200:
+            if re.search(rf"Crime\s*in\s*India\s*[-–]?\s*{nxt}", html, re.I):
+                return f"NCRB: 'Crime in India {nxt}' appears on {url}", None
+            return None, None
+    return None, "NCRB site could not be reached"
+
+
+def gfw() -> tuple[str | None, str | None]:
+    nxt = LATEST_READ["gfw_year"] + 1
+    url = f"https://gfw2-data.s3.amazonaws.com/country-pages/country_stats/download/{nxt}/IND.xlsx"
+    status, _ = get(url, method="HEAD")
+    if status == 200:
+        return f"Global Forest Watch: tree cover loss data for {nxt} is out: {url}", None
+    return None, None
+
+
+def main() -> int:
+    found, problems = [], []
+    for check in (mumbai, ncrb, gfw):
+        new, problem = check()
+        if new:
+            found.append(new)
+        if problem:
+            problems.append(problem)
+    for line in found:
+        print("NEW:", line)
+    for line in problems:
+        print("COULD NOT CHECK:", line)
+    if not found:
+        print("Nothing new.")
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write(f"found={'yes' if found else 'no'}\n")
+            f.write("report<<EOF\n" + "\n".join(f"- {x}" for x in found + [f"(could not check) {p}" for p in problems]) + "\nEOF\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

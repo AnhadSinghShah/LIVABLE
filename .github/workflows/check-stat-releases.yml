@@ -1,0 +1,34 @@
+name: check-stat-releases
+# Once a day, see whether Mumbai Police, NCRB or Global Forest Watch have published
+# figures newer than the ones on the website's "City in numbers" section.
+# It never edits the figures: it opens (or comments on) an issue so a person can read
+# the new release and update web/city-numbers.js by hand.
+on:
+  schedule:
+    - cron: "40 3 * * *"   # 09:10 India time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: chk
+        run: python backend/scripts/check_stat_releases.py
+      - if: steps.chk.outputs.found == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ steps.chk.outputs.report }}
+        run: |
+          title="New figures to add to City in numbers"
+          n=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          body=$(printf 'A publisher has released figures newer than the website shows:\n\n%s\n\nRead the release, copy the numbers into web/city-numbers.js by hand (rules at the top of that file), then bump LATEST_READ in backend/scripts/check_stat_releases.py.' "$REPORT")
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi

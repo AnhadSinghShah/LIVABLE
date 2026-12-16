@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16 — Real records for promises, public money, complaints and water (Bhopal)
+- New `web/data/civic/bhopal.json`: 10 real projects and promises (metro first stretch, GG flyover, Kolar six-lane road, AMRUT 2.0 water works, Bhoj–Narmada gate, 100 e-buses, Mayor Pass, Adampur legacy waste, Smart City TT Nagar, Lower and Shahpura lakes), each step tied to a source; budgets for three years, opposition claims with the mayor's replies; CM Helpline figures; 8 water supply disruptions found in 2026; one recurring issue (the Kolar water line).
+- Counts: 10 tracked, 2 delivered (1 with an inspection record), 3 delayed, 3 gone quiet, 2 in progress. Status is derived from the records by a fixed rule, not chosen.
+- `backend/livable/civic_data.py` checks every file (sources, labels, dates, status, derived counts); `tests/test_civic_data.py` runs it in CI. Rules in `docs/civic-data.md`.
+- Not available, said so in the file: share of this year's budget spent, open/closed/reopened complaint counts, tender records.
+
 ## 2026-12-16 — City archive (court orders) and search that understands questions
 - Why: searching "2014 rape case Bhopal" found nothing. Two reasons: news collection only began in December 2026, and sexual-violence stories are never listed (survivor protection). The site gave no explanation for either.
 - New `archive_records` table (migration 0018) and `livable-archive` job: orders of the High Court of Madhya Pradesh that name a public body or organisation in Bhopal, from the open Indian High Court Judgments dataset (CC-BY-4.0, AWS Open Data; free). Live test on 2026-12-16: 650,724 orders read for 2010 to 2026, 1,224 kept, dated 2011 to 2025. Each links to the judgment PDF.

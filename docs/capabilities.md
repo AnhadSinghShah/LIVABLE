@@ -33,7 +33,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 
 ## Added 2026-12-15 (reel prototype)
 - IMPLEMENTED: swipeable reel at web/reel.html with live air and news cards, 3 researched follow-up cards, follow/share/install, "since you last looked".
-- MVP NEXT: promises/issues table in the database so follow-up cards are data, not a JS file; English translation for every Hindi headline; daily "what changed" card.
+- IMPLEMENTED: hand-researched civic records per city in web/data/civic/<city>.json (promises with five steps and derived status, budgets and claims, complaint figures, water disruptions, recurring issues), checked in CI. Bhopal first.
+- MVP NEXT: English translation for every Hindi headline; daily "what changed" card.
 - FUTURE: ward cards, promise clock linked to tenders, push alerts for followed topics, share images.
 
 ## Added 2026-12-16 (city in numbers)

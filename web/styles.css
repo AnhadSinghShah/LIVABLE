@@ -312,3 +312,19 @@ details.lg .legend{margin-top:12px}
 .ngood li{background:none!important;border:0!important;border-top:1px solid var(--ld)!important;border-radius:0!important;padding:14px 0 0!important}
 .nfine{max-width:80ch;margin-top:22px}
 .ntile .lab{white-space:nowrap;font-size:11px;padding:0 8px}
+
+/* search: what we understood, the archive, honest empty state */
+.understood{margin:0 0 10px}
+.understood b{color:var(--iv);font-weight:500}
+.sens{margin:0 0 18px;max-width:78ch}
+.sens p{margin:0 0 6px}.sens p:last-child{margin:0}
+.arch{margin-top:38px}
+.arch .ah{font-size:clamp(20px,2vw,24px);letter-spacing:-.02em;margin:0 0 4px}
+.arch>.small{margin:0 0 14px;max-width:72ch}
+.arch .it h3{font-size:clamp(18px,1.7vw,22px)}
+.none{margin-top:6px;max-width:72ch}
+.none p{margin:0 0 10px;color:var(--mut)}
+.none ul{margin:0 0 10px;padding-left:18px;color:var(--mut)}
+.none li{margin:0 0 4px}
+.none b{color:var(--iv);font-weight:500}
+.arch .asrc{margin:6px 0 0}

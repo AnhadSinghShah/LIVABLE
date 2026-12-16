@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16 — City archive (court orders) and search that understands questions
+- Why: searching "2014 rape case Bhopal" found nothing. Two reasons: news collection only began in December 2026, and sexual-violence stories are never listed (survivor protection). The site gave no explanation for either.
+- New `archive_records` table (migration 0018) and `livable-archive` job: orders of the High Court of Madhya Pradesh that name a public body or organisation in Bhopal, from the open Indian High Court Judgments dataset (CC-BY-4.0, AWS Open Data; free). Live test on 2026-12-16: 650,724 orders read for 2010 to 2026, 1,224 kept, dated 2011 to 2025. Each links to the judgment PDF.
+- Privacy built into the data: private people are never named ("a private party"), names after "through" are cut, family cases are dropped, and orders that mention sexual offences keep no title or party and are never listed (a database check enforces it). Only their count is public.
+- `archive` workflow: weekly, reloads 2010 to now (about 2 minutes, idempotent). Starts working as soon as `DATABASE_URL` exists, like collection.
+- Public functions `search_archive` and `archive_coverage` (counts only). `search_documents` is unchanged.
+- Website search now reads a question: a year becomes a date range, a city name picks the city, filler words ("case", "what happened", "मामला") are dropped, BDA/नगर निगम map to the names courts use. It says what it understood, shows archive records under news, explains plainly why sexual-violence items are not listed (BNS section 72) with counts where held, and when nothing is found it lists what was searched and what is not collected yet.
+- Not yet: older news, Bhopal district (trial) court cases (not in the open dataset), criminal cases whose title does not name Bhopal, topic labels for archive records, safe case summaries for sexual-violence cases.
+
 ## 2026-12-16 — Daily check for new crime and tree figures
 - `check-stat-releases` workflow (daily, 09:10 India time) runs `backend/scripts/check_stat_releases.py`: looks for a newer Mumbai Police monthly report, a new NCRB "Crime in India" edition and a new Global Forest Watch year. If one is out, it opens or comments on a GitHub issue. It never edits the figures: a person reads the release and updates `web/city-numbers.js`.
 

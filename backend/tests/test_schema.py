@@ -41,6 +41,7 @@ LIVE_TESTED = {
     "fpj-news-sitemap", "gdelt-doc", "openaq",
     "patrika-news-sitemap", "naidunia-news-sitemap", "amarujala-news-sitemap",
     "jagran-news-sitemap", "garhwalpost-rss", "hindustantimes-news-sitemap", "openaq-metros",
+    "mphc-orders-open-data",  # live-tested 2026-12-16: 650,724 orders read, 1,224 kept
 }
 
 

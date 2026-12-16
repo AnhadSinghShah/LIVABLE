@@ -22,5 +22,5 @@ jobs:
           TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/livable_test
         run: |
           uv venv
-          uv pip install -e ".[dev]"
+          uv pip install -e ".[dev,archive]"
           uv run pytest -q

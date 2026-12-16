@@ -7,7 +7,8 @@ A static site with no build step and no server of its own: `index.html`, `styles
 - **City in numbers** (`numbers.js`, figures in `city-numbers.js`): murders, rapes, kidnappings and abductions,
   thefts and tree cover lost per city. Each tile opens every source behind the figure, in fixed rows, plus charts
   where real figures exist. Only the "Stories LIVABLE collected" count is live (`search_documents` with `q`).
-  Rules for adding figures are at the top of `city-numbers.js`.
+  Rules for adding figures are at the top of `city-numbers.js`. The figures are updated by hand; a daily
+  workflow (`check-stat-releases`) opens a GitHub issue when a publisher releases something newer.
 - **Air**: latest PM2.5 per official station from `latest_air_quality(city)`, and the last
   24 hours for the main station from `air_quality_series(city, pollutant, hours)`.
   The 24-hour average is compared with India's PM2.5 standard (60 µg/m³) only when

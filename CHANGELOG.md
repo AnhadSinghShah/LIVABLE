@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16 — A bigger way into "Swipe through today"
+- Why: the founder asked for the swipe view to be one of the site's main entrances, with full creative freedom (the castle door was tried and removed the same day).
+- Hero: a second button, "Swipe through today", next to "See what changed".
+- Pulse: the small button under the brief is replaced by a full-width band under both panels: "Swipe through today in <city>", a line on what is inside, a "Start swiping" button, and a fan of three cards showing the newest real headlines (crime left out, as in the swipe view). Until stories load, the cards show only the kinds of cards inside. The cards spread on hover and the front one nudges up now and then (off with "reduce motion").
+- Both show only for cities the swipe view covers (Bhopal, Dehradun). The swipe page itself is unchanged.
+- Checked in headless Chromium at 1440 px and on emulated iPhone 13: no errors, both links go to `reel.html?city=bhopal`, both hide for Delhi. Not checked in Safari or on a real phone.
+
 ## 2026-12-16 — Pulse: castle door removed
 - Why: the founder did not like how the castle door into "Swipe through today" looked and asked for it to be removed.
 - The door, its flashback transition (`portal.js`) and the fade-in on `reel.html#flashback` are gone. Pulse has the small "Swipe through today" button again, exactly as before the door was added.

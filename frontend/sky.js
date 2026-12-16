@@ -66,4 +66,18 @@ function scene(cv,o){
  if(o.water){ctx.save();ctx.globalAlpha=.28;ctx.translate(-W*.03,hz+1);ctx.scale(W*1.06/1600,-ch*.8/220);ctx.translate(0,-220);ctx.fillStyle='#0d0a0a';ctx.fill(near);ctx.restore();
   ctx.fillStyle='rgba(255,200,150,.35)';ctx.fillRect(0,hz,W,1)}
 }
-function drawSky(cv,key,maxW){if(!cv)return;const r=cv.getBoundingClientRect(),w=Math.min(maxW,Math.max(320,Math.round(r.width*.6)));cv.width=w;cv.height=Math.max(200,Math.round(w*(r.height||w*.6)/(r.width||1)));scene(cv,SC[key])}
+const skySize=(r,maxW)=>{const w=Math.min(maxW,Math.max(320,Math.round(r.width*.6)));return [w,Math.max(200,Math.round(w*(r.height||w*.6)/(r.width||1)))]};
+function drawSky(cv,key,maxW,r=cv&&cv.getBoundingClientRect()){if(!cv)return;[cv.width,cv.height]=skySize(r,maxW);scene(cv,SC[key])}
+// Pages call paintSky. The drawing runs in sky-worker.js where the browser allows it, so the page never
+// freezes while a sky is painted; older browsers draw it on the page as before. Each sky is drawn once per size.
+const SKYC={},skyP={};let skyW=null,skyN=0;
+function skyWorker(){if(skyW===null){skyW=false;if(typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined')try{
+ skyW=new Worker('sky-worker.js');skyW.onmessage=e=>{const p=skyP[e.data.id];delete skyP[e.data.id];if(p)e.data.bmp?p.ok(e.data.bmp):p.no(e.data.err)};
+ skyW.onerror=()=>{skyW=false;for(const id in skyP){skyP[id].no('worker');delete skyP[id]}}}catch(e){skyW=false}}return skyW}
+function skyBitmap(key,w,h){const k=key+':'+w+'x'+h;
+ return SKYC[k]||(SKYC[k]=new Promise((ok,no)=>{const wk=skyWorker();if(!wk)return no('no worker');const id=++skyN;skyP[id]={ok,no};wk.postMessage({key,w,h,id})})
+  .catch(()=>{const c=document.createElement('canvas');c.width=w;c.height=h;scene(c,SC[key]);return c}))}
+function paintSky(cv,key,maxW,r=cv.getBoundingClientRect(),still=()=>true){const [w,h]=skySize(r,maxW);
+ return skyBitmap(key,w,h).then(src=>{if(!still())return cv;cv.width=w;cv.height=h;cv.getContext('2d').drawImage(src,0,0);cv.classList.add('lit');return cv})}
+// Pre-draws other cities' skies, only when that costs the page nothing (in the worker).
+function warmSkies(keys,maxW,r){if(skyWorker()){const [w,h]=skySize(r,maxW);for(const k of keys)skyBitmap(k,w,h)}}

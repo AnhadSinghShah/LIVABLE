@@ -32,17 +32,18 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - Does not yet: read article text, translate headlines, tag wards or topics.
 
 ## Added 2026-12-15 (reel prototype)
-- IMPLEMENTED: swipeable reel at web/reel.html with live air and news cards, 3 researched follow-up cards, follow/share/install, "since you last looked".
+- IMPLEMENTED: swipeable reel at frontend/reel.html with live air and news cards, 3 researched follow-up cards, follow/share/install, "since you last looked".
 - MVP NEXT: promises/issues table in the database so follow-up cards are data, not a JS file; English translation for every Hindi headline; daily "what changed" card.
 - FUTURE: ward cards, promise clock linked to tenders, push alerts for followed topics, share images.
 
 ## Added 2026-12-16 (city in numbers)
-- IMPLEMENTED: "City in numbers" section on the home page (web/numbers.js, web/city-numbers.js). Hand-researched figures with sources; live count of matching news headlines; charts only where real figures exist.
+- IMPLEMENTED: "City in numbers" section on the home page (frontend/numbers.js, frontend/city-numbers.js). Hand-researched figures with sources; live count of matching news headlines; charts only where real figures exist.
 - IMPLEMENTED: tab-strip city switcher with swipe.
 - NOT YET: Delhi Police and Bengaluru City Police periodic figures; official district figures for Bhopal and Dehradun; NCRB 2022 and 2023 city figures for rape and theft; official tree-felling permissions. Figures are a static file; they should move into the database (a `statistics` table with source rows) and be refreshed by a job when NCRB or the police publish.
 
 ## Added 2026-12-16 (city archive)
 - IMPLEMENTED: archive of High Court of Madhya Pradesh orders naming a Bhopal public body or organisation, 2011 to 2025 (1,224 records in the live test), from the CC-BY-4.0 open dataset. Weekly reload. Private people never named; sexual-offence orders counted, never listed.
+- IMPLEMENTED: related search when nothing matches every word: any one word (singular or plural), the subject the words point to, similar spelling (search_similar), then all cities; each result says why it is shown.
 - IMPLEMENTED: search understands year, city and filler words in English and Hindi; shows what it understood, archive results, a survivor-protection notice, and an honest "no record found yet" listing what was searched.
 - NOT YET: older news (needs a lawful source: publisher archives with permission, GDELT history, Wikipedia timelines); Bhopal district court cases (the open district dataset has no Bhopal data as of 2026-12-16); topic labels for archive records; Dehradun, Delhi, Mumbai, Bengaluru archives (same dataset covers their High Courts: Uttarakhand, Delhi, Bombay, Karnataka); safe case summaries for sexual-violence cases.
 

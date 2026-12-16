@@ -1,5 +1,5 @@
 /* LIVABLE: "<City> in numbers". Big counts at the top of the page, each traceable to its source.
-   Figures come only from web/city-numbers.js (researched by hand, every number with a source URL,
+   Figures come only from frontend/city-numbers.js (researched by hand, every number with a source URL,
    period and publication date) and from LIVABLE's own database (live counts of news headlines).
    Nothing is estimated. A missing figure says "No public figure found". */
 'use strict';

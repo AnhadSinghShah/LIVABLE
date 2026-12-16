@@ -63,8 +63,14 @@ db/migrations/     Plain SQL migrations, applied in order, never edited once app
 db/docker/         Postgres 16 + PostGIS + pgvector image
 backend/livable/   Python package (migrations now; ingestion and API next)
 backend/tests/     Tests
+frontend/          Public website: static HTML, CSS and JS, no build step (see frontend/README.md)
 docs/              Decisions, capabilities, plan
 ```
+
+## Website
+
+The public website lives in `frontend/` (moved from `web/` on 2026-12-16). It is static: serve it with
+`python3 -m http.server -d frontend 8000`. Cloudflare Pages publishes `frontend/` (see `wrangler.toml`).
 
 ## Planning documents
 

@@ -396,7 +396,7 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .doc .mt-table td:first-child{white-space:nowrap}
 .doc .scope{margin:0 0 16px}
 .fb p a{color:inherit}
-@media (max-width:640px){.doc .mt-table td:first-child{white-space:normal}}
+@media (max-width:640px){.doc .mt-table td:first-child{white-space:normal}.doc .mt-table{display:block;overflow-x:auto}}
 .corr .it{display:block}.corr .it .ex{margin:6px 0}
 
 /* ===== mock-up pass: one-row header, pill section labels, coloured panels ===== */
@@ -473,3 +473,80 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 #next .pn{min-height:230px}
 @media(max-width:960px){.pulse,.dash3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.today .pn .tdl li{grid-template-columns:1fr 24px}.chg li{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* ===== refinement pass (Dec 2026): scaling, loading states, microinteractions ===== */
+:root{--ease:cubic-bezier(.2,.75,.25,1);--spring:cubic-bezier(.3,1.5,.5,1)}
+::selection{background:var(--rust2);color:var(--ink)}
+h1,h2,h3{text-wrap:balance}
+.it .ex,.sh p,.hside p{text-wrap:pretty}
+
+/* header: hairline and soft blur once the page has scrolled */
+.hd{transition:background .3s,box-shadow .3s}
+.hd.scrolled{background:rgba(11,11,10,.86);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 1px 0 var(--ld)}
+.hd .nav a{transition:background .25s var(--ease),color .25s}
+.ib{transition:border-color .2s,background .2s,transform .15s var(--ease)}
+.ib:hover{background:#1d1c1a}
+/* phones: the search button stays, the city tabs fade at the edge to show they scroll */
+@media(max-width:720px){
+ .hd .ib{display:grid;width:40px;height:40px}
+ .hd .cities{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}
+ .brand{font-size:16px}
+}
+@media(max-width:360px){.hd .bar{gap:8px}.ctrack button{padding:7px 11px;font-size:13.5px}.brand sup{display:none}}
+
+/* hero: the sky fades in once painted (it is painted off the main thread) */
+#heroCv{opacity:0;transition:opacity .9s ease}
+#heroCv.lit{opacity:1}
+@media(max-width:720px){.hword{line-height:.86}.hside b{font-size:17px}.hside p{font-size:15px}}
+
+/* follow chips inside the cream panel: a contained row that scrolls, never cut off by the screen edge */
+@media(max-width:720px){
+ .today .pn .tdf .chips{margin:0 -20px;padding:0 20px 4px;scroll-padding:0 20px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 28px),transparent)}
+}
+
+/* buttons and taps */
+.btn{transition:border-color .2s,background .2s,color .2s,transform .15s var(--ease)}
+.btn:active,.chip:active,.ib:active,.ctrack button:active,.scope button:active{transform:scale(.96)}
+.btn .arr{transition:transform .35s var(--ease)}
+.btn:hover .arr{transform:translateX(3px)}
+.btn.iv:hover{background:var(--iv2)}
+.chip,.scope button,.linkb{transition:background .2s,color .2s,border-color .2s,transform .15s var(--ease),opacity .2s}
+.linkb:hover{opacity:.75}
+.pop{animation:pop .38s var(--spring)}
+@keyframes pop{40%{transform:scale(1.08)}}
+.tdl .go{transition:transform .25s var(--ease),color .2s}
+.tdl li:hover .go{transform:translateX(3px)}
+.ntile:active{transform:scale(.98)}
+.ntile:focus-visible{outline-offset:2px}
+/* headline links: the underline draws in */
+.it h3 a,.chg a,.tdl .fy a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s var(--ease);text-decoration:none!important}
+.it h3 a:hover,.chg a:hover,.tdl .fy a:hover{background-size:100% 1px}
+/* search box */
+.sbar input{transition:border-color .2s,box-shadow .2s,background .2s}
+.sbar input:focus{outline:none;border-color:var(--mut);box-shadow:0 0 0 4px rgba(227,113,71,.18)}
+.filters:not(.hide){animation:fadeUp .3s var(--ease)}
+/* details (why this label, original headline) open smoothly */
+details[open]>:not(summary){animation:fadeUp .3s var(--ease)}
+details summary{transition:color .2s}details summary:hover{color:var(--iv)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}}
+/* lists: stories ease in one after another */
+@media (prefers-reduced-motion:no-preference){
+ .list .it{animation:fadeUp .45s var(--ease) both}
+ .list .it:nth-child(2){animation-delay:.03s}.list .it:nth-child(3){animation-delay:.06s}.list .it:nth-child(4){animation-delay:.09s}.list .it:nth-child(5){animation-delay:.12s}.list .it:nth-child(n+6){animation-delay:.15s}
+ .sec .wrap{transform:translateY(18px);transition:opacity .6s ease,transform .7s var(--ease)}
+}
+/* loading: a quiet shimmer instead of a bare "Loading…" */
+.ld{position:relative;color:transparent!important;min-height:64px;list-style:none}
+.ld::before,.ld::after{content:"";position:absolute;left:0;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(128,124,116,.14) 0,rgba(128,124,116,.3) 40%,rgba(128,124,116,.14) 80%) 0 0/300% 100%;animation:shim 1.3s linear infinite}
+.ld::before{top:12px;width:78%}.ld::after{top:38px;width:46%}
+@keyframes shim{to{background-position:-300% 0}}
+.list .ld{min-height:84px}
+/* related results say why they are shown */
+.rel{margin:8px 0 0;font-size:13px;color:#d9a37f}
+.count .dym{padding:0;font-size:inherit;color:var(--iv)}
+.nonefound .chips{margin-top:4px}
+.toast{transition:opacity .25s,transform .35s var(--spring)}
+@media (prefers-reduced-motion:reduce){.ld::before,.ld::after{animation:none}.pop{animation:none}#heroCv{transition:none}}
+mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
+.sbar input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+@media(max-width:720px){.sbar{gap:6px}.sbar .btn{padding:0 14px}#qclear{padding:0 4px}}

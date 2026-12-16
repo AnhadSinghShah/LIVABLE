@@ -75,7 +75,8 @@ p{margin:0}
 .card{position:relative;overflow:hidden;isolation:isolate}
 .card::before{content:"";position:absolute;z-index:-1;width:140vmax;height:140vmax;left:50%;top:62%;transform:translate(-50%,-50%) scale(.9);border-radius:50%;opacity:0;transition:opacity 1.2s ease,transform 1.6s cubic-bezier(.2,.7,.2,1);pointer-events:none;
  background:radial-gradient(closest-side,rgba(196,83,42,.26),rgba(196,83,42,.06) 55%,transparent 72%)}
-.card.in::before{opacity:1;transform:translate(-50%,-50%) scale(1);animation:breathe 7s ease-in-out 1.6s infinite}
+/* only the card on screen glows: each glow is a ~1200px layer, and every card seen used to keep one animating */
+.card.on::before{opacity:1;transform:translate(-50%,-50%) scale(1);animation:breathe 7s ease-in-out 1.6s infinite}
 .t-air::before{background:radial-gradient(closest-side,rgba(150,205,170,.2),rgba(150,205,170,.05) 55%,transparent 72%)}
 .t-desk::before{background:radial-gradient(closest-side,rgba(236,230,217,.09),transparent 70%)}
 .sample::before{display:none}
@@ -87,8 +88,7 @@ p{margin:0}
 .card.in .ci>*:nth-child(2){transition-delay:.08s}.card.in .ci>*:nth-child(3){transition-delay:.18s}
 .card.in .ci>*:nth-child(4){transition-delay:.28s}.card.in .ci>*:nth-child(5){transition-delay:.38s}
 .card.in .ci>*:nth-child(6){transition-delay:.46s}.card.in .ci>*:nth-child(7){transition-delay:.54s}.card.in .ci>*:nth-child(n+8){transition-delay:.6s}
-.card h2{transition:opacity .7s ease,transform .8s cubic-bezier(.2,.75,.25,1),filter .8s ease;filter:blur(6px)}
-.card.in h2{filter:none}
+.card h2{transition:opacity .7s ease,transform .8s cubic-bezier(.2,.75,.25,1)}
 .facts div{transition:background .3s}
 .card.in .facts div{animation:tile .6s cubic-bezier(.2,.75,.25,1) both}
 .card.in .facts div:nth-child(2){animation-delay:.08s}.card.in .facts div:nth-child(3){animation-delay:.16s}.card.in .facts div:nth-child(4){animation-delay:.24s}
@@ -104,7 +104,7 @@ p{margin:0}
 /* outgoing card sinks back as the next one slides over it (browsers with scroll-driven animations) */
 @supports (animation-timeline: view()){
  .card>.ci{animation:sink linear both;animation-timeline:view();animation-range:exit 10% exit 90%}
- @keyframes sink{to{transform:scale(.9) translateY(-6%);opacity:.15;filter:blur(2px)}}
+ @keyframes sink{to{transform:scale(.9) translateY(-6%);opacity:.15}}
 }
 
 /* intro: the city sky, slowly drifting */
@@ -123,8 +123,44 @@ p{margin:0}
 @keyframes pop{40%{transform:scale(1.12)}}
 
 @media (prefers-reduced-motion:reduce){
- .card .ci>*,.card h2{transform:none!important;filter:none!important;transition:opacity .3s}
- .card.in::before,.c-intro .sky{animation:none}
+ .card .ci>*,.card h2{transform:none!important;transition:opacity .3s}
+ .card.on::before,.c-intro .sky{animation:none}
  .card.in .facts div{animation:none}
  .card>.ci{animation:none!important}
 }
+
+/* ===== refinement pass: lazy cards, no inner scrollbars, fits short and wide screens ===== */
+:root{--ease:cubic-bezier(.2,.75,.25,1)}
+/* cards off screen are not laid out or painted until they come close */
+.card{content-visibility:auto;contain-intrinsic-size:auto 100svh}
+/* each card scrolls inside if it must, but without a native scrollbar; a fade says there is more */
+.ci{scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
+.ci::-webkit-scrollbar{display:none}
+.ci.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent);padding-bottom:36px}
+/* the sky fades in once it is painted */
+.c-intro .sky{opacity:0;transition:opacity .9s ease}
+.c-intro .sky.lit{opacity:1}
+/* loading card while live data arrives */
+.skel{display:grid;gap:10px}
+.skel i{display:block;height:18px;border-radius:9px;background:linear-gradient(90deg,#1a1917 0,#26241f 40%,#1a1917 80%) 0 0/300% 100%;animation:shim 1.4s linear infinite}
+.skel i:first-child{height:34px;width:85%}.skel i:last-child{width:55%}
+@keyframes shim{to{background-position:-300% 0}}
+.c-wait .ci>*{opacity:1;transform:none}
+/* sizes that follow the screen: smaller type on short phones, roomier on desktop */
+.card{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+@media (max-height:700px){
+ h2{font-size:clamp(22px,6.4vw,30px)}.c-intro h2{font-size:clamp(28px,8.6vw,42px)}.t-desk h2{font-size:clamp(20px,5.6vw,26px)}
+ .ci{gap:10px}.body{font-size:14.5px}.facts dd{font-size:14px}.facts div{padding:8px 10px}
+}
+@media (max-width:360px){.city button{padding:5px 9px}.rh{gap:8px;padding:0 12px}}
+@media (min-width:900px){.ci{max-width:600px}h2{font-size:clamp(32px,3vw,44px)}.c-intro h2{font-size:clamp(44px,4.6vw,64px)}.t-desk h2{font-size:clamp(28px,2.6vw,36px)}}
+/* taps: buttons press in, links ease */
+.city button{transition:background .25s var(--ease),color .25s}
+.ib,.act,.chip{transition:transform .15s var(--ease),background .2s,color .2s,border-color .2s}
+.ib:active,.city button:active{transform:scale(.95)}
+.src a{transition:color .2s}.src a:hover{color:var(--iv)}
+.since{animation:drop .45s var(--ease)}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-10px)}}
+.prog i{transition:background .3s,transform .3s var(--ease)}
+.prog i.cur{transform:scaleX(1.6)}
+@media (prefers-reduced-motion:reduce){.skel i,.since{animation:none}.c-intro .sky{transition:none}}

@@ -178,7 +178,11 @@ def _load(conn: psycopg.Connection, where: str, params: tuple) -> list[Doc]:
 
 
 def group_stories(conn: psycopg.Connection) -> set[int]:
-    """Put every ungrouped document into a story. Returns the story ids touched."""
+    """Put every ungrouped document into a story. Returns the story ids touched.
+
+    Matching runs in memory; the database is written in a few batched statements, so
+    the first run over thousands of documents on a remote database stays fast.
+    """
     new = _load(conn, "sd.document_id IS NULL", ())
     if not new:
         return set()
@@ -189,10 +193,15 @@ def group_stories(conn: psycopg.Connection) -> set[int]:
         "sd.document_id IS NOT NULL AND coalesce(d.published_at, d.source_seen_at, d.collected_at) BETWEEN %s AND %s",
         (lo, hi),
     )
-    touched: set[int] = set()
-    for doc in new:
+    pool.sort(key=lambda d: d.when)
+    # New stories get temporary negative ids until they are inserted.
+    links: list[tuple[Doc, float | None, str | None]] = []
+    next_tmp = -1
+    for doc in new:  # oldest first
         best: tuple[float, set[str], Doc] | None = None
         for other in pool:
+            if other.when < doc.when - WINDOW or other.when > doc.when + WINDOW:
+                continue
             m = same_story(doc, other)
             if m and (best is None or m[0] > best[0]):
                 best = (m[0], m[1], other)
@@ -200,23 +209,32 @@ def group_stories(conn: psycopg.Connection) -> set[int]:
             score, shared, other = best
             doc.story_id, doc.matched = other.story_id, other.id
             doc.is_copy = score >= COPY_SCORE and len(doc.words) >= COPY_MIN_WORDS and doc.domain != other.domain
-            conn.execute(
-                """INSERT INTO story_documents (document_id, story_id, method, score, evidence,
-                                                matched_document_id, is_copy)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s)""",
-                (doc.id, doc.story_id, MATCH_RULE, round(score, 3),
-                 "shared words: " + ", ".join(sorted(shared)), other.id, doc.is_copy),
-            )
+            links.append((doc, round(score, 3), "shared words: " + ", ".join(sorted(shared))))
         else:
-            doc.story_id = conn.execute("INSERT INTO stories DEFAULT VALUES RETURNING id").fetchone()[0]
-            conn.execute(
-                "INSERT INTO story_documents (document_id, story_id, method) VALUES (%s, %s, %s)",
-                (doc.id, doc.story_id, NEW_RULE),
-            )
-        touched.add(doc.story_id)
+            doc.story_id = next_tmp
+            next_tmp -= 1
+            links.append((doc, None, None))
         pool.append(doc)
+
+    n_new = -next_tmp - 1
+    real: dict[int, int] = {}
+    if n_new:
+        ids = [r[0] for r in conn.execute(
+            "INSERT INTO stories (created_at) SELECT now() FROM generate_series(1, %s) RETURNING id", (n_new,))]
+        real = {-(i + 1): sid for i, sid in enumerate(ids)}
+    for doc, _, _ in links:
+        if doc.story_id < 0:
+            doc.story_id = real[doc.story_id]
+    with conn.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO story_documents (document_id, story_id, method, score, evidence,
+                                            matched_document_id, is_copy)
+               VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+            [(d.id, d.story_id, MATCH_RULE if score is not None else NEW_RULE, score, ev,
+              d.matched if score is not None else None, d.is_copy) for d, score, ev in links],
+        )
     conn.commit()
-    return touched
+    return {d.story_id for d, _, _ in links}
 
 
 def owners_map(conn: psycopg.Connection) -> dict[str, tuple[str, bool]]:
@@ -286,41 +304,58 @@ def label_stories(conn: psycopg.Connection, story_ids: set[int] | None = None) -
     """(Re)label the documents of the given stories, or of every story. Returns labels added."""
     owners = owners_map(conn)
     if story_ids is None:
-        story_ids = {r[0] for r in conn.execute("SELECT id FROM stories")}
-    added = 0
-    for sid in sorted(story_ids):
-        docs = _load(conn, "sd.story_id = %s", (sid,))
-        if not docs:
-            continue
+        docs_all = _load(conn, "sd.story_id IS NOT NULL", ())
+    elif not story_ids:
+        return 0
+    else:
+        docs_all = _load(conn, "sd.story_id = ANY(%s)", (sorted(story_ids),))
+    stories: dict[int, list[Doc]] = {}
+    for d in docs_all:
+        stories.setdefault(d.story_id, []).append(d)
+    prev = {
+        r[0]: (r[1], r[2], r[3])
+        for r in conn.execute(
+            """SELECT DISTINCT ON (document_id) document_id, id, value, reason FROM labels
+                WHERE kind = 'verification' AND applied_by LIKE 'rule:%%'
+                  AND document_id = ANY(%s)
+                ORDER BY document_id, applied_at DESC, id DESC""",
+            ([d.id for d in docs_all],),
+        )
+    }
+    story_rows, inserts, reason_updates, history = [], [], [], []
+    for sid, docs in stories.items():
         value, reason, outlets, n = decide(docs, owners)
-        conn.execute("UPDATE stories SET outlets = %s, owners = %s WHERE id = %s", (outlets, n, sid))
+        story_rows.append((outlets, n, sid))
         for d in docs:
-            prev = conn.execute(
-                """SELECT id, value, reason FROM labels
-                    WHERE document_id = %s AND kind = 'verification' AND applied_by LIKE 'rule:%%'
-                    ORDER BY applied_at DESC, id DESC LIMIT 1""",
-                (d.id,),
-            ).fetchone()
-            if prev and prev[1] == value:
-                if prev[2] != reason:
-                    conn.execute("UPDATE labels SET reason = %s WHERE id = %s", (reason, prev[0]))
+            p = prev.get(d.id)
+            if p and p[1] == value:
+                if p[2] != reason:
+                    reason_updates.append((reason, p[0]))
                 continue
-            conn.execute(
+            inserts.append((d.id, value, LABEL_RULE, reason))
+            if p:
+                history.append((str(d.id), json.dumps({"value": p[1], "reason": p[2]}),
+                                json.dumps({"value": value, "reason": reason}), LABEL_RULE,
+                                "Automatic re-check after the story's sources changed."))
+    with conn.cursor() as cur:
+        if story_rows:
+            cur.executemany("UPDATE stories SET outlets = %s, owners = %s WHERE id = %s", story_rows)
+        if reason_updates:
+            cur.executemany("UPDATE labels SET reason = %s WHERE id = %s", reason_updates)
+        if inserts:
+            cur.executemany(
                 """INSERT INTO labels (document_id, kind, value, applied_by, reason)
                    VALUES (%s, 'verification', %s, %s, %s)""",
-                (d.id, value, LABEL_RULE, reason),
+                inserts,
             )
-            added += 1
-            if prev:
-                conn.execute(
-                    """INSERT INTO record_history (table_name, record_key, old_value, new_value, changed_by, reason)
-                       VALUES ('labels.verification', %s, %s, %s, %s, %s)""",
-                    (str(d.id), json.dumps({"value": prev[1], "reason": prev[2]}),
-                     json.dumps({"value": value, "reason": reason}), LABEL_RULE,
-                     "Automatic re-check after the story's sources changed."),
-                )
+        if history:
+            cur.executemany(
+                """INSERT INTO record_history (table_name, record_key, old_value, new_value, changed_by, reason)
+                   VALUES ('labels.verification', %s, %s, %s, %s, %s)""",
+                history,
+            )
     conn.commit()
-    return added
+    return len(inserts)
 
 
 def run(conn: psycopg.Connection, full: bool = False) -> tuple[int, int]:

@@ -1,0 +1,56 @@
+name: archive
+# City archive: High Court of Madhya Pradesh orders that name a public body in Bhopal,
+# from the open Indian High Court Judgments dataset (CC-BY-4.0, AWS Open Data).
+# Each run reloads 2010 to now (about 2 minutes, idempotent), because the dataset fills
+# in older years late.
+# Does nothing until the DATABASE_URL secret exists. Costs nothing: public dataset,
+# free GitHub minutes, about 1 MB of database per thousand records.
+on:
+  schedule:
+    - cron: "41 2 * * 1"   # Mondays 08:11 India time; GitHub may run it late or skip it
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Years to (re)load, e.g. 2014 or 2010-2026. Empty = automatic."
+        required: false
+        default: ""
+
+concurrency:
+  group: archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL secret not set yet; skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@v5
+        if: steps.cfg.outputs.ready == 'true'
+      - name: Install
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        run: uv venv && uv pip install -e ".[archive]"
+      - name: Apply database migrations
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        run: uv run livable-migrate
+      - name: Load court orders
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        env:
+          YEARS: ${{ github.event.inputs.years }}
+        run: |
+          if [ -n "$YEARS" ]; then uv run livable-archive --years "$YEARS"; else uv run livable-archive --auto; fi

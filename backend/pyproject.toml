@@ -14,11 +14,13 @@ dev = ["pytest>=8"]
 # Install torch first from https://download.pytorch.org/whl/cpu to keep it small.
 translate = ["torch", "transformers>=4.40,<5", "sentencepiece"]
 indictrans = ["IndicTransToolkit"]
+archive = ["pyarrow>=15"]
 
 [project.scripts]
 livable-migrate = "livable.migrate:main"
 livable-ingest = "livable.ingest:main"
 livable-translate = "livable.translate:main"
+livable-archive = "livable.archive.cli:main"
 
 [build-system]
 requires = ["hatchling"]

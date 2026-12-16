@@ -313,6 +313,22 @@ details.lg .legend{margin-top:12px}
 .nfine{max-width:80ch;margin-top:22px}
 .ntile .lab{white-space:nowrap;font-size:11px;padding:0 8px}
 
+/* search: what we understood, the archive, honest empty state */
+.understood{margin:0 0 10px}
+.understood b{color:var(--iv);font-weight:500}
+.sens{margin:0 0 18px;max-width:78ch}
+.sens p{margin:0 0 6px}.sens p:last-child{margin:0}
+.arch{margin-top:38px}
+.arch .ah{font-size:clamp(20px,2vw,24px);letter-spacing:-.02em;margin:0 0 4px}
+.arch>.small{margin:0 0 14px;max-width:72ch}
+.arch .it h3{font-size:clamp(18px,1.7vw,22px)}
+.nonefound{margin-top:6px;max-width:72ch}
+.nonefound p{margin:0 0 10px;color:var(--mut)}
+.nonefound ul{margin:0 0 10px;padding-left:18px;color:var(--mut)}
+.nonefound li{margin:0 0 4px}
+.nonefound b{color:var(--iv);font-weight:500}
+.arch .asrc{margin:6px 0 0}
+
 /* ---------- today: the 30-second brief ---------- */
 .today .sh{margin-bottom:18px}
 .tdl{list-style:none;margin:0;padding:0;border-top:1px solid var(--ld)}

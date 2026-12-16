@@ -241,23 +241,103 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');i
  const l=e.target.closest('[data-lang]');if(l&&l.dataset.lang!==LANG){setLang(l.dataset.lang);loadNews(false);if(S.q||S.topic)runSearch(false)}});
 $('#newsMore').addEventListener('click',()=>loadNews(true));
 
+/* ---------- understanding a search ----------
+   People type the way they talk: "2014 rape case Bhopal", "upper lake 2019", "भोपाल नाला".
+   A year becomes a date range, a city name becomes the city, filler words are dropped.
+   Words about sexual violence are not searched for: those items are never listed (see #sens). */
+const CITYWORDS={bhopal:['bhopal','भोपाल'],dehradun:['dehradun','dehra dun','देहरादून'],delhi:['new delhi','delhi','नई दिल्ली','दिल्ली'],mumbai:['mumbai','bombay','मुंबई','मुम्बई'],bengaluru:['bengaluru','bangalore','बेंगलुरु','बेंगलूरु','बंगलूरू']};
+const STOP=new Set('a an the in of on at for from to about and or what when which who whom did does was were is are be been happened happen happening news story stories case cases matter incident incidents report reports latest update updates year city me show tell find search please any all ka ki ke ko me mein se aur kya hua tha thi mamla मामला मामले कांड केस का की के को में से और क्या हुआ हुई था थी खबर समाचार साल वर्ष'.split(' '));
+const LB='(^|[^a-z0-9\\u0900-\\u097f])',RB='(?=$|[^a-z0-9\\u0900-\\u097f])';
+const SENS_W='rapes?|raped|raping|rapist|gang-?rapes?|molest\\w*|pocso|sexual(?:ly)?|sex abuse|eve-?teasing|दुष्कर्म|बलात्कार|गैंगरेप|रेप|यौन|छेड़छाड़|छेड़खानी|पॉक्सो';
+function understand(raw){
+ const out={raw,year:null,city:null,sensitive:new RegExp(LB+'('+SENS_W+')'+RB,'i').test(raw),q:''};
+ let q=' '+raw+' ';
+ const quoted=/["“”]/.test(raw);
+ const ys=[...q.matchAll(/(?:^|\D)((?:19[5-9]\d|20[0-4]\d))(?=\D|$)/g)].map(m=>+m[1]);
+ if(ys.length){out.year=Math.min(...ys);out.yearTo=Math.max(...ys);if(!quoted)q=q.replace(/(^|\D)(19[5-9]\d|20[0-4]\d)(?=\D|$)/g,'$1 ')}
+ for(const [k,ws] of Object.entries(CITYWORDS))for(const w of ws){const re=new RegExp(LB+w+RB,'i');if(re.test(q)){out.city=out.city||k;if(!quoted)q=q.replace(re,'$1 ')}}
+ if(out.sensitive)q=q.replace(new RegExp(LB+'('+SENS_W+')'+RB,'gi'),'$1 ');
+ if(!quoted)q=q.split(/\s+/).filter(w=>w&&!/^[-–—,.?!:;]+$/.test(w)&&!STOP.has(w.toLowerCase().replace(/[?,.!]/g,''))).join(' ');
+ out.q=q.replace(/\s+/g,' ').trim();
+ return out}
+// Court titles spell bodies out in full; headlines use the short form.
+const ABBR={bda:'"development authority"',bmc:'"municipal corporation"',nigam:'"municipal corporation"',mppcb:'"pollution control"',bhel:'"bharat heavy electricals"',cbi:'cbi',eow:'"economic offence"',lokayukta:'lokayukt'};
+const HI_ARCH=[['नगर निगम','"municipal corporation"'],['बीडीए','"development authority"'],['विकास प्राधिकरण','"development authority"'],['कलेक्टर','collector'],['प्रदूषण','pollution'],['वक्फ','waqf'],['माध्यमिक शिक्षा मंडल','"secondary education"'],['लोकायुक्त','lokayukt'],['आयकर','"income tax"']];
+const archQ=q=>{for(const [h,e] of HI_ARCH)q=q.split(h).join(' '+e+' ');return q.trim().split(/\s+/).map(w=>ABBR[w.toLowerCase()]||w).join(' ')};
+const yearSpan=P=>P.year?(P.yearTo>P.year?`${P.year} to ${P.yearTo}`:`${P.year}`):'';
+
 /* ---------- search ---------- */
-let S={q:'',when:'',topic:'',st:{raw:0,done:false},shown:0},seq=0;
+let S={q:'',when:'',topic:'',st:{raw:0,done:false},shown:0,P:null,A:{off:0,total:0}},seq=0;
+const searchCity=()=>S.P&&S.P.city?S.P.city:(newsCity?city:null);
+function newsParams(){const P=S.P,yr=P.year;
+ return {q:P.q,topic:S.topic,city:searchCity()?CITYN[searchCity()]:null,
+  date_from:yr?`${yr}-01-01`:(S.when?isoDaysAgo(+S.when):null),date_to:yr?`${P.yearTo}-12-31`:null}}
+async function safeRpc(fn,params){try{return await rpc(fn,params)}catch(e){return null}} // archive may not be published yet
+function archItem(r){
+ const url=safeUrl(r.url),title=r.title||'Court order';
+ return `<li class="it"><h3>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(title,S.P.q)}</a>`:hl(title,S.P.q)}</h3>
+  <div class="meta"><time datetime="${esc(r.event_date||'')}" title="Date of the court's order">Decided ${esc(fmtDate(r.event_date))}</time><span>${esc([r.case_kind,r.case_ref].filter(Boolean).join(' '))}</span>${r.outcome?`<span>Outcome: ${esc(r.outcome)}</span>`:''}<span>${esc(r.court||'')}</span>${r.filed_on?`<span>Filed ${esc(fmtDate(r.filed_on))}</span>`:''}${lab(r.verification)}</div>
+  <p class="small asrc">Source: ${esc(r.source_name||'')}, CC-BY-4.0.${r.cnr?` eCourts case number ${esc(r.cnr)}.`:''}</p></li>`}
+async function loadArchive(more){
+ const box=$('#arch'),list=$('#archList'),P=S.P,c=searchCity();
+ if(!more){S.A={off:0,total:0};list.innerHTML=''}
+ if(S.topic&&!P.q&&!P.year){box.classList.add('hide');return 0}
+ const rows=await safeRpc('search_archive',{q:archQ(P.q),city:c?CITYN[c]:null,year_from:P.year,year_to:P.yearTo,lim:PAGE,off:S.A.off});
+ if(!rows||!rows.length){if(!more)box.classList.add('hide');return S.A.total}
+ S.A.off+=rows.length;S.A.total=rows[0].total_count??S.A.off;
+ list.insertAdjacentHTML('beforeend',rows.map(archItem).join(''));box.classList.remove('hide');
+ $('#archMore').classList.toggle('hide',S.A.off>=S.A.total);return S.A.total}
+async function coverage(){const c=searchCity();const rows=await safeRpc('archive_coverage',{city:c?CITYN[c]:null,year:S.P.year&&S.P.yearTo===S.P.year?S.P.year:null});return rows||[]}
+const n0=v=>nfmt(+v||0);
+function showSensitive(cov){
+ const el=$('#sens');if(!S.P.sensitive){el.classList.add('hide');return}
+ const c=searchCity(),hid=k=>+((cov.find(r=>r.kind==='hidden'&&r.source_name===k)||{}).records||0);
+ const where=`${c?' about '+CITYN[c]:''}${S.P.year&&S.P.yearTo===S.P.year?' from '+S.P.year:''}`;
+ const hn=hid('news'),ha=hid('archive'),rest=!!(S.P.q||S.topic);
+ const held=!cov.length?'':(hn||ha)?`LIVABLE holds ${n0(hn)} news ${hn==1?'story':'stories'} and ${n0(ha)} court ${ha==1?'order':'orders'} on this${esc(where)}, kept out of public view.`
+  :`LIVABLE holds no record of this kind${esc(where)}. Its news only goes back to December 2026, and its court archive so far has High Court orders that name a public body, not trial-court cases.`;
+ el.innerHTML=`<p><b>Stories and court records about sexual violence are not listed here one by one.</b> In India it is a crime to publish anything that could identify a survivor (section 72 of the Bharatiya Nyaya Sanhita), and headlines and case titles often give too much away.</p>
+  <p>${held} A safe summary of each case and its court outcome, with no names, is planned.${rest?' The other words in your search are searched below.':''}</p>`;
+ el.classList.remove('hide')}
+function showUnderstood(){
+ const P=S.P,el=$('#understood'),bits=[];
+ if(P.city)bits.push(`<b>${esc(CITYN[P.city])}</b>`);if(P.year)bits.push(`<b>${esc(yearSpan(P))}</b>`);
+ if(P.q&&P.q!==P.raw.trim())bits.push(`words <b>${esc(P.q)}</b>`);
+ el.innerHTML=bits.length&&(P.city||P.year||P.q!==P.raw.trim())?`Searching ${bits.join(', ')}.`:'';el.classList.toggle('hide',!el.innerHTML)}
+function showNone(cov){
+ const el=$('#noneYet'),c=searchCity(),news=cov.find(r=>r.kind==='news'),arch=cov.filter(r=>r.kind==='archive');
+ const what=S.P.raw?`“${esc(S.P.raw)}”`:esc(topicName(S.topic));
+ let held='';
+ if(cov.length){held=`<p>What LIVABLE has looked through${c?` for <b>${esc(CITYN[c])}</b>`:''}:</p><ul>
+  <li>News: ${news&&+news.records?`${n0(news.records)} stories, collected from <b>${esc(fmtDate(news.first_date))}</b> onward`:'none yet'}.</li>
+  ${arch.length?arch.map(a=>`<li>${esc(a.source_name)}: ${n0(a.records)} records, <b>${esc(String(a.first_date).slice(0,4))} to ${esc(String(a.last_date).slice(0,4))}</b>.</li>`).join(''):'<li>Archive: not filled yet for this city.</li>'}</ul>`}
+ el.innerHTML=`<p><b>No record found yet for ${what}${S.P.year&&!S.P.raw.includes(String(S.P.year))?` in ${esc(yearSpan(S.P))}`:''}.</b></p>${held}
+  <p>Older newspaper archives, police records and trial-court cases are not in LIVABLE yet. Not finding something here does not mean it did not happen.</p>`;
+ el.classList.remove('hide')}
 async function runSearch(more){
  const my=++seq,res=$('#results');
- if(!more){S.st={raw:0,done:false};S.shown=0;const on=!!(S.q||S.topic);$('#latest').classList.toggle('hide',on);$('#found').classList.toggle('hide',!on);$('#qclear').classList.toggle('hide',!on);if(!on){res.innerHTML='';$('#count').textContent='';$('#resMore').classList.add('hide');return}res.innerHTML='<li class="state">Searching…</li>'}
+ if(!more){S.st={raw:0,done:false};S.shown=0;S.P=understand(S.q);const on=!!(S.q||S.topic);$('#latest').classList.toggle('hide',on);$('#found').classList.toggle('hide',!on);$('#qclear').classList.toggle('hide',!on);
+  for(const id of ['#arch','#noneYet','#sens','#understood'])$(id).classList.add('hide');
+  if(!on){res.innerHTML='';$('#count').textContent='';$('#resMore').classList.add('hide');return}res.innerHTML='<li class="state">Searching…</li>';showUnderstood()}
  $('#resMore').disabled=true;
  try{
-  const rows=await docs({q:S.q,topic:S.topic,date_from:S.when?isoDaysAgo(+S.when):null,city:newsCity?CITYN[city]:null},S.st);
+  // Only words about sexual violence (plus a year or city): nothing is listed, the notice explains why.
+  const onlySens=S.P.sensitive&&!S.P.q&&!S.topic;
+  const [rows,archN,cov]=await Promise.all([onlySens?Promise.resolve([]):docs(newsParams(),S.st),onlySens||more?Promise.resolve(more?S.A.total:0):loadArchive(false),more?Promise.resolve(null):coverage()]);
   if(my!==seq)return;
-  if(!more)res.innerHTML='';
-  if(!rows.length&&!more){$('#count').textContent='';res.innerHTML=`<li class="state">Nothing found${S.q?` for “${esc(S.q)}”`:''}${S.topic?` in ${esc(topicName(S.topic))}`:''}${LANG!=='all'?` in ${langWord()}`:''}. Try fewer words, another subject, ${LANG==='en'?'Hindi, ':''}or any time.</li>`;$('#resMore').classList.add('hide');return}
-  res.insertAdjacentHTML('beforeend',rows.map(d=>item(d,S.q)).join(''));S.shown+=rows.length;enrich(res);
+  if(!more){res.innerHTML='';showSensitive(cov||[])}
+  const sc=searchCity();
+  if(!rows.length&&!more){$('#count').textContent='';$('#resMore').classList.add('hide');
+   if(archN){res.innerHTML=`<li class="state">No ${LANG!=='all'?langWord()+' ':''}news story matches${S.P.year?` from ${esc(yearSpan(S.P))}`:''}. ${S.P.year&&S.P.year<2026?'LIVABLE started collecting news in December 2026. ':''}The archive has ${n0(archN)} ${archN==1?'record':'records'} below.</li>`}
+   else{res.innerHTML='';if(!onlySens)showNone(cov||[])}
+   return}
+  res.insertAdjacentHTML('beforeend',rows.map(d=>item(d,S.P.q)).join(''));S.shown+=rows.length;enrich(res);
   const n=S.st.total??S.shown,pre=S.st.total==null&&!S.st.done?'Showing ':'';
-  $('#count').textContent=`${pre}${n} ${LANG!=='all'?langWord()+' ':''}${n==1?'result':'results'}${S.q?` for “${S.q}”`:''}${S.topic?` in ${topicName(S.topic)}`:''}${newsCity?', tagged '+CITYN[city]:''}, newest first`;
+  $('#count').textContent=`${pre}${n} ${LANG!=='all'?langWord()+' ':''}news ${n==1?'result':'results'}${S.q?` for “${S.q}”`:''}${S.topic?` in ${topicName(S.topic)}`:''}${sc?', tagged '+CITYN[sc]:''}, newest first`;
   $('#resMore').classList.toggle('hide',S.st.done);
  }catch(e){if(my!==seq)return;if(!more){$('#count').textContent='';res.innerHTML=`<li class="state">${esc(failText(e,'Search results'))} ${e.status===-1||e.status>=500?retryBtn('search'):''}</li>`}}
  finally{$('#resMore').disabled=false}}
+$('#archMore').addEventListener('click',async e=>{e.currentTarget.disabled=true;await loadArchive(true);e.currentTarget.disabled=false});
 const startSearch=q=>{S.q=q.trim();$('#q').value=S.q;runSearch(false)};
 $('#sform').addEventListener('submit',e=>{e.preventDefault();S.when=$('#when').value;S.topic=$('#topic').value;startSearch($('#q').value)});
 $('#topic').innerHTML='<option value="">Any subject</option>'+Object.entries(TOPICS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');

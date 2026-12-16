@@ -70,5 +70,19 @@ spelling); `places[].evidence` holds the matched word and `method`-level detail 
 `rule:title-mentions-city`. This means "mentions", not "happened in". Ward-level
 tagging comes later.
 
+## City archive
+
+`search_archive(q, city, year_from, year_to, lim, off)` → `id, record_type, title, case_ref,
+case_kind, court, parties, outcome, event_date, filed_on, url, cnr, topics, verification,
+city, source_name, source_licence, collected_at, total_count`, newest order first.
+`title` never names a private person ("a private party"). `event_date` is the date of the
+court's order; `filed_on` is when the case was registered. Sexual-offence records never
+appear. Today the only record type is `court_order` (High Court of Madhya Pradesh).
+
+`archive_coverage(city, year)` → `kind, source_name, first_date, last_date, records`:
+`news` (public stories and their date range), `archive` (per source), and `hidden`
+(`news` and `archive` counts of sexual-violence items for that year, never their contents).
+The website uses it to say what was searched when nothing is found.
+
 ## Not in this API yet
 - "Earlier on this" related stories: needs event matching (Phase 2).

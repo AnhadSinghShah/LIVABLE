@@ -84,7 +84,7 @@
  <div class="wrap">
   <div class="sh"><h2 id="h-news">News</h2><p>Newest first, each linked to the publisher.</p></div>
   <form class="sbar" id="sform" role="search">
-   <label class="sr" for="q">Search the news</label><input id="q" type="search" placeholder="Search: drain, “upper lake”, tender" autocomplete="off">
+   <label class="sr" for="q">Search the news</label><input id="q" type="search" placeholder="Search: drain, upper lake 2019, BDA court case" autocomplete="off">
    <button type="button" class="linkb hide" id="qclear">Clear</button>
    <button type="button" class="btn" id="ftoggle" aria-expanded="false" aria-controls="filters">Filters</button>
    <button class="btn iv" type="submit">Search</button>
@@ -102,9 +102,18 @@
    <button type="button" class="linkb hide" id="newsMore">Show more</button>
   </div>
   <div id="found" class="hide">
+   <p class="small understood hide" id="understood"></p>
+   <div class="note sens hide" id="sens" role="note"></div>
    <p class="count" id="count" aria-live="polite"></p>
    <ol class="list" id="results"></ol>
    <button type="button" class="linkb hide" id="resMore">Show more</button>
+   <div class="arch hide" id="arch">
+    <h3 class="ah">From the archive</h3>
+    <p class="small">Older public records. For now: orders of the High Court of Madhya Pradesh that name a public body or organisation in Bhopal. Private people are never named.</p>
+    <ol class="list" id="archList"></ol>
+    <button type="button" class="linkb hide" id="archMore">Show more from the archive</button>
+   </div>
+   <div class="nonefound hide" id="noneYet" aria-live="polite"></div>
   </div>
  </div>
 </section>
@@ -113,7 +122,7 @@
  <div class="wrap">
   <div class="sh"><h2 id="h-about">How LIVABLE works</h2><p>An independent project to make a city’s public record easy to read and hard to forget. We follow roads, lakes, offices and public money. Never private people.</p></div>
   <div class="cols">
-   <div><h3>What we collect</h3><p>Local news in English and Hindi from six newspapers and the GDELT news index, official air readings through OpenAQ, and crime and tree-loss figures checked by hand. Collection runs every hour.</p></div>
+   <div><h3>What we collect</h3><p>Local news in English and Hindi from six newspapers and the GDELT news index, official air readings through OpenAQ, and crime and tree-loss figures checked by hand. Collection runs every hour. For older years, an archive of Madhya Pradesh High Court orders that name a public body in Bhopal, from an open court dataset. Private people are never named.</p></div>
    <div><h3>How we label</h3><p>Every story carries one of seven labels, never used interchangeably. One outlet alone is “Unconfirmed”; two outlets with different owners make it “Independently reported”. Tap “Why” under a story to see the reason and who else reported it. <a href="methodology.html">How labels work</a></p><details class="lg"><summary>The seven labels</summary><ul class="legend" id="legend"></ul></details></div>
    <div id="pic"><h3>What comes next</h3><p>More sources for Delhi, Mumbai and Bengaluru, public tenders, a city map, tracking issues over time, and reports from residents.</p></div>
   </div>

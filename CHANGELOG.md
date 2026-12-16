@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16 — Navbar: page order, search in the header, more motion
+- Why: the founder asked for the navbar to follow the page, for search to open in the header instead of jumping to the feed, for "Feed" alone instead of "Feed" plus "Memory", and for many more microinteractions in the navbar.
+- Order: Pulse, Conditions, Numbers, Feed, Coming, the same order as the sections on the page. The separate "Memory" link is gone (it pointed at the same section as Feed).
+- Search: the round search button now opens into a search field inside the header (the section links and city tabs fade out behind it). Enter runs the search and scrolls to the results in the feed; an empty Enter gives a small shake. The button turns into a close cross; Escape, a click outside or the cross closes it. "/" or Ctrl/Cmd+K opens it from anywhere on desktop. The feed's own search box is unchanged.
+- Microinteractions: an ivory pill slides between section links as you scroll, a faint pill follows the mouse over the links, links lift on click and press in on tap (with a short vibration on phones that support it), the section you jump to briefly lights its label, the asterisk in the logo turns on hover, city tabs brighten on hover, the search icon tilts on hover, and a rust hairline along the bottom of the header shows how far down the page you are. All of it is switched off with "reduce motion".
+- Checked in headless Chromium at 1440, 1000 and 390 px wide: order, open, type, Enter, "/", Escape, no sideways scroll. Not checked on a real phone or in Safari.
+
 ## 2026-12-16 — Faster pages, a better swipe view, search that looks wider
 - Why: the founder reported hangs, slow loading, elements out of scale, and searches that showed an empty page for real topics.
 - Hangs: the city sky picture was painted on the page's main thread, about 1 s of frozen screen on load on an emulated mid-range phone (Pixel 7, CPU 4x slower). It is now painted in a background worker (`sky-worker.js`, falls back to the old way on browsers without OffscreenCanvas) and fades in when ready. Date formatters are made once instead of for every story. Measured on load: 7 long tasks totalling ~1.1 s before, 2 totalling ~0.13 s after; none on city switch or scroll.

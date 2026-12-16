@@ -5,6 +5,7 @@
 - Counts: 10 tracked, 2 delivered (1 with an inspection record), 3 delayed, 3 gone quiet, 2 in progress. Status is derived from the records by a fixed rule, not chosen.
 - `backend/livable/civic_data.py` checks every file (sources, labels, dates, status, derived counts); `tests/test_civic_data.py` runs it in CI. Rules in `docs/civic-data.md`.
 - Not available, said so in the file: share of this year's budget spent, open/closed/reopened complaint counts, tender records.
+- `web/data/civic/dehradun.json`: 12 Smart Cities Mission projects from the CAG performance audit (Report 5 of 2025), with sanction, contract, spending, scheduled and actual completion, and the auditors' own inspections. 5 delivered (4 inspected), 7 gone quiet (the audit is the last public word). Mission money: ₹1,000 crore budget, ₹737.50 crore released, ₹634.11 crore spent to March 2023.
 
 ## 2026-12-16 — City archive (court orders) and search that understands questions
 - Why: searching "2014 rape case Bhopal" found nothing. Two reasons: news collection only began in December 2026, and sexual-violence stories are never listed (survivor protection). The site gave no explanation for either.

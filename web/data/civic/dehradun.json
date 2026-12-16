@@ -1,0 +1,976 @@
+{
+ "city": "Dehradun",
+ "checked": "2026-12-16",
+ "about": "Projects: every Smart Cities Mission project in Dehradun worth tracking, from the CAG performance audit published in November 2025, which covers 2017-18 to 2022-23 with some updates to February 2025. The audit is the government auditor's own publication, so it is Officially reported. Where the audit is the last public word, the status says No public update found. Parade Ground is left out because the audit gives two different statuses for it.",
+ "sources": {
+  "cag-uk": {
+   "name": "Report of the Comptroller and Auditor General of India on Implementation of Smart Cities Mission in Dehradun, Government of Uttarakhand, Report No. 5 of 2025 (Appendix 1.1 and chapters 2–3)",
+   "url": "https://cag.gov.in/webroot/uploads/download_audit_report/2025/Report-No.-05-Smart-Cities-UK---19-11-2025-signed-069b02aa24e1a16.54541284.pdf",
+   "publisher": "Comptroller and Auditor General of India",
+   "published": "2025-11-12",
+   "checked": "2026-12-16",
+   "official": true,
+   "note": "Countersigned 12 November 2025. Expenditure figures are as of 31 March 2023 unless the text gives another date."
+  }
+ },
+ "promises": [
+  {
+   "id": "ddn-diccc",
+   "title": "Doon Integrated Command and Control Centre",
+   "place": "City-wide",
+   "agency": "Dehradun Smart City Limited",
+   "summary": "One control room for traffic, police, weather and city services, with cameras, signals and sensors.",
+   "cost": {
+    "crore": 307.83,
+    "what": "sanctioned outlay",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2020-05-21",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-03-08",
+     "text": "Sanctioned at ₹307.83 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2019-07-22",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹302.68 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": {
+     "date": "2023-12",
+     "text": "Audit found the end devices other than surveillance cameras working 28% to 73% of the time, and a ₹4.55 crore waste-collection monitoring module unused until February 2025. Audit also noted better traffic management and an award.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2022-03-15",
+    "text": "Completed on 15 March 2022, almost two years after the scheduled date.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2025-11-12",
+    "text": "CAG performance audit published.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Completed, according to the CAG audit."
+  },
+  {
+   "id": "ddn-green-building",
+   "title": "Integrated office complex (Green Building)",
+   "place": "Smart City area",
+   "agency": "CPWD for Dehradun Smart City Limited",
+   "summary": "One building for district offices.",
+   "cost": {
+    "crore": 204.46,
+    "what": "sanctioned outlay; scope revised in November 2023 to nine floors and two basements at ₹216.91 crore",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2021-11-01",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-07-16",
+     "text": "Sanctioned at ₹204.46 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2019-10-01",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹18.85 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-09",
+    "text": "Work began only in March 2024, after a land swap. By September 2024 progress was 10% and ₹10.63 crore had been spent.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update found since September 2024. The original completion date was 1 November 2021."
+  },
+  {
+   "id": "ddn-smart-road",
+   "title": "Smart Roads",
+   "place": "Smart City area",
+   "agency": "PWD (after the first agency's agreement was ended in 2022)",
+   "summary": "Roads with footpaths, utility ducts and traffic technology.",
+   "cost": {
+    "crore": 190.54,
+    "what": "sanctioned outlay; cost escalation of ₹10.34 crore noted by audit",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2021-07-01",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-03-08",
+     "text": "Sanctioned at ₹190.54 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2019-07-12",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹119.29 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": {
+     "date": "2024-04-30",
+     "text": "Audit found the first agency completed only 30% by April 2022 and its agreement was ended in September 2022. The remaining ₹138.06 crore of work went to a PWD unit and was at an advanced stage on 30 April 2024, unfinished. Audit called the uniform carriageway and pedestrian path deficiently built and found ₹3.24 crore on a multi-utility duct wasted.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-04-30",
+    "text": "At an advanced stage but not finished, according to the audit.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update found since April 2024. The scheduled completion was 1 July 2021."
+  },
+  {
+   "id": "ddn-ebuses",
+   "title": "Electric buses",
+   "place": "City-wide",
+   "agency": "Dehradun Smart City Limited",
+   "summary": "Electric public buses.",
+   "cost": {
+    "crore": 41.56,
+    "what": "sanctioned outlay",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2020-09-03",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-06-24",
+     "text": "Sanctioned at ₹41.56 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2020-03-04",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹41.57 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": {
+     "date": "2023-07",
+     "text": "Audit found the buses functional but without a viable revenue model, and recorded average occupancy per trip for July 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2022-12-04",
+    "text": "Completed on 4 December 2022.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2025-11-12",
+    "text": "CAG performance audit published.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Completed, according to the CAG audit."
+  },
+  {
+   "id": "ddn-water-meters",
+   "title": "Water supply upgrade and smart meters, Zone 4B",
+   "place": "Smart City area, Zone 4B",
+   "agency": "Dehradun Smart City Limited",
+   "summary": "New pipes and 6,492 automatic meter-reading water meters.",
+   "cost": {
+    "crore": 32.59,
+    "what": "sanctioned outlay",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2020-12-16",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-07-16",
+     "text": "Sanctioned at ₹32.59 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2019-12-16",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹24.25 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": {
+     "date": "2023-10",
+     "text": "Audit: ₹29.54 crore spent by October 2023; only 4,260 of 6,492 meters commissioned and not yet digitally mapped by March 2024.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-03",
+    "text": "4,260 of 6,492 meters installed.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update found since March 2024. The scheduled completion was 16 December 2020."
+  },
+  {
+   "id": "ddn-scada",
+   "title": "Smart water management (SCADA)",
+   "place": "City-wide",
+   "agency": "Dehradun Smart City Limited",
+   "summary": "Remote control and monitoring of reservoirs, pumps and motors to cut water loss.",
+   "cost": {
+    "crore": 53.4,
+    "what": "sanctioned outlay",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2021-09-17",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-07-16",
+     "text": "Sanctioned at ₹53.4 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2020-09-18",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹19.13 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": {
+     "date": "2023-11",
+     "text": "Audit described SCADA as a successful initiative.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2023-03-31",
+    "text": "Completed on 31 March 2023.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2025-11-12",
+    "text": "CAG performance audit published.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Completed, according to the CAG audit."
+  },
+  {
+   "id": "ddn-paltan-bazaar",
+   "title": "Paltan Bazaar walking street",
+   "place": "Clock Tower to Darshani Gate",
+   "agency": "Dehradun Smart City Limited",
+   "summary": "476 m of the 1.2 km stretch made a pedestrian street with a restricted central lane.",
+   "cost": {
+    "crore": 13.1,
+    "what": "sanctioned outlay",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2020-12-10",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-07-16",
+     "text": "Sanctioned at ₹13.1 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2019-12-10",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹7.09 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": null
+   },
+   "completed": {
+    "date": "2022-12-10",
+    "text": "Completed on 10 December 2022.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2025-11-12",
+    "text": "CAG performance audit published; it lists the facilities planned for Paltan Bazaar among those dropped or not working.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Completed, according to the CAG audit."
+  },
+  {
+   "id": "ddn-smart-schools",
+   "title": "Smart classrooms in three government schools",
+   "place": "Three government schools",
+   "agency": "Dehradun Smart City Limited",
+   "summary": "Interactive boards, computer labs, projectors, e-content, CCTV and biometric attendance.",
+   "cost": {
+    "crore": 6.05,
+    "what": "sanctioned outlay",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2020-02-29",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-03-08",
+     "text": "Sanctioned at ₹6.05 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2019-05-30",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹5.91 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": {
+     "date": "2023-11",
+     "text": "Audit found the equipment not working because the schools could not afford the electricity bills.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": {
+    "date": "2020-11-01",
+    "text": "Completed on 1 November 2020.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "latest": {
+    "date": "2025-11-12",
+    "text": "CAG performance audit published.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "delivered",
+   "status_why": "Completed, according to the CAG audit."
+  },
+  {
+   "id": "ddn-smart-poles",
+   "title": "Smart poles",
+   "place": "City-wide",
+   "agency": "Concessionaire under a public-private agreement",
+   "summary": "130 poles with Wi-Fi, lights, CCTV, telecom and sensors, and 100 km of optical fibre, in 12 months.",
+   "cost": null,
+   "deadline": {
+    "date": "2021-01",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-08-19",
+     "text": "Sanctioned.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2020-01",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": null,
+    "checked": {
+     "date": "2023-11-14",
+     "text": "Joint inspection of six poles: four gave telecom service, two gave none. Only 27 of 130 poles and 70 of 100 km of cable were installed by October 2023, because the city did not provide sites.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-06-21",
+    "text": "At the audit's exit meeting the government said the city was proposing to end the contract.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update found since June 2024, when ending the contract was proposed. Due January 2021; 27 of 130 poles installed."
+  },
+  {
+   "id": "ddn-citiis",
+   "title": "Safer streets around 106 schools (CITIIS)",
+   "place": "Around 106 schools and colleges",
+   "agency": "PWD",
+   "summary": "Traffic calming, footpaths, bollards, CCTV and parking near schools, in two phases.",
+   "cost": {
+    "crore": 58.5,
+    "what": "sanctioned outlay",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2023-08",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2022-06-18",
+     "text": "Sanctioned at ₹58.5 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2022-11",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹1.16 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": {
+     "date": "2023-11-23",
+     "text": "Joint inspection: work in progress; footpaths obstructed by electrical equipment, among other faults.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    }
+   },
+   "completed": null,
+   "latest": {
+    "date": "2023-11-23",
+    "text": "Work in progress at the audit's inspection.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update found since November 2023. The scheduled completion was August 2023."
+  },
+  {
+   "id": "ddn-drainage",
+   "title": "Drainage in the Smart City area",
+   "place": "Smart City area",
+   "agency": "Irrigation Department (after 2022)",
+   "summary": "An integrated drain system to prevent flooding.",
+   "cost": {
+    "crore": 16.27,
+    "what": "sanctioned outlay; the leftover ₹9.84 crore of work moved to the Irrigation Department",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2020-12-01",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-09-26",
+     "text": "Sanctioned at ₹16.27 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2019-12-10",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹8.82 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-04-30",
+    "text": "The first agency had not started it by April 2022; at an advanced stage, unfinished, on 30 April 2024.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update found since April 2024. The scheduled completion was 1 December 2020."
+  },
+  {
+   "id": "ddn-sewerage",
+   "title": "Sewer replacement in the Smart City area",
+   "place": "Smart City area",
+   "agency": "Uttarakhand Jal Nigam (after 2022)",
+   "summary": "Replacing a sewer network past its design life.",
+   "cost": {
+    "crore": 28.41,
+    "what": "sanctioned outlay; the leftover ₹16 crore of work moved to Jal Nigam",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "deadline": {
+    "date": "2020-12-01",
+    "text": "Scheduled completion date in the contract or agreement.",
+    "sources": [
+     "cag-uk"
+    ]
+   },
+   "steps": {
+    "announced": {
+     "date": "2017-06",
+     "text": "Dehradun selected under the Smart Cities Mission in June 2017.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "funded": {
+     "date": "2019-09-26",
+     "text": "Sanctioned at ₹28.41 crore.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "tendered": {
+     "date": "2019-12-10",
+     "text": "Contract or agreement signed with the implementing agency.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "spent": {
+     "date": "2023-03-31",
+     "text": "₹9.14 crore spent by 31 March 2023.",
+     "sources": [
+      "cag-uk"
+     ],
+     "label": "officially_reported"
+    },
+    "checked": null
+   },
+   "completed": null,
+   "latest": {
+    "date": "2024-04-30",
+    "text": "At an advanced stage, unfinished, on 30 April 2024.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "status": "gone_quiet",
+   "status_why": "No public update found since April 2024. The scheduled completion was 1 December 2020."
+  }
+ ],
+ "promise_counts": {
+  "tracked": 12,
+  "delivered": 5,
+  "delivered_checked": 4,
+  "in_progress": 0,
+  "delayed": 0,
+  "gone_quiet": 7
+ },
+ "money": {
+  "programme": {
+   "name": "Smart Cities Mission, Dehradun",
+   "budget": {
+    "value": 1000,
+    "unit": "₹ crore",
+    "what": "budget provision, shared equally by the central and state governments",
+    "date": "2025-11-12",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "released": {
+    "value": 737.5,
+    "unit": "₹ crore",
+    "what": "funds released, 2016-17 to 2022-23",
+    "date": "2023-03-31",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   "spent": {
+    "value": 634.11,
+    "unit": "₹ crore",
+    "what": "spent, 2016-17 to 2022-23",
+    "date": "2023-03-31",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   }
+  },
+  "budgets": [],
+  "spent_this_year": {
+   "value": null,
+   "missing": "Dehradun Municipal Corporation does not publish how much of this year's budget has been spent. LIVABLE has not yet collected its budget documents."
+  },
+  "claims": [],
+  "audit_findings": [
+   {
+    "date": "2025-11-12",
+    "text": "Penalties of ₹1.41 crore for delays not imposed effectively; ₹19.06 crore of unspent money not recovered from an implementing agency (still pending in November 2024).",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   },
+   {
+    "date": "2025-11-12",
+    "text": "₹2.93 crore of work done without tenders; loss of interest of ₹6.20 crore; irregularities of ₹5.19 crore in consultant payments.",
+    "sources": [
+     "cag-uk"
+    ],
+    "label": "officially_reported"
+   }
+  ]
+ },
+ "complaints": {
+  "value": null,
+  "missing": "LIVABLE has not yet found public complaint figures for Dehradun. The state's CM Helpline (1905) does not publish counts by city."
+ },
+ "water": {
+  "value": null,
+  "missing": "LIVABLE has not yet collected water supply disruptions for Dehradun."
+ },
+ "recurring": []
+}

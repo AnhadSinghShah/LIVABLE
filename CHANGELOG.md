@@ -1,11 +1,8 @@
 # Changelog
 
-## 2026-12-16 — Pulse: a castle door into "Swipe through today"
-- Why: the founder asked for the swipe view to be one of the site's main entrances instead of a small button: a castle door with a round dome to the right of the Pulse panels, titled "Experience today", that opens onto a portal and a clock rewinding 24 hours, landing on the swipe view like a flashback.
-- The door (`index.html`, `styles.css`): a third column in Pulse on desktop that stays in view while you scroll the section; a full-width card with the door on the left on phones. It replaces the old "Swipe through today" button and, like it, shows only for cities the swipe view covers (Bhopal, Dehradun). On hover the doors open a little and the doorway glows.
-- The flashback (`portal.js`, new): the doors swing open, a dark portal opens out of the doorway, a clock with Roman numerals starts at the real time and turns back 24 hours, slowly at first and then faster with a flicker on every hour, a light fills the screen, and the swipe view opens out of that light, sepia and blurred, then clears (`reel.html#flashback`, pure CSS, so there is no dark flash between pages). About 4 seconds; a tap or Escape skips it. With "reduce motion", a ctrl/cmd click or JavaScript off, the door is a plain link. The back button puts the door back closed.
-- Wording: the clock label counts hours back as an effect only; the swipe view itself still shows its usual cards (stories from the last 3 days plus researched records), not exactly the last 24 hours.
-- Checked in headless Chromium at 1440 px and on emulated iPhone 13: no errors, the animation lands on `reel.html?city=bhopal#flashback`, and with reduced motion the click goes straight to the swipe view. Not checked on a real phone or in Safari.
+## 2026-12-16 — Pulse: castle door removed
+- Why: the founder did not like how the castle door into "Swipe through today" looked and asked for it to be removed.
+- The door, its flashback transition (`portal.js`) and the fade-in on `reel.html#flashback` are gone. Pulse has the small "Swipe through today" button again, exactly as before the door was added.
 
 ## 2026-12-16 — Hero: more life in each city's sky
 - Why: the founder asked for more background activity so each city feels alive.

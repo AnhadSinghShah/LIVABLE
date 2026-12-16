@@ -9,7 +9,7 @@ const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',b
 const EARLY=new Set(['delhi','mumbai','bengaluru']); // fewer sources so far: no local-language papers yet
 const MT_CREDIT={'mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
-const LDESC={verified:'Checked against primary records and, where possible, on the ground.',officially_reported:'Stated by a government body. Not yet checked independently.',independently_reported:'Reported by a credible outlet or researcher outside government.',citizen_submitted:'Sent by a resident. Shown with care until confirmed.',unconfirmed:'Heard, but not yet supported by evidence.',disputed:'Credible sources disagree. We show both.',no_public_update_found:'We looked. Nothing has been said since.'};
+const LDESC={verified:'A person at LIVABLE checked it against a primary record plus an independent check. Never given automatically.',officially_reported:'Comes from a government body\'s own publication. Says what the government says, not that it is true.',independently_reported:'Reported separately by at least two outlets with different owners, not copies of one another.',citizen_submitted:'Sent by a resident. Shown only after LIVABLE checks place and date.',unconfirmed:'Reported by one outlet so far, or only by copies of one report. Read as “reported by”, not as fact.',disputed:'Credible sources disagree. Both are shown. Set by a person.',no_public_update_found:'We searched and found nothing said since. Set by a person, with the date of the search.'};
 const SAFE24=60; // India's national standard for PM2.5, 24-hour average, µg/m³
 const PAGE=10;
 let city='bhopal';try{const s=localStorage.getItem('livable-city');if(CITYN[s])city=s}catch(e){}
@@ -41,7 +41,7 @@ const failText=(e,what)=>e.status===0?`LIVABLE is not connected to its database 
 const retryBtn=id=>`<button type="button" class="btn" data-retry="${id}">Try again</button>`;
 
 /* ---------- labels and items ---------- */
-const lab=v=>v&&LABELS[v]?`<span class="lab ${v}">${LABELS[v]}</span>`:`<span class="lab none" title="Labelling has not started yet">Not yet labelled</span>`;
+const lab=v=>v&&LABELS[v]?`<span class="lab ${v}">${LABELS[v]}</span>`:`<span class="lab none" title="This story has not been checked yet. Labels are set within the hour after collection.">Not yet labelled</span>`;
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
 const words=q=>(q||'').replace(/["“”]/g,' ').split(/\s+/).filter(w=>w.length>1&&!w.startsWith('-')).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 const hl=(t,q)=>{const e=esc(t),w=words(q);return w.length?e.replace(new RegExp('('+w.map(esc).join('|')+')','gi'),'<mark>$1</mark>'):e};
@@ -54,11 +54,28 @@ function item(d,q){
  const when=d.published_at?`<time datetime="${esc(d.published_at)}">${esc(fmtDate(d.published_at))}</time>`
   :`<span title="The publisher gave no date. This is when LIVABLE first saw it.">Seen ${esc(fmtDate(d.source_seen_at||d.collected_at))}</span>`;
  const topic=(d.topics||[])[0];
- return `<li class="it"><h3 lang="${translated?'en':esc(d.language||'en')}">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
+ return `<li class="it" data-id="${esc(d.id)}"><h3 lang="${translated?'en':esc(d.language||'en')}">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
   ${d.extract?`<p class="ex">${hl(d.extract,q)}</p>`:''}
   <div class="meta">${when}<span>${esc(d.publisher||'Publisher not recorded')}</span>${topic?`<span>${esc(topicName(topic))}</span>`:''}${d.event_date?`<span>Happened ${esc(fmtDate(d.event_date))}</span>`:''}${d.verification?lab(d.verification):''}${translated?`<span class="mt" title="${esc(MT_CREDIT[d.title_en_method]||'Machine-translated')}">${human?'Translated by LIVABLE':'Machine-translated'}</span>`:''}</div>
   ${translated?`<details class="orig"><summary>Original headline</summary><p lang="${esc(d.language)}">${hl(d.title,q)}</p></details>`:''}
  </li>`}
+
+/* ---------- why this label, and who else reported it (story_details) ---------- */
+// Optional: if the database does not have story_details yet, items simply show no extra line.
+async function enrich(root){
+ const lis=[...root.querySelectorAll('li.it[data-id]:not([data-why])')];if(!lis.length)return;
+ for(const li of lis)li.dataset.why='1';
+ let rows;try{rows=await rpc('story_details',{ids:'{'+lis.map(l=>+l.dataset.id).filter(Number.isFinite).join(',')+'}'})}catch(e){return}
+ const by=new Map((rows||[]).map(r=>[String(r.id),r]));
+ for(const li of lis){const r=by.get(li.dataset.id);if(!r||!r.verification)continue;
+  const others=(r.others||[]).filter(o=>safeUrl(o.url));
+  const hist=(r.history||[]);
+  const sum=others.length?`Why “${esc(LABELS[r.verification]||r.verification)}” · ${r.outlets} ${r.outlets==1?'outlet':'outlets'}`:`Why “${esc(LABELS[r.verification]||r.verification)}”`;
+  li.insertAdjacentHTML('beforeend',`<details class="why"><summary>${sum}</summary>
+   <p class="small">${esc(r.verification_reason||'')}${r.labelled_by==='person'?' Checked by a person at LIVABLE.':' Set automatically from how the story is sourced; it says nothing about whether it is true.'}</p>
+   ${others.length?`<p class="small">Also reported by:</p><ul class="also">${others.map(o=>`<li><a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.publisher||'Publisher not recorded')}</a>${o.date?` <span class="small">${esc(fmtDate(o.date))}</span>`:''}${o.is_copy?' <span class="small">(near-identical headline, counted with the first)</span>':''}</li>`).join('')}</ul>`:''}
+   ${hist.length?`<p class="small">Label history: ${hist.map(h=>`${esc(fmtDate(h.at))}, ${esc(LABELS[h.from]||h.from||'none')} → ${esc(LABELS[h.to]||h.to)}${h.by==='person'?' (by a person)':''}`).join('; ')}. <a href="corrections.html">All corrections</a></p>`:''}
+  </details>`)}}
 
 /* ---------- air ---------- */
 async function loadAir(){
@@ -143,7 +160,7 @@ async function loadNews(more,auto=true){
    if(all.length){setScope(false);NS=st;rows=all;$('#newsNote').textContent=`No ${langWord()} story is tagged ${CITYN[city]} yet, so this shows all ${langWord()} stories collected.`.replace(/\s+/g,' ');$('#newsNote').classList.remove('hide')}}
   if(!more)list.innerHTML='';
   if(!rows.length&&!more){list.innerHTML=`<li class="state">No ${esc(langWord())} stories ${newsCity?`tagged ${esc(CITYN[city])} `:''}collected yet.${LANG==='en'?' Try Hindi.':''}</li>`.replace(/\s+/g,' ');$('#newsMore').classList.add('hide');return}
-  list.insertAdjacentHTML('beforeend',rows.map(d=>item(d,'')).join(''));NS.shown+=rows.length;
+  list.insertAdjacentHTML('beforeend',rows.map(d=>item(d,'')).join(''));NS.shown+=rows.length;enrich(list);
   $('#newsMore').classList.toggle('hide',NS.done);
  }catch(e){if(!more)list.innerHTML=`<li class="state">${esc(failText(e,'News stories'))} ${e.status===-1||e.status>=500?retryBtn('news'):''}</li>`}
  finally{$('#newsMore').disabled=false}}
@@ -162,7 +179,7 @@ async function runSearch(more){
   if(my!==seq)return;
   if(!more)res.innerHTML='';
   if(!rows.length&&!more){$('#count').textContent='';res.innerHTML=`<li class="state">Nothing found${S.q?` for “${esc(S.q)}”`:''}${S.topic?` in ${esc(topicName(S.topic))}`:''}${LANG!=='all'?` in ${langWord()}`:''}. Try fewer words, another subject, ${LANG==='en'?'Hindi, ':''}or any time.</li>`;$('#resMore').classList.add('hide');return}
-  res.insertAdjacentHTML('beforeend',rows.map(d=>item(d,S.q)).join(''));S.shown+=rows.length;
+  res.insertAdjacentHTML('beforeend',rows.map(d=>item(d,S.q)).join(''));S.shown+=rows.length;enrich(res);
   const n=S.st.total??S.shown,pre=S.st.total==null&&!S.st.done?'Showing ':'';
   $('#count').textContent=`${pre}${n} ${LANG!=='all'?langWord()+' ':''}${n==1?'result':'results'}${S.q?` for “${S.q}”`:''}${S.topic?` in ${topicName(S.topic)}`:''}${newsCity?', tagged '+CITYN[city]:''}, newest first`;
   $('#resMore').classList.toggle('hide',S.st.done);

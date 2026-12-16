@@ -84,3 +84,22 @@ def test_result_carries_credit_and_evidence(conn):
     hindi = _search(conn, q="नाला")[0]
     assert hindi["publisher"] == "example-hindi.test"
     assert hindi["title_en_method"] == "llm:test"
+
+
+def _similar(conn, q, **kw):
+    cols = ["q"] + [c for c in ("city", "topic", "lang", "lim") if c in kw]
+    args = ", ".join(f"{c} => %({c})s" for c in cols)
+    cur = conn.execute(f"SELECT * FROM search_similar({args})", {"q": q, **kw})
+    names = [d.name for d in cur.description]
+    return [dict(zip(names, r)) for r in cur.fetchall()]
+
+
+def test_similar_spelling_finds_typos_not_gibberish(conn):
+    a, b, c = setup_docs(conn)
+    assert [r["id"] for r in _similar(conn, "drian overflow")] == [a]  # typo in "drain"
+    assert _similar(conn, "cleanup")[0]["id"] == b  # best match first
+    assert c in {r["id"] for r in _similar(conn, "drain cleanin")}  # via the English translation
+    assert _similar(conn, "oihibibn") == []
+    assert _similar(conn, "ab") == []  # too short to compare
+    assert [r["id"] for r in _similar(conn, "drian overflow", city="Dehradun")] == []
+    assert 0.5 <= _similar(conn, "drian overflow")[0]["similarity"] <= 1

@@ -17,9 +17,11 @@ let city='bhopal';try{const s=localStorage.getItem('livable-city');if(CITYN[s])c
 
 /* ---------- dates, always shown in India time ---------- */
 const TZ='Asia/Kolkata';
-const yearOf=d=>new Intl.DateTimeFormat('en-IN',{timeZone:TZ,year:'numeric'}).format(d);
-const fmtDate=v=>{if(!v)return'';const d=new Date(v.length===10?v+'T12:00:00+05:30':v);if(isNaN(d))return'';const o={timeZone:TZ,day:'numeric',month:'short'};if(yearOf(d)!==yearOf(new Date()))o.year='numeric';return new Intl.DateTimeFormat('en-IN',o).format(d)};
-const fmtTime=v=>{const d=new Date(v);return isNaN(d)?'':new Intl.DateTimeFormat('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true}).format(d).replace(/\s?(am|pm)/i,(m,a)=>' '+a.toLowerCase())};
+// formatters are made once: building one is slow and these run for every story on the page
+const YF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,year:'numeric'}),DM=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short'}),DMY=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short',year:'numeric'}),TF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true});
+const yearOf=d=>YF.format(d);
+const fmtDate=v=>{if(!v)return'';const d=new Date(v.length===10?v+'T12:00:00+05:30':v);if(isNaN(d))return'';return (yearOf(d)!==yearOf(new Date())?DMY:DM).format(d)};
+const fmtTime=v=>{const d=new Date(v);return isNaN(d)?'':TF.format(d).replace(/\s?(am|pm)/i,(m,a)=>' '+a.toLowerCase())};
 const fmtWhen=v=>`${fmtTime(v)}, ${fmtDate(v)}`;
 const hoursAgo=v=>(Date.now()-new Date(v))/36e5;
 const isoDaysAgo=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
@@ -80,7 +82,7 @@ async function enrich(root){
 
 /* ---------- air ---------- */
 async function loadAir(){
- const c=city,box=$('#airp');box.innerHTML='<p class="state">Loading the latest readings…</p>';
+ const c=city,box=$('#airp');box.innerHTML='<p class="state ld">Loading the latest readings…</p>';
  let rows;
  try{rows=await rpc('latest_air_quality',{city:CITYN[c]})}
  catch(e){if(c!==city)return;T.air={city,fail:true};drawToday();box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
@@ -128,7 +130,8 @@ function play(sec){if(!sec)return;
  sec.classList.remove('play');void sec.offsetWidth;sec.classList.add('play');
  for(const el of sec.querySelectorAll('.cnt'))countUp(el);
  for(const el of sec.querySelectorAll('.nbig')){const v=+el.textContent.replace(/[^\d]/g,'');if(el.textContent.trim()&&/^\s*[\d,]+\s*$/.test(el.textContent)){el.dataset.n=v;countUp(el)}}}
-const seenIO=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){en.target.classList.add('seen');play(en.target);seenIO.unobserve(en.target)}},{threshold:.18});
+// any part of a section in view counts: a share of a tall section (the feed, after Show more) could never be reached, leaving it blank
+const seenIO=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){en.target.classList.add('seen');play(en.target);seenIO.unobserve(en.target)}},{rootMargin:'0px 0px -10% 0px'});
 for(const el of $$('.sec'))seenIO.observe(el);
 
 /* ---------- today: a 30-second brief for busy people ---------- */
@@ -211,7 +214,7 @@ addEventListener('pagehide',saveSeen);document.addEventListener('visibilitychang
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 document.addEventListener('click',async e=>{
  const f=e.target.closest('[data-follow]');
- if(f){const t=f.dataset.follow;follows.has(t)?follows.delete(t):follows.add(t);store.set('livable-follows',[...follows]);f.setAttribute('aria-pressed',follows.has(t));drawToday();
+ if(f){const t=f.dataset.follow;follows.has(t)?follows.delete(t):follows.add(t);store.set('livable-follows',[...follows]);f.setAttribute('aria-pressed',follows.has(t));f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');if(navigator.vibrate)navigator.vibrate(8);drawToday();
   toast(follows.has(t)?`Following ${topicName(t)}. New stories about it show up in Today.`:`Stopped following ${topicName(t)}.`);return}
  const s=e.target.closest('[data-surl]');
  if(s){const title=s.dataset.stitle,url=s.dataset.surl;
@@ -252,7 +255,7 @@ const langWord=()=>LANG==='en'?'English':LANG==='hi'?'Hindi':'';
 let NS={raw:0,done:false,shown:0},newsCity=true,newsSeq=0;
 function setScope(c){newsCity=c;for(const b of $$('[data-scope]'))b.setAttribute('aria-pressed',(b.dataset.scope==='city')===c)}
 async function loadNews(more,auto=true){
- const my=++newsSeq,list=$('#newsList');if(!more){NS={raw:0,done:false,shown:0};list.innerHTML='<li class="state">Loading…</li>';$('#newsNote').classList.add('hide')}
+ const my=++newsSeq,list=$('#newsList');if(!more){NS={raw:0,done:false,shown:0};list.innerHTML='<li class="state ld">Loading…</li>';$('#newsNote').classList.add('hide')}
  $('#newsMore').disabled=true;
  try{
   let rows=await docs({city:newsCity?CITYN[city]:null},NS);if(my!==newsSeq)return; // a newer load (city, scope or language) replaced this one
@@ -339,13 +342,69 @@ function showNone(cov){
   <li>News: ${news&&+news.records?`${n0(news.records)} stories, collected from <b>${esc(fmtDate(news.first_date))}</b> onward`:'none yet'}.</li>
   ${arch.length?arch.map(a=>`<li>${esc(a.source_name)}: ${n0(a.records)} records, <b>${esc(String(a.first_date).slice(0,4))} to ${esc(String(a.last_date).slice(0,4))}</b>.</li>`).join(''):'<li>Archive: not filled yet for this city.</li>'}</ul>`}
  el.innerHTML=`<p><b>No record found yet for ${what}${S.P.year&&!S.P.raw.includes(String(S.P.year))?` in ${esc(yearSpan(S.P))}`:''}.</b></p>${held}
-  <p>Older newspaper archives, police records and trial-court cases are not in LIVABLE yet. Not finding something here does not mean it did not happen.</p>`;
+  <p>Older newspaper archives, police records and trial-court cases are not in LIVABLE yet. Not finding something here does not mean it did not happen.</p>
+  <p>Or browse by subject:</p><div class="chips">${Object.entries(TOPICS).filter(([t])=>t!=='crime_safety').map(([t,n])=>`<button type="button" class="chip" data-topicpick="${t}">${esc(n)}</button>`).join('')}</div>`;
  el.classList.remove('hide')}
+/* ---------- related search ----------
+   When no story has every word, look wider instead of showing an empty page: stories with any one of the
+   words (singular or plural), stories on the subject the words point to, and headlines spelled alike
+   (search_similar, database migration 0019). Each related story says why it is shown. A string that
+   matches nothing in any of these ways (random letters) still gets the honest "No record found". */
+const SYN={air_pollution:'air aqi smog smoke dust pollution polluted pollutant pm2.5 pm10 stubble burning emission emissions haze प्रदूषण धुआं',
+ water_sanitation:'water supply tap pipeline drain drains drainage sewage sewer sewerage nala nullah toilet toilets sanitation contaminated contamination leak leakage tanker narmada पानी नाला सीवर जल',
+ lakes_rivers:'lake lakes talab river rivers pond ponds bhojtal kaliyasot kolar betwa ganga yamuna mithi bellandur wetland wetlands catchment dam dams झील तालाब नदी',
+ trees_forests_wildlife:'tree trees forest forests felling green greenery wildlife tiger tigers leopard bird birds park parks plantation पेड़ जंगल वन',
+ waste_cleanliness:'garbage waste trash dump dumping landfill cleanliness swachh litter plastic sweeping कचरा सफाई',
+ roads_transport:'road roads pothole potholes traffic jam metro bus buses flyover bridge parking highway transport auto rickshaw railway train trains station signal accident accidents सड़क मेट्रो ट्रेन',
+ housing_land_construction:'land housing construction building buildings encroachment encroachments illegal colony colonies demolition bulldozer property plot builder slum अतिक्रमण',
+ disaster_weather:'rain rains rainfall flood floods flooding waterlogging heat heatwave cold weather storm cyclone landslide earthquake monsoon fog बारिश बाढ़ मौसम',
+ health:'health hospital hospitals doctor doctors dengue malaria covid disease diseases medicine aiims clinic patients अस्पताल डेंगू',
+ power_electricity:'power electricity outage outages bijli transformer voltage blackout discom बिजली',
+ civic_governance:'corporation municipal mayor council councillor budget tax taxes tender tenders collector commissioner smart nagar nigam bmc bda ward नगर निगम',
+ crime_safety:'crime police theft murder robbery fraud scam arrest arrested cyber snatching',
+ education:'school schools college colleges university education teacher teachers student students exam exams स्कूल कॉलेज'};
+const TOPIC_OF=(()=>{const m={},add=(w,t)=>{(m[w]=m[w]||new Set).add(t)};
+ for(const [t,ws] of Object.entries(SYN))for(const w of ws.split(' '))add(w,t);
+ for(const [t,n] of Object.entries(TOPICS))for(const w of n.toLowerCase().split(/\W+/))if(w.length>3)add(w,t);return m})();
+// one search for the singular catches both forms, because a word also matches inside a headline: "lakes" -> "lake"
+const stem=w=>/[^a-z]/.test(w)||w.length<4?w:/ies$/.test(w)&&w.length>4?w.slice(0,-3)+'y':/ss$/.test(w)?w:/ing$/.test(w)&&w.length>5?w.slice(0,-3):/ed$/.test(w)&&w.length>4?w.slice(0,-2):/s$/.test(w)?w.slice(0,-1):w;
+// letters apart, counting a swap of two neighbours as one ("polutoin" -> "pollution" is 2, "polution" is 1)
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++){let lo=max+1;for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);lo=Math.min(lo,d[i][j])}if(lo>max)return max+1}return d[a.length][b.length]}
+// a misspelt subject word: "polution" -> "pollution". One letter off at most, so real words ("collection") are not "corrected".
+function nearWord(w){if(w.length<5||TOPIC_OF[w])return null;let best=null,bd=2;
+ for(const v of Object.keys(TOPIC_OF)){if(v.length<5)continue;const d=lev(w,v,1);if(d<bd){bd=d;best=v}}return best}
+function relatedPlan(q){
+ const ws=[...new Set(q.toLowerCase().replace(/["“”]/g,' ').split(/\s+/).filter(w=>w.length>1&&!w.startsWith('-')).map(w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}.]+$/gu,'')).filter(Boolean))].slice(0,5);
+ const fixes={},topics={};
+ for(const w of ws){let k=w;if(!TOPIC_OF[k]&&TOPIC_OF[stem(k)])k=stem(k);if(!TOPIC_OF[k]){const n=nearWord(k);if(n){fixes[w]=n;k=n}}
+  for(const t of TOPIC_OF[k]||[])topics[t]=(topics[t]||0)+1}
+ const terms=[...new Set(ws.map(w=>stem(fixes[w]||w)))];
+ return {ws,terms,fixes,topics:Object.entries(topics).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([t])=>t)}}
+async function related(wide){
+ const base={...newsParams(),...(wide?{city:null}:{})},plan=relatedPlan(S.P.q||''),lang=LANG!=='all'&&LANG_RPC!==false?LANG:null;
+ const call=(fn,p)=>safeRpc(fn,{...p,lang,lim:20}).then(r=>(r||[]).filter(d=>lang||wantLang(d)));
+ const jobs=[];
+ if(plan.terms.length>1||(plan.terms[0]&&plan.terms[0]!==(S.P.q||'').toLowerCase()))
+  for(const t of plan.terms)jobs.push(call('search_documents',{...base,q:t}).then(r=>({r,why:`has “${t}”`,w:3})));
+ if(!S.topic)for(const t of plan.topics)jobs.push(call('search_documents',{...base,q:null,topic:t}).then(r=>({r,why:`about ${topicName(t)}`,w:1})));
+ if(S.P.q&&S.P.q.length>=3)jobs.push(call('search_similar',{q:S.P.q,city:base.city,topic:S.topic||null,date_from:base.date_from,date_to:base.date_to}).then(r=>({r,why:'similar spelling',w:2})));
+ const by=new Map();
+ for(const {r,why,w} of await Promise.all(jobs))for(const d of r){const e=by.get(d.id)||{d,why:[],score:0};if(!e.why.includes(why)){e.why.push(why);e.score+=w+(d.similarity||0)}by.set(d.id,e)}
+ return {plan,wide,list:[...by.values()].sort((a,b)=>b.score-a.score||new Date(b.d.sort_date)-new Date(a.d.sort_date)).slice(0,20)}}
+function showRelated(R){
+ const res=$('#results'),fix=Object.entries(R.plan.fixes);
+ const marks=[...R.plan.terms,...R.plan.ws].join(' ');
+ res.innerHTML=R.list.map(({d,why})=>item(d,marks).replace(/<\/li>\s*$/,`<p class="rel">Related: ${esc(why.join(', '))}</p></li>`)).join('');enrich(res);
+ $('#count').innerHTML=`No story has every word of “${esc(S.q)}”${fix.length?`. Did you mean <button type="button" class="linkb dym" data-q="${esc(fix.reduce((q,[a,b])=>q.replace(new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),b),S.q))}">${esc(fix.map(([,b])=>b).join(' '))}</button>?`:'.'} ${R.wide?`Nothing related is tagged ${esc(CITYN[searchCity()])} yet, so these are from all cities: `:''}${R.list.length} related ${R.list.length===1?'story':'stories'}, closest first.`}
+document.addEventListener('click',e=>{const d=e.target.closest('.dym');if(d){startSearch(d.dataset.q);return}
+ const t=e.target.closest('[data-topicpick]');if(t){S.topic=t.dataset.topicpick;$('#topic').value=S.topic;S.when='';$('#when').value='';startSearch('')}});
 async function runSearch(more){
  const my=++seq,res=$('#results');
  if(!more){S.st={raw:0,done:false};S.shown=0;S.P=understand(S.q);const on=!!(S.q||S.topic);$('#latest').classList.toggle('hide',on);$('#found').classList.toggle('hide',!on);$('#qclear').classList.toggle('hide',!on);
   for(const id of ['#arch','#noneYet','#sens','#understood'])$(id).classList.add('hide');
-  if(!on){res.innerHTML='';$('#count').textContent='';$('#resMore').classList.add('hide');return}res.innerHTML='<li class="state">Searching…</li>';showUnderstood()}
+  if(!on){res.innerHTML='';$('#count').textContent='';$('#resMore').classList.add('hide');return}res.innerHTML='<li class="state ld">Searching…</li>';showUnderstood()}
  $('#resMore').disabled=true;
  try{
   // Only words about sexual violence (plus a year or city): nothing is listed, the notice explains why.
@@ -355,6 +414,10 @@ async function runSearch(more){
   if(!more){res.innerHTML='';showSensitive(cov||[])}
   const sc=searchCity();
   if(!rows.length&&!more){$('#count').textContent='';$('#resMore').classList.add('hide');
+   if(!onlySens&&S.P.q)res.innerHTML='<li class="state ld">No exact match. Looking for related stories…</li>';
+   let R=onlySens||!(S.P.q||S.topic)?null:await related();if(my!==seq)return;
+   if(R&&!R.list.length&&searchCity()){R=await related(true);if(my!==seq)return} // nothing in this city: look in the others, and say so
+   if(R&&R.list.length){showRelated(R);return}
    if(archN){res.innerHTML=`<li class="state">No ${LANG!=='all'?langWord()+' ':''}news story matches${S.P.year?` from ${esc(yearSpan(S.P))}`:''}. ${S.P.year&&S.P.year<2026?'LIVABLE started collecting news in December 2026. ':''}The archive has ${n0(archN)} ${archN==1?'record':'records'} below.</li>`}
    else{res.innerHTML='';if(!onlySens)showNone(cov||[])}
    return}
@@ -376,16 +439,12 @@ $('#resMore').addEventListener('click',()=>runSearch(true));
 
 /* ---------- city, hero, page ---------- */
 function fitWord(){const h=$('.hword'),box=h.parentElement;h.style.fontSize='100px';const cs=getComputedStyle(box),inner=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),w=h.scrollWidth,avail=innerWidth>960?inner-378:inner;h.style.fontSize=Math.max(60,Math.min(260,100*avail*.98/w))+'px'}
-// drawing a sky takes ~150 ms on a mid-range phone and froze the swipe, so each city's sky is drawn once
-// into memory (the other cities' while the phone is idle) and copied onto the page when needed
-let SKY={},skyWait=0;
-const idle=window.requestIdleCallback||(f=>setTimeout(f,300));
-const copySky=(from,to)=>{to.width=from.width;to.height=from.height;to.getContext('2d').drawImage(from,0,0);return to};
-function skyFor(c){if(!SKY[c]){const s=document.createElement('canvas');drawSky(s,c,innerWidth<=720?520:960,$('#heroCv').getBoundingClientRect());SKY[c]=s}return SKY[c]}
-function warmSkies(){const c=ORDER.find(k=>!SKY[k]&&!PHOTO[k]);if(c)idle(()=>{skyFor(c);warmSkies()})}
+// A sky takes ~150-300 ms to paint on a phone. paintSky (sky.js) paints it off the page in a worker and keeps
+// each city's picture, so switching cities never freezes the page.
+const skyMax=()=>innerWidth<=720?520:960;
 function heroPic(){const c=city,ph=PHOTO[c],img=$('#heroPhoto'),cv=$('#heroCv');if(ph){img.src=ph;img.classList.remove('hide');cv.classList.add('hide');return}img.classList.add('hide');cv.classList.remove('hide');
- if(SKY[c]){copySky(SKY[c],cv);return}
- setTimeout(()=>{if(c===city){copySky(skyFor(c),cv);warmSkies()}},skyWait);skyWait=450}
+ const r=cv.getBoundingClientRect();
+ paintSky(cv,c,skyMax(),r,()=>c===city).then(()=>warmSkies(ORDER.filter(k=>k!==c&&!PHOTO[k]),skyMax(),r)).catch(()=>{})}
 const ORDER=Object.keys(CITYN);
 function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns){const a=b.dataset.city===city;b.setAttribute('aria-current',a?'true':'false');if(a)on=b}
  const pill=$('.cpill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft}px)`;
@@ -394,7 +453,9 @@ function setCity(c,dir=0){city=c;try{localStorage.setItem('livable-city',c)}catc
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
  markCity();$('#early').classList.toggle('hide',!EARLY.has(city));
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
- $('#hcity').textContent=CITYN[city];document.title=`LIVABLE · ${CITYN[city]}`;fitWord();heroPic();
+ $('#hcity').textContent=CITYN[city];if(dir&&!RMQ.matches){$('#hcity').animate([{opacity:0,transform:`translateX(${dir*24}px)`},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.75,.25,1)'});
+  for(const el of $$('.pulse,#airp,.dash3'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'})}
+ document.title=`LIVABLE · ${CITYN[city]}`;fitWord();heroPic();
  setScope(true);loadToday();loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city)setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)});
 document.addEventListener('livable:step',e=>{const i=ORDER.indexOf(city)+e.detail.dir;if(i>=0&&i<ORDER.length)setCity(ORDER[i],e.detail.dir)});
@@ -406,7 +467,9 @@ $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="sm
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)},{rootMargin:'-45% 0px -50% 0px'});
 document.addEventListener('click',e=>{if(e.target.closest('[data-focus]'))setTimeout(()=>$('#q').focus({preventScroll:true}),400)});
 for(const id of ['today','numbers','air','news','next','about'])io.observe(document.getElementById(id));
-let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;SKY={};heroPic()}},200)});
+let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroPic()}},200)});
 if(document.fonts)document.fonts.ready.then(()=>{fitWord();markCity()});
+const hd=$('.hd'),onScroll=()=>hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',onScroll,{passive:true});onScroll();
+const phoneQ=matchMedia('(max-width:720px)'),ph=()=>{$('#q').placeholder=phoneQ.matches?'Search: drain, lake, 2019':'Search: drain, upper lake 2019, BDA court case'};ph();phoneQ.addEventListener('change',ph);
 setCity(city);
 })();

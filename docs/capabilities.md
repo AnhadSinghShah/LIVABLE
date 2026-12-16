@@ -43,6 +43,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 
 ## Added 2026-12-16 (city archive)
 - IMPLEMENTED: archive of High Court of Madhya Pradesh orders naming a Bhopal public body or organisation, 2011 to 2025 (1,224 records in the live test), from the CC-BY-4.0 open dataset. Weekly reload. Private people never named; sexual-offence orders counted, never listed.
+- IMPLEMENTED: related search when nothing matches every word: any one word (singular or plural), the subject the words point to, similar spelling (search_similar), then all cities; each result says why it is shown.
 - IMPLEMENTED: search understands year, city and filler words in English and Hindi; shows what it understood, archive results, a survivor-protection notice, and an honest "no record found yet" listing what was searched.
 - NOT YET: older news (needs a lawful source: publisher archives with permission, GDELT history, Wikipedia timelines); Bhopal district court cases (the open district dataset has no Bhopal data as of 2026-12-16); topic labels for archive records; Dehradun, Delhi, Mumbai, Bengaluru archives (same dataset covers their High Courts: Uttarakhand, Delhi, Bombay, Karnataka); safe case summaries for sexual-violence cases.
 

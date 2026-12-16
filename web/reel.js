@@ -14,8 +14,9 @@ const TOPICS={air_pollution:'Air',water_sanitation:'Water and drains',lakes_rive
 // India's national ambient air quality standards, 24-hour averages, µg/m³
 const STD={pm25:{name:'PM2.5',lim:60},pm10:{name:'PM10',lim:100}};
 const TZ='Asia/Kolkata';
-const fmtDate=v=>{if(!v)return'';const d=new Date(String(v).length===10?v+'T12:00:00+05:30':v);return isNaN(d)?'':new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short',year:'numeric'}).format(d)};
-const fmtTime=v=>{const d=new Date(v);return isNaN(d)?'':new Intl.DateTimeFormat('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true}).format(d).toLowerCase()};
+const DF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short',year:'numeric'}),TF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true}); // made once: building a formatter is slow
+const fmtDate=v=>{if(!v)return'';const d=new Date(String(v).length===10?v+'T12:00:00+05:30':v);return isNaN(d)?'':DF.format(d)};
+const fmtTime=v=>{const d=new Date(v);return isNaN(d)?'':TF.format(d).toLowerCase()};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 const params=new URLSearchParams(location.search);
@@ -62,8 +63,8 @@ async function airCard(){
  let rows;try{rows=await rpc('latest_air_quality',{city:CITYN[city]})}catch(e){return null}
  rows=(rows||[]).filter(r=>STD[r.pollutant]&&r.is_measured!==false&&(Date.now()-new Date(r.measured_at))<6*36e5);
  if(!rows.length)return null;
- const series={};
- for(const p of Object.keys(STD)){try{series[p]=(await rpc('air_quality_series',{city:CITYN[city],pollutant:p,hours:24}))||[]}catch(e){series[p]=[]}}
+ const series={},keys=Object.keys(STD); // both series at once, not one after the other
+ (await Promise.all(keys.map(p=>rpc('air_quality_series',{city:CITYN[city],pollutant:p,hours:24}).catch(()=>[])))).forEach((r,i)=>series[keys[i]]=r||[]);
  const stations=[...new Set(rows.map(r=>r.station_name))];
  const worst=rows.reduce((a,r)=>r.value/STD[r.pollutant].lim>a.value/STD[a.pollutant].lim?r:a);
  // a 24-hour average is only judged against the standard with at least 16 hourly readings from one station
@@ -109,43 +110,59 @@ function sinceBanner(docs){
  if(last){const n=docs.filter(d=>new Date(d.sort_date)>new Date(last)).length;
   el.textContent=n?`${n} new record${n>1?'s':''} for ${CITYN[city]} since you last looked, ${fmtTime(last)} ${fmtDate(last)}.`:`Nothing new for ${CITYN[city]} since you last looked, ${fmtTime(last)} ${fmtDate(last)}.`;
   el.hidden=false;setTimeout(()=>el.hidden=true,6000)}
- const save=()=>store.set(key,new Date().toISOString());
- addEventListener('pagehide',save,{once:true});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()})}
+ if(!sinceBanner.on){sinceBanner.on=1;const save=()=>store.set('livable-lastseen-'+city,new Date().toISOString());
+  addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()})}}
 
-/* ---------- build ---------- */
-async function build(){
- const reel=$('#reel');
- document.querySelectorAll('.city button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.city===city));
- reel.innerHTML=`<section class="card c-intro"><div class="ci"><p class="kick">Loading</p><h2>Reading the public record for ${esc(CITYN[city])}…</h2></div></section>`;
- const hand=HAND.filter(c=>c.city===city||c.city==='*');
- const skip=new Set(hand.flatMap(c=>(c.sources||[]).map(x=>x.url)));
- const [air,news]=await Promise.all([airCard(),newsCards(skip)]);
- const recs=hand.filter(c=>c.kind==='record').sort((a,b)=>(follows.has(b.topic)?1:0)-(follows.has(a.topic)?1:0));
- const samples=hand.filter(c=>c.kind==='sample');
- // interleave: air, a follow-up, two desk stories, a follow-up, ...
- const cards=[];if(air)cards.push(air);
- const desk=news.cards.slice();let i=0;
- while(recs.length||desk.length){if(recs.length)cards.push(recs.shift());cards.push(...desk.splice(0,2));if(++i>20)break}
- cards.push(...samples);
- const n=cards.length;
- const intro=`<section class="card c-intro" id="card-intro"><canvas class="sky" aria-hidden="true"></canvas><div class="ci">
+/* ---------- build ----------
+   Researched cards show at once. Live cards (air, news) are slotted in when they arrive, without moving
+   the card being read. Cards off screen are not rendered by the browser (content-visibility in reel.css). */
+let buildSeq=0;
+const introHtml=n=>`<section class="card c-intro" id="card-intro"><canvas class="sky" aria-hidden="true"></canvas><div class="ci">
   <p class="kick">Know your city · ${esc(CITYN[city])}</p>
-  <h2>${n} cards. About ${Math.max(1,Math.round(n*20/60))} minute${n>3?'s':''}.</h2>
+  <h2 id="introN">${n==null?'Reading the public record…':`${n} cards. About ${Math.max(1,Math.round(n*20/60))} minute${n>3?'s':''}.`}</h2>
   <p class="body">Measured air, follow-ups on money and promises, and local stories from the city's Hindi and English papers, all in English. Every card says where it came from and how sure we are.</p>
   <p class="hint" aria-hidden="true">Swipe up ↑</p></div></section>`;
- const end=`<section class="card c-end" id="card-end"><div class="ci">
+const endHtml=()=>`<section class="card c-end" id="card-end"><div class="ci">
   <p class="kick">You're caught up</p><h2>Come back tomorrow. We'll show you only what changed.</h2>
   <p class="body">Follow what matters to you and those cards come first.</p>
   <div class="chips">${Object.entries(TOPICS).filter(([t])=>t!=='crime_safety').map(([t,nm])=>`<button type="button" class="chip" data-follow="${t}" aria-pressed="${follows.has(t)}">${esc(nm)}</button>`).join('')}</div>
   <div class="acts"><button type="button" class="act" data-share="reel">Share LIVABLE</button><button type="button" class="act" data-install hidden>Add to home screen</button></div>
-  ${news.waiting?`<p class="note">${news.waiting} more Hindi stor${news.waiting>1?'ies are':'y is'} waiting for an English translation and will appear once translated.</p>`:''}
+  <p class="note" id="waitNote" hidden></p>
   <p class="note">LIVABLE stores your follows and last visit on this phone only. No account, no tracking.</p></div></section>`;
- reel.innerHTML=intro+cards.map(cardHtml).join('')+end;
+// interleave: air, a follow-up, two desk stories, a follow-up, ...
+function order(air,recs,desk,samples){const cards=[];if(air)cards.push(air);recs=recs.slice();desk=desk.slice();let i=0;
+ while(recs.length||desk.length){if(recs.length)cards.push(recs.shift());cards.push(...desk.splice(0,2));if(++i>20)break}
+ return cards.concat(samples)}
+// put the cards in order, creating only the ones not on the page yet, and keep the card being read in place
+function place(reel,cards){
+ const here=[...reel.children].find(c=>{const r=c.getBoundingClientRect();return r.top>-r.height/2&&r.top<r.height/2});
+ const end=reel.querySelector('#card-end'),tpl=document.createElement('template');
+ for(const c of cards){let el=document.getElementById('card-'+c.id);if(!el){tpl.innerHTML=cardHtml(c);el=tpl.content.firstElementChild}reel.insertBefore(el,end)}
+ if(here&&here.id!=='card-intro')here.scrollIntoView({block:'start'})}
+async function build(){
+ const my=++buildSeq,reel=$('#reel');
+ document.querySelectorAll('.city button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.city===city));
+ const hand=HAND.filter(c=>c.city===city||c.city==='*');
+ const skip=new Set(hand.flatMap(c=>(c.sources||[]).map(x=>x.url)));
+ const recs=hand.filter(c=>c.kind==='record').sort((a,b)=>(follows.has(b.topic)?1:0)-(follows.has(a.topic)?1:0));
+ const samples=hand.filter(c=>c.kind==='sample');
+ reel.innerHTML=introHtml(null)+endHtml();reel.scrollTop=0;
+ place(reel,order(null,recs,[],samples));
+ const loading=document.createElement('section');loading.className='card c-wait';loading.innerHTML='<div class="ci"><p class="kick">Loading</p><div class="skel"><i></i><i></i><i></i></div><p class="note">Fetching live air readings and local stories…</p></div>';
+ reel.insertBefore(loading,reel.children[1]||null);
+ setupProgress();updateInstallUi();
+ const sky=reel.querySelector('.sky');if(sky&&typeof paintSky==='function')paintSky(sky,city,innerWidth<=720?560:900,undefined,()=>my===buildSeq).catch(()=>{});
+ const [air,news]=await Promise.all([airCard(),newsCards(skip)]);
+ if(my!==buildSeq)return; // the city changed while this was loading
+ loading.remove();
+ const cards=order(air,recs,news.cards,samples);
+ place(reel,cards);
+ $('#introN').textContent=`${cards.length} cards. About ${Math.max(1,Math.round(cards.length*20/60))} minute${cards.length>3?'s':''}.`;
  if(!air&&!news.cards.length)reel.querySelector('#card-intro .body').insertAdjacentHTML('afterend','<p class="status">Live data could not be loaded just now, so only researched cards are shown.</p>');
+ if(news.waiting){const w=$('#waitNote');w.textContent=`${news.waiting} more Hindi stor${news.waiting>1?'ies are':'y is'} waiting for an English translation and will appear once translated.`;w.hidden=false}
  sinceBanner(news.docs);
  setupProgress();updateInstallUi();
- const sky=reel.querySelector('.sky');if(sky&&typeof drawSky==='function')requestAnimationFrame(()=>{try{drawSky(sky,city,innerWidth<=720?560:900)}catch(e){}});
- const h=location.hash.slice(1);if(h){const t=document.getElementById(h);if(t)t.scrollIntoView()}}
+ const h=location.hash.slice(1);if(h&&!build.done){const t=document.getElementById(h);if(t)t.scrollIntoView()}build.done=1}
 
 /* ---------- motion: cards build in as they arrive ---------- */
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -157,6 +174,7 @@ function countUp(el){
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(step);else el.textContent=raw};
  requestAnimationFrame(step)}
 function arrive(card){
+ const ci=card.querySelector('.ci');if(ci)ci.classList.toggle('more',ci.scrollHeight>ci.clientHeight+4);
  if(card.classList.contains('in'))return;card.classList.add('in');
  card.querySelectorAll('[data-count]').forEach((el,i)=>setTimeout(()=>countUp(el),still?0:250+i*60));
  card.querySelectorAll('.bar[data-w]').forEach((b,i)=>setTimeout(()=>b.firstElementChild.style.width=(parseFloat(b.dataset.w)*100)+'%',still?0:300+i*70))}
@@ -167,9 +185,11 @@ function setupProgress(){
  const cards=[...document.querySelectorAll('.card')],prog=$('#prog');
  prog.innerHTML=cards.map(()=>'<i></i>').join('');
  io&&io.disconnect();
- io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=cards.indexOf(e.target);arrive(e.target);cards.forEach(c=>c.classList.toggle('on',c===e.target));[...prog.children].forEach((x,j)=>x.classList.toggle('on',j<=k));
+ io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=cards.indexOf(e.target);arrive(e.target);cards.forEach(c=>c.classList.toggle('on',c===e.target));[...prog.children].forEach((x,j)=>{x.classList.toggle('on',j<=k);x.classList.toggle('cur',j===k)});
   if(e.target.id&&e.target.id!=='card-intro')history.replaceState(null,'',`?city=${city}#${e.target.id}`)}},{threshold:.6});
  cards.forEach(c=>io.observe(c))}
+// the fade at the foot of a long card goes once the reader reaches the end of it
+document.addEventListener('scroll',e=>{const ci=e.target;if(ci.classList&&ci.classList.contains('ci'))ci.classList.toggle('more',ci.scrollTop+ci.clientHeight<ci.scrollHeight-8)},true);
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
  const r=$('#reel');if(['ArrowDown','j','PageDown',' '].includes(e.key)){e.preventDefault();r.scrollBy({top:r.clientHeight,behavior:'smooth'})}
  if(['ArrowUp','k','PageUp'].includes(e.key)){e.preventDefault();r.scrollBy({top:-r.clientHeight,behavior:'smooth'})}});

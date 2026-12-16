@@ -464,12 +464,36 @@ document.addEventListener('click',e=>{
  const as=e.target.closest('.allst');if(as){for(const t of $$('#airp tr.xs'))t.classList.remove('hide');as.remove();return}
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
-const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)},{rootMargin:'-45% 0px -50% 0px'});
-document.addEventListener('click',e=>{if(e.target.closest('[data-focus]'))setTimeout(()=>$('#q').focus({preventScroll:true}),400)});
-for(const id of ['today','numbers','air','news','next','about'])io.observe(document.getElementById(id));
-let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroPic()}},200)});
-if(document.fonts)document.fonts.ready.then(()=>{fitWord();markCity()});
-const hd=$('.hd'),onScroll=()=>hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',onScroll,{passive:true});onScroll();
-const phoneQ=matchMedia('(max-width:720px)'),ph=()=>{$('#q').placeholder=phoneQ.matches?'Search: drain, lake, 2019':'Search: drain, upper lake 2019, BDA court case'};ph();phoneQ.addEventListener('change',ph);
+// navbar: a pill slides to the section on screen (pillTo also drives the faint hover pill)
+const pillTo=(p,a)=>{p.classList.toggle('on',!!a);if(a){p.style.width=a.offsetWidth+'px';p.style.transform=`translateX(${a.offsetLeft}px)`}};
+const navPill=()=>pillTo($('.npill'),$('.nav a.on'));
+const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id);navPill()}},{rootMargin:'-45% 0px -50% 0px'});
+for(const id of ['today','air','numbers','news','next','about'])io.observe(document.getElementById(id));
+$('.nav').addEventListener('pointerover',e=>{const a=e.target.closest('.nav a');if(a&&e.pointerType==='mouse')pillTo($('.nhov'),a)});
+$('.nav').addEventListener('pointerleave',()=>$('.nhov').classList.remove('on'));
+$('.nav').addEventListener('click',e=>{const a=e.target.closest('.nav a');if(!a)return;if(navigator.vibrate)navigator.vibrate(6);if(RMQ.matches)return;
+ a.classList.remove('tick');void a.offsetWidth;a.classList.add('tick');
+ const pl=$(a.getAttribute('href')+' .sh .pill');if(pl)setTimeout(()=>{pl.classList.remove('arrive');void pl.offsetWidth;pl.classList.add('arrive')},550)});
+// navbar search: the button opens into a field in the header; results show in the feed
+const hs=$('#hs'),hq=$('#hq'),hsb=$('#hsb'),hd=$('.hd');
+const hsSize=()=>{const br=$('.brand').getBoundingClientRect(),r=hs.getBoundingClientRect();hd.style.setProperty('--hsw',Math.min(720,r.right-br.right-12)+'px')};
+const hsOpen=o=>{if(o===hd.classList.contains('hs-open'))return;if(o)hsSize();
+ hd.classList.toggle('hs-open',o);hsb.setAttribute('aria-expanded',o);hsb.setAttribute('aria-label',o?'Close search':'Search the city’s memory');hq.tabIndex=o?0:-1;
+ if(o)hq.focus({preventScroll:true});else if(hs.contains(document.activeElement))hsb.focus({preventScroll:true})};
+hsb.addEventListener('click',()=>hsOpen(!hd.classList.contains('hs-open')));
+hq.addEventListener('input',()=>hs.classList.toggle('typing',!!hq.value));
+hs.addEventListener('submit',e=>{e.preventDefault();const v=hq.value.trim();
+ if(!v){if(!RMQ.matches)hs.animate([{transform:'none'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:320});hq.focus();return}
+ startSearch(v);hq.value='';hs.classList.remove('typing');hsOpen(false);hq.blur();$('#news').scrollIntoView({behavior:RMQ.matches?'auto':'smooth'})});
+document.addEventListener('click',e=>{if(hd.classList.contains('hs-open')&&!hs.contains(e.target))hsOpen(false)});
+document.addEventListener('keydown',e=>{const t=e.target,typing=t.closest&&t.closest('input,textarea,select,[contenteditable]');
+ if(e.key==='Escape'&&hd.classList.contains('hs-open')){hsOpen(false);return}
+ if((e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();hsOpen(true)}});
+let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();navPill();hsSize();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroPic()}},200)});
+if(document.fonts)document.fonts.ready.then(()=>{fitWord();markCity();navPill()});
+const prog=$('.hprog');let rq=0;
+const onScroll=()=>{hd.classList.toggle('scrolled',scrollY>8);if(!rq)rq=requestAnimationFrame(()=>{rq=0;const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${m>0?Math.min(1,scrollY/m):0})`})};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const phoneQ=matchMedia('(max-width:720px)'),ph=()=>{$('#q').placeholder=phoneQ.matches?'Search: drain, lake, 2019':'Search: drain, upper lake 2019, BDA court case';hq.placeholder=phoneQ.matches?'Search the record':'Search the record: drain, lake, 2019'};ph();phoneQ.addEventListener('change',ph);
 setCity(city);
 })();

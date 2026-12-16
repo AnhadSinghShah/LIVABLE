@@ -20,13 +20,13 @@
 <header class="hd">
  <div class="bar">
   <a class="brand" href="#top" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
-  <nav class="nav" aria-label="Main">
+  <nav class="nav slide" aria-label="Main">
    <a href="#today">Pulse</a>
-   <a href="#numbers">Numbers</a>
    <a href="#air">Conditions</a>
+   <a href="#numbers">Numbers</a>
    <a href="#news">Feed</a>
-   <a href="#news" data-focus="q">Memory</a>
    <a href="#next">Coming</a>
+   <span class="nhov" aria-hidden="true"></span><span class="npill" aria-hidden="true"></span>
   </nav>
   <nav class="cities" id="cities" aria-label="Choose a city">
    <div class="ctrack">
@@ -34,8 +34,12 @@
     <span class="cpill" aria-hidden="true"></span>
    </div>
   </nav>
-  <a class="ib" href="#news" data-focus="q" aria-label="Search the city’s memory"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l4 4"/></svg></a>
+  <form class="hs" id="hs" role="search">
+   <div class="hsf"><label class="sr" for="hq">Search the city’s memory</label><input id="hq" type="search" placeholder="Search the record: drain, lake, 2019" autocomplete="off" enterkeyhint="search" tabindex="-1"><kbd class="hsk" aria-hidden="true">/</kbd></div>
+   <button type="button" class="ib" id="hsb" aria-expanded="false" aria-controls="hq" aria-label="Search the city’s memory"><svg class="i-s" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l4 4"/></svg><svg class="i-x" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  </form>
  </div>
+ <span class="hprog" aria-hidden="true"></span>
 </header>
 
 <main id="main">

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16 — Hero: more life in each city's sky
+- Why: the founder asked for more background activity so each city feels alive.
+- Every city now has windows that light up and go dark on its skyline (placed only on the dark buildings and hills of the painted sky), headlights and tail lights moving along the waterfront or road, slow drifting clouds, and now and then a plane's blinking lights. Bhopal and Mumbai get boats with lights on the water; Dehradun more valley mist and lights on the hills; Delhi more kites and birds; Bengaluru birds with its blossom. Windows near the pointer stay lit.
+- Still decoration, not data: none of this movement reflects real traffic, weather or activity.
+- Smoothness: phones draw the moving layer at 1x pixel density, the parallax no longer reads layout every frame, and a soft-edge bug in the mist that showed hard bands is fixed. On an emulated Pixel 7 at 4x slower CPU, switching city costs the same main-thread time as before this change (8 long tasks, ~470 ms over five switches); idle stays at 60 frames a second. Not checked on a real phone or in Safari.
+
 ## 2026-12-16 — Hero: full screen, a moving sky for each city
 - Why: the founder asked for the city hero to fill the screen after its opening animation, to have a themed, interactive, live-feeling background per city with the name bottom left and a short description on the right, to always open on Bhopal, and to reload together with the page when the city changes.
 - Full screen: the hero now fills the screen below the header, edge to edge. On load it opens from a rounded card into full screen once the city's sky is painted (at most ~0.9 s wait; it goes on without the sky on a very slow phone). The page scrolls normally the whole time; the sky scrolls a little slower than the page and the text fades as you scroll past.

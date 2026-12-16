@@ -74,13 +74,35 @@
      <p class="small">Follow what you care about. Saved on this device only, no account.</p>
      <div class="chips" id="tdChips"></div>
     </div>
-    <div class="tdacts"><a class="btn sm ink hide" id="tdReel" href="reel.html">Swipe through today</a><button type="button" class="btn sm hide" id="tdInstall">Add to home screen</button></div>
+    <div class="tdacts"><button type="button" class="btn sm hide" id="tdInstall">Add to home screen</button></div>
    </div>
    <div class="pn dkp">
     <div class="pn-h"><span class="pill">Latest changes</span><a class="btn sm" href="#news">Full feed</a></div>
     <ol class="chg" id="tdLatest"><li class="small">Loading…</li></ol>
     <div class="pn-f"><span>Newest first. Each one links to the publisher.</span></div>
    </div>
+   <a class="door hide" id="tdReel" href="reel.html">
+    <span class="pill">Swipe through today</span>
+    <svg class="gate" viewBox="0 0 200 270" aria-hidden="true" focusable="false">
+     <defs><clipPath id="gArch"><path d="M58 270V172a42 42 0 0 1 84 0v98z"/></clipPath>
+      <radialGradient id="gGlow" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#f6e2b0"/><stop offset=".45" stop-color="#e37147"/><stop offset="1" stop-color="#2a1208"/></radialGradient></defs>
+     <path class="g-fin" d="M100 4v20M94 14h12"/><circle class="g-fin" cx="100" cy="28" r="3"/>
+     <path class="g-dome" d="M30 96a70 66 0 0 1 140 0z"/>
+     <path class="g-line" d="M100 31v65M65 42q12 26 12 54M135 42q-12 26-12 54"/>
+     <rect class="g-band" x="22" y="96" width="156" height="12" rx="2"/>
+     <path class="g-wall" d="M30 108h140v162H30z"/>
+     <path class="g-line" d="M30 138h28M142 138h28M30 168h28M142 168h28M30 198h28M142 198h28M30 228h28M142 228h28M44 108v30M156 108v30M44 168v30M156 168v30M44 228v42M156 228v42M30 128h28"/>
+     <path class="g-line" d="M58 108v24M142 108v24M100 108v14"/>
+     <path class="g-in" d="M58 270V172a42 42 0 0 1 84 0v98z" fill="url(#gGlow)"/>
+     <g clip-path="url(#gArch)">
+      <g class="leaf l"><path class="g-leaf" d="M58 270V130h42v140z"/><path class="g-line" d="M72 130v140M86 130v140M58 190h42M58 240h42"/><circle class="g-stud" cx="92" cy="216" r="3.5"/></g>
+      <g class="leaf r"><path class="g-leaf" d="M100 270V130h42v140z"/><path class="g-line" d="M114 130v140M128 130v140M100 190h42M100 240h42"/><circle class="g-stud" cx="108" cy="216" r="3.5"/></g>
+     </g>
+     <path class="g-arch" d="M58 270V172a42 42 0 0 1 84 0v98"/>
+    </svg>
+    <span class="door-t">Experience today</span>
+    <span class="door-s">Step through what is happening in <span data-cityname>Bhopal</span>, one card at a time. Every card shows its source.</span>
+   </a>
   </div>
  </div>
 </section>
@@ -184,5 +206,6 @@
 <script src="reel-cards.js"></script>
 <script src="hero.js"></script>
 <script src="app.js"></script>
+<script src="portal.js"></script>
 </body>
 </html>

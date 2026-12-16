@@ -41,3 +41,28 @@ def test_english_view_includes_translated_hindi(conn):
     hindi = {r[0] for r in conn.execute("SELECT id FROM search_documents(lang => 'hi')")}
     assert english == {en, translated}
     assert hindi == {hi, untranslated}
+
+
+def test_headlines_are_translated_part_by_part():
+    from livable.translate import by_parts
+
+    seen = []
+
+    def fake_model(parts):
+        seen.extend(parts)
+        return [f"EN<{p}>:" for p in parts]  # model that adds a dangling colon
+
+    out = by_parts(fake_model)(["गांवों में टैक्स की तैयारी, पटेल बोले- सुविधाएं नहीं तो कर किस बात का", "एक हिस्सा"])
+    assert seen == ["गांवों में टैक्स की तैयारी, पटेल बोले", "सुविधाएं नहीं तो कर किस बात का", "एक हिस्सा"]
+    assert out == ["EN<गांवों में टैक्स की तैयारी, पटेल बोले> - EN<सुविधाएं नहीं तो कर किस बात का>", "EN<एक हिस्सा>"]
+
+
+def test_cut_off_translations_are_redone(conn):
+    from livable.translate import drop_truncated
+
+    a = _doc(conn, "https://x.test/8", "सिंथेटिक: क- ख", "hi")
+    b = _doc(conn, "https://x.test/9", "सिंथेटिक ग", "hi")
+    conn.execute("INSERT INTO document_translations (document_id, target_lang, title, method) VALUES "
+                 "(%s, 'en', 'Patel said:', %s), (%s, 'en', 'Fine headline', %s)", (a, METHOD, b, METHOD))
+    assert drop_truncated(conn, METHOD) == 1
+    assert [r[0] for r in pending(conn, 10)] == [a]

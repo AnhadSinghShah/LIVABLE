@@ -9,6 +9,10 @@
 - Website search now reads a question: a year becomes a date range, a city name picks the city, filler words ("case", "what happened", "मामला") are dropped, BDA/नगर निगम map to the names courts use. It says what it understood, shows archive records under news, explains plainly why sexual-violence items are not listed (BNS section 72) with counts where held, and when nothing is found it lists what was searched and what is not collected yet.
 - Not yet: older news, Bhopal district (trial) court cases (not in the open dataset), criminal cases whose title does not name Bhopal, topic labels for archive records, safe case summaries for sexual-violence cases.
 
+## 2026-12-16 — Labelling fast enough for the first run
+- The first live run after merging labels timed out: the labelling step made several database round trips per story, and from GitHub's runners to the hosted database that took more than 9 minutes for ~2,000 stories. Grouping and labelling now write in a handful of batched statements (3,000 documents in about 2 s locally).
+- Collection timeout raised from 15 to 30 minutes (the repo is public now, so minutes are free), and Python output is unbuffered so a slow step shows progress in the log.
+
 ## 2026-12-16 — Verification labels, story grouping, corrections, policy pages
 - Every story now gets a verification label automatically after each collection (`backend/livable/verify.py`, migration 0017): government publication → Officially reported; two or more outlets with different owners, headlines not copies → Independently reported; otherwise Unconfirmed. Verified, Disputed, Citizen submitted and No public update found are only ever set by a person, and a person's label always wins.
 - Headlines from different outlets are grouped into stories with a cautious rule (shared distinctive words, 3-day window, no conflicting city or numbers). Outlets with the same owner (e.g. Dainik Jagran and Nai Dunia) and near-identical headlines count as one source.

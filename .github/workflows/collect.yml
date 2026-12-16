@@ -28,11 +28,12 @@ jobs:
       github.event.schedule == '7 * * * *' ||
       !github.event.repository.private
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
       SNAPSHOT_STORE: postgres
+      PYTHONUNBUFFERED: "1"   # so a slow step shows its progress in the log
     steps:
       - name: Check configuration
         id: cfg

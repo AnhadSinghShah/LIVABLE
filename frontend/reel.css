@@ -164,10 +164,3 @@ p{margin:0}
 .prog i{transition:background .3s,transform .3s var(--ease)}
 .prog i.cur{transform:scaleX(1.6)}
 @media (prefers-reduced-motion:reduce){.skel i,.since{animation:none}.c-intro .sky{transition:none}}
-
-/* arriving through the door on the main page (reel.html#flashback): the white of the portal fades into the cards */
-.fb{display:none}
-.fb:target{display:block;position:fixed;inset:0;z-index:20;background:#f6f2ea;pointer-events:none;animation:fbOut 1s .15s ease-out forwards}
-body:has(.fb:target) .reel{animation:fbSep 1.8s ease-out}
-@keyframes fbOut{to{opacity:0;visibility:hidden}}
-@keyframes fbSep{from{filter:sepia(.85) blur(4px) brightness(1.2)}}

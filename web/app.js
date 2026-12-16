@@ -52,15 +52,13 @@ function item(d,q){
  const human=translated&&String(d.title_en_method||'').startsWith('human:');
  const head=translated?d.title_en:d.title;
  const when=d.published_at?`<time datetime="${esc(d.published_at)}">${esc(fmtDate(d.published_at))}</time>`
-  :`<span class="when">Date not given by publisher.<br>First seen ${esc(fmtDate(d.source_seen_at||d.collected_at))}</span>`;
- const via=d.collected_via&&d.collected_via!==d.publisher?`<span>Found via ${esc(d.collected_via)}</span>`:'';
- const topics=(d.topics||[]).map(t=>`<span class="tp">${esc(topicName(t))}</span>`).join('');
- return `<li class="it">${when}<div>
-  <h3 lang="${translated?'en':esc(d.language||'en')}">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
-  ${translated?`<p class="orig" lang="${esc(d.language)}">${hl(d.title,q)} <span class="mt" title="${esc(MT_CREDIT[d.title_en_method]||'Machine-translated')}">${human?'Translated by LIVABLE':'Machine-translated'}</span></p>`:''}
+  :`<span title="The publisher gave no date. This is when LIVABLE first saw it.">Seen ${esc(fmtDate(d.source_seen_at||d.collected_at))}</span>`;
+ const topic=(d.topics||[])[0];
+ return `<li class="it"><h3 lang="${translated?'en':esc(d.language||'en')}">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
   ${d.extract?`<p class="ex">${hl(d.extract,q)}</p>`:''}
-  <div class="meta">${lab(d.verification)}<span>${esc(d.publisher||'Publisher not recorded')}</span>${via}${d.event_date?`<span>Happened ${esc(fmtDate(d.event_date))}</span>`:''}${topics}</div>
- </div></li>`}
+  <div class="meta">${when}<span>${esc(d.publisher||'Publisher not recorded')}</span>${topic?`<span>${esc(topicName(topic))}</span>`:''}${d.event_date?`<span>Happened ${esc(fmtDate(d.event_date))}</span>`:''}${d.verification?lab(d.verification):''}${translated?`<span class="mt" title="${esc(MT_CREDIT[d.title_en_method]||'Machine-translated')}">${human?'Translated by LIVABLE':'Machine-translated'}</span>`:''}</div>
+  ${translated?`<details class="orig"><summary>Original headline</summary><p lang="${esc(d.language)}">${hl(d.title,q)}</p></details>`:''}
+ </li>`}
 
 /* ---------- air ---------- */
 async function loadAir(){
@@ -79,22 +77,39 @@ async function loadAir(){
  const verdict=avg!=null?`<span class="verdict${avg>SAFE24?' over':''}">24-hour average ${Math.round(avg)}: ${avg>SAFE24?'above':'within'} the safe limit of ${SAFE24}</span>`
   :`<p class="small limnote">The safe limit of ${SAFE24} µg/m³ applies to a 24-hour average. There are not enough readings from the last 24 hours to work one out, so this single reading is not judged against it.</p>`;
  box.innerHTML=`<div>
-   <div class="big">${Math.round(top.value)}</div>
+   <div class="big cnt" data-n="${Math.round(top.value)}">${Math.round(top.value)}</div>
    <p class="unit">${esc(top.unit||'µg/m³')} fine dust (PM2.5), ${top.averaging==='1h'?'hourly reading':top.averaging==='24h'?'24-hour average':'latest reading'}<br>${esc(top.station_name)}, ${esc(fmtWhen(top.measured_at))}${stale?' · no newer reading yet':''}</p>
    ${verdict}
   </div>
   <div>${series.length>1?chart(series):''}
-   <table class="stations"><thead><tr><th>Station</th><th>Latest PM2.5</th><th>How it measures</th></tr></thead><tbody>
-   ${pm.map((r,i)=>`<tr${i>=8?' class="hide xs"':''}><td>${esc(r.station_name)}</td><td>${Math.round(r.value)} <span class="small">at ${esc(fmtWhen(r.measured_at))}</span></td><td>${esc([r.operator,r.monitoring==='continuous'?'continuous monitor':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(' · '))}</td></tr>`).join('')}
-   </tbody></table>${pm.length>8?`<button type="button" class="btn ink sm allst">Show all ${pm.length} stations</button>`:''}
+   <table class="stations"><thead><tr><th>Station</th><th>PM2.5</th></tr></thead><tbody>
+   ${pm.map((r,i)=>`<tr${i>=3?' class="hide xs"':''}><td>${esc(r.station_name)}<span class="small">${esc([r.operator,r.monitoring==='continuous'?'continuous monitor':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(' · '))}</span></td><td><b class="cnt" data-n="${Math.round(r.value)}">${Math.round(r.value)}</b> <span class="small">${esc(fmtTime(r.measured_at))}</span></td></tr>`).join('')}
+   </tbody></table>${pm.length>3?`<button type="button" class="linkb allst">All ${pm.length} stations</button>`:''}
   </div>
-  <p class="src">Source: ${esc([...new Set(pm.map(r=>r.source_name).filter(Boolean))].join(', ')||'official monitoring stations')}. ${pm.length} ${pm.length===1?'station':'stations'} in ${esc(CITYN[city])}. Parts of the city with no station are not measured, and LIVABLE does not estimate them.</p>`;}
+  <p class="src">Source: ${esc([...new Set(pm.map(r=>r.source_name).filter(Boolean))].join(', ')||'official monitoring stations')} · ${pm.length} ${pm.length===1?'station':'stations'}. Areas without a station are not estimated.</p>`;
+ play($('#air'))}
 function chart(s){
  const W=600,H=150,t0=new Date(s[0].measured_at),t1=new Date(s[s.length-1].measured_at),span=Math.max(1,t1-t0);
  const max=Math.max(SAFE24*1.25,...s.map(x=>x.value))*1.08,x=d=>((new Date(d)-t0)/span*W).toFixed(1),y=v=>(H-v/max*H).toFixed(1);
+ const pts=s.map(p=>x(p.measured_at)+','+y(p.value)).join(' ');
  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="PM2.5 at ${esc(s[0].station_name)} over the last 24 hours, from ${Math.round(Math.min(...s.map(v=>v.value)))} to ${Math.round(Math.max(...s.map(v=>v.value)))}">
-  <line class="lim" x1="0" x2="${W}" y1="${y(SAFE24)}" y2="${y(SAFE24)}"/><polyline class="ln" points="${s.map(p=>x(p.measured_at)+','+y(p.value)).join(' ')}"/></svg>
+  <defs><clipPath id="airclip"><rect class="rv" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>
+  <line class="lim" x1="0" x2="${W}" y1="${y(SAFE24)}" y2="${y(SAFE24)}"/>
+  <g clip-path="url(#airclip)"><polygon class="ar" points="0,${H} ${pts} ${W},${H}"/><polyline class="ln" points="${pts}"/></g></svg>
   <div class="axis"><span>${esc(fmtWhen(s[0].measured_at))}</span><span>Dashed: safe 24-hour limit, ${SAFE24}</span><span>${esc(fmtTime(s[s.length-1].measured_at))}</span></div>`}
+
+/* ---------- motion: things count up and draw in when they come into view ---------- */
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
+function countUp(el){const n=+el.dataset.n;if(!isFinite(n))return;if(RMQ.matches){el.textContent=nfmt(n);return}
+ const t0=performance.now(),d=900;const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=nfmt(Math.round(n*e));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+const nfmt=v=>new Intl.NumberFormat('en-IN').format(v);
+function play(sec){if(!sec)return;
+ if(!sec.classList.contains('seen')){return} // runs when the section scrolls into view
+ sec.classList.remove('play');void sec.offsetWidth;sec.classList.add('play');
+ for(const el of sec.querySelectorAll('.cnt'))countUp(el);
+ for(const el of sec.querySelectorAll('.nbig')){const v=+el.textContent.replace(/[^\d]/g,'');if(el.textContent.trim()&&/^\s*[\d,]+\s*$/.test(el.textContent)){el.dataset.n=v;countUp(el)}}}
+const seenIO=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){en.target.classList.add('seen');play(en.target);seenIO.unobserve(en.target)}},{threshold:.18});
+for(const el of $$('.sec'))seenIO.observe(el);
 
 /* ---------- language ---------- */
 // English by default. Hindi stories are one tap away. Translated Hindi headlines count as English
@@ -140,7 +155,7 @@ $('#newsMore').addEventListener('click',()=>loadNews(true));
 let S={q:'',when:'',topic:'',st:{raw:0,done:false},shown:0},seq=0;
 async function runSearch(more){
  const my=++seq,res=$('#results');
- if(!more){S.st={raw:0,done:false};S.shown=0;if(!S.q&&!S.topic){res.innerHTML='';$('#count').textContent='';$('#resMore').classList.add('hide');return}res.innerHTML='<li class="state">Searching…</li>'}
+ if(!more){S.st={raw:0,done:false};S.shown=0;const on=!!(S.q||S.topic);$('#latest').classList.toggle('hide',on);$('#found').classList.toggle('hide',!on);$('#qclear').classList.toggle('hide',!on);if(!on){res.innerHTML='';$('#count').textContent='';$('#resMore').classList.add('hide');return}res.innerHTML='<li class="state">Searching…</li>'}
  $('#resMore').disabled=true;
  try{
   const rows=await docs({q:S.q,topic:S.topic,date_from:S.when?isoDaysAgo(+S.when):null,city:newsCity?CITYN[city]:null},S.st);
@@ -158,7 +173,8 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();S.when=$('#when').v
 $('#topic').innerHTML='<option value="">Any subject</option>'+Object.entries(TOPICS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
 $('#topic').addEventListener('change',e=>{S.topic=e.target.value;S.q=$('#q').value.trim();runSearch(false)});
 $('#when').addEventListener('change',e=>{S.when=e.target.value;if(S.q)runSearch(false)});
-$('#hform').addEventListener('submit',e=>{e.preventDefault();const q=$('#hq').value;S.when='';$('#when').value='';startSearch(q);$('#search').scrollIntoView();setTimeout(()=>$('#q').focus({preventScroll:true}),300)});
+$('#qclear').addEventListener('click',()=>{S.topic='';$('#topic').value='';S.when='';$('#when').value='';startSearch('');$('#q').focus()});
+$('#ftoggle').addEventListener('click',e=>{const b=e.currentTarget,o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);$('#filters').classList.toggle('hide',o)});
 $('#resMore').addEventListener('click',()=>runSearch(true));
 
 /* ---------- city, hero, page ---------- */
@@ -171,7 +187,7 @@ function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns
 function setCity(c,dir=0){city=c;try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
  markCity();$('#early').classList.toggle('hide',!EARLY.has(city));
- document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));
+ document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
  $('#hcity').textContent=CITYN[city];document.title=`LIVABLE · ${CITYN[city]}`;fitWord();heroPic();
  setScope(true);loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city)setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)});
@@ -182,7 +198,7 @@ document.addEventListener('click',e=>{
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)},{rootMargin:'-45% 0px -50% 0px'});
-for(const id of ['numbers','air','news','search','about'])io.observe(document.getElementById(id));
+for(const id of ['numbers','air','news','about'])io.observe(document.getElementById(id));
 let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroPic()}},200)});
 if(document.fonts)document.fonts.ready.then(()=>{fitWord();markCity()});
 setCity(city);

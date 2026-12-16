@@ -235,3 +235,80 @@ footer{border-top:1px solid var(--ld);padding:28px 0 40px}
  .ctrack button{padding:7px 13px;font-size:14px}
  html{scroll-padding-top:76px}
 }
+
+/* ===== declutter pass ===== */
+.sec{padding:clamp(88px,11vw,152px) 0 0}
+.sh{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:36px}
+.sh p{font-size:16px}
+.frame{height:clamp(440px,66svh,640px)}
+.hside p{margin-bottom:18px}
+.hside .btn{align-self:flex-start}
+/* news */
+.list{border-top:0}
+.it{display:block;padding:26px 0;border-bottom:1px solid #1f1e1c}
+.it:first-child{padding-top:6px}
+.it h3{font-size:clamp(20px,1.9vw,25px);line-height:1.25;margin-bottom:10px;max-width:46ch}
+.it .ex{font-size:15px;color:#bdb6a8;max-width:70ch}
+.meta{gap:4px 0;font-size:13.5px;color:var(--mut)}
+.meta>*+*::before{content:"·";margin:0 8px;color:#55524b}
+.meta .lab::before,.meta .mt::before{content:none}
+.meta .lab,.meta .mt{margin-left:10px}
+.mt{background:none;padding:0;color:#d9a37f;font-size:13px}
+details.orig{margin-top:8px;font-size:14px;color:var(--mut)}
+details.orig summary{cursor:pointer;list-style:none;color:#7d786e;font-size:13px}
+details.orig summary::-webkit-details-marker{display:none}
+details.orig summary::before{content:"+ "}
+details.orig[open] summary::before{content:"– "}
+details.orig p{margin:6px 0 0;color:#cfc8ba;font-size:15px}
+.sbar{margin-bottom:10px}
+.sbar input{background:#151513;border-color:var(--ld);color:var(--iv)}
+.sbar input::placeholder{color:#7d786e}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 0 4px}
+.filters select{min-height:40px;border:1px solid var(--ld);background:#151513;color:var(--iv);border-radius:999px;padding:0 14px}
+.filters .scope{margin:0}
+.filters .scopenote{flex-basis:100%;margin:4px 0 0}
+.count{color:var(--mut);margin:18px 0 6px}
+.linkb{border:0;background:none;color:var(--iv);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer;padding:10px 0;font-size:15px}
+#newsMore,#resMore{margin-top:14px}
+/* air */
+.airp{gap:36px 56px}
+.stations td{padding:12px 10px 12px 0}
+.stations td .small{display:block;font-size:12.5px;color:var(--mut2)}
+.stations td:nth-child(2){white-space:nowrap;text-align:right}
+.stations th:nth-child(2){text-align:right}
+.stations b{font-weight:500;font-size:18px}
+.allst{color:var(--ink);font-size:14px}
+.chart .ar{fill:rgba(17,17,16,.07)}
+/* about */
+.cols{gap:40px}
+.cols>div{border-top:1px solid var(--ld);padding-top:18px}
+.cols h3{font-size:20px;margin-bottom:10px}
+details.lg summary{cursor:pointer;color:var(--iv);font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+details.lg .legend{margin-top:12px}
+/* motion */
+@media (prefers-reduced-motion:no-preference){
+ .sec .wrap{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+ .sec.seen .wrap{opacity:1;transform:none}
+ .chart .rv{transform:scaleX(0);transform-box:fill-box;transform-origin:0 0}
+ .sec.play .chart .rv{transform:scaleX(1);transition:transform 1.4s cubic-bezier(.3,.6,.2,1) .15s}
+ .chart .lim{stroke-dashoffset:600;stroke-dasharray:5 5}
+ .nbb{height:0;transition:height .9s cubic-bezier(.2,.7,.2,1)}
+ .nbars .nb:nth-child(2) .nbb{transition-delay:.04s}.nbars .nb:nth-child(3) .nbb{transition-delay:.08s}.nbars .nb:nth-child(4) .nbb{transition-delay:.12s}.nbars .nb:nth-child(5) .nbb{transition-delay:.16s}.nbars .nb:nth-child(6) .nbb{transition-delay:.2s}.nbars .nb:nth-child(n+7) .nbb{transition-delay:.24s}
+ .ntile{transition:transform .25s ease,border-color .25s ease}
+ .ntile:hover{transform:translateY(-3px)}
+}
+@media(max-width:720px){
+ .sec{padding-top:80px}
+ .sbar{flex-wrap:nowrap}.sbar input{flex:1 1 auto;min-width:0}.sbar .btn.iv{display:none}
+}
+/* numbers: quieter tiles, notes as fine print */
+.ntile{border-color:#232220;background:transparent;min-height:200px}
+.nmore{margin-left:0;color:var(--mut);font-size:12.5px}
+.nfoot{flex-direction:column;align-items:flex-start;gap:8px}
+.ntile .lab{font-size:11.5px;min-height:22px}
+#numbers .note{border:0;padding:0;font-size:13.5px;margin:22px 0 0;max-width:80ch}
+.ngh{font-size:18px;margin:36px 0 10px;color:var(--mut)}
+.ngood{background:none!important;border:0!important;padding:0!important}
+.ngood li{background:none!important;border:0!important;border-top:1px solid var(--ld)!important;border-radius:0!important;padding:14px 0 0!important}
+.nfine{max-width:80ch;margin-top:22px}
+.ntile .lab{white-space:nowrap;font-size:11px;padding:0 8px}

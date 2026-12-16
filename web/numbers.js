@@ -83,7 +83,8 @@ async function detail(m,c){
   <div class="ncharts">${charts}</div>
   ${ids.length?`<h4>Sources</h4><ul class="nsrc">${ids.map(srcLine).join('')}</ul>`:''}
   ${m.care?`<p class="small ncare">${esc(m.care)}</p>`:''}`;
- for(const b of box.querySelectorAll('.nbb'))b.style.height=b.dataset.h+'%'; // set here: the page's security policy blocks inline styles
+ // Heights are set here (the page's security policy blocks inline styles), one frame after the bars exist, so CSS can grow them from zero.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of box.querySelectorAll('.nbb'))b.style.height=b.dataset.h+'%'}));
  box.classList.remove('hide');
  const nv=box.querySelector('[data-news]');
  if(nv&&m.newsQuery){const n=await newsCount(m.id,c);if(open!==m.id||city!==c)return;

@@ -517,3 +517,8 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @media (prefers-reduced-motion:reduce){.vb i{transition:none}}
 @media(max-width:960px){.dash2{grid-template-columns:minmax(0,1fr)}.sum4{grid-template-columns:repeat(2,minmax(0,1fr))}.plist summary{grid-template-columns:minmax(0,1fr)}.pc{text-align:left}}
 @media(max-width:720px){.steps li,.latest{grid-template-columns:minmax(0,1fr);gap:4px}.tl{grid-template-columns:minmax(0,1fr)}}
+.vd{font-size:13px;color:var(--mut)}
+.prog{display:grid;gap:8px}
+.blk{height:12px;background:rgba(17,17,16,.16);border-radius:6px;overflow:hidden}
+.blk i{display:block;height:100%;width:0;background:var(--ink);transition:width .9s cubic-bezier(.3,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){.blk i{transition:none}}

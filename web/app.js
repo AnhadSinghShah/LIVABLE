@@ -164,19 +164,26 @@ $('#resMore').addEventListener('click',()=>runSearch(true));
 /* ---------- city, hero, page ---------- */
 function fitWord(){const h=$('.hword'),box=h.parentElement;h.style.fontSize='100px';const cs=getComputedStyle(box),inner=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),w=h.scrollWidth,avail=innerWidth>960?inner-378:inner;h.style.fontSize=Math.max(60,Math.min(260,100*avail*.98/w))+'px'}
 function heroPic(){const ph=PHOTO[city],img=$('#heroPhoto'),cv=$('#heroCv');if(ph){img.src=ph;img.classList.remove('hide');cv.classList.add('hide');return}img.classList.add('hide');cv.classList.remove('hide');requestAnimationFrame(()=>drawSky(cv,city,innerWidth<=720?520:960))}
-function setCity(c){city=c;try{localStorage.setItem('livable-city',c)}catch(e){}
+const ORDER=Object.keys(CITYN);
+function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns){const a=b.dataset.city===city;b.setAttribute('aria-current',a?'true':'false');if(a)on=b}
+ const pill=$('.cpill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft}px)`;
+  const tr=$('#cities');const l=on.offsetLeft-tr.clientWidth/2+on.offsetWidth/2;tr.scrollTo({left:l,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
+function setCity(c,dir=0){city=c;try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
- $('#citySel').value=city;$('#early').classList.toggle('hide',!EARLY.has(city));
+ markCity();$('#early').classList.toggle('hide',!EARLY.has(city));
+ document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));
  $('#hcity').textContent=CITYN[city];document.title=`LIVABLE · ${CITYN[city]}`;fitWord();heroPic();
  setScope(true);loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
-$('#citySel').addEventListener('change',e=>setCity(e.target.value));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city)setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)});
+document.addEventListener('livable:step',e=>{const i=ORDER.indexOf(city)+e.detail.dir;if(i>=0&&i<ORDER.length)setCity(ORDER[i],e.detail.dir)});
+document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-city]');if(!b||!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=ORDER.indexOf(city)+(e.key==='ArrowRight'?1:-1);if(i>=0&&i<ORDER.length){setCity(ORDER[i],e.key==='ArrowRight'?1:-1);$(`[data-city="${ORDER[i]}"]`).focus()}});
 document.addEventListener('click',e=>{
  const as=e.target.closest('.allst');if(as){for(const t of $$('#airp tr.xs'))t.classList.remove('hide');as.remove();return}
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)},{rootMargin:'-45% 0px -50% 0px'});
-for(const id of ['air','news','search','about'])io.observe(document.getElementById(id));
-let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroPic()}},200)});
-if(document.fonts)document.fonts.ready.then(fitWord);
+for(const id of ['numbers','air','news','search','about'])io.observe(document.getElementById(id));
+let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroPic()}},200)});
+if(document.fonts)document.fonts.ready.then(()=>{fitWord();markCity()});
 setCity(city);
 })();

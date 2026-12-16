@@ -191,7 +191,14 @@ const srcLine=c=>{const s=(c.sources||[])[0],u=s&&safeUrl(s.url);return `${u?`<a
 const cardRec=c=>`<h3>${esc(c.title)}</h3>${c.facts&&c.facts.length?`<dl class="facts">${c.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}${c.status?`<p class="small">${esc(c.status)}</p>`:''}<p class="small cs">${lab(c.label)} ${srcLine(c)}</p>`;
 const none=what=>`<p class="empty">LIVABLE has not checked ${what} for ${esc(CITYN[city])} yet.</p><p class="small">It will show here with its source once it has. No estimates in the meantime.</p>`;
 function drawCards(n){
- const m=HANDC('money');$('#cMoney').innerHTML=m?cardRec(m):none('the city budget');
+ const mo=CIV&&CIV.money,b=mo&&mo.budgets&&mo.budgets[0],m=HANDC('money');
+ const pg=mo&&mo.programme,base=pg&&(pg.released&&pg.released.value?['released',pg.released]:pg.budget&&pg.budget.value?['budgeted',pg.budget]:null);
+ // spent against money released, or against the budget when no release figure exists
+ const pr=base&&pg.spent&&pg.spent.value!=null?`<div class="prog"><p class="small"><b>${esc(pg.name)}:</b> ${esc(crore(pg.spent.value))} ${esc(pg.spent.what||'spent')}, of ${esc(crore(base[1].value))} ${base[0]}${base[0]==='released'&&pg.budget&&pg.budget.value?` (budget ${esc(crore(pg.budget.value))})`:''}. ${lab(pg.spent.label)} ${srcs(pg.spent.sources)}</p><div class="blk"><i data-w="${Math.min(100,Math.round(pg.spent.value/base[1].value*100))}"></i></div></div>`:'';
+ const au=mo&&(mo.audit_findings||[])[0],aud=au?`<p class="small"><b>Audit, ${esc(looseDate(au.date))}:</b> ${esc(au.text)} ${lab(au.label)} ${srcs(au.sources)}</p>`:'';
+ $('#cMoney').innerHTML=!b&&pr?pr+aud:b?`<div class="big">${esc(crore(b.value))}</div><p class="small">${esc(b.year)} ${esc(b.what||'')}. ${b.label?lab(b.label)+' ':''}${srcs(b.sources)}</p>${mo.spent_this_year&&mo.spent_this_year.value==null?`<p class="small"><b>Spent so far:</b> ${esc(mo.spent_this_year.missing||'not published')}</p>`:''}${mo.projects_behind&&mo.projects_behind.value!=null?`<p class="small"><b>${esc(crore(mo.projects_behind.value))}</b> in ${esc(mo.projects_behind.what)}. ${srcs(mo.projects_behind.sources)}</p>`:''}${pr}${aud}${(mo.claims||[]).slice(-1).map(c=>`<p class="small"><b>${esc(c.who)}, ${esc(looseDate(c.date))}:</b> ${esc(c.text)} ${lab(c.label)}</p>`).join('')}`
+  :m?cardRec(m):none('the city budget');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const x of $$('#cMoney [data-w]'))x.style.width=x.dataset.w+'%'}));
  const o=HANDC('followup');$('#cOpen').innerHTML=o?cardRec(o):none('an open follow-up');
  const box=$('#cTopics');
  if(!n||n.fail){box.innerHTML=`<p class="small">${n?'Could not load the stories just now.':'Loading…'}</p>`;return}
@@ -225,6 +232,53 @@ addEventListener('appinstalled',()=>{deferred=null;showInstall();toast('Installe
 $('#tdInstall').addEventListener('click',async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;showInstall()}else if(isIOS)toast('Tap the Share button, then “Add to Home Screen”.')});
 showInstall();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- civic records: promises, money, complaints, water (hand-researched, one file per city) ---------- */
+// Files live at data/civic/<city>.json. A missing file means "not researched yet", never zero.
+let CIV=null;
+const STEPS=[['announced','Announced'],['funded','Money set aside'],['tendered','Tender issued'],['spent','Money spent'],['checked','Work checked']];
+const STATUS={delivered:'Delivered',in_progress:'In progress',delayed:'Delayed',gone_quiet:'Gone quiet: no public update found'};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const looseDate=v=>{if(!v)return'';const s=String(v);if(/^\d{4}$/.test(s))return s;if(/^\d{4}-\d{2}$/.test(s))return MON[+s.slice(5)-1]+' '+s.slice(0,4);return fmtDate(s)};
+const crore=v=>'₹'+new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}).format(v)+' cr';
+const nIN=v=>new Intl.NumberFormat('en-IN').format(v);
+function srcs(ids){const S=(CIV&&CIV.sources)||{};return (ids||[]).map(id=>{const s=S[id];if(!s)return'';const u=safeUrl(s.url),t=s.publisher||s.name;
+ return u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(s.name||'')}">${esc(t)}</a>`:esc(t)}).filter(Boolean).join(', ')}
+const rec=r=>`<p>${r.date?`<b>${esc(looseDate(r.date))}</b> `:''}${esc(r.text||'')}</p><p class="small">${r.label?lab(r.label)+' ':''}${srcs(r.sources)}</p>`;
+async function loadCivic(){const c=city;CIV=null;drawPromises();drawCivicCards();
+ let d=null;try{const r=await fetch(`data/civic/${c}.json`,{cache:'no-cache'});d=r.ok?await r.json():null}catch(e){d=null}
+ if(c!==city)return;CIV=d;drawPromises();drawCivicCards();drawCards(T.news)}
+function drawPromises(){const box=$('#prom');
+ if(!CIV||!CIV.promises){box.innerHTML=`<div class="pn"><p class="empty">LIVABLE has not researched ${esc(CITYN[city])}'s promises and projects yet.</p><p class="small">They will appear here step by step, each with its source. No sample projects in the meantime.</p></div>`;return}
+ const k=CIV.promise_counts||{};
+ const tile=(n,t)=>`<div class="pn"><div class="big">${n??'–'}</div><p>${t}</p></div>`;
+ box.innerHTML=`<div class="sum4">${tile(k.tracked,'promises tracked')}${tile(k.delivered,`delivered${k.delivered_checked!=null?`, ${k.delivered_checked} checked on the ground`:''}`)}${tile(k.delayed,'delayed')}${tile(k.gone_quiet,'gone quiet: no public update found')}</div>
+ <ol class="plist">${CIV.promises.map(p=>{const n=STEPS.filter(([s])=>p.steps&&p.steps[s]).length;
+  return `<li><details><summary><span class="pt"><b>${esc(p.title)}</b><span class="small">${esc(p.place||'')}</span></span>
+   <span class="ps"><span class="st ${esc(p.status)}">${esc(STATUS[p.status]||p.status)}</span>${p.verdict?`<span class="vd">Goal: ${esc(p.verdict)}</span>`:''}<span class="dots" role="img" aria-label="${esc(`Public records found for ${n} of 5 steps: `+(STEPS.filter(([s])=>p.steps&&p.steps[s]).map(x=>x[1]).join(', ')||'none'))}">${STEPS.map(([s,nm])=>`<i class="${p.steps&&p.steps[s]?'on':''}" title="${nm}"></i>`).join('')}</span></span>
+   <span class="pc">${p.cost&&p.cost.crore!=null?`<b>${esc(crore(p.cost.crore))}</b><span class="small">${esc((p.cost.what||'').split(/\.\s/)[0])}</span>`:'<span class="small">No cost found</span>'}</span></summary>
+   <div class="pd">${p.summary?`<p>${esc(p.summary)}</p>`:''}${p.status_why?`<p class="why">${esc(p.status_why)}</p>`:''}
+    <ol class="steps">${STEPS.map(([s,nm])=>{const r=p.steps&&p.steps[s];return `<li class="${r?'on':''}"><span class="k">${nm}</span><div>${r?rec(r):'<p class="small">No public record found.</p>'}</div></li>`}).join('')}${p.completed?`<li class="on"><span class="k">Completed</span><div>${rec(p.completed)}</div></li>`:''}</ol>
+    ${p.latest?`<div class="latest"><span class="k">Latest</span><div>${rec(p.latest)}</div></div>`:''}
+    ${p.deadline&&p.deadline.date?`<p class="small">Deadline ${esc(looseDate(p.deadline.date))}. ${esc(p.deadline.text||'')} ${srcs(p.deadline.sources)}</p>`:''}
+    ${p.agency?`<p class="small">Agency: ${esc(p.agency)}</p>`:''}</div></details></li>`}).join('')}</ol>
+ ${(CIV.recurring||[]).map(r=>`<div class="pn rec"><div class="pn-h"><span class="pill">Recurring issue</span><span class="small">${esc(r.status||'')}</span></div><h3>${esc(r.title)}</h3><p class="small">${esc(r.place||'')}. ${esc(r.summary||'')}</p>
+  <ol class="tl">${(r.events||[]).map(e=>`<li><span class="k">${esc(looseDate(e.date))}</span><p>${esc(e.text)}</p><p class="small">${srcs(e.sources)}</p></li>`).join('')}</ol></div>`).join('')}
+ <p class="small civabout">${esc(CIV.about||'')} Checked by LIVABLE ${esc(looseDate(CIV.checked))}.</p>`}
+function drawCivicCards(){const row=$('#civicRow');row.classList.toggle('hide',!CIV);if(!CIV)return;
+ const w=CIV.water;
+ if(w&&w.by_month&&Object.keys(w.by_month).length){const yr=Object.keys(w.by_month).sort().pop().slice(0,4),months=MON.map((m,i)=>w.by_month[`${yr}-${String(i+1).padStart(2,'0')}`]||0),mx=Math.max(1,...months),tot=months.reduce((a,b)=>a+b,0);
+  $('#wYear').textContent=yr;
+  $('#cWater').innerHTML=`<div class="big">${tot}</div><p class="small">${esc(w.what||'')}</p><div class="vb" role="img" aria-label="${esc(months.map((v,i)=>MON[i]+' '+v).join(', '))}">${months.map(v=>`<i data-h="${Math.round(v/mx*100)}"></i>`).join('')}</div><div class="mlab" aria-hidden="true">${MON.map(m=>`<span>${m[0]}</span>`).join('')}</div><p class="small">${esc(w.method||'')}</p>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of $$('#cWater [data-h]'))b.style.height=Math.max(3,+b.dataset.h)+'%'}))}
+ else{$('#wYear').textContent='';$('#cWater').innerHTML=w&&w.missing?`<p class="empty">${esc(w.missing)}</p>`:none('water supply records')}
+ const c=CIV.complaints;$('#compSys').textContent=c&&c.system?c.system.split(',')[0].split('(')[0].trim():'';
+ if(c&&c.missing&&!c.system)$('#cComp').innerHTML=`<p class="empty">${esc(c.missing)}</p>`;
+ else if(c){const NAMES={received:'received',open_now:'open now',pending_50_days:'pending over 50 days',pending_100_days:'pending over 100 days',silent_90_days:'no reply for 90 days',closed_this_month:'closed this month',reopened:'reopened after closing'};
+  // every figure in the file, measured ones first; ones nobody publishes show the reason instead of a number
+  const figs=Object.entries(c).filter(([k,f])=>f&&typeof f==='object'&&!Array.isArray(f)&&('value' in f)).sort((a,b)=>(a[1].value==null)-(b[1].value==null));
+  $('#cComp').innerHTML=`<ul class="ilist">${figs.map(([k,f])=>{const t=f.what&&!NAMES[k]?f.what:NAMES[k]||k.replace(/_/g,' ');return f.value!=null?`<li><b>${esc(nIN(f.value))}${f.unit==='%'?'%':''}</b><span>${esc(f.unit&&f.unit!=='%'?f.unit+': ':'')}${esc(t)}<span class="small">${esc(looseDate(f.date))}. ${f.label?lab(f.label)+' ':''}${srcs(f.sources)}</span></span></li>`:`<li><b>–</b><span>${esc(t)}<span class="small">${esc(f.missing||'Not published.')}</span></span></li>`}).join('')}</ul>${c.system?`<p class="small">${esc(c.system)}.</p>`:''}`}
+ else $('#cComp').innerHTML=none('complaint figures')}
 
 /* ---------- language ---------- */
 // English by default. Hindi stories are one tap away. Translated Hindi headlines count as English
@@ -384,7 +438,7 @@ function setCity(c,dir=0){city=c;try{localStorage.setItem('livable-city',c)}catc
  markCity();$('#early').classList.toggle('hide',!EARLY.has(city));
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
  $('#hcity').textContent=CITYN[city];document.title=`LIVABLE · ${CITYN[city]}`;fitWord();heroPic();
- setScope(true);loadToday();loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
+ setScope(true);loadToday();loadAir();loadCivic();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city)setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)});
 document.addEventListener('livable:step',e=>{const i=ORDER.indexOf(city)+e.detail.dir;if(i>=0&&i<ORDER.length)setCity(ORDER[i],e.detail.dir)});
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-city]');if(!b||!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=ORDER.indexOf(city)+(e.key==='ArrowRight'?1:-1);if(i>=0&&i<ORDER.length){setCity(ORDER[i],e.key==='ArrowRight'?1:-1);$(`[data-city="${ORDER[i]}"]`).focus()}});
@@ -394,7 +448,7 @@ document.addEventListener('click',e=>{
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)},{rootMargin:'-45% 0px -50% 0px'});
 document.addEventListener('click',e=>{if(e.target.closest('[data-focus]'))setTimeout(()=>$('#q').focus({preventScroll:true}),400)});
-for(const id of ['today','numbers','air','news','next','about'])io.observe(document.getElementById(id));
+for(const id of ['today','air','promises','numbers','news','next','about'])io.observe(document.getElementById(id));
 let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroPic()}},200)});
 if(document.fonts)document.fonts.ready.then(()=>{fitWord();markCity()});
 setCity(city);

@@ -40,3 +40,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: "City in numbers" section on the home page (web/numbers.js, web/city-numbers.js). Hand-researched figures with sources; live count of matching news headlines; charts only where real figures exist.
 - IMPLEMENTED: tab-strip city switcher with swipe.
 - NOT YET: Delhi Police and Bengaluru City Police periodic figures; official district figures for Bhopal and Dehradun; NCRB 2022 and 2023 city figures for rape and theft; official tree-felling permissions. Figures are a static file; they should move into the database (a `statistics` table with source rows) and be refreshed by a job when NCRB or the police publish.
+
+## Added 2026-12-16 (verification)
+- IMPLEMENTED: automatic verification labels (Officially reported / Independently reported / Unconfirmed) with reasons; story grouping across outlets; owner groups; copy detection; label change log; public `story_details` and `public_corrections`; About, Methodology, Corrections, Privacy pages.
+- NOT YET: a review screen for a person to set Verified / Disputed / No public update found or to split a wrong grouping (today this needs a SQL insert with `applied_by 'user:<name>'`); article-text comparison to detect shared press releases; a contact email for corrections (GitHub issues for now); lawyer review of the policy pages.

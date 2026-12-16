@@ -8,6 +8,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0b0b0a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,6 +21,7 @@
  <div class="bar">
   <a class="brand" href="#top" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
   <nav class="nav" aria-label="Main">
+   <a href="#today">Today</a>
    <a href="#numbers">Numbers</a>
    <a href="#air">Air</a>
    <a href="#news">News</a>
@@ -42,9 +47,21 @@
    <div class="hside">
     <p><b>Know your city. Beyond what you’re told.</b>What is published about <span data-cityname>Bhopal</span>, kept in one place, with a source and a date for everything.</p>
     <p class="early hide" id="early">Early coverage: fewer sources so far, and no local-language papers yet.</p>
-    <a class="btn iv" href="#news">Read the latest</a>
+    <a class="btn iv" href="#today">Today in 30 seconds</a>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="sec today" id="today" aria-labelledby="h-today">
+ <div class="wrap">
+  <div class="sh"><h2 id="h-today"><span data-cityname>Bhopal</span> today</h2><p id="tdWhen">What changed, in 30 seconds.</p></div>
+  <ul class="tdl" id="tdList" aria-live="polite"><li class="state">Loading…</li></ul>
+  <div class="tdf">
+   <p class="small">Follow what you care about. Saved on this device only, no account.</p>
+   <div class="chips" id="tdChips"></div>
+  </div>
+  <div class="tdacts"><a class="btn iv hide" id="tdReel" href="reel.html">Swipe through today</a><button type="button" class="btn hide" id="tdInstall">Add to home screen</button></div>
  </div>
 </section>
 
@@ -111,11 +128,13 @@
   <p>Know your city. Beyond what you’re told. Bhopal, Dehradun, Delhi, Mumbai and Bengaluru.</p>
  </div>
 </footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
 <script src="sky.js"></script>
 <script src="city-numbers.js"></script>
 <script src="numbers.js"></script>
+<script src="reel-cards.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 name: translate
 # English machine translation of new Hindi headlines (NLLB-200 distilled 600M, CPU).
-# Every 6 hours to stay inside the private-repo free minutes.
+# Normally started by the collect workflow when Hindi headlines are waiting; the
+# 6-hourly schedule is only a backup, as GitHub's scheduler is best-effort.
 on:
   schedule:
     - cron: "37 */6 * * *"

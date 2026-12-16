@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16 — Legal hardening of the website
+- Why: compliance check found four gaps: children in non-sexual crimes were not protected, removal requests had no safe route or written policy, no terms of use, and pages did not explain DPDP rights.
+- New rule `rule:child-in-crime-keywords` (label `sensitive_child`): hides a story when its headline or web address names a juvenile, or mentions a child together with a crime word, in Hindi or English. Runs in the same step as the sexual-violence rule, before anything is public. Leans towards over-hiding. Juvenile Justice Act s.74, POCSO s.23.
+- New `web/terms.html` (Terms and removals): what LIVABLE shows, presumption of innocence, no warranty, removal policy (safety requests within 24 hours, others within 72), lawful orders.
+- Privacy page: DPDP rights, Data Protection Board, where data is kept, breach notice, children rule. Corrections, About and Methodology updated; Terms linked from every page.
+- Contact is still GitHub issues, marked "Contact (temporary)" on every page, with instructions to post only the link. A private email address is pending.
+- Court archive now credits Dattam Labs and eCourts, as the dataset licence asks.
+- `docs/removals-and-breaches.md`: the working process for removals, corrections and breaches.
+
 ## 2026-12-16 — City archive (court orders) and search that understands questions
 - Why: searching "2014 rape case Bhopal" found nothing. Two reasons: news collection only began in December 2026, and sexual-violence stories are never listed (survivor protection). The site gave no explanation for either.
 - New `archive_records` table (migration 0018) and `livable-archive` job: orders of the High Court of Madhya Pradesh that name a public body or organisation in Bhopal, from the open Indian High Court Judgments dataset (CC-BY-4.0, AWS Open Data; free). Live test on 2026-12-16: 650,724 orders read for 2010 to 2026, 1,224 kept, dated 2011 to 2025. Each links to the judgment PDF.

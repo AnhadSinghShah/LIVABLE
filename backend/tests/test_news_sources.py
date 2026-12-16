@@ -90,6 +90,22 @@ def test_sensitive_stories_are_labelled_and_hidden(conn):
     assert safe in public and not public & {hindi, slug_only, english}
 
 
+def test_child_in_crime_stories_are_hidden(conn):
+    hi = _doc(conn, "https://www.patrika.com/bhopal-news/synthetic-c1", "सिंथेटिक: भोपाल में बच्चे का अपहरण, आरोपी गिरफ्तार")
+    juvenile = _doc(conn, "https://garhwalpost.in/synthetic-c2/", "SYNTHETIC: Juvenile held after Dehradun brawl", "en")
+    en = _doc(conn, "https://www.freepressjournal.in/bhopal/synthetic-boy-found-dead-in-lake", "SYNTHETIC: Body found in lake", "en")
+    school = _doc(conn, "https://www.patrika.com/bhopal-news/synthetic-c3", "सिंथेटिक: भोपाल के स्कूलों में बच्चों के लिए नया पाठ्यक्रम")
+    minor_fire = _doc(conn, "https://www.freepressjournal.in/bhopal/synthetic-minor-fire", "SYNTHETIC: Minor fire at Bhopal market", "en")
+    assert label_sensitive(conn) == 3
+    assert label_sensitive(conn) == 0
+    labelled = dict(conn.execute("SELECT document_id, reason FROM labels WHERE value = 'sensitive_child'").fetchall())
+    assert set(labelled) == {hi, juvenile, en}
+    assert "बच्च" in labelled[hi] and "juvenile" in labelled[juvenile] and "boy" in labelled[en]
+    tag_city_mentions(conn)
+    public = {r[0] for r in conn.execute("SELECT id FROM public_documents_safe")}
+    assert school in public and minor_fire in public and not public & {hi, juvenile, en}
+
+
 def test_city_names_must_be_whole_words():
     from livable.citywords import mentions_a_city
 

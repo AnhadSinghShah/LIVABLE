@@ -302,7 +302,7 @@ function archItem(r){
  const url=safeUrl(r.url),title=r.title||'Court order';
  return `<li class="it"><h3>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(title,S.P.q)}</a>`:hl(title,S.P.q)}</h3>
   <div class="meta"><time datetime="${esc(r.event_date||'')}" title="Date of the court's order">Decided ${esc(fmtDate(r.event_date))}</time><span>${esc([r.case_kind,r.case_ref].filter(Boolean).join(' '))}</span>${r.outcome?`<span>Outcome: ${esc(r.outcome)}</span>`:''}<span>${esc(r.court||'')}</span>${r.filed_on?`<span>Filed ${esc(fmtDate(r.filed_on))}</span>`:''}${lab(r.verification)}</div>
-  <p class="small asrc">Source: ${esc(r.source_name||'')}, CC-BY-4.0.${r.cnr?` eCourts case number ${esc(r.cnr)}.`:''}</p></li>`}
+  <p class="small asrc">Source: ${esc(r.source_name||'')}, compiled by Dattam Labs from eCourts (judgments.ecourts.gov.in), CC-BY-4.0.${r.cnr?` eCourts case number ${esc(r.cnr)}.`:''}</p></li>`}
 async function loadArchive(more){
  const box=$('#arch'),list=$('#archList'),P=S.P,c=searchCity();
  if(!more){S.A={off:0,total:0};list.innerHTML=''}
@@ -321,7 +321,7 @@ function showSensitive(cov){
  const hn=hid('news'),ha=hid('archive'),rest=!!(S.P.q||S.topic);
  const held=!cov.length?'':(hn||ha)?`LIVABLE holds ${n0(hn)} news ${hn==1?'story':'stories'} and ${n0(ha)} court ${ha==1?'order':'orders'} on this${esc(where)}, kept out of public view.`
   :`LIVABLE holds no record of this kind${esc(where)}. Its news only goes back to December 2026, and its court archive so far has High Court orders that name a public body, not trial-court cases.`;
- el.innerHTML=`<p><b>Stories and court records about sexual violence are not listed here one by one.</b> In India it is a crime to publish anything that could identify a survivor (section 72 of the Bharatiya Nyaya Sanhita), and headlines and case titles often give too much away.</p>
+ el.innerHTML=`<p><b>Stories and court records about sexual violence, or about children in crimes, are not listed here one by one.</b> In India it is a crime to publish anything that could identify a survivor or such a child (section 72 of the Bharatiya Nyaya Sanhita, section 23 of the POCSO Act, section 74 of the Juvenile Justice Act), and headlines and case titles often give too much away.</p>
   <p>${held} A safe summary of each case and its court outcome, with no names, is planned.${rest?' The other words in your search are searched below.':''}</p>`;
  el.classList.remove('hide')}
 function showUnderstood(){

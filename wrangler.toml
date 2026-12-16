@@ -1,0 +1,6 @@
+# Cloudflare Pages: the public website is the static folder frontend/ (no build step).
+# Pages reads pages_build_output_dir from this file; if the dashboard still says "web",
+# set Build output directory to "frontend" there (Settings > Builds & deployments).
+name = "livable"
+pages_build_output_dir = "frontend"
+compatibility_date = "2026-12-01"

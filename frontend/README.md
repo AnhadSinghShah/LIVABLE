@@ -1,4 +1,4 @@
-# LIVABLE public website
+# LIVABLE public website (`frontend/`)
 
 A static site with no build step and no server of its own: `index.html`, `styles.css`,
 `app.js`, `sky.js`, `config.js` and the self-hosted Inter Tight font.
@@ -39,7 +39,7 @@ The anon role must only be able to EXECUTE the read functions, with no direct ta
 
 ## Put it online (free)
 Any static host works. For a private GitHub repository, Cloudflare Pages or Netlify:
-connect the repository, set no build command, and set the output directory to `web`.
+connect the repository, set no build command, and set the output directory to `frontend` (the repository also has a `wrangler.toml` that says so).
 
 ## Test locally
-Serve the folder, for example with `python3 -m http.server -d web 8000`, and open http://localhost:8000.
+Serve the folder, for example with `python3 -m http.server -d frontend 8000`, and open http://localhost:8000.

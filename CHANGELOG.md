@@ -10,6 +10,7 @@
 - Search: when no story has every word, the site now shows related stories instead of an empty page, each saying why it is shown: it has one of the words (singular or plural), it is about the subject the words point to (e.g. "potholes" → Roads and transport, "dengue" → Health), or its headline is spelled alike ("polution" → "Did you mean pollution?"). If nothing related is tagged to the city, it looks in all cities and says so. A string that matches nothing in any way (e.g. "oihibibn") still gets the honest "No record found", now with subjects to browse.
 - New public function `search_similar` (migration 0019, pg_trgm word similarity, sensitive items excluded like `search_documents`). The migration cannot stop collection: if pg_trgm cannot load, the function is not created and the site works without spelling matches. 1 new test.
 - Not yet: no automated browser tests in the repo; not checked on a real low-end phone.
+- Folder: the website moved from `web/` to `frontend/`. Paths in docs, the stat-release workflow and script were updated. Cloudflare Pages must publish `frontend/`: `wrangler.toml` says so, and the dashboard's Build output directory should be changed from `web` to `frontend` if it is set there.
 
 ## 2026-12-16 — Smoother city swipe, no mixed-up cities
 - Why: swiping between cities on the home page froze the screen for 150 to 216 ms on an emulated mid-range phone (Pixel 7, CPU slowed 4x), and a fast swipe could show one city's air reading and news under another city's name.

@@ -167,7 +167,7 @@ function setupProgress(){
  const cards=[...document.querySelectorAll('.card')],prog=$('#prog');
  prog.innerHTML=cards.map(()=>'<i></i>').join('');
  io&&io.disconnect();
- io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=cards.indexOf(e.target);arrive(e.target);[...prog.children].forEach((x,j)=>x.classList.toggle('on',j<=k));
+ io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=cards.indexOf(e.target);arrive(e.target);cards.forEach(c=>c.classList.toggle('on',c===e.target));[...prog.children].forEach((x,j)=>x.classList.toggle('on',j<=k));
   if(e.target.id&&e.target.id!=='card-intro')history.replaceState(null,'',`?city=${city}#${e.target.id}`)}},{threshold:.6});
  cards.forEach(c=>io.observe(c))}
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;

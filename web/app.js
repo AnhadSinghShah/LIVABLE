@@ -351,13 +351,16 @@ $('#resMore').addEventListener('click',()=>runSearch(true));
 
 /* ---------- city, hero, page ---------- */
 function fitWord(){const h=$('.hword'),box=h.parentElement;h.style.fontSize='100px';const cs=getComputedStyle(box),inner=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),w=h.scrollWidth,avail=innerWidth>960?inner-378:inner;h.style.fontSize=Math.max(60,Math.min(260,100*avail*.98/w))+'px'}
-// drawing a sky takes ~150 ms on a mid-range phone and freezes the swipe, so each city's sky
-// is drawn once, after the slide animation, and copied back from memory on later visits
+// drawing a sky takes ~150 ms on a mid-range phone and froze the swipe, so each city's sky is drawn once
+// into memory (the other cities' while the phone is idle) and copied onto the page when needed
 let SKY={},skyWait=0;
+const idle=window.requestIdleCallback||(f=>setTimeout(f,300));
 const copySky=(from,to)=>{to.width=from.width;to.height=from.height;to.getContext('2d').drawImage(from,0,0);return to};
+function skyFor(c){if(!SKY[c]){const s=document.createElement('canvas');drawSky(s,c,innerWidth<=720?520:960,$('#heroCv').getBoundingClientRect());SKY[c]=s}return SKY[c]}
+function warmSkies(){const c=ORDER.find(k=>!SKY[k]&&!PHOTO[k]);if(c)idle(()=>{skyFor(c);warmSkies()})}
 function heroPic(){const c=city,ph=PHOTO[c],img=$('#heroPhoto'),cv=$('#heroCv');if(ph){img.src=ph;img.classList.remove('hide');cv.classList.add('hide');return}img.classList.add('hide');cv.classList.remove('hide');
  if(SKY[c]){copySky(SKY[c],cv);return}
- setTimeout(()=>{if(c!==city||SKY[c])return;drawSky(cv,c,innerWidth<=720?520:960);SKY[c]=copySky(cv,document.createElement('canvas'))},skyWait);skyWait=450}
+ setTimeout(()=>{if(c===city){copySky(skyFor(c),cv);warmSkies()}},skyWait);skyWait=450}
 const ORDER=Object.keys(CITYN);
 function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns){const a=b.dataset.city===city;b.setAttribute('aria-current',a?'true':'false');if(a)on=b}
  const pill=$('.cpill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft}px)`;

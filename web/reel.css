@@ -75,7 +75,8 @@ p{margin:0}
 .card{position:relative;overflow:hidden;isolation:isolate}
 .card::before{content:"";position:absolute;z-index:-1;width:140vmax;height:140vmax;left:50%;top:62%;transform:translate(-50%,-50%) scale(.9);border-radius:50%;opacity:0;transition:opacity 1.2s ease,transform 1.6s cubic-bezier(.2,.7,.2,1);pointer-events:none;
  background:radial-gradient(closest-side,rgba(196,83,42,.26),rgba(196,83,42,.06) 55%,transparent 72%)}
-.card.in::before{opacity:1;transform:translate(-50%,-50%) scale(1);animation:breathe 7s ease-in-out 1.6s infinite}
+/* only the card on screen glows: each glow is a ~1200px layer, and every card seen used to keep one animating */
+.card.on::before{opacity:1;transform:translate(-50%,-50%) scale(1);animation:breathe 7s ease-in-out 1.6s infinite}
 .t-air::before{background:radial-gradient(closest-side,rgba(150,205,170,.2),rgba(150,205,170,.05) 55%,transparent 72%)}
 .t-desk::before{background:radial-gradient(closest-side,rgba(236,230,217,.09),transparent 70%)}
 .sample::before{display:none}
@@ -87,8 +88,7 @@ p{margin:0}
 .card.in .ci>*:nth-child(2){transition-delay:.08s}.card.in .ci>*:nth-child(3){transition-delay:.18s}
 .card.in .ci>*:nth-child(4){transition-delay:.28s}.card.in .ci>*:nth-child(5){transition-delay:.38s}
 .card.in .ci>*:nth-child(6){transition-delay:.46s}.card.in .ci>*:nth-child(7){transition-delay:.54s}.card.in .ci>*:nth-child(n+8){transition-delay:.6s}
-.card h2{transition:opacity .7s ease,transform .8s cubic-bezier(.2,.75,.25,1),filter .8s ease;filter:blur(6px)}
-.card.in h2{filter:none}
+.card h2{transition:opacity .7s ease,transform .8s cubic-bezier(.2,.75,.25,1)}
 .facts div{transition:background .3s}
 .card.in .facts div{animation:tile .6s cubic-bezier(.2,.75,.25,1) both}
 .card.in .facts div:nth-child(2){animation-delay:.08s}.card.in .facts div:nth-child(3){animation-delay:.16s}.card.in .facts div:nth-child(4){animation-delay:.24s}
@@ -104,7 +104,7 @@ p{margin:0}
 /* outgoing card sinks back as the next one slides over it (browsers with scroll-driven animations) */
 @supports (animation-timeline: view()){
  .card>.ci{animation:sink linear both;animation-timeline:view();animation-range:exit 10% exit 90%}
- @keyframes sink{to{transform:scale(.9) translateY(-6%);opacity:.15;filter:blur(2px)}}
+ @keyframes sink{to{transform:scale(.9) translateY(-6%);opacity:.15}}
 }
 
 /* intro: the city sky, slowly drifting */
@@ -123,8 +123,8 @@ p{margin:0}
 @keyframes pop{40%{transform:scale(1.12)}}
 
 @media (prefers-reduced-motion:reduce){
- .card .ci>*,.card h2{transform:none!important;filter:none!important;transition:opacity .3s}
- .card.in::before,.c-intro .sky{animation:none}
+ .card .ci>*,.card h2{transform:none!important;transition:opacity .3s}
+ .card.on::before,.c-intro .sky{animation:none}
  .card.in .facts div{animation:none}
  .card>.ci{animation:none!important}
 }

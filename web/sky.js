@@ -66,4 +66,4 @@ function scene(cv,o){
  if(o.water){ctx.save();ctx.globalAlpha=.28;ctx.translate(-W*.03,hz+1);ctx.scale(W*1.06/1600,-ch*.8/220);ctx.translate(0,-220);ctx.fillStyle='#0d0a0a';ctx.fill(near);ctx.restore();
   ctx.fillStyle='rgba(255,200,150,.35)';ctx.fillRect(0,hz,W,1)}
 }
-function drawSky(cv,key,maxW){if(!cv)return;const r=cv.getBoundingClientRect(),w=Math.min(maxW,Math.max(320,Math.round(r.width*.6)));cv.width=w;cv.height=Math.max(200,Math.round(w*(r.height||w*.6)/(r.width||1)));scene(cv,SC[key])}
+function drawSky(cv,key,maxW,r=cv&&cv.getBoundingClientRect()){if(!cv)return;const w=Math.min(maxW,Math.max(320,Math.round(r.width*.6)));cv.width=w;cv.height=Math.max(200,Math.round(w*(r.height||w*.6)/(r.width||1)));scene(cv,SC[key])}

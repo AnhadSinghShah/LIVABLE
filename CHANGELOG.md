@@ -2,9 +2,10 @@
 
 ## 2026-12-16 — Smoother city swipe, no mixed-up cities
 - Why: swiping between cities on the home page froze the screen for 150 to 216 ms on an emulated mid-range phone (Pixel 7, CPU slowed 4x), and a fast swipe could show one city's air reading and news under another city's name.
-- The hero sky is now drawn once per city, after the slide animation, and copied back from memory on later visits. Measured: revisiting a city has no long freeze; the first visit to each city still costs about 120 to 190 ms, but after the slide instead of during it.
+- The hero sky is drawn once per city into memory, the other cities' while the phone is idle, and copied onto the page on a swipe. Measured: no long freeze on any city swipe once the page has been open about a second (before: 150 to 216 ms each).
 - Air and news loaders now drop an answer that arrives after the city (or, for news, the scope or language) has changed. Tested by slowing Bhopal's responses and swiping to Dehradun: before, the air box showed a Bhopal station under Dehradun; now it shows Dehradun's.
-- Not yet: an automated browser test for this (the repository has no web test setup); the first-visit sky cost could be removed entirely by shipping pre-drawn images.
+- Swipe view (reel): only the card on screen now has the glow and its breathing animation. Before, every card already seen kept a ~1200 px glow animating forever (10 after ten swipes). The blur on headlines and on the outgoing card is gone, since blurring during a scroll is slow on phones. Measured after ten swipes: painted layer area 8.9 to 4.2 megapixels, breathing animations 10 to 1.
+- Not yet: an automated browser test for this (the repository has no web test setup); a check on a real low-end phone.
 
 ## 2026-12-16 — City archive (court orders) and search that understands questions
 - Why: searching "2014 rape case Bhopal" found nothing. Two reasons: news collection only began in December 2026, and sexual-violence stories are never listed (survivor protection). The site gave no explanation for either.

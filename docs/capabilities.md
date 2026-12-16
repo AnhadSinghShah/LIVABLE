@@ -49,3 +49,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-16 (verification)
 - IMPLEMENTED: automatic verification labels (Officially reported / Independently reported / Unconfirmed) with reasons; story grouping across outlets; owner groups; copy detection; label change log; public `story_details` and `public_corrections`; About, Methodology, Corrections, Privacy pages.
 - NOT YET: a review screen for a person to set Verified / Disputed / No public update found or to split a wrong grouping (today this needs a SQL insert with `applied_by 'user:<name>'`); article-text comparison to detect shared press releases; a contact email for corrections (GitHub issues for now); lawyer review of the policy pages.
+
+## Added 2026-12-16 (legal hardening)
+- IMPLEMENTED: child-in-crime rule hides stories that could identify a child victim, witness or accused; Terms and removals page; DPDP rights on the Privacy page; removal and breach process (`docs/removals-and-breaches.md`).
+- NOT YET: private email contact (GitHub issues until then); written check of each publisher's terms of use; a person reviewing what the hiding rules miss; lawyer review of all policy pages.

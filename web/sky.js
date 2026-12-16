@@ -2,7 +2,7 @@
    It is an illustration, not a photograph. To use a licensed photograph instead,
    set its address in PHOTO and the canvas is replaced by the image. */
 'use strict';
-const PHOTO={bhopal:'',dehradun:''};
+const PHOTO={bhopal:'',dehradun:'',delhi:'',mumbai:'',bengaluru:''};
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const rs=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 function fbm(W,H,cells,oct,sd){seed=sd;const out=new Float32Array(W*H);let amp=1,tot=0;
@@ -23,7 +23,10 @@ function skyPath(W,H,sd){seed=sd;let d='',x=-10;
  return d}
 const SC={
  bhopal:{seed:7,sun:[.8,.46],hz:.72,cloud:1.05,haze:.7,water:true,cityH:.075},
- dehradun:{seed:12,sun:[.24,.44],hz:.74,cloud:.95,haze:.8,hills:true,water:false,cityH:.07}};
+ dehradun:{seed:12,sun:[.24,.44],hz:.74,cloud:.95,haze:.8,hills:true,water:false,cityH:.07},
+ delhi:{seed:19,sun:[.66,.5],hz:.76,cloud:.8,haze:1.2,water:false,cityH:.08},
+ mumbai:{seed:27,sun:[.3,.48],hz:.7,cloud:1,haze:.8,water:true,cityH:.11},
+ bengaluru:{seed:31,sun:[.74,.42],hz:.75,cloud:1.1,haze:.6,water:false,cityH:.09}};
 let R=rs(1);
 function scene(cv,o){
  const W=cv.width,H=cv.height,ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),d=img.data;

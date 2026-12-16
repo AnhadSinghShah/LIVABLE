@@ -5,7 +5,9 @@
 const CFG=window.LIVABLE_CONFIG||{};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CITYN={bhopal:'Bhopal',dehradun:'Dehradun'};
+const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',bengaluru:'Bengaluru'};
+const EARLY=new Set(['delhi','mumbai','bengaluru']); // fewer sources so far: no local-language papers yet
+const MT_CREDIT={'mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const LDESC={verified:'Checked against primary records and, where possible, on the ground.',officially_reported:'Stated by a government body. Not yet checked independently.',independently_reported:'Reported by a credible outlet or researcher outside government.',citizen_submitted:'Sent by a resident. Shown with care until confirmed.',unconfirmed:'Heard, but not yet supported by evidence.',disputed:'Credible sources disagree. We show both.',no_public_update_found:'We looked. Nothing has been said since.'};
 const SAFE24=60; // India's national standard for PM2.5, 24-hour average, µg/m³
@@ -55,7 +57,7 @@ function item(d,q){
  const topics=(d.topics||[]).map(t=>`<span class="tp">${esc(topicName(t))}</span>`).join('');
  return `<li class="it">${when}<div>
   <h3 lang="${translated?'en':esc(d.language||'en')}">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
-  ${translated?`<p class="orig" lang="${esc(d.language)}">${hl(d.title,q)} <span class="mt">${human?'Translated by LIVABLE':'Machine-translated'}</span></p>`:''}
+  ${translated?`<p class="orig" lang="${esc(d.language)}">${hl(d.title,q)} <span class="mt" title="${esc(MT_CREDIT[d.title_en_method]||'Machine-translated')}">${human?'Translated by LIVABLE':'Machine-translated'}</span></p>`:''}
   ${d.extract?`<p class="ex">${hl(d.extract,q)}</p>`:''}
   <div class="meta">${lab(d.verification)}<span>${esc(d.publisher||'Publisher not recorded')}</span>${via}${d.event_date?`<span>Happened ${esc(fmtDate(d.event_date))}</span>`:''}${topics}</div>
  </div></li>`}
@@ -75,7 +77,7 @@ async function loadAir(){
  const day=series.filter(s=>hoursAgo(s.measured_at)<=24),avg=day.length>=16?day.reduce((a,s)=>a+s.value,0)/day.length:null;
  const stale=hoursAgo(top.measured_at)>3;
  const verdict=avg!=null?`<span class="verdict${avg>SAFE24?' over':''}">24-hour average ${Math.round(avg)}: ${avg>SAFE24?'above':'within'} the safe limit of ${SAFE24}</span>`
-  :`<p class="small limnote">The safe limit of ${SAFE24} µg/m³ applies to a 24-hour average. There are not yet enough readings today to work one out, so this single hourly reading is not judged against it.</p>`;
+  :`<p class="small limnote">The safe limit of ${SAFE24} µg/m³ applies to a 24-hour average. There are not enough readings from the last 24 hours to work one out, so this single reading is not judged against it.</p>`;
  box.innerHTML=`<div>
    <div class="big">${Math.round(top.value)}</div>
    <p class="unit">${esc(top.unit||'µg/m³')} fine dust (PM2.5), ${top.averaging==='1h'?'hourly reading':top.averaging==='24h'?'24-hour average':'latest reading'}<br>${esc(top.station_name)}, ${esc(fmtWhen(top.measured_at))}${stale?' · no newer reading yet':''}</p>
@@ -83,8 +85,8 @@ async function loadAir(){
   </div>
   <div>${series.length>1?chart(series):''}
    <table class="stations"><thead><tr><th>Station</th><th>Latest PM2.5</th><th>How it measures</th></tr></thead><tbody>
-   ${pm.map(r=>`<tr><td>${esc(r.station_name)}</td><td>${Math.round(r.value)} <span class="small">at ${esc(fmtWhen(r.measured_at))}</span></td><td>${esc([r.operator,r.monitoring==='continuous'?'continuous monitor':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(' · '))}</td></tr>`).join('')}
-   </tbody></table>
+   ${pm.map((r,i)=>`<tr${i>=8?' class="hide xs"':''}><td>${esc(r.station_name)}</td><td>${Math.round(r.value)} <span class="small">at ${esc(fmtWhen(r.measured_at))}</span></td><td>${esc([r.operator,r.monitoring==='continuous'?'continuous monitor':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(' · '))}</td></tr>`).join('')}
+   </tbody></table>${pm.length>8?`<button type="button" class="btn ink sm allst">Show all ${pm.length} stations</button>`:''}
   </div>
   <p class="src">Source: ${esc([...new Set(pm.map(r=>r.source_name).filter(Boolean))].join(', ')||'official monitoring stations')}. ${pm.length} ${pm.length===1?'station':'stations'} in ${esc(CITYN[city])}. Parts of the city with no station are not measured, and LIVABLE does not estimate them.</p>`;}
 function chart(s){
@@ -94,42 +96,61 @@ function chart(s){
   <line class="lim" x1="0" x2="${W}" y1="${y(SAFE24)}" y2="${y(SAFE24)}"/><polyline class="ln" points="${s.map(p=>x(p.measured_at)+','+y(p.value)).join(' ')}"/></svg>
   <div class="axis"><span>${esc(fmtWhen(s[0].measured_at))}</span><span>Dashed: safe 24-hour limit, ${SAFE24}</span><span>${esc(fmtTime(s[s.length-1].measured_at))}</span></div>`}
 
+/* ---------- language ---------- */
+// English by default. Hindi stories are one tap away. Translated Hindi headlines count as English
+// only once a translation exists (title_en), and are marked as such.
+let LANG='en',LANG_RPC=null; // LANG_RPC: does search_documents accept `lang`? null = not known yet
+const wantLang=d=>LANG==='all'||(LANG==='en'?(d.language||'en')==='en'||!!d.title_en:(d.language||'en')===LANG);
+async function docs(params,st){
+ if(LANG!=='all'&&LANG_RPC!==false){
+  try{const rows=await rpc('search_documents',{...params,lang:LANG,lim:PAGE,off:st.raw});LANG_RPC=true;
+   st.raw+=rows.length;st.total=rows[0]?.total_count??st.raw;st.done=st.raw>=st.total;return rows}
+  catch(e){if(e.status===400||e.status===404)LANG_RPC=false;else throw e}}
+ if(LANG==='all'){const rows=await rpc('search_documents',{...params,lim:PAGE,off:st.raw});
+  st.raw+=rows.length;st.total=rows[0]?.total_count??st.raw;st.done=st.raw>=st.total;return rows}
+ // Stopgap until the database can filter by language: fetch larger pages and filter here.
+ const out=[];let n=0;st.total=null;
+ while(out.length<PAGE&&!st.done&&n<4){const r=await rpc('search_documents',{...params,lim:100,off:st.raw});n++;
+  st.raw+=r.length;st.done=!r.length||st.raw>=(r[0]?.total_count??0);out.push(...r.filter(wantLang))}
+ return out}
+function setLang(l){LANG=l;for(const b of $$('[data-lang]'))b.setAttribute('aria-pressed',b.dataset.lang===l)}
+const langWord=()=>LANG==='en'?'English':LANG==='hi'?'Hindi':'';
+
 /* ---------- latest news ---------- */
-let newsOff=0,newsCity=true;
+let NS={raw:0,done:false,shown:0},newsCity=true;
 function setScope(c){newsCity=c;for(const b of $$('[data-scope]'))b.setAttribute('aria-pressed',(b.dataset.scope==='city')===c)}
 async function loadNews(more,auto=true){
- const list=$('#newsList');if(!more){newsOff=0;list.innerHTML='<li class="state">Loading…</li>';$('#newsNote').classList.add('hide')}
+ const list=$('#newsList');if(!more){NS={raw:0,done:false,shown:0};list.innerHTML='<li class="state">Loading…</li>';$('#newsNote').classList.add('hide')}
  $('#newsMore').disabled=true;
  try{
-  let rows=await rpc('search_documents',{city:newsCity?CITYN[city]:null,lim:PAGE,off:newsOff});
-  if(!more&&!rows.length&&newsCity&&auto){const all=await rpc('search_documents',{lim:PAGE,off:0});
-   if(all.length){setScope(false);rows=all;$('#newsNote').textContent=`No collected story is tagged ${CITYN[city]} yet, so this shows everything collected.`;$('#newsNote').classList.remove('hide')}}
+  let rows=await docs({city:newsCity?CITYN[city]:null},NS);
+  if(!more&&!rows.length&&newsCity&&auto){const st={raw:0,done:false},all=await docs({},st);
+   if(all.length){setScope(false);NS=st;rows=all;$('#newsNote').textContent=`No ${langWord()} story is tagged ${CITYN[city]} yet, so this shows all ${langWord()} stories collected.`.replace(/\s+/g,' ');$('#newsNote').classList.remove('hide')}}
   if(!more)list.innerHTML='';
-  if(!rows.length&&!more){list.innerHTML=`<li class="state">${newsCity?`No collected story is tagged ${esc(CITYN[city])} yet.`:'Nothing has been collected yet.'}</li>`;$('#newsMore').classList.add('hide');return}
-  list.insertAdjacentHTML('beforeend',rows.map(d=>item(d,'')).join(''));
-  newsOff+=rows.length;const total=rows[0]?.total_count??newsOff;
-  $('#newsMore').classList.toggle('hide',newsOff>=total);
+  if(!rows.length&&!more){list.innerHTML=`<li class="state">No ${esc(langWord())} stories ${newsCity?`tagged ${esc(CITYN[city])} `:''}collected yet.${LANG==='en'?' Try Hindi.':''}</li>`.replace(/\s+/g,' ');$('#newsMore').classList.add('hide');return}
+  list.insertAdjacentHTML('beforeend',rows.map(d=>item(d,'')).join(''));NS.shown+=rows.length;
+  $('#newsMore').classList.toggle('hide',NS.done);
  }catch(e){if(!more)list.innerHTML=`<li class="state">${esc(failText(e,'News stories'))} ${e.status===-1||e.status>=500?retryBtn('news'):''}</li>`}
  finally{$('#newsMore').disabled=false}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(!b)return;setScope(b.dataset.scope==='city');loadNews(false,false);if(S.q)runSearch(false)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(b){setScope(b.dataset.scope==='city');loadNews(false,false);if(S.q||S.topic)runSearch(false);return}
+ const l=e.target.closest('[data-lang]');if(l&&l.dataset.lang!==LANG){setLang(l.dataset.lang);loadNews(false);if(S.q||S.topic)runSearch(false)}});
 $('#newsMore').addEventListener('click',()=>loadNews(true));
 
 /* ---------- search ---------- */
-let S={q:'',when:'',topic:'',off:0},seq=0;
+let S={q:'',when:'',topic:'',st:{raw:0,done:false},shown:0},seq=0;
 async function runSearch(more){
  const my=++seq,res=$('#results');
- if(!more){S.off=0;if(!S.q&&!S.topic){res.innerHTML='';$('#count').textContent='';$('#resMore').classList.add('hide');return}res.innerHTML='<li class="state">Searching…</li>'}
+ if(!more){S.st={raw:0,done:false};S.shown=0;if(!S.q&&!S.topic){res.innerHTML='';$('#count').textContent='';$('#resMore').classList.add('hide');return}res.innerHTML='<li class="state">Searching…</li>'}
  $('#resMore').disabled=true;
  try{
-  const p={q:S.q,topic:S.topic,lim:PAGE,off:S.off,date_from:S.when?isoDaysAgo(+S.when):null};
-  let rows=await rpc('search_documents',{...p,city:newsCity?CITYN[city]:null});
+  const rows=await docs({q:S.q,topic:S.topic,date_from:S.when?isoDaysAgo(+S.when):null,city:newsCity?CITYN[city]:null},S.st);
   if(my!==seq)return;
   if(!more)res.innerHTML='';
-  const total=rows[0]?.total_count??0;
-  if(!rows.length&&!more){$('#count').textContent='';res.innerHTML=`<li class="state">Nothing found${S.q?` for “${esc(S.q)}”`:''}${S.topic?` in ${esc(topicName(S.topic))}`:''}. Try fewer words, another subject, or any time.</li>`;$('#resMore').classList.add('hide');return}
-  res.insertAdjacentHTML('beforeend',rows.map(d=>item(d,S.q)).join(''));
-  S.off+=rows.length;$('#count').textContent=`${total} ${total==1?'result':'results'}${S.q?` for “${S.q}”`:''}${S.topic?` in ${topicName(S.topic)}`:''}${newsCity?', tagged '+CITYN[city]:''}, newest first`;
-  $('#resMore').classList.toggle('hide',S.off>=total);
+  if(!rows.length&&!more){$('#count').textContent='';res.innerHTML=`<li class="state">Nothing found${S.q?` for “${esc(S.q)}”`:''}${S.topic?` in ${esc(topicName(S.topic))}`:''}${LANG!=='all'?` in ${langWord()}`:''}. Try fewer words, another subject, ${LANG==='en'?'Hindi, ':''}or any time.</li>`;$('#resMore').classList.add('hide');return}
+  res.insertAdjacentHTML('beforeend',rows.map(d=>item(d,S.q)).join(''));S.shown+=rows.length;
+  const n=S.st.total??S.shown,pre=S.st.total==null&&!S.st.done?'Showing ':'';
+  $('#count').textContent=`${pre}${n} ${LANG!=='all'?langWord()+' ':''}${n==1?'result':'results'}${S.q?` for “${S.q}”`:''}${S.topic?` in ${topicName(S.topic)}`:''}${newsCity?', tagged '+CITYN[city]:''}, newest first`;
+  $('#resMore').classList.toggle('hide',S.st.done);
  }catch(e){if(my!==seq)return;if(!more){$('#count').textContent='';res.innerHTML=`<li class="state">${esc(failText(e,'Search results'))} ${e.status===-1||e.status>=500?retryBtn('search'):''}</li>`}}
  finally{$('#resMore').disabled=false}}
 const startSearch=q=>{S.q=q.trim();$('#q').value=S.q;runSearch(false)};
@@ -145,10 +166,12 @@ function fitWord(){const h=$('.hword'),box=h.parentElement;h.style.fontSize='100
 function heroPic(){const ph=PHOTO[city],img=$('#heroPhoto'),cv=$('#heroCv');if(ph){img.src=ph;img.classList.remove('hide');cv.classList.add('hide');return}img.classList.add('hide');cv.classList.remove('hide');requestAnimationFrame(()=>drawSky(cv,city,innerWidth<=720?520:960))}
 function setCity(c){city=c;try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
- for(const b of $$('[data-city]'))b.setAttribute('aria-pressed',b.dataset.city===city);
+ $('#citySel').value=city;$('#early').classList.toggle('hide',!EARLY.has(city));
  $('#hcity').textContent=CITYN[city];document.title=`LIVABLE · ${CITYN[city]}`;fitWord();heroPic();
  setScope(true);loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
-document.addEventListener('click',e=>{const c=e.target.closest('[data-city]');if(c&&c.dataset.city!==city){setCity(c.dataset.city);return}
+$('#citySel').addEventListener('change',e=>setCity(e.target.value));
+document.addEventListener('click',e=>{
+ const as=e.target.closest('.allst');if(as){for(const t of $$('#airp tr.xs'))t.classList.remove('hide');as.remove();return}
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)},{rootMargin:'-45% 0px -50% 0px'});

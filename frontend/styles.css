@@ -640,3 +640,54 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
  .hero.pre .hword,.hero.pre .hside{translate:none}.hero .hword,.hero .hside{transition:opacity .3s}
 }
 .hfs .lab{background:rgba(11,11,10,.5)}
+
+/* ===== the door into "Swipe through today" (portal.js plays the flashback) ===== */
+.pulse:has(.door:not(.hide)){grid-template-columns:minmax(0,6fr) minmax(0,5fr) minmax(210px,3fr)}
+.door{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;text-decoration:none;color:var(--iv);padding:24px 18px 26px;border-radius:var(--r);border:1px solid var(--ld);overflow:hidden;
+ background:radial-gradient(120% 70% at 50% 100%,rgba(227,113,71,.22),transparent 60%),#151513;transition:border-color .3s}
+.door .pill{color:var(--mut);font-size:13px;min-height:30px}
+.door:hover{border-color:var(--rust2)}
+.gate{width:100%;max-width:220px;overflow:visible;margin:6px 0 4px}
+.gate .g-dome,.gate .g-wall,.gate .g-band{fill:#1c1b18;stroke:var(--ll);stroke-width:1.4}
+.gate .g-line,.gate .g-fin,.gate .g-arch{fill:none;stroke:var(--ll);stroke-width:1.2;stroke-linecap:round}
+.gate .g-line{stroke:#57534a}.gate .g-arch{stroke-width:2.4}
+.gate .g-leaf{fill:#2b2420;stroke:#57534a}
+.gate .g-stud{fill:none;stroke:var(--ll);stroke-width:1.4}
+.gate .g-in{filter:brightness(.75);transition:filter .6s}
+.leaf{transform-box:fill-box;transition:transform .7s var(--ease,ease)}
+.leaf.l{transform-origin:0 50%}.leaf.r{transform-origin:100% 50%}
+.door:hover .leaf.l,.door:focus-visible .leaf.l{transform:scaleX(.86) skewY(-3deg)}
+.door:hover .leaf.r,.door:focus-visible .leaf.r{transform:scaleX(.86) skewY(3deg)}
+.door:hover .g-in,.door.open .g-in{filter:brightness(1.15)}
+.door.open .leaf.l{transform:scaleX(.08) skewY(-14deg)}
+.door.open .leaf.r{transform:scaleX(.08) skewY(14deg)}
+.door-t{font-size:clamp(26px,2.4vw,34px);letter-spacing:-.04em;line-height:1}
+.door-s{font-size:14px;color:var(--mut);max-width:26ch}
+@media(max-width:960px){
+ .pulse:has(.door:not(.hide)){grid-template-columns:minmax(0,1fr)}
+ .door{position:relative;top:auto;display:grid;grid-template-columns:110px 1fr;grid-template-rows:auto auto auto;column-gap:18px;row-gap:6px;text-align:left;align-items:center;padding:18px}
+ .door .gate{grid-row:1/4;margin:0}.door .pill{justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){.leaf,.gate .g-in{transition:none}}
+
+/* the flashback overlay */
+.fbk{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:#120b06;color:#f3e6c8;clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .75s cubic-bezier(.6,0,.3,1);cursor:pointer}
+.fbk.in{clip-path:circle(150% at var(--x,50%) var(--y,50%))}
+.fbk-swirl{position:absolute;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax 0 0 -110vmax;
+ background:repeating-conic-gradient(from 0deg,rgba(227,113,71,.0) 0 9deg,rgba(227,113,71,.28) 12deg,rgba(246,226,176,.08) 15deg,rgba(227,113,71,0) 20deg),radial-gradient(circle,rgba(246,226,176,.35),transparent 40%);
+ animation:fbSpin 6s linear infinite reverse}
+.fbk::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,transparent 30%,rgba(10,6,3,.9) 78%);pointer-events:none}
+@keyframes fbSpin{to{transform:rotate(360deg)}}
+.fbk-clock{position:relative;z-index:1;width:min(64vmin,420px);height:auto;filter:sepia(.4) drop-shadow(0 0 40px rgba(227,113,71,.45))}
+.fbk-clock .c-orn{fill:#d9b46a}
+.fbk-clock .c-ring{fill:#1d140c;stroke:#d9b46a;stroke-width:3}
+.fbk-clock .c-in{fill:none;stroke:#8a6a36;stroke-width:1}
+.fbk-clock .c-tk{stroke:#d9b46a;stroke-width:1.2}
+.fbk-clock text{fill:#f3e6c8;font:600 15px/1 Georgia,"Times New Roman",serif;text-anchor:middle;dominant-baseline:central}
+.fbk-clock .c-h,.fbk-clock .c-m{fill:#d9b46a;stroke:#1d140c;stroke-width:1}
+.fbk-clock .c-hub{fill:#d9b46a}
+.fbk-t{position:absolute;z-index:1;left:0;right:0;bottom:12vh;text-align:center;font-size:clamp(18px,2.4vw,26px);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.fbk-t small{display:block;margin-top:8px;font-size:13px;color:#b9a88a;letter-spacing:.06em;text-transform:uppercase}
+.fbk.blink::before{content:"";position:absolute;inset:0;z-index:2;background:#f6e2b0;opacity:.18;pointer-events:none}
+.fbk-w{position:absolute;inset:0;z-index:3;background:#f6f2ea;opacity:0;transition:opacity .45s ease-in;pointer-events:none}
+.fbk.out .fbk-w{opacity:1}

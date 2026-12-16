@@ -19,7 +19,7 @@ A static site with no build step and no server of its own: `index.html`, `styles
 It shows no sample data. If the database is not connected, empty or failing, the page says so.
 
 ## Reel (`reel.html`)
-A phone-first swipe feed. See `docs/reel.md`. Hand-researched cards live in `reel-cards.js`; sample cards are marked on screen.
+A phone-first swipe feed. See `docs/reel.md`. The main page opens it through the castle door in Pulse; `portal.js` plays the door-and-clock transition (skipped with reduced motion) and lands on `reel.html#flashback`, which fades in from white. Hand-researched cards live in `reel-cards.js`; sample cards are marked on screen.
 
 ## Rules the page follows
 - Publication date only when the publisher states it. Otherwise "Date not given by publisher"

@@ -1,17 +1,32 @@
 name: collect
 # Automatic collection. Runs every due source, then trims raw snapshot bytes older
-# than 30 days. Does nothing until the DATABASE_URL secret exists.
+# than 14 days. Does nothing until the DATABASE_URL secret exists.
 on:
   schedule:
-    - cron: "7 * * * *"   # hourly at :07 (private repo free allowance)
+    # GitHub's free scheduler is best-effort: on 15 Dec 2026 it fired this hourly
+    # trigger once in 19 hours. Two defences:
+    #  * backup triggers at :22, :37 and :52. They only start a runner when the repo is
+    #    public (unlimited free minutes); in a private repo the job is skipped before
+    #    any runner starts, so they cost nothing.
+    #  * every source is "due"-based, so a run after a missed hour catches up.
+    - cron: "7 * * * *"
+    - cron: "22,37,52 * * * *"
   workflow_dispatch:
 
 concurrency:
   group: collect
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  actions: write   # to start the translate workflow after collecting
+
 jobs:
   collect:
+    if: >-
+      github.event_name != 'schedule' ||
+      github.event.schedule == '7 * * * *' ||
+      !github.event.repository.private
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -52,3 +67,26 @@ jobs:
         if: steps.cfg.outputs.ready == 'true'
         working-directory: backend
         run: uv run livable-ingest --prune-snapshots 14
+      # Translation used to wait for its own 6-hourly schedule, which GitHub did not
+      # fire. Now it starts right after collection when Hindi headlines are waiting.
+      # In a private repo it starts at most every 3 hours, to fit the free minutes.
+      - name: Start translation if Hindi headlines are waiting
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          waiting=$(uv run python -c "import os, psycopg; from livable.translate import pending, NLLB_CODES; c = psycopg.connect(os.environ['DATABASE_URL']); print(len(pending(c, 1000, list(NLLB_CODES))))")
+          echo "Hindi headlines waiting for translation: $waiting"
+          [ "$waiting" -gt 0 ] || exit 0
+          busy=$(gh api "repos/${{ github.repository }}/actions/workflows/translate.yml/runs?per_page=1" \
+                   --jq '.workflow_runs[0] | select(.status != "completed") | .id' || true)
+          [ -z "$busy" ] || { echo "translation already running"; exit 0; }
+          if [ "$PRIVATE" = "true" ]; then
+            since=$(date -u -d '3 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            recent=$(gh api "repos/${{ github.repository }}/actions/workflows/translate.yml/runs?per_page=1&created=%3E$since" --jq '.total_count')
+            [ "$recent" = "0" ] || { echo "translated in the last 3 hours; next run will start it"; exit 0; }
+          fi
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/translate.yml/dispatches" -f ref=main
+          echo "translation started"

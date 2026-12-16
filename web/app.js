@@ -79,15 +79,17 @@ async function enrich(root){
 
 /* ---------- air ---------- */
 async function loadAir(){
- const box=$('#airp');box.innerHTML='<p class="state">Loading the latest readings…</p>';
+ const c=city,box=$('#airp');box.innerHTML='<p class="state">Loading the latest readings…</p>';
  let rows;
- try{rows=await rpc('latest_air_quality',{city:CITYN[city]})}
- catch(e){T.air={city,fail:true};drawToday();box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
+ try{rows=await rpc('latest_air_quality',{city:CITYN[c]})}
+ catch(e){if(c!==city)return;T.air={city,fail:true};drawToday();box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
+ if(c!==city)return; // the city changed while this was loading
  const pm=(rows||[]).filter(r=>r.pollutant==='pm25'&&r.is_measured!==false&&r.value!=null);
- if(!pm.length){T.air={city,none:true};drawToday();box.innerHTML=`<p class="state">No fine dust reading has been published for ${esc(CITYN[city])} yet.</p>`;return}
+ if(!pm.length){T.air={city,none:true};drawToday();box.innerHTML=`<p class="state">No fine dust reading has been published for ${esc(CITYN[c])} yet.</p>`;return}
  pm.sort((a,b)=>(b.monitoring==='continuous')-(a.monitoring==='continuous')||new Date(b.measured_at)-new Date(a.measured_at));
  const top=pm[0];
- let series=[];try{series=(await rpc('air_quality_series',{city:CITYN[city],pollutant:'pm25',hours:24}))||[]}catch(e){}
+ let series=[];try{series=(await rpc('air_quality_series',{city:CITYN[c],pollutant:'pm25',hours:24}))||[]}catch(e){}
+ if(c!==city)return;
  series=series.filter(s=>s.station_name===top.station_name&&s.is_measured!==false&&s.value!=null).sort((a,b)=>new Date(a.measured_at)-new Date(b.measured_at));
  const day=series.filter(s=>hoursAgo(s.measured_at)<=24),avg=day.length>=16?day.reduce((a,s)=>a+s.value,0)/day.length:null;
  const stale=hoursAgo(top.measured_at)>3;T.air={city,top,avg,stale};drawToday();
@@ -222,20 +224,20 @@ function setLang(l){LANG=l;for(const b of $$('[data-lang]'))b.setAttribute('aria
 const langWord=()=>LANG==='en'?'English':LANG==='hi'?'Hindi':'';
 
 /* ---------- latest news ---------- */
-let NS={raw:0,done:false,shown:0},newsCity=true;
+let NS={raw:0,done:false,shown:0},newsCity=true,newsSeq=0;
 function setScope(c){newsCity=c;for(const b of $$('[data-scope]'))b.setAttribute('aria-pressed',(b.dataset.scope==='city')===c)}
 async function loadNews(more,auto=true){
- const list=$('#newsList');if(!more){NS={raw:0,done:false,shown:0};list.innerHTML='<li class="state">Loading…</li>';$('#newsNote').classList.add('hide')}
+ const my=++newsSeq,list=$('#newsList');if(!more){NS={raw:0,done:false,shown:0};list.innerHTML='<li class="state">Loading…</li>';$('#newsNote').classList.add('hide')}
  $('#newsMore').disabled=true;
  try{
-  let rows=await docs({city:newsCity?CITYN[city]:null},NS);
-  if(!more&&!rows.length&&newsCity&&auto){const st={raw:0,done:false},all=await docs({},st);
+  let rows=await docs({city:newsCity?CITYN[city]:null},NS);if(my!==newsSeq)return; // a newer load (city, scope or language) replaced this one
+  if(!more&&!rows.length&&newsCity&&auto){const st={raw:0,done:false},all=await docs({},st);if(my!==newsSeq)return;
    if(all.length){setScope(false);NS=st;rows=all;$('#newsNote').textContent=`No ${langWord()} story is tagged ${CITYN[city]} yet, so this shows all ${langWord()} stories collected.`.replace(/\s+/g,' ');$('#newsNote').classList.remove('hide')}}
   if(!more)list.innerHTML='';
   if(!rows.length&&!more){list.innerHTML=`<li class="state">No ${esc(langWord())} stories ${newsCity?`tagged ${esc(CITYN[city])} `:''}collected yet.${LANG==='en'?' Try Hindi.':''}</li>`.replace(/\s+/g,' ');$('#newsMore').classList.add('hide');return}
   list.insertAdjacentHTML('beforeend',rows.map(d=>item(d,'')).join(''));NS.shown+=rows.length;enrich(list);
   $('#newsMore').classList.toggle('hide',NS.done);
- }catch(e){if(!more)list.innerHTML=`<li class="state">${esc(failText(e,'News stories'))} ${e.status===-1||e.status>=500?retryBtn('news'):''}</li>`}
+ }catch(e){if(my===newsSeq&&!more)list.innerHTML=`<li class="state">${esc(failText(e,'News stories'))} ${e.status===-1||e.status>=500?retryBtn('news'):''}</li>`}
  finally{$('#newsMore').disabled=false}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(b){setScope(b.dataset.scope==='city');loadNews(false,false);if(S.q||S.topic)runSearch(false);return}
  const l=e.target.closest('[data-lang]');if(l&&l.dataset.lang!==LANG){setLang(l.dataset.lang);loadNews(false);if(S.q||S.topic)runSearch(false)}});
@@ -349,7 +351,13 @@ $('#resMore').addEventListener('click',()=>runSearch(true));
 
 /* ---------- city, hero, page ---------- */
 function fitWord(){const h=$('.hword'),box=h.parentElement;h.style.fontSize='100px';const cs=getComputedStyle(box),inner=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),w=h.scrollWidth,avail=innerWidth>960?inner-378:inner;h.style.fontSize=Math.max(60,Math.min(260,100*avail*.98/w))+'px'}
-function heroPic(){const ph=PHOTO[city],img=$('#heroPhoto'),cv=$('#heroCv');if(ph){img.src=ph;img.classList.remove('hide');cv.classList.add('hide');return}img.classList.add('hide');cv.classList.remove('hide');requestAnimationFrame(()=>drawSky(cv,city,innerWidth<=720?520:960))}
+// drawing a sky takes ~150 ms on a mid-range phone and freezes the swipe, so each city's sky
+// is drawn once, after the slide animation, and copied back from memory on later visits
+let SKY={},skyWait=0;
+const copySky=(from,to)=>{to.width=from.width;to.height=from.height;to.getContext('2d').drawImage(from,0,0);return to};
+function heroPic(){const c=city,ph=PHOTO[c],img=$('#heroPhoto'),cv=$('#heroCv');if(ph){img.src=ph;img.classList.remove('hide');cv.classList.add('hide');return}img.classList.add('hide');cv.classList.remove('hide');
+ if(SKY[c]){copySky(SKY[c],cv);return}
+ setTimeout(()=>{if(c!==city||SKY[c])return;drawSky(cv,c,innerWidth<=720?520:960);SKY[c]=copySky(cv,document.createElement('canvas'))},skyWait);skyWait=450}
 const ORDER=Object.keys(CITYN);
 function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns){const a=b.dataset.city===city;b.setAttribute('aria-current',a?'true':'false');if(a)on=b}
  const pill=$('.cpill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft}px)`;
@@ -369,7 +377,7 @@ document.addEventListener('click',e=>{
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)},{rootMargin:'-45% 0px -50% 0px'});
 for(const id of ['today','numbers','air','news','about'])io.observe(document.getElementById(id));
-let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroPic()}},200)});
+let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;SKY={};heroPic()}},200)});
 if(document.fonts)document.fonts.ready.then(()=>{fitWord();markCity()});
 setCity(city);
 })();

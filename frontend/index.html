@@ -44,14 +44,18 @@
 
 <main id="main">
 
-<section class="hero" id="top" aria-labelledby="h-hero">
+<section class="hero pre" id="top" aria-labelledby="h-hero">
  <div class="frame">
-  <img class="photo hide" id="heroPhoto" alt="">
-  <canvas id="heroCv" aria-hidden="true"></canvas>
-  <div class="hbot">
+  <div class="hsky" id="hsky"><div class="hzoom">
+   <img class="photo hide" id="heroPhoto" alt="">
+   <canvas id="heroCv" aria-hidden="true"></canvas>
+   <canvas id="heroFx" aria-hidden="true"></canvas>
+  </div></div>
+  <div class="hbot" id="hbot">
    <h1 class="hword" id="h-hero"><span class="sr">LIVABLE: </span><span id="hcity">Bhopal</span><sup><a href="#pic" aria-label="About this picture">*</a></sup></h1>
    <div class="hside">
-    <p><b>Know your city. Beyond what you’re told.</b>What is published about <span data-cityname>Bhopal</span>, kept in one place, with a source and a date for everything.</p>
+    <p><b>Know your city. Beyond what you’re told.</b><span class="hlong">What is published about <span id="hname">Bhopal</span>, kept in one place, with a source and a date for everything.</span></p>
+    <p class="hfact hide" id="hfact"></p>
     <p class="early hide" id="early">Early coverage: fewer sources so far, and no local-language papers yet.</p>
     <a class="btn iv" href="#today">See what changed<span class="arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a>
    </div>
@@ -159,7 +163,7 @@
    <div><h3>How we label</h3><p>Every story carries one of seven labels, never used interchangeably. One outlet alone is “Unconfirmed”; two outlets with different owners make it “Independently reported”. Tap “Why” under a story to see the reason and who else reported it. <a href="methodology.html">How labels work</a></p><details class="lg"><summary>The seven labels</summary><ul class="legend" id="legend"></ul></details></div>
    <div id="pic"><h3>What comes next</h3><p>More sources for Delhi, Mumbai and Bengaluru, public tenders, a city map, tracking issues over time, and reports from residents.</p></div>
   </div>
-  <p class="small privacy">Hindi headlines are machine-translated with Meta NLLB-200 and marked; the original is one tap away. No cookies, no tracking (<a href="privacy.html">privacy</a>). Every change is dated and listed on the <a href="corrections.html">corrections</a> page. <span class="ast">*</span> The picture at the top is drawn by a computer, not photographed.</p>
+  <p class="small privacy">Hindi headlines are machine-translated with Meta NLLB-200 and marked; the original is one tap away. No cookies, no tracking (<a href="privacy.html">privacy</a>). Every change is dated and listed on the <a href="corrections.html">corrections</a> page. <span class="ast">*</span> The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.</p>
  </div>
 </section>
 </main>
@@ -178,6 +182,7 @@
 <script src="city-numbers.js"></script>
 <script src="numbers.js"></script>
 <script src="reel-cards.js"></script>
+<script src="hero.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

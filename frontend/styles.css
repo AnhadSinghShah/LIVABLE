@@ -603,3 +603,40 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
  .npill,.nhov,.hsf,.hsf input,.hs .ib svg,.brand sup,.hd .nav,.hd .cities{transition:none}
  .nav.slide a.tick,.sh .pill.arrive{animation:none}
 }
+
+/* ===== hero: full screen, a moving sky per city (hero.js), opens from a card ===== */
+.hero{padding:0}
+.hero .frame{height:calc(100vh - 72px);height:calc(100svh - 72px);min-height:460px;max-width:none;margin:0;border-radius:0;
+ background:radial-gradient(120% 80% at 70% 45%,#3b2d2a,#141218 70%);clip-path:inset(0 0 0 0 round 0px);transition:clip-path 1.15s cubic-bezier(.76,0,.24,1)}
+.hero .frame::after{background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.6));pointer-events:none}
+.hsky{position:absolute;inset:-28px;will-change:transform}
+.hzoom{position:absolute;inset:0;transform-origin:50% 62%;animation:hBreathe 26s ease-in-out infinite alternate;transition:scale 1.6s cubic-bezier(.2,.7,.2,1)}
+@keyframes hBreathe{from{transform:none}to{transform:scale(1.05)}}
+.hzoom canvas,.hzoom .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+#heroFx{pointer-events:none}
+.hbot{will-change:transform,opacity}
+.hero .hword,.hero .hside{transition:opacity .8s ease .45s,translate 1s cubic-bezier(.2,.75,.25,1) .4s}
+.hero .hside{transition-delay:.65s,.6s}
+/* closed: a card, sky zoomed in, text below and faded. Closing is quick, opening is slow. */
+.hero.pre .frame{clip-path:inset(9% 7% round 28px);transition-duration:.38s}
+.hero.pre .hzoom{scale:1.16;transition-duration:.38s}
+.hero.pre #heroCv{transition-duration:.3s}
+.hero.pre .hword,.hero.pre .hside{opacity:0;translate:0 34px;transition:opacity .25s,translate .3s}
+.hfact{font-size:14.5px;color:#e4ddcf;border-top:1px solid rgba(236,230,217,.22);padding-top:12px}
+.hfk{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--rust2);margin-bottom:4px}
+.hfs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:13px;color:#cfc7b8}
+.hfs a{color:inherit}
+.hfs .lab{font-size:11.5px;min-height:22px}
+@media(max-width:960px){.hero .hside{order:-1}}
+@media(max-width:720px){
+ .hero .frame{height:calc(100vh - 64px);height:calc(100svh - 64px);min-height:500px}
+ .hero.pre .frame{clip-path:inset(6% 5% round 22px)}
+ .hfact{font-size:14px}
+ .hero .hlong{display:none}.hero .hside b{margin:0}.hero .hside p{margin-bottom:14px}
+}
+@media (prefers-reduced-motion:reduce){
+ .hero .frame,.hero.pre .frame{clip-path:none;transition:none}
+ .hzoom{animation:none;transition:none}.hero.pre .hzoom{scale:none}
+ .hero.pre .hword,.hero.pre .hside{translate:none}.hero .hword,.hero .hside{transition:opacity .3s}
+}
+.hfs .lab{background:rgba(11,11,10,.5)}

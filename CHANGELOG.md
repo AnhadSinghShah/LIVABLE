@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-16 — City in numbers, city switcher
+- New section at the top of the home page: murders, rapes, kidnappings and abductions, thefts and tree cover lost, for each city. Tap a number to see every source behind it in fixed rows: registered by police (FIRs), other official statements, figures printed by newspapers, stories LIVABLE collected (live count from the database) and alleged or unconfirmed (no public count, said plainly).
+- Year-by-year, month-by-month and compare-cities bar charts where real figures exist. Compare uses NCRB per-lakh rates when NCRB gives them.
+- Figures in `web/city-numbers.js`, all researched by hand on 2026-12-16 with source URL, publication date and check date: NCRB Crime in India 2024 city tables (Delhi, Mumbai, Bengaluru), Mumbai Police monthly reports Jan 2025 to Oct 2026, Global Forest Watch district tree cover loss 2016 to 2025, and newspaper figures for Bhopal and Delhi labelled as such.
+- Bhopal and Dehradun are not in NCRB's city tables and publish no monthly police figures that we found: their tiles say so instead of showing a number. Satellite tree loss reads zero for Bhopal, Delhi, Mumbai and Bengaluru because it cannot see city trees; the page says that rather than showing a zero.
+- "Good to know" facts per city, each with a source.
+- The city dropdown is replaced by a tab strip along the top (scrolls sideways on phones, sliding highlight, arrow keys). Swiping the numbers section sideways also changes city.
+
 ## 2026-12-15 — Reel prototype (web/reel.html)
 - Swipeable one-card-per-screen feed: measured air now, three hand-researched follow-up cards with sources (NGT question on ₹192 crore NCAP funds; corporation revenue shortfall; 21,255 slum-housing promise), recent city-desk stories, two clearly marked format samples.
 - Device-only "since you last looked", follow a topic, share a card, install as an app (manifest + service worker). No account, no tracking.

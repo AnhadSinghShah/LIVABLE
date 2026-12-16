@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LIVABLE · Know your city</title>
-<meta name="description" content="LIVABLE collects the public record of Bhopal and Dehradun: local news and official air quality readings, each linked to its source and dated honestly.">
+<meta name="description" content="LIVABLE collects the public record of Bhopal, Dehradun, Delhi, Mumbai and Bengaluru: registered crime, tree loss, local news and official air quality readings, each linked to its source and dated honestly.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,17 +17,19 @@
  <div class="bar">
   <a class="brand" href="#top" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
   <nav class="nav" aria-label="Main">
+   <a href="#numbers">Numbers</a>
    <a href="#air">Air</a>
    <a href="#news">News</a>
    <a href="#search">Search</a>
    <a href="#about">About</a>
   </nav>
-  <label class="sr" for="citySel">City</label>
-  <select class="city" id="citySel">
-   <option value="bhopal">Bhopal</option><option value="dehradun">Dehradun</option>
-   <option value="delhi">Delhi · early coverage</option><option value="mumbai">Mumbai · early coverage</option><option value="bengaluru">Bengaluru · early coverage</option>
-  </select>
  </div>
+ <nav class="cities" id="cities" aria-label="Choose a city">
+  <div class="ctrack">
+   <button type="button" data-city="bhopal">Bhopal</button><button type="button" data-city="dehradun">Dehradun</button><button type="button" data-city="delhi">Delhi</button><button type="button" data-city="mumbai">Mumbai</button><button type="button" data-city="bengaluru">Bengaluru</button>
+   <span class="cpill" aria-hidden="true"></span>
+  </div>
+ </nav>
 </header>
 
 <main id="main">
@@ -44,6 +46,14 @@
     <form class="hsearch" id="hform" role="search"><label class="sr" for="hq">Search the record</label><input id="hq" type="search" placeholder="Search a street, lake, ward or word" autocomplete="off"><button class="btn iv" type="submit">Search</button></form>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="sec" id="numbers" aria-labelledby="h-num">
+ <div class="wrap">
+  <div class="sh"><h2 id="h-num"><span data-cityname>Bhopal</span> in numbers</h2><p>Crime and tree loss, counted only from published records. Tap a number to see every source behind it, including the ones that disagree. Where nothing is published, we say so. Swipe sideways to change city.</p></div>
+  <div id="nbody" class="nbody"><p class="state">Loading…</p></div>
+  <p class="small nfine">Figures checked by LIVABLE on <span id="nCheck"></span>. Crime counts are cases registered by police, not all crimes that happened. Cities differ in size and in how willing people are to report, so a bigger number does not on its own mean a less safe city.</p>
  </div>
 </section>
 
@@ -105,6 +115,8 @@
 
 <script src="config.js"></script>
 <script src="sky.js"></script>
+<script src="city-numbers.js"></script>
+<script src="numbers.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

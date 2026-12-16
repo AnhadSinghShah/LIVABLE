@@ -4,6 +4,10 @@ A static site with no build step and no server of its own: `index.html`, `styles
 `app.js`, `sky.js`, `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows
+- **City in numbers** (`numbers.js`, figures in `city-numbers.js`): murders, rapes, kidnappings and abductions,
+  thefts and tree cover lost per city. Each tile opens every source behind the figure, in fixed rows, plus charts
+  where real figures exist. Only the "Stories LIVABLE collected" count is live (`search_documents` with `q`).
+  Rules for adding figures are at the top of `city-numbers.js`.
 - **Air**: latest PM2.5 per official station from `latest_air_quality(city)`, and the last
   24 hours for the main station from `air_quality_series(city, pollutant, hours)`.
   The 24-hour average is compared with India's PM2.5 standard (60 µg/m³) only when
@@ -21,6 +25,7 @@ A phone-first swipe feed. See `docs/reel.md`. Hand-researched cards live in `ree
   plus when LIVABLE first saw it. `source_seen_at` is never shown as a publication date.
 - Machine translations are marked. The original Hindi title is always shown too.
 - Items without a verification label show "Not yet labelled", which is not one of the seven labels.
+- Cities are chosen from a tab strip at the top (swipe the numbers section to change city too).
 - City filter means "tagged": the headline names the city, or the paper filed it under its city desk
   (which also carries state news). The page says "Tagged Bhopal" and explains this. Readers can switch to "Everything collected". If nothing
   mentions the city yet, the page switches to everything and says so.

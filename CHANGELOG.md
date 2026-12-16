@@ -7,6 +7,7 @@
 - Not available, said so in the file: share of this year's budget spent, open/closed/reopened complaint counts, tender records.
 - `web/data/civic/dehradun.json`: 12 Smart Cities Mission projects from the CAG performance audit (Report 5 of 2025), with sanction, contract, spending, scheduled and actual completion, and the auditors' own inspections. 5 delivered (4 inspected), 7 gone quiet (the audit is the last public word). Mission money: ₹1,000 crore budget, ₹737.50 crore released, ₹634.11 crore spent to March 2023.
 - `web/data/civic/bengaluru.json`: the 22 goals in Bengaluru's Smart City Proposal with the CAG audit's verdict for each (Report 11 of 2025, as of June 2024): 5 achieved, 17 partly achieved, unachieved or not assessable. Mission money: ₹988 crore received, ₹812.06 crore spent. Promise records can now carry `kind: goal` and the auditor's `verdict`.
+- `web/data/civic/mumbai.json`: 7 projects (road concreting, Carnac bridge, Sion overbridge, Manori desalination, Gargai dam, GMLR flyover, Mulund dumping ground): 3 delivered, 2 delayed, 2 in progress; 2026-27 budget ₹80,952.56 crore; complaint figures from Praja Foundation's 2026 report; 19 water cuts and disruptions in 2026. Deadlines may now lie in the future.
 
 ## 2026-12-16 — City archive (court orders) and search that understands questions
 - Why: searching "2014 rape case Bhopal" found nothing. Two reasons: news collection only began in December 2026, and sexual-violence stories are never listed (survivor protection). The site gave no explanation for either.

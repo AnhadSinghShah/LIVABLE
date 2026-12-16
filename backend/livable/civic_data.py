@@ -93,7 +93,7 @@ def problems(data: dict) -> list[str]:
         if "official" not in s:
             out.append(f"source {sid}: say whether it is a government publication (official)")
 
-    def ref(where: str, rec: dict | None, need_label: bool = True) -> None:
+    def ref(where: str, rec: dict | None, need_label: bool = True, future_ok: bool = False) -> None:
         if rec is None:
             return
         ids = rec.get("sources") or []
@@ -106,7 +106,7 @@ def problems(data: dict) -> list[str]:
             out.append(f"{where}: label {rec.get('label')!r} is not one of the seven")
         if "date" in rec and rec["date"] is not None:
             try:
-                if _date(rec["date"]) > checked:
+                if _date(rec["date"]) > checked and not future_ok:
                     out.append(f"{where}: date {rec['date']} is after the checked date")
             except ValueError:
                 out.append(f"{where}: bad date {rec['date']!r}")
@@ -126,7 +126,7 @@ def problems(data: dict) -> list[str]:
         for st in STEPS:
             ref(f"{w} step {st}", p.get("steps", {}).get(st))
         ref(f"{w} latest", p.get("latest"))
-        ref(f"{w} deadline", p.get("deadline"), need_label=False)
+        ref(f"{w} deadline", p.get("deadline"), need_label=False, future_ok=True)
         ref(f"{w} cost", p.get("cost"), need_label=False)
         ref(f"{w} completed", p.get("completed"))
         if p.get("status") not in STATUSES:

@@ -398,3 +398,5 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .fb p a{color:inherit}
 @media (max-width:640px){.doc .mt-table td:first-child{white-space:normal}}
 .corr .it{display:block}.corr .it .ex{margin:6px 0}
+/* water row under the city numbers */
+.nwnote{margin:-6px 0 14px;max-width:64ch}

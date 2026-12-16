@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15 — Reel prototype (web/reel.html)
+- Swipeable one-card-per-screen feed: measured air now, three hand-researched follow-up cards with sources (NGT question on ₹192 crore NCAP funds; corporation revenue shortfall; 21,255 slum-housing promise), recent city-desk stories, two clearly marked format samples.
+- Device-only "since you last looked", follow a topic, share a card, install as an app (manifest + service worker). No account, no tracking.
+- See docs/reel.md.
+
 ## 2026-12-15 — Public access lock-down, website functions, city tagging
 - Row-level security on every table; public role can only run `search_documents`, `latest_air_quality`, `air_quality_series`.
 - Sensitive items (label `sensitive*`) are excluded from public search.

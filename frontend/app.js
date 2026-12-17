@@ -13,7 +13,9 @@ const LDESC={verified:'A person at LIVABLE checked it against a primary record p
 const stn=s=>String(s||'').replace(/,\s*[^,]+?\s+-\s+[A-Z]{2,}$/,''); // "T T Nagar, Bhopal - MPPCB" -> "T T Nagar"
 const SAFE24=60; // India's national standard for PM2.5, 24-hour average, µg/m³
 const PAGE=10;
-let city='bhopal'; // every visit opens on Bhopal; a city picked here is still remembered for the swipe view
+// every visit opens on Bhopal unless the link names a city (?city=dehradun, for reels and bio links); a city picked here is still remembered for the swipe view
+const qcity=new URLSearchParams(location.search).get('city');
+let city=CITYN[qcity]?qcity:'bhopal';
 
 /* ---------- dates, always shown in India time ---------- */
 const TZ='Asia/Kolkata';
@@ -218,8 +220,9 @@ document.addEventListener('click',async e=>{
   toast(follows.has(t)?`Following ${topicName(t)}. New stories about it show up in Today.`:`Stopped following ${topicName(t)}.`);return}
  const s=e.target.closest('[data-surl]');
  if(s){const title=s.dataset.stitle,url=s.dataset.surl;
-  try{if(navigator.share){await navigator.share({title,text:`${title} (found on LIVABLE)`,url});return}
-   await navigator.clipboard.writeText(`${title}\n${url}\nFound on LIVABLE: ${location.origin}/`);toast('Link copied.')}catch(err){if(err&&err.name!=='AbortError')toast('Could not share from this browser.')}}});
+  const home=`${location.origin}/?city=${city}`; // the story's link goes to its publisher; this one brings people back to LIVABLE
+  try{if(navigator.share){await navigator.share({title,text:`${title}\n\nMore on ${CITYN[city]}, every story with its source: ${home}`,url});return}
+   await navigator.clipboard.writeText(`${title}\n${url}\nMore on ${CITYN[city]}, every story with its source: ${home}`);toast('Link copied.')}catch(err){if(err&&err.name!=='AbortError')toast('Could not share from this browser.')}}});
 
 /* ---------- install as an app ---------- */
 let deferred=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -472,6 +475,7 @@ function setCity(c,dir=0){city=c;try{localStorage.setItem('livable-city',c)}catc
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
  if(dir&&!RMQ.matches)for(const el of $$('.pulse,#airp,.dash3'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
  document.title=`LIVABLE · ${CITYN[city]}`;heroGo(!!dir);
+ if(dir){const u=new URL(location.href);u.searchParams.set('city',city);history.replaceState(null,'',u)} // a copied link keeps the city
  setScope(true);loadToday();loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city){toTop();setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)}});
 document.addEventListener('livable:step',e=>{const i=ORDER.indexOf(city)+e.detail.dir;if(i>=0&&i<ORDER.length)setCity(ORDER[i],e.detail.dir)});

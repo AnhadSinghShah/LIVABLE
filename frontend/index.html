@@ -34,6 +34,7 @@
   <a class="brand" href="#top" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
   <nav class="nav slide" aria-label="Main">
    <a href="#today">Pulse</a>
+   <a href="#reps">Representatives</a>
    <a href="#air">Conditions</a>
    <a href="#numbers">Numbers</a>
    <a href="#news">Feed</a>
@@ -50,6 +51,24 @@
    <div class="hsf"><label class="sr" for="hq">Search the city’s memory</label><input id="hq" type="search" placeholder="Search the record: drain, lake, 2019" autocomplete="off" enterkeyhint="search" tabindex="-1"><kbd class="hsk" aria-hidden="true">/</kbd></div>
    <button type="button" class="ib" id="hsb" aria-expanded="false" aria-controls="hq" aria-label="Search the city’s memory"><svg class="i-s" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l4 4"/></svg><svg class="i-x" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   </form>
+  <div class="more" id="more">
+   <button type="button" class="ib" id="moreb" aria-expanded="false" aria-controls="morem" aria-label="All sections"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg></button>
+   <nav class="morem" id="morem" aria-label="All sections" hidden>
+    <p class="small">On this page</p>
+    <a href="#today">What changed today</a>
+    <a href="#reps">Your representatives</a>
+    <a href="#air">Air and conditions</a>
+    <a href="#numbers">City in numbers</a>
+    <a href="#news">Feed and search</a>
+    <a href="#next">Coming next</a>
+    <a href="#about">How LIVABLE works</a>
+    <p class="small">More</p>
+    <a href="memory.html">City memory</a>
+    <a href="reel.html">Swipe through today</a>
+    <a href="methodology.html">Methodology</a>
+    <a href="corrections.html">Corrections</a>
+   </nav>
+  </div>
  </div>
  <span class="hprog" aria-hidden="true"></span>
 </header>
@@ -94,6 +113,13 @@
     <div class="pn-f"><span>Newest first. Each one links to the publisher.</span></div>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="sec" id="reps" aria-labelledby="h-reps">
+ <div class="wrap">
+  <div class="sh"><div><span class="pill">Representatives</span><h2 id="h-reps">Who represents <span data-cityname>Bhopal</span></h2><p>Each Lok Sabha MP elected from the city: what they do in Parliament and the development money they are allotted, from official records only.</p></div></div>
+  <div id="rbody" class="rbody"></div>
  </div>
 </section>
 
@@ -193,6 +219,8 @@
 <script src="sky.js"></script>
 <script src="city-numbers.js"></script>
 <script src="numbers.js"></script>
+<script src="representatives-data.js"></script>
+<script src="representatives.js"></script>
 <script src="reel-cards.js"></script>
 <script src="hero.js"></script>
 <script src="app.js"></script>

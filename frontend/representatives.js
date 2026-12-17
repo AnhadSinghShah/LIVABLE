@@ -1,0 +1,57 @@
+/* LIVABLE: "Who represents <City>". One card per Lok Sabha MP with tabs: overview, Parliament, MP fund, sources.
+   Figures come only from frontend/representatives-data.js (official records, copied by hand with the date checked).
+   Nothing is estimated. A figure the source does not publish says so. */
+'use strict';
+(()=>{
+const D=window.LIVABLE_REPS;if(!D)return;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('en-IN',{maximumFractionDigits:2});
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDay=v=>{const [y,m,d]=String(v).split('-');return `${+d} ${MON[m-1]} ${y}`};
+const crore=v=>`₹${(v/1e7).toFixed(2)} crore`;
+const lab=v=>v==='officially_reported'?'<span class="lab officially_reported">Officially reported</span>':v==='no_public_update_found'?'<span class="lab no_public_update_found">No public update found</span>':'';
+const src=k=>`<a href="${esc(D.sources[k].url)}" target="_blank" rel="noopener noreferrer">${esc(D.sources[k].name)}</a>`;
+const TABS=[['ov','Overview'],['parl','In Parliament'],['fund','MP fund'],['src','Sources']];
+let city=null,pick=0,tab='ov';
+
+function card(m){
+ const prof=`https://sansad.in/ls/members/biographyM/${m.id}`;
+ const body={
+  ov:()=>`<dl class="rdl"><div><dt>Seat</dt><dd>${esc(m.seat)}, ${esc(m.state)} (Lok Sabha)</dd></div><div><dt>Party</dt><dd>${esc(m.party)}</dd></div>
+    <div><dt>Terms in Lok Sabha</dt><dd>${m.terms}</dd></div>${m.email?`<div><dt>Official email</dt><dd><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></dd></div>`:''}</dl>
+   ${m.minister?`<p class="rmin"><b>Minister:</b> ${esc(m.minister)}</p>`:''}
+   ${m.roles.length?`<h4>Positions now</h4><ul class="rroles">${m.roles.map(([r,s])=>`<li>${esc(r)} <span class="small">${esc(s)}</span></li>`).join('')}</ul>`:''}
+   <p class="small">As listed on <a href="${prof}" target="_blank" rel="noopener noreferrer">this MP's sansad.in profile</a>, last changed there on ${fmtDay(m.recordUpdated)}. ${lab('officially_reported')}</p>`,
+  parl:()=>{const p=m.p,t=(n,k,w)=>`<div class="rstat"><b>${nf.format(n)}</b><span>${k}</span>${w?`<em>${w}</em>`:''}</div>`;
+   return `<div class="rstats">${t(p.questions,'questions named on','A question asked jointly counts for every MP on it')}${t(p.debates,'debates taken part in')}${t(p.specialMentions,'special mentions','Matters raised in the House')}${t(p.bills,'bills','As sansad.in counts them')}${t(p.assurances,'government assurances','Promises a minister made in reply')}${t(p.committees,'committees')}</div>
+   ${m.minister?`<p class="note">Ministers answer questions in Parliament rather than ask them, so a zero here is expected.</p>`:''}
+   <p class="small">18th Lok Sabha, from June 2024. A count shows activity, not how good the work was. ${lab('officially_reported')}</p>
+   ${m.recentQ.length?`<h4>Latest questions</h4><ol class="rq">${m.recentQ.map(([no,s,min,d,j,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a><span class="small">${fmtDay(d)} · Q${no} to ${esc(min)}${j>1?` · asked with ${j-1} other MP${j>2?'s':''}`:''}</span></li>`).join('')}</ol>
+    <p class="small"><a href="${prof}" target="_blank" rel="noopener noreferrer">Every question on sansad.in</a></p>`:''}`},
+  fund:()=>{const f=m.fund;return `<div class="rfund"><div class="rstat rbig"><b>${crore(f.allocated)}</b><span>allocated limit, this Lok Sabha term</span><em>₹${nf.format(f.allocated)} exactly, as the portal shows it</em></div>
+   <ul class="rnot"><li><span>Works recommended</span><b>Not added up yet</b></li><li><span>Works sanctioned</span><b>Not added up yet</b></li><li><span>Money paid for works</span><b>Not added up yet</b></li></ul></div>
+   <p class="note">${esc(D.fundNote)}</p>
+   <p class="small">Term 4 Jun 2024 to 3 Jun 2029. Under MPLADS an MP recommends works; the district collector sanctions them and pays the agency that builds them. ${esc(D.fundBefore)} The portal lists this MP as “${esc(f.portalName)}”, seat “${esc(f.portalSeat)}”. ${lab('officially_reported')}</p>`},
+  src:()=>`<ul class="rsrc"><li>${src('lsMembers')}: <a href="${prof}" target="_blank" rel="noopener noreferrer">profile</a>. Profile, positions, counts and questions.</li><li>${src('mplads')}. Allocated limit.</li></ul><p class="small">Checked by LIVABLE on ${fmtDay(D.checked)}. Personal phone numbers and home addresses on these sites are left out on purpose.</p>`
+ }[tab];
+ return `<article class="pn rcard" aria-labelledby="rname"><div class="rhead"><div><h3 id="rname">${esc(m.name)}</h3><p class="small">MP for ${esc(m.seat)} · ${esc(m.party)}</p></div></div>
+  <div class="rtabs" role="tablist" aria-label="About ${esc(m.name)}">${TABS.map(([k,n])=>`<button type="button" role="tab" id="rt-${k}" aria-controls="rpanel" aria-selected="${k===tab}" tabindex="${k===tab?0:-1}" data-rtab="${k}">${n}</button>`).join('')}</div>
+  <div class="rpanel" id="rpanel" role="tabpanel" aria-labelledby="rt-${tab}" tabindex="0">${body()}</div></article>`}
+
+function render(c){
+ if(c!==city){city=c;pick=0;tab='ov'}
+ const C=D.cities[c],box=$('#rbody');if(!C||!box)return;
+ const ms=C.mps;
+ box.innerHTML=`<p class="note">${esc(C.note)}</p>
+  ${ms.length?`<div class="chips rpick" role="group" aria-label="Choose an MP">${ms.map((m,i)=>`<button type="button" class="chip" data-rpick="${i}" aria-pressed="${i===pick}">${esc(m.seat)}<span class="small"> · ${esc(m.name)}</span></button>`).join('')}</div>${card(ms[pick])}`:''}
+  <article class="pn dkp rmla"><div class="pn-h"><span class="pill">MLAs, state assembly</span>${C.mla.status?lab(C.mla.status):'<span class="soon">Not added yet</span>'}</div>
+   <p>${esc(C.mla.text)}</p>${C.mla.questions?`<p class="small">${esc(C.mla.questions)} ${src(C.mla.src)}. Last checked ${fmtDay(D.checked)}.</p>`:''}</article>`}
+
+document.addEventListener('click',e=>{
+ const p=e.target.closest('[data-rpick]');if(p){pick=+p.dataset.rpick;tab='ov';render(city);return}
+ const t=e.target.closest('[data-rtab]');if(t){tab=t.dataset.rtab;render(city);$(`[data-rtab="${tab}"]`).focus()}});
+document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-rtab]');if(!t||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ const i=(TABS.findIndex(([k])=>k===tab)+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length;tab=TABS[i][0];render(city);$(`[data-rtab="${tab}"]`).focus()});
+document.addEventListener('livable:city',e=>render(e.detail.city));
+})();

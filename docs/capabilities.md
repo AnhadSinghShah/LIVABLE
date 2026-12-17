@@ -50,3 +50,9 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-16 (verification)
 - IMPLEMENTED: automatic verification labels (Officially reported / Independently reported / Unconfirmed) with reasons; story grouping across outlets; owner groups; copy detection; label change log; public `story_details` and `public_corrections`; About, Methodology, Corrections, Privacy pages.
 - NOT YET: a review screen for a person to set Verified / Disputed / No public update found or to split a wrong grouping (today this needs a SQL insert with `applied_by 'user:<name>'`); article-text comparison to detect shared press releases; a contact email for corrections (GitHub issues for now); lawyer review of the policy pages.
+
+## Added 2026-12-17 (city memory)
+- IMPLEMENTED: City memory page (frontend/memory.html) with one hand-researched timeline, Bhopal's Upper Lake: 14 dated entries with event date and report date kept apart, verification labels, sources; an "unresolved" list; six RTI request drafts addressed to named offices.
+- NOT YET: a second source for the 13 entries that rest on one newspaper (the NGT's own orders on greentribunal.gov.in are the obvious next check); the March 2022 buffer notification itself; MPPCB's own water quality data for the lake; timelines for other places or cities; timelines stored in the database and linked to collected stories (today a static file, like city numbers).
+- PROPOSED (ideas from the 2024 prototype, to rebuild only with sources): an evidence panel that sorts a topic's material into fact, contradiction, missing record and question to ask; residents adding RTI replies they received (needs the citizen-submission privacy rules first); a sourced list of public data sources per city.
+- DROPPED from the prototype: keyword-matched "investigate" answers presented as research, a script generator framed to "make people uncomfortable", and any figure without a source.

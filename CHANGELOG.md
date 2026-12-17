@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-17 — City memory: Upper Lake timeline, and what LIVABLE took from the 2024 prototype
+- Why: the founder compared LIVABLE with their first prototype (livable-v8.html, 2024) and asked to improve on it. The prototype's best ideas were a dated Upper Lake timeline and ready-to-file RTI questions; its main problem was that most of its facts and numbers had no checkable source.
+- New page `frontend/memory.html` (City memory), linked from the home page footer: 14 dated entries on the Upper Lake (Bhoj Wetland) from 2002 to September 2026, each with when it happened and, separately, when it was reported, a verification label and its sources (URL, publication date, date checked). Data in `frontend/memory-data.js`, rules at the top of that file. No network requests.
+- "Still unresolved": four open questions (final boundary, the two different counts of buildings in the 50-metre zone, the sewage outfall map, the ₹121 crore appeal), labelled No public update found or Unconfirmed.
+- "Questions you can ask": six RTI request drafts, each addressed to a named office's Public Information Officer and linked to the entries behind it, plus how to file (RTI Act Sections 6 and 7, with source).
+- Corrected from the prototype: the ₹121 crore NGT penalty (September 2023) was for three old-city ponds (Nawab Siddique Hasan Khan, Motia and Munshi Hussain Khan Talab), not the Upper Lake. The prototype dated it 2022 and tied it to the lake. The prototype also sent readers to rtionline.gov.in for state and city offices; the page now says to apply to each office's Public Information Officer.
+- Not carried over from the prototype: unsourced figures (AQI ~165, crime 74 per lakh, water quality 31/100, "847 encroachments", "34% compliance", the Bharuch figures and others), the "Researched & Verified" badge, the "make people uncomfortable" script generator, the crime items that described a child and a sexual-violence case, the shared WAQI demo token and third-party CORS proxies.
+- All 14 entries were read from their source pages on 2026-12-17. 13 rest on one newspaper (Free Press Journal) and are labelled Unconfirmed; the Ramsar listing is Officially reported.
+- New test `backend/tests/test_memory_data.py` (no database): labels, dates, sources and cross-references follow the rules.
+
 ## 2026-12-16 — Pulse: castle door removed
 - Why: the founder did not like how the castle door into "Swipe through today" looked and asked for it to be removed.
 - The door, its flashback transition (`portal.js`) and the fade-in on `reel.html#flashback` are gone. Pulse has the small "Swipe through today" button again, exactly as before the door was added.

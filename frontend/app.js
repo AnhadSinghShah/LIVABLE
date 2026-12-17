@@ -488,12 +488,19 @@ $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="sm
 const pillTo=(p,a)=>{p.classList.toggle('on',!!a);if(a){p.style.width=a.offsetWidth+'px';p.style.transform=`translateX(${a.offsetLeft}px)`}};
 const navPill=()=>pillTo($('.npill'),$('.nav a.on'));
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $$('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id);navPill()}},{rootMargin:'-45% 0px -50% 0px'});
-for(const id of ['today','air','numbers','news','next','about'])io.observe(document.getElementById(id));
+for(const id of ['today','reps','air','numbers','news','next','about'])io.observe(document.getElementById(id));
 $('.nav').addEventListener('pointerover',e=>{const a=e.target.closest('.nav a');if(a&&e.pointerType==='mouse')pillTo($('.nhov'),a)});
 $('.nav').addEventListener('pointerleave',()=>$('.nhov').classList.remove('on'));
 $('.nav').addEventListener('click',e=>{const a=e.target.closest('.nav a');if(!a)return;if(navigator.vibrate)navigator.vibrate(6);if(RMQ.matches)return;
  a.classList.remove('tick');void a.offsetWidth;a.classList.add('tick');
  const pl=$(a.getAttribute('href')+' .sh .pill');if(pl)setTimeout(()=>{pl.classList.remove('arrive');void pl.offsetWidth;pl.classList.add('arrive')},550)});
+// three-dot menu: every section and page in one list, the only section menu on phones
+const mb=$('#moreb'),mm=$('#morem');
+const moreOpen=o=>{mm.hidden=!o;mb.setAttribute('aria-expanded',o);if(o)mm.querySelector('a').focus({preventScroll:true})};
+mb.addEventListener('click',()=>moreOpen(mm.hidden));
+mm.addEventListener('click',e=>{if(e.target.closest('a'))moreOpen(false)});
+document.addEventListener('click',e=>{if(!mm.hidden&&!e.target.closest('#more'))moreOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mm.hidden){moreOpen(false);mb.focus()}});
 // navbar search: the button opens into a field in the header; results show in the feed
 const hs=$('#hs'),hq=$('#hq'),hsb=$('#hsb'),hd=$('.hd');
 const hsSize=()=>{const br=$('.brand').getBoundingClientRect(),r=hs.getBoundingClientRect();hd.style.setProperty('--hsw',Math.min(720,r.right-br.right-12)+'px')};

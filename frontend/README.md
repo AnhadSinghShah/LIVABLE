@@ -14,6 +14,9 @@ A static site with no build step and no server of its own: `index.html`, `styles
   The 24-hour average is compared with India's PM2.5 standard (60 µg/m³) only when
   at least 16 hourly readings exist. A single hourly reading is never judged against it.
 - **Latest news** and **Search**, both from `search_documents` (see `docs/search-api.md`).
+- **City memory** (`memory.html`, `memory.js`, data in `memory-data.js`): hand-researched dated timelines with
+  sources, what is unresolved, and RTI questions addressed to named offices. One timeline so far: Bhopal's Upper Lake.
+  Rules for adding entries are at the top of `memory-data.js` and checked by `backend/tests/test_memory_data.py`.
 - **About**: what is collected now, the seven verification labels, and what comes next.
 
 It shows no sample data. If the database is not connected, empty or failing, the page says so.

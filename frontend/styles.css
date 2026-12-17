@@ -640,3 +640,13 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
  .hero.pre .hword,.hero.pre .hside{translate:none}.hero .hword,.hero .hside{transition:opacity .3s}
 }
 .hfs .lab{background:rgba(11,11,10,.5)}
+/* City memory page (memory.html) */
+.mem .mem-kicker{color:var(--mut);margin:0 0 8px}
+.mem-tl{list-style:none;padding:0;margin:0;border-left:1px solid var(--ld)}
+.mem-e{position:relative;padding:0 0 28px 22px;margin:0}
+.mem-e::before{content:"";position:absolute;left:-4px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--iv)}
+.mem-e h3{font-size:19px;letter-spacing:-.01em;margin:4px 0 6px;color:var(--iv)}
+.mem-e p{margin:0 0 8px}.mem-when{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.mem-e:target h3{text-decoration:underline;text-underline-offset:4px}
+.mem details summary{cursor:pointer;color:var(--mut)}
+.mem-open li,.mem-q li{margin:0 0 18px}.mem-open p,.mem-q p{margin:0 0 4px}

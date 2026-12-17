@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 — Ready to share: link previews and city links
+- Why: the founder plans to grow LIVABLE through Instagram reels and shared links. A link to livable.pages.dev pasted into WhatsApp, Instagram or X showed no picture or summary, a link could not open a chosen city, and sharing a story sent people to the publisher with no way back to LIVABLE.
+- Link previews: every page now has Open Graph and X card tags (title, description, address) and one share picture, `frontend/share.jpg` (1200×630, 88 KB): Bhopal's drawn dusk sky from `sky.js` with "Know your city. Beyond what you're told." Addresses are absolute (`https://livable.pages.dev/`) because preview crawlers need them; change them if a custom domain is added.
+- City links: `livable.pages.dev/?city=dehradun` (or delhi, mumbai, bengaluru) opens on that city, for reel captions and bio links. Without it, or with an unknown city, the page opens on Bhopal as before. Changing city updates the address, so a copied link keeps the city.
+- Sharing a story now adds a line linking back to LIVABLE for that city, next to the publisher's link.
+- Checked in headless Chromium: ?city=dehradun opens Dehradun, switching to Mumbai sets ?city=mumbai, no address or an unknown city opens Bhopal, no page errors. Previews not yet checked in WhatsApp or Meta's sharing debugger (needs the change deployed).
+
 ## 2026-12-17 — City memory: Upper Lake timeline, and what LIVABLE took from the 2024 prototype
 - Why: the founder compared LIVABLE with their first prototype (livable-v8.html, 2024) and asked to improve on it. The prototype's best ideas were a dated Upper Lake timeline and ready-to-file RTI questions; its main problem was that most of its facts and numbers had no checkable source.
 - New page `frontend/memory.html` (City memory), linked from the home page footer: 14 dated entries on the Upper Lake (Bhoj Wetland) from 2002 to September 2026, each with when it happened and, separately, when it was reported, a verification label and its sources (URL, publication date, date checked). Data in `frontend/memory-data.js`, rules at the top of that file. No network requests.

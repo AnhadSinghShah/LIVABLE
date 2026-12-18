@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-18 — A source under every MP fund figure
+- Why: the founder asked for the source right under each figure (₹12.72 crore and the rest), so every number on the MP fund tab can be traced.
+- The allocated limit and each row (recommended, sanctioned, completed, paid) now carry "Source: MPLADS dashboard (MoSPI), read 18 Dec 2026", linking to the official dashboard. The dashboard has no address for one MP, so hovering the link says which filter to choose (18th Lok Sabha, state, seat, MP).
+- Checked in headless Chromium at phone (iPhone 13) and desktop: links show under each figure, no page errors.
+
 ## 2026-12-18 — Live site fixes, and the swipe view for all five cities
 - Why: the founder asked for every bug on the live site to be fixed. Walked livable.pages.dev and a local copy at phone (iPhone 13) and desktop (1440 px) widths.
 - Pulse: "Add to home screen" showed as an empty outlined pill on iPhones (ivory text on the ivory panel). Outline buttons on light panels now use dark text.

@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="LIVABLE: Know your city. Beyond what you’re told. Drawn dusk skyline over a lake.">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://zmpjzdvcmwggvpdovdzw.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://zmpjzdvcmwggvpdovdzw.supabase.co https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
@@ -32,11 +32,12 @@
 </header>
 <main id="main" class="wrap doc">
  <h1>Privacy</h1>
- <p class="lede">LIVABLE does not track you. It has no accounts, no cookies, no analytics and no advertising.</p>
+ <p class="lede">LIVABLE does not track you. It has no accounts, no cookies and no advertising. It counts visits with Cloudflare Web Analytics, which sets no cookies and does not identify you.</p>
 
  <h2>Visitors</h2>
  <ul>
-  <li><b>No cookies, no analytics, no ads.</b> The site loads nothing from other companies except LIVABLE's own database.</li>
+  <li><b>No cookies, no ads.</b> The site loads nothing from other companies except LIVABLE's own database and one script from Cloudflare that counts visits.</li>
+  <li><b>Visit counts.</b> Cloudflare Web Analytics records each page view: the page, the referring site, country, browser, device type and load speed. It uses no cookies, and Cloudflare says it does not collect or use visitors' personal data, so there is no consent banner. LIVABLE sees only totals. Cloudflare's own description: <a href="https://developers.cloudflare.com/web-analytics/about/">About Web Analytics</a>. A content blocker that blocks it does not stop the site working.</li>
   <li><b>Your browser only.</b> Your chosen city, and in the reel the topics you follow and when you last looked, are kept in your own browser (local storage). They never leave your device. Clearing your browser data removes them.</li>
   <li><b>Hosting.</b> The website is served by Cloudflare Pages and the data by Supabase. Like any web host, they may keep standard server logs (such as IP addresses) for security. LIVABLE does not read or use them.</li>
  </ul>
@@ -59,5 +60,7 @@
  </div>
 </footer>
 
+<!-- Cloudflare Web Analytics: counts page views without cookies or personal data (see privacy.html) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a6bddce6ccb429bbb5191d8b8ab83b8"}'></script>
 </body>
 </html>

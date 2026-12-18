@@ -433,7 +433,7 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .pn .lab.officially_reported{color:var(--ink)}.pn .lab.verified{color:#2c6a42}.pn .lab.independently_reported{color:#3d4f86}.pn .lab.unconfirmed,.pn .lab.none{color:var(--mut2)}.pn .lab.no_public_update_found{color:#a9431c}
 .pn .big{font-size:clamp(52px,5.4vw,88px);font-weight:300;letter-spacing:-.06em;line-height:.88}
 /* pulse: today brief on cream, latest changes on dark */
-.pulse{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px;align-items:stretch}
+.pulse{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px;align-items:start}
 .today .pn .tdl{border-color:rgba(17,17,16,.16)}
 .today .pn .tdl li{border-color:rgba(17,17,16,.16);grid-template-columns:96px 1fr 28px}
 .today .pn .tdl .k{color:var(--mut2)}
@@ -686,7 +686,7 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .rpanel{outline:none}
 .rpanel>p{margin:14px 0 0}
 .rdl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 24px;margin:0}
-.rdl dt{font-size:13px;color:var(--mut2)}.rdl dd{margin:2px 0 0;overflow-wrap:anywhere}
+.rdl dt{font-size:13px;color:var(--mut2)}.rdl dd{margin:2px 0 0;overflow-wrap:break-word}
 .rmin{background:var(--iv2);border:1px solid var(--ll);border-radius:14px;padding:12px 14px}
 .rroles,.rq,.rsrc{margin:0;padding-left:20px}
 .rroles li,.rq li,.rsrc li{margin:6px 0}
@@ -705,3 +705,9 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .rmla{margin-top:14px}
 .rmla p{margin:12px 0 0;font-size:15.5px}
 @media(max-width:720px){.rfund{grid-template-columns:minmax(0,1fr)}.rstat b{font-size:28px}}
+
+/* light panels: an outline button keeps dark text (ivory text vanished on the ivory panel) */
+.pn:not(.dkp) .btn:not(.ink):not(.iv){color:var(--ink);border-color:rgba(17,17,16,.25)}
+.pn:not(.dkp) .btn:not(.ink):not(.iv):hover{border-color:var(--ink)}
+/* MP tabs: all four fit on a phone instead of cutting off "Sources" */
+@media(max-width:420px){.rtabs{gap:0}.rtabs button{padding:10px 8px;font-size:14px}}

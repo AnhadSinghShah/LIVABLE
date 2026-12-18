@@ -19,7 +19,7 @@ function card(m){
  const prof=`https://sansad.in/ls/members/biographyM/${m.id}`;
  const body={
   ov:()=>`<dl class="rdl"><div><dt>Seat</dt><dd>${esc(m.seat)}, ${esc(m.state)} (Lok Sabha)</dd></div><div><dt>Party</dt><dd>${esc(m.party)}</dd></div>
-    <div><dt>Terms in Lok Sabha</dt><dd>${m.terms}</dd></div>${m.email?`<div><dt>Official email</dt><dd><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></dd></div>`:''}</dl>
+    <div><dt>Terms in Lok Sabha</dt><dd>${m.terms}</dd></div>${m.email?`<div><dt>Official email</dt><dd><a href="mailto:${esc(m.email)}">${esc(m.email).replace('@','@<wbr>')}</a></dd></div>`:''}</dl>
    ${m.minister?`<p class="rmin"><b>Minister:</b> ${esc(m.minister)}</p>`:''}
    ${m.roles.length?`<h4>Positions now</h4><ul class="rroles">${m.roles.map(([r,s])=>`<li>${esc(r)} <span class="small">${esc(s)}</span></li>`).join('')}</ul>`:''}
    <p class="small">As listed on <a href="${prof}" target="_blank" rel="noopener noreferrer">this MP's sansad.in profile</a>, last changed there on ${fmtDay(m.recordUpdated)}. ${lab('officially_reported')}</p>`,

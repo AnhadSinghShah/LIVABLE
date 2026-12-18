@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 — Live site fixes: hidden button, empty panel, MP card
+- Why: the founder asked for every bug on the live site to be fixed. Walked livable.pages.dev and a local copy at phone (iPhone 13) and desktop (1440 px) widths.
+- Pulse: "Add to home screen" showed as an empty outlined pill on iPhones (ivory text on the ivory panel). Outline buttons on light panels now use dark text.
+- Pulse on desktop: the Today panel was stretched to the height of the Latest changes panel, leaving a large empty ivory block under "Swipe through today". Panels now keep their own height.
+- MP card: the official email broke in the middle of a word ("alokshar ma.mp@…"); it now breaks after the @ only. On phones the four tabs fit without cutting off "Sources".
+- Checked in headless Chromium at both widths: no page errors, no sideways scroll. Not checked on a real phone or in Safari.
+
 ## 2026-12-18 — Security audit and first hardening
 - Why: the founder asked for a full security audit and hardening of the site and repository. Full findings, evidence and what was not checked: `docs/security.md`.
 - No critical or high findings. Tables and views refuse the public key; no secret is in the code or git history.

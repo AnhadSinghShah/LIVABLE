@@ -1,11 +1,14 @@
 # Changelog
 
-## 2026-12-18 — Live site fixes: hidden button, empty panel, MP card
+## 2026-12-18 — Live site fixes, and the swipe view for all five cities
 - Why: the founder asked for every bug on the live site to be fixed. Walked livable.pages.dev and a local copy at phone (iPhone 13) and desktop (1440 px) widths.
 - Pulse: "Add to home screen" showed as an empty outlined pill on iPhones (ivory text on the ivory panel). Outline buttons on light panels now use dark text.
 - Pulse on desktop: the Today panel was stretched to the height of the Latest changes panel, leaving a large empty ivory block under "Swipe through today". Panels now keep their own height.
 - MP card: the official email broke in the middle of a word ("alokshar ma.mp@…"); it now breaks after the @ only. On phones the four tabs fit without cutting off "Sources".
 - Checked in headless Chromium at both widths: no page errors, no sideways scroll. Not checked on a real phone or in Safari.
+- Swipe through today now covers Delhi, Mumbai and Bengaluru as well as Bhopal and Dehradun (the founder chose this; the swipe view had looked "gone" because its button was hidden for those three cities). The new cities get only cards built from data LIVABLE already collects: official air readings, where a station reports, and local news. No researched follow-ups were written for them, and their intro no longer promises "follow-ups on money and promises". Bengaluru has no air card because no station reading is in the database.
+- Swipe view header: the five city tabs scroll sideways on phones with the chosen city kept in view; the logo and Install button no longer get squeezed. Fixed "1 minutes" in the intro count.
+- Known data issue, not fixed here: Mumbai's only air station is named "Mumbai" and its source shows OpenAQ's provider name "Unknown Governmental Organization".
 
 ## 2026-12-18 — Security audit and first hardening
 - Why: the founder asked for a full security audit and hardening of the site and repository. Full findings, evidence and what was not checked: `docs/security.md`.

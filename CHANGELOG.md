@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-18 — MP fund: works recommended, sanctioned, completed and money paid
+- Why: the founder asked why the MP fund tab did not show works recommended, works sanctioned and money paid.
+- The earlier note was wrong about what is possible: the MPLADS eSAKSHI dashboard has a filter (Lok Sabha term, state, seat, MP) that returns official per-MP totals computed by the portal, so nothing has to be added up from the partial works list.
+- Each of the 17 MP cards (Bhopal 1, Delhi 7, Mumbai 6, Bengaluru 3) now shows count and amount for works recommended, sanctioned and marked completed, and the money paid so far, copied from that filter on 18 Dec 2026, labelled Officially reported. The allocated limit returned by the filter matched the figure already stored for all 17 MPs.
+- If an MP has no figures, the tab says "No public update found".
+- Limits: totals cover only works recommended on or after 1 April 2023 (MoSPI's note); they are a snapshot, the portal updates in real time; "completed" counts only works an agency has marked complete, so several Mumbai MPs show 0 completed with crores already paid. No figure is the date a work happened; asOf is the date LIVABLE read the portal.
+- `backend/tests/test_reps_data.py` checks every MP has the figures with a date and that recommended ≥ sanctioned ≥ completed.
+
 ## 2026-12-18 — Calmer three-dot menu that moves like the rest of the site
 - Why: the founder found the three-dot menu cluttered and without the site's animation.
 - Shorter list: section names now match the header (Pulse, Representatives, Conditions, Numbers, Feed, Coming next, How it works). The "On this page" and "More" headings are gone; a thin line separates the four other pages, shown smaller and quieter. The section you are reading is marked in rust.

@@ -10,7 +10,7 @@ A static site with no build step and no server of its own: `index.html`, `styles
   Rules for adding figures are at the top of `city-numbers.js`. The figures are updated by hand; a daily
   workflow (`check-stat-releases`) opens a GitHub issue when a publisher releases something newer.
 - **Who represents the city** (`representatives.js`, figures in `representatives-data.js`): each Lok Sabha MP
-  whose seat is named after the city, with tabs for overview, Parliament activity, MP fund (MPLADS allocated limit)
+  whose seat is named after the city, with tabs for overview, Parliament activity, MP fund (MPLADS allocated limit, works recommended, sanctioned, completed and money paid)
   and sources. Collected by hand from sansad.in and the MPLADS dashboard; rules at the top of the data file.
 - **Three-dot menu** in the header: every section and page, the only section menu on phones.
 - **Air**: latest PM2.5 per official station from `latest_air_quality(city)`, and the last

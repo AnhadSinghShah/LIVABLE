@@ -20,3 +20,12 @@ def test_every_mp_has_a_fund_figure_and_counts():
     assert mps and len(mps) == len(set(mps))
     assert len(re.findall(r"fund:\{allocated:\d", TEXT)) == len(mps)
     assert len(re.findall(r"p:\{questions:\d+,debates:\d+", TEXT)) == len(mps)
+
+
+def test_every_mp_has_fund_works_with_a_date():
+    mps = re.findall(r"\{id:(\d+),name:", TEXT)
+    works = re.findall(r"works:\{recommended:\[(\d+),([\d.]+)\],sanctioned:\[(\d+),([\d.]+)\],completed:\[(\d+),([\d.]+)\],paid:\d+,asOf:'\d{4}-\d\d-\d\d'\}", TEXT)
+    assert len(works) == len(mps)
+    for rn, ra, sn, sa, cn, ca in works:
+        # the portal's funnel: sanctioned is a subset of recommended, completed of sanctioned
+        assert int(rn) >= int(sn) >= int(cn) and float(ra) >= float(sa) >= float(ca)

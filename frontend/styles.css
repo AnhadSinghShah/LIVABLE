@@ -700,7 +700,7 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .rfund{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .rnot{list-style:none;margin:0;padding:0}
 .rnot li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(17,17,16,.12);font-size:15px}
-.rnot b{font-weight:400;color:var(--mut2)}
+.rnot b{font-weight:500;text-align:right}
 .rcard .note{color:var(--mut2);margin:14px 0 0}
 .rmla{margin-top:14px}
 .rmla p{margin:12px 0 0;font-size:15.5px}

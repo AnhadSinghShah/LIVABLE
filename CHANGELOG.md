@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 — Security audit and first hardening
+- Why: the founder asked for a full security audit and hardening of the site and repository. Full findings, evidence and what was not checked: `docs/security.md`.
+- No critical or high findings. Tables and views refuse the public key; no secret is in the code or git history.
+- Fixed: security headers for every page (`frontend/_headers`: no framing, HSTS, Permissions-Policy, COOP); the page CSP now allows only LIVABLE's own Supabase host, not every Supabase project; search highlighting no longer breaks `&amp;`-style entities; six workflows now get a read-only GitHub token.
+- Migration `0020_tighten_public_role.sql`: takes write rights on PostGIS's `spatial_ref_sys` away from the public roles (it was writable through the public key), and makes internal SQL helpers private, keeping only the website's eight read functions public. New functions now start private. Test: `test_tighten_public_role`.
+- Needs the founder (dashboard settings, not code): turn off Supabase email sign-up, protect `main`, turn on secret scanning and Dependabot alerts, decide on a dependency lock file and rate limiting.
+
 ## 2026-12-18 — MP fund: works recommended, sanctioned, completed and money paid
 - Why: the founder asked why the MP fund tab did not show works recommended, works sanctioned and money paid.
 - The earlier note was wrong about what is possible: the MPLADS eSAKSHI dashboard has a filter (Lok Sabha term, state, seat, MP) that returns official per-MP totals computed by the portal, so nothing has to be added up from the partial works list.

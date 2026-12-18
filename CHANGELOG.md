@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18 — Calmer three-dot menu that moves like the rest of the site
+- Why: the founder found the three-dot menu cluttered and without the site's animation.
+- Shorter list: section names now match the header (Pulse, Representatives, Conditions, Numbers, Feed, Coming next, How it works). The "On this page" and "More" headings are gone; a thin line separates the four other pages, shown smaller and quieter. The section you are reading is marked in rust.
+- Motion, using the site's own easing: the dots turn into a cross like the search button, the panel grows out of the button with a slight spring, and the links rise in one after another. It closes with a short fade. With reduced motion turned on, it simply appears.
+- Checked in headless Chromium at phone (390 px) and desktop (1440 px): opens, focus goes to the first link, a link closes it and jumps, Escape and outside clicks close it, no page errors.
+
 ## 2026-12-18 — Who represents your city, and a three-dot menu
 - Why: the founder asked for a section on each city's elected representatives (their work in Parliament and the development money they get), reachable from the top of the page, and an easier menu on phones, where the section links were hidden.
 - New section "Who represents <city>" (`#reps`), second on the home page and linked from the header. One card per Lok Sabha MP whose seat is named after the city (Bhopal 1, Delhi 7, Mumbai 6, Bengaluru 3), with tabs: Overview (seat, party, terms, official email, minister role, current positions), In Parliament (questions named on, debates, special mentions, bills, assurances, committees, latest three questions with the official PDF), MP fund (allocated limit under MPLADS for this term) and Sources. Data in `frontend/representatives-data.js`, rules at the top; rendering in `frontend/representatives.js`.

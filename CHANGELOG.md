@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-18 — A source under every MP fund figure
+- Why: the founder asked for the source right under each figure (₹12.72 crore and the rest), so every number on the MP fund tab can be traced.
+- The allocated limit and each row (recommended, sanctioned, completed, paid) now carry "Source: MPLADS dashboard (MoSPI), read 18 Dec 2026", linking to the official dashboard. The dashboard has no address for one MP, so hovering the link says which filter to choose (18th Lok Sabha, state, seat, MP).
+- Checked in headless Chromium at phone (iPhone 13) and desktop: links show under each figure, no page errors.
+
 ## 2026-12-18 — Cookie-free visit counts
 - Why: the founder asked for traffic numbers, with no cookies, no consent banner and no other tracking, and agreed to update the privacy page to say so.
 - Before: Cloudflare Web Analytics was not set up (no analytics site on the account), and the privacy page promised "no analytics".

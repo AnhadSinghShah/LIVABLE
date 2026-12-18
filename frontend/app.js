@@ -140,7 +140,7 @@ for(const el of $$('.sec'))seenIO.observe(el);
 /* ---------- today: a 30-second brief for busy people ---------- */
 // Everything here is counted from the same public records shown below. No summaries are written by a machine.
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const REEL=new Set(['bhopal','dehradun']); // cities the swipe view covers so far
+const REEL=new Set(Object.keys(CITYN)); // every city has a swipe view
 let follows=new Set(store.get('livable-follows',[])); // shared with the swipe view
 const T={air:null,news:null,last:null};
 const ago=v=>{const h=hoursAgo(v);return h<1?'less than an hour ago':h<24?`${Math.round(h)} hour${Math.round(h)===1?'':'s'} ago`:h<48?'yesterday':`${Math.round(h/24)} days ago`};

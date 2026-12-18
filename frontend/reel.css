@@ -13,12 +13,13 @@ h2{margin:0;font-weight:400;letter-spacing:-.03em;line-height:1.08;font-size:cla
 p{margin:0}
 
 .rh{position:fixed;top:0;left:0;right:0;z-index:5;height:var(--hh);display:flex;align-items:center;gap:12px;padding:0 16px;padding-top:env(safe-area-inset-top);background:linear-gradient(var(--bg) 60%,transparent)}
-.brand{font-weight:600;letter-spacing:.06em;text-decoration:none;font-size:16px}
+.brand{flex:none;font-weight:600;letter-spacing:.06em;text-decoration:none;font-size:16px}
+.city{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
 .brand sup{color:var(--rust2);font-size:.7em}
-.city{display:flex;border:1px solid var(--ld);border-radius:999px;padding:3px;margin-left:auto}
+.city{display:flex;border:1px solid var(--ld);border-radius:999px;padding:3px;margin-left:auto;min-width:0;overflow-x:auto;scrollbar-width:none}.city::-webkit-scrollbar{display:none}.city button{flex:none}
 .city button{border:0;background:none;padding:5px 11px;border-radius:999px;font-size:13px;color:#d2cbbe}
 .city button[aria-pressed=true]{background:var(--iv);color:var(--ink)}
-.ib{border:1px solid var(--rust2);background:none;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--rust2)}
+.ib{flex:none;border:1px solid var(--rust2);background:none;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--rust2)}
 
 .reel{height:100svh;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
 .reel::-webkit-scrollbar{display:none}

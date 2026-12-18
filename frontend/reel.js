@@ -8,7 +8,7 @@ const CFG=window.LIVABLE_CONFIG||{},HAND=window.LIVABLE_REEL_CARDS||[];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
-const CITYN={bhopal:'Bhopal',dehradun:'Dehradun'};
+const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',bengaluru:'Bengaluru'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const TOPICS={air_pollution:'Air',water_sanitation:'Water and drains',lakes_rivers:'Lakes and rivers',trees_forests_wildlife:'Trees and wildlife',waste_cleanliness:'Garbage',roads_transport:'Roads and transport',housing_land_construction:'Land and housing',disaster_weather:'Weather',health:'Health',power_electricity:'Electricity',civic_governance:'City government',crime_safety:'Crime and safety',education:'Education'};
 // India's national ambient air quality standards, 24-hour averages, µg/m³
@@ -117,10 +117,11 @@ function sinceBanner(docs){
    Researched cards show at once. Live cards (air, news) are slotted in when they arrive, without moving
    the card being read. Cards off screen are not rendered by the browser (content-visibility in reel.css). */
 let buildSeq=0;
+const mins=n=>Math.max(1,Math.round(n*20/60));
 const introHtml=n=>`<section class="card c-intro" id="card-intro"><canvas class="sky" aria-hidden="true"></canvas><div class="ci">
   <p class="kick">Know your city · ${esc(CITYN[city])}</p>
-  <h2 id="introN">${n==null?'Reading the public record…':`${n} cards. About ${Math.max(1,Math.round(n*20/60))} minute${n>3?'s':''}.`}</h2>
-  <p class="body">Measured air, follow-ups on money and promises, and local stories from the city's Hindi and English papers, all in English. Every card says where it came from and how sure we are.</p>
+  <h2 id="introN">${n==null?'Reading the public record…':`${n} cards. About ${mins(n)} minute${mins(n)>1?'s':''}.`}</h2>
+  <p class="body">${HAND.some(c=>c.city===city&&c.kind==='record')?'Measured air, follow-ups on money and promises, and local stories':'Air from official stations when they report, and local stories'} from the city's papers, all in English. Every card says where it came from and how sure we are.</p>
   <p class="hint" aria-hidden="true">Swipe up ↑</p></div></section>`;
 const endHtml=()=>`<section class="card c-end" id="card-end"><div class="ci">
   <p class="kick">You're caught up</p><h2>Come back tomorrow. We'll show you only what changed.</h2>
@@ -142,6 +143,7 @@ function place(reel,cards){
 async function build(){
  const my=++buildSeq,reel=$('#reel');
  document.querySelectorAll('.city button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.city===city));
+ {const t=$('.city'),b=t.querySelector('[aria-pressed=true]');t.scrollLeft=b.offsetLeft-(t.clientWidth-b.offsetWidth)/2} // keep the chosen city in view on phones
  const hand=HAND.filter(c=>c.city===city||c.city==='*');
  const skip=new Set(hand.flatMap(c=>(c.sources||[]).map(x=>x.url)));
  const recs=hand.filter(c=>c.kind==='record').sort((a,b)=>(follows.has(b.topic)?1:0)-(follows.has(a.topic)?1:0));

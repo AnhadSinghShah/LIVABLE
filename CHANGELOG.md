@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-18 — MP fund: works recommended, sanctioned, completed and money paid
+- Why: the founder asked why the MP fund tab did not show works recommended, works sanctioned and money paid.
+- The earlier note was wrong about what is possible: the MPLADS eSAKSHI dashboard has a filter (Lok Sabha term, state, seat, MP) that returns official per-MP totals computed by the portal, so nothing has to be added up from the partial works list.
+- Each of the 17 MP cards (Bhopal 1, Delhi 7, Mumbai 6, Bengaluru 3) now shows count and amount for works recommended, sanctioned and marked completed, and the money paid so far, copied from that filter on 18 Dec 2026, labelled Officially reported. The allocated limit returned by the filter matched the figure already stored for all 17 MPs.
+- If an MP has no figures, the tab says "No public update found".
+- Limits: totals cover only works recommended on or after 1 April 2023 (MoSPI's note); they are a snapshot, the portal updates in real time; "completed" counts only works an agency has marked complete, so several Mumbai MPs show 0 completed with crores already paid. No figure is the date a work happened; asOf is the date LIVABLE read the portal.
+- `backend/tests/test_reps_data.py` checks every MP has the figures with a date and that recommended ≥ sanctioned ≥ completed.
+
 ## 2026-12-18 — Who represents your city, and a three-dot menu
 - Why: the founder asked for a section on each city's elected representatives (their work in Parliament and the development money they get), reachable from the top of the page, and an easier menu on phones, where the section links were hidden.
 - New section "Who represents <city>" (`#reps`), second on the home page and linked from the header. One card per Lok Sabha MP whose seat is named after the city (Bhopal 1, Delhi 7, Mumbai 6, Bengaluru 3), with tabs: Overview (seat, party, terms, official email, minister role, current positions), In Parliament (questions named on, debates, special mentions, bills, assurances, committees, latest three questions with the official PDF), MP fund (allocated limit under MPLADS for this term) and Sources. Data in `frontend/representatives-data.js`, rules at the top; rendering in `frontend/representatives.js`.

@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="LIVABLE: Know your city. Beyond what you’re told. Drawn dusk skyline over a lake.">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://zmpjzdvcmwggvpdovdzw.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://zmpjzdvcmwggvpdovdzw.supabase.co https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b0b0a">
@@ -200,7 +200,7 @@
    <div><h3>How we label</h3><p>Every story carries one of seven labels, never used interchangeably. One outlet alone is “Unconfirmed”; two outlets with different owners make it “Independently reported”. Tap “Why” under a story to see the reason and who else reported it. <a href="methodology.html">How labels work</a></p><details class="lg"><summary>The seven labels</summary><ul class="legend" id="legend"></ul></details></div>
    <div id="pic"><h3>What comes next</h3><p>More sources for Delhi, Mumbai and Bengaluru, public tenders, a city map, tracking issues over time, and reports from residents.</p></div>
   </div>
-  <p class="small privacy">Hindi headlines are machine-translated with Meta NLLB-200 and marked; the original is one tap away. No cookies, no tracking (<a href="privacy.html">privacy</a>). Every change is dated and listed on the <a href="corrections.html">corrections</a> page. <span class="ast">*</span> The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.</p>
+  <p class="small privacy">Hindi headlines are machine-translated with Meta NLLB-200 and marked; the original is one tap away. No cookies, no tracking; visits are only counted (<a href="privacy.html">privacy</a>). Every change is dated and listed on the <a href="corrections.html">corrections</a> page. <span class="ast">*</span> The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.</p>
  </div>
 </section>
 </main>
@@ -223,5 +223,7 @@
 <script src="reel-cards.js"></script>
 <script src="hero.js"></script>
 <script src="app.js"></script>
+<!-- Cloudflare Web Analytics: counts page views without cookies or personal data (see privacy.html) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a6bddce6ccb429bbb5191d8b8ab83b8"}'></script>
 </body>
 </html>

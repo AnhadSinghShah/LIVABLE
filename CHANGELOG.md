@@ -5,6 +5,13 @@
 - The allocated limit and each row (recommended, sanctioned, completed, paid) now carry "Source: MPLADS dashboard (MoSPI), read 18 Dec 2026", linking to the official dashboard. The dashboard has no address for one MP, so hovering the link says which filter to choose (18th Lok Sabha, state, seat, MP).
 - Checked in headless Chromium at phone (iPhone 13) and desktop: links show under each figure, no page errors.
 
+## 2026-12-18 — Cookie-free visit counts
+- Why: the founder asked for traffic numbers, with no cookies, no consent banner and no other tracking, and agreed to update the privacy page to say so.
+- Before: Cloudflare Web Analytics was not set up (no analytics site on the account), and the privacy page promised "no analytics".
+- Now: a Web Analytics site for livable.pages.dev (automatic injection off) and Cloudflare's beacon script at the end of all seven pages. Each page's Content-Security-Policy allows `static.cloudflareinsights.com` (script) and `cloudflareinsights.com` (where counts are sent); nothing else was opened.
+- Privacy page and home footer now say visits are counted by Cloudflare Web Analytics without cookies; the privacy page lists what it records and links Cloudflare's own description.
+- Checked in headless Chromium at phone and desktop sizes: no policy violations or page errors (the beacon itself could not load from the test machine's network). Visits appear in the Cloudflare dashboard under Analytics & Logs > Web Analytics > livable.pages.dev.
+
 ## 2026-12-18 — Live site fixes, and the swipe view for all five cities
 - Why: the founder asked for every bug on the live site to be fixed. Walked livable.pages.dev and a local copy at phone (iPhone 13) and desktop (1440 px) widths.
 - Pulse: "Add to home screen" showed as an empty outlined pill on iPhones (ivory text on the ivory panel). Outline buttons on light panels now use dark text.

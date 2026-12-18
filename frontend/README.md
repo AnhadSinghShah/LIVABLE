@@ -37,8 +37,9 @@ A phone-first swipe feed. See `docs/reel.md`. Hand-researched cards live in `ree
 - City filter means "tagged": the headline names the city, or the paper filed it under its city desk
   (which also carries state news). The page says "Tagged Bhopal" and explains this. Readers can switch to "Everything collected". If nothing
   mentions the city yet, the page switches to everything and says so.
-- No cookies, analytics or third-party requests except the database. A Content-Security-Policy
-  allows only LIVABLE's own Supabase host; `_headers` adds the headers a `<meta>` tag cannot set (no framing, HSTS).
+- No cookies. The only third-party requests are the database and Cloudflare Web Analytics (cookie-free visit
+  counts; script tag at the end of every page, site created with automatic injection off). A Content-Security-Policy
+  allows only LIVABLE's own Supabase host plus `static.cloudflareinsights.com` (script) and `cloudflareinsights.com` (beacon); `_headers` adds the headers a `<meta>` tag cannot set (no framing, HSTS).
 
 ## Connect
 Put the Supabase project URL and the **publishable** (anon) key in `config.js`. Never the service_role key.

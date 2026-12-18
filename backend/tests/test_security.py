@@ -71,3 +71,24 @@ def test_anon_can_filter_search_by_language(anon):
     assert _as_anon(anon, "SELECT title FROM search_documents(lang => 'hi')") == [("सिंथेटिक हिंदी",)]
     assert len(_as_anon(anon, "SELECT title FROM search_documents()")) == 2
     assert len(_as_anon(anon, "SELECT title FROM search_documents(lang => '')")) == 2
+
+
+def test_tighten_public_role(anon):
+    """0020: anon keeps the website's functions, loses internal helpers and spatial_ref_sys writes."""
+    from livable.migrate import DEFAULT_MIGRATIONS_DIR
+    anon.execute("GRANT INSERT, UPDATE, DELETE ON public.spatial_ref_sys TO anon")
+    anon.execute("GRANT EXECUTE ON FUNCTION place_city(bigint) TO PUBLIC")
+    anon.execute((DEFAULT_MIGRATIONS_DIR / "0020_tighten_public_role.sql").read_text())
+    anon.commit()
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        _as_anon(anon, "DELETE FROM spatial_ref_sys WHERE srid = -1")
+    assert _as_anon(anon, "SELECT count(*) >= 0 FROM spatial_ref_sys WHERE srid = 4326") == [(True,)]
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        _as_anon(anon, "SELECT place_city(1)")
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        _as_anon(anon, "SELECT * FROM current_verification(1)")
+    # the website's functions still work, including the internal helpers they call
+    assert _as_anon(anon, "SELECT count(*) FROM search_documents(city => 'Bhopal')") == [(0,)]
+    assert _as_anon(anon, "SELECT count(*) FROM story_details(ARRAY[1]::bigint[])") == [(0,)]
+    assert _as_anon(anon, "SELECT count(*) FROM public_corrections()") == [(0,)]
+    assert _as_anon(anon, "SELECT count(*) >= 0 FROM archive_coverage('Bhopal')") == [(True,)]

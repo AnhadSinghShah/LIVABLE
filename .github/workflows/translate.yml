@@ -11,6 +11,9 @@ concurrency:
   group: translate
   cancel-in-progress: false
 
+permissions:
+  contents: read   # least privilege for the GitHub token (security audit 2026-12-18)
+
 jobs:
   translate:
     runs-on: ubuntu-24.04

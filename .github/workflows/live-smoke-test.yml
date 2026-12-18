@@ -3,6 +3,9 @@ name: live smoke test
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read   # least privilege for the GitHub token (security audit 2026-12-18)
+
 jobs:
   smoke:
     runs-on: ubuntu-24.04

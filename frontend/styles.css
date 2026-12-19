@@ -881,3 +881,12 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .nm-g{border-top:1px solid var(--ld);padding:4px 0}.nm-g:last-child{border-bottom:1px solid var(--ld)}
 .nm-g>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:18px;color:var(--iv)}
 .nm-g[open]>summary{margin-bottom:6px}.nm-g ol{margin:8px 0 12px;padding-left:22px}.nm-g ol li{margin:4px 0}.nm-g p{margin:8px 0}
+/* hierarchy: from Conditions down, sections open more quietly than Swipe, Near Me, Pulse and Representatives */
+.sec.quiet{padding-top:clamp(64px,7vw,104px)}
+.sec.quiet .sh{margin-bottom:24px}
+.sec.quiet .sh h2{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.04em}
+.nmh-f{display:flex;gap:8px;max-width:560px;margin:0 0 18px}
+.nmh-f input{flex:1;min-width:0;height:46px;border:1px solid var(--ld);border-radius:999px;background:var(--bg2);color:var(--iv);padding:0 18px;font:inherit;font-size:16px}
+.nmh-f input:focus-visible{outline:2px solid var(--rust2);outline-offset:2px}
+.nmh-f .btn{flex:none;height:46px}
+html:not(.js) .nmh-f{display:none}

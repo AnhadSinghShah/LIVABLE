@@ -33,6 +33,7 @@
  <div class="bar">
   <a class="brand" href="#top" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
   <nav class="nav slide" aria-label="Main">
+   <a href="#near">Near Me</a>
    <a href="#today">Pulse</a>
    <a href="#reps">Representatives</a>
    <a href="#air">Conditions</a>
@@ -55,6 +56,7 @@
    <button type="button" class="ib" id="moreb" aria-expanded="false" aria-controls="morem" aria-label="All sections"><svg class="i-d" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg><svg class="i-x" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
    <nav class="morem" id="morem" aria-label="All sections">
     <a href="#swipe">Swipe through today</a>
+    <a href="#near">Near Me</a>
     <a href="#today">Pulse</a>
     <a href="#reps">Representatives</a>
     <a href="#air">Conditions</a>
@@ -106,6 +108,14 @@
    <span class="swcards" id="swCards" aria-hidden="true"><span class="swc ld"></span><span class="swc ld"></span><span class="swc ld"></span></span>
    <span class="swcue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9l4-4 4 4"/></svg>Swipe</span>
   </a>
+ </div>
+</section>
+
+<section class="sec nmh" id="near" aria-labelledby="h-near">
+ <div class="wrap">
+  <div class="sh"><div><span class="pill">Near Me</span><h2 id="h-near">Public services in <span data-cityname>Bhopal</span></h2><p>Official numbers for emergencies, hospitals, the municipal corporation, water and electricity, copied from government and utility websites, each with its source and the day LIVABLE checked it.</p></div></div>
+  <ul class="nmh-l" id="nmHome"><li class="small">Loading…</li></ul>
+  <div class="swa"><a class="btn iv" id="nmGo" href="nearme.html">Open Near Me<span class="arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a><span class="small">Search, every category, and your location if you choose to share it.</span></div>
  </div>
 </section>
 
@@ -237,6 +247,8 @@
 <script src="representatives-data.js"></script>
 <script src="representatives.js"></script>
 <script src="reel-cards.js"></script>
+<script src="nearme-data.js"></script>
+<script src="nearme-home.js"></script>
 <script src="hero.js"></script>
 <script src="app.js"></script>
 <!-- Cloudflare Web Analytics: counts page views without cookies or personal data (see privacy.html) -->

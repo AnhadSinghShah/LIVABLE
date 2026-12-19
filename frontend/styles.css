@@ -442,7 +442,7 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .pn .lab.officially_reported{color:var(--ink)}.pn .lab.verified{color:#2c6a42}.pn .lab.independently_reported{color:#3d4f86}.pn .lab.unconfirmed,.pn .lab.none{color:var(--mut2)}.pn .lab.no_public_update_found{color:#a9431c}
 .pn .big{font-size:clamp(52px,5.4vw,88px);font-weight:300;letter-spacing:-.06em;line-height:.88}
 /* pulse: today brief on cream, latest changes on dark */
-.pulse{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px;align-items:start}
+.pulse{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px;align-items:stretch} /* both panels the same height */
 .today .pn .tdl{border-color:rgba(17,17,16,.16)}
 .today .pn .tdl li{border-color:rgba(17,17,16,.16);grid-template-columns:96px 1fr 28px}
 .today .pn .tdl .k{color:var(--mut2)}
@@ -829,3 +829,14 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
  .nm .nm-cities .chips::-webkit-scrollbar{display:none}
  .nm .nm-cities .btn{align-self:flex-start}
 }
+/* Near Me band on the home page: a plain list of one official number per category, no cards */
+.nmh-l{list-style:none;margin:0 0 28px;padding:0;border-top:1px solid var(--ld)}
+.nmh-l li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--ld)}
+.nmh-k{color:var(--mut);font-size:14px}
+.nmh-n{color:var(--iv)}
+.nmh-t{color:var(--iv);font-size:20px;font-variant-numeric:tabular-nums;text-decoration:none;border-bottom:1px solid var(--ld);justify-self:end}
+.nmh-t:hover{border-color:var(--iv)}
+.nmh-s{grid-column:2/-1;color:var(--mut)}
+.nmh-s a{color:var(--mut);text-underline-offset:3px}
+@media (max-width:640px){.nmh-l li{grid-template-columns:minmax(0,1fr) auto}.nmh-k{grid-column:1/-1}.nmh-s{grid-column:1/-1}}
+.nmh-s .lab{margin-right:6px}

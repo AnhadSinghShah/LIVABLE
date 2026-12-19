@@ -17,5 +17,10 @@ function render(city){const C=D.cities[city];
  box.innerHTML=rows.map(([c,s])=>{const p=s.phones[0],u=safe(s.src.url);
   return `<li><span class="nmh-k">${esc(c.name)}</span><span class="nmh-n">${esc(s.name)}</span><a class="nmh-t" href="tel:${esc(tel(p))}" aria-label="Call ${esc(s.name)}, ${esc(p.n)}">${esc(p.n)}</a><span class="small nmh-s"><span class="lab ${esc(s.label)}">${esc(LABELS[s.label]||s.label)}</span> ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Source</a>`:''} · checked ${day(s.checked)}</span></li>`}).join('')
   ||'<li class="small">No official contact with a number collected for this city yet.</li>'}
-document.addEventListener('livable:city',e=>render(e.detail.city));
+let cur='';
+document.addEventListener('livable:city',e=>{cur=e.detail.city;render(cur)});
+// the search box opens the city's Near Me page with the words already typed
+const f=document.getElementById('nmHomeF');
+if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('nmHomeQ').value.trim();
+ location.href=(D.cities[cur]?`nearme/${encodeURIComponent(cur)}`:'nearme.html')+(v?`?q=${encodeURIComponent(v)}`:'')});
 })();

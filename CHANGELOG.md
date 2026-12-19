@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-19 — Phase 1, part 4: home page hierarchy and a Near Me search box
+- Why: last step of the approved Phase 1 plan: Swipe through today, Near Me, Pulse and Representatives lead; the rest stays, more quietly.
+- From Conditions down (Conditions, Numbers, Feed, Being built, How LIVABLE works) sections open with smaller headings and less space above. Order and content unchanged.
+- Removed two pills that only repeated their heading ("Feed and memory", "Coming next").
+- The home page's Near Me band has a search box. It opens the city's Near Me page with the words already typed (`/nearme/<city>?q=`), so "kachra" lands on the garbage guide. Near Me reads `?q=` on load.
+- Honest note: the phone page is only about 1% shorter (13,900 to 13,700 px). The long parts are content (representatives, conditions, numbers); shortening them means hiding content, which Phase 2's representatives rework will look at.
+- Checked in headless Chromium at 390 and 1440 px: no sideways scrolling, no script errors, search from the home page lands on the right city with the query.
+
 ## 2026-12-19 — Phase 1, part 3: "Report a problem in Bhopal" guides on Near Me
 - Why: Phase 1 of the approved plan adds civic issue guidance (information only; LIVABLE never files complaints).
 - Eight guides for Bhopal: water shortage, sewage overflow, garbage not collected, drainage or waterlogging, damaged roads, streetlights, electricity outage at home, other public infrastructure. Each says who handles it, the steps and official numbers (BMC help numbers, the zone office role whose title covers it, MPCZ 1912), how to escalate through the CM Helpline (181, cmhelpline.mp.gov.in, track by complaint number), what LIVABLE could not find, and its sources with the date checked. LIVABLE's own practical tips are marked "not an official rule".

@@ -14,7 +14,7 @@ const tel=p=>(p.tel||p.n).replace(/[^\d+]/g,'');
 if(!D||!D.cities){box.innerHTML='<p class="state">The directory could not be loaded.</p>';return}
 const CITIES=Object.keys(D.cities);
 const PAGE=document.body.dataset.city||''; // set on the per-city pages, nearme/<city>.html
-let city=PAGE||(location.hash.slice(1).split('/')[0]),cat='all',area='',q='',pinMsg='';
+let city=PAGE||(location.hash.slice(1).split('/')[0]),cat='all',area='',q=(new URLSearchParams(location.search).get('q')||'').slice(0,80),pinMsg='';
 if(!D.cities[city]){try{city=localStorage.getItem('livable-city')}catch(e){city=''}}
 if(!D.cities[city])city=CITIES[0];
 const catName=id=>(D.cats.find(c=>c.id===id)||{}).name||id;

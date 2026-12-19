@@ -1,4 +1,5 @@
 # Cloudflare Pages response headers for every page and file.
+# geolocation=(self): Near Me may ask for location on a tap; no embedded third party can.
 # The page-specific Content-Security-Policy is in each HTML file's <meta> tag; these
 # directives cannot go in a <meta> tag, so they are sent as a header. Browsers apply both.
 /*
@@ -7,7 +8,7 @@
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
 
 # Repository notes, not part of the site.

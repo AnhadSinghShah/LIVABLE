@@ -1,15 +1,10 @@
-/* LIVABLE sky: a dusk cloudscape over a city skyline, drawn in code. It is an illustration, not a photograph.
-   The home page hero uses the licensed photographs in PHOTO instead; the swipe view's intro card still uses the drawing. */
+/* LIVABLE sky: a dusk cloudscape over a city skyline, drawn in code.
+   It is an illustration, not a photograph. To use a licensed photograph instead,
+   set its address in PHOTO (and its credit in PHOTO_CREDIT) and the canvas is replaced by the image.
+   The founder chose the drawn skies over photographs on 19 Dec 2026. */
 'use strict';
-// Hero photographs: real places in each city, from Wikimedia Commons under the licence named, self-hosted in img/city/
-// (<city>-1600.webp, -900.webp and a 3:4 crop -tall.webp for phones; resized and re-encoded). Credit and licence are shown under the page, as the licences require.
-const PHOTO={bhopal:'img/city/bhopal',dehradun:'img/city/dehradun',delhi:'img/city/delhi',mumbai:'img/city/mumbai',bengaluru:'img/city/bengaluru'};
-const PHOTO_CREDIT={
- bhopal:{pos:'44% 50%',what:'Taj-ul-Masajid reflected in the lake at sunset, Bhopal',by:'Sutanu Mandal',lic:'CC BY-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-sa/4.0/',src:'https://commons.wikimedia.org/wiki/File:Taj-ul-masajid_and_lake.jpg',taken:'2016-03-25'},
- dehradun:{edit:'cropped and resized',what:'Evening clouds over Dehradun and the hills beyond',by:'HarshKushwaha7',lic:'CC BY-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-sa/4.0/',src:'https://commons.wikimedia.org/wiki/File:Dehradun_Cloud_View.jpg',taken:'2024-08-28'},
- delhi:{pos:'56% 50%',what:'India Gate at dusk, New Delhi',by:'Levindasari',lic:'CC BY-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-sa/4.0/',src:'https://commons.wikimedia.org/wiki/File:India_Gate_from_a_distance.jpg',taken:'2017-05-16'},
- mumbai:{what:'Marine Drive and Marine Lines at blue hour, Mumbai',by:'Dr Vikramjit Kakati',lic:'CC BY-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-sa/4.0/',src:'https://commons.wikimedia.org/wiki/File:Marine_Lines_Mumbai_2021.jpg',taken:'2021-07-29'},
- bengaluru:{pos:'62% 50%',what:'Vidhana Soudha lit at night, Bengaluru',by:'Sai23ganesh',lic:'CC BY-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-sa/4.0/',src:'https://commons.wikimedia.org/wiki/File:Vidhana_Soudha_in_night_4.jpg',taken:'2018-10-28'}};
+const PHOTO={bhopal:'',dehradun:'',delhi:'',mumbai:'',bengaluru:''};
+const PHOTO_CREDIT={};
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const rs=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 function fbm(W,H,cells,oct,sd){seed=sd;const out=new Float32Array(W*H);let amp=1,tot=0;

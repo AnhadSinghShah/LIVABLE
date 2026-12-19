@@ -1,7 +1,7 @@
 # LIVABLE public website (`frontend/`)
 
 A static site with no build step and no server of its own: `index.html`, `styles.css`,
-`app.js`, `sky.js` (painted city skies, and `PHOTO`/`PHOTO_CREDIT`: the licensed hero photographs in `img/city/` with their credits), `hero.js` (the moving layer and parallax over the hero; decoration, not data), `config.js` and the self-hosted Inter Tight font.
+`app.js`, `sky.js` (painted city skies; `PHOTO`/`PHOTO_CREDIT` can swap in a licensed photograph, none used now), `hero.js` (the moving layer and parallax over the hero; decoration, not data), `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows
 - **City in numbers** (`numbers.js`, figures in `city-numbers.js`): murders, rapes, kidnappings and abductions,

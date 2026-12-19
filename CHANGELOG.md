@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 — Near Me polish: nothing spills out, small motion, fonts cached
+
+- On phones the category chips now wrap onto a second line instead of running off the right edge, and below 380 px the city, location and PIN controls wrap too. Checked at 320 to 1440 px: no element extends past the screen.
+- Small motion: cards and guides fade up when the list changes, opened sections fade in, the search box brightens on focus and the zone section's + turns. All of it is off when the device asks for reduced motion.
+- Fonts are cached for a year (`_headers`), and the Near Me assets are re-versioned so browsers fetch the new styles.
+
 ## 2026-12-20 — Near Me usability pass: search first, four categories, folded detail
 - Why: the founder reviewed the live page and asked for a focused usability pass, not new features: a first-time visitor should find an emergency number, a hospital or a municipal complaint contact without confusion or long scrolling.
 - Loading: the live page loaded correctly when tested (all files 200, no script errors), so the cause the founder saw was not reproduced. Hardened anyway: script and stylesheet links on Near Me carry a version (`?v=20261220`) so a browser cannot mix an old script with new HTML; if drawing the search ever fails, the plain server-written directory stays on screen instead of an empty box.

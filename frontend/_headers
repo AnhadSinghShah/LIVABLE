@@ -14,3 +14,7 @@
 # Repository notes, not part of the site.
 /README.md
   X-Robots-Tag: noindex
+
+# Font files never change under the same name; let browsers keep them for a year.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

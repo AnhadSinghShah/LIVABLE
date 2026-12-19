@@ -923,3 +923,24 @@ html:not(.js) .nmh-f{display:none}
 .nm-quiet h2{font-size:18px!important}
 @media (max-width:640px){.nm-g3{grid-template-columns:minmax(0,1fr)}.nm-search #nmQ{min-height:54px;font-size:17px}}
 @media (max-width:640px){.nm .nm-loc{flex-wrap:nowrap}.nm .nm-loc select{flex:1 1 auto;min-width:0}.nm .nm-loc #nmPin{width:7.2em;flex:none}.nm .nm-loc .btn{flex:none;padding-left:14px;padding-right:14px}}
+/* Near Me polish (Dec 2026): nothing spills out of its box on phones; small motion, off for reduced-motion */
+@media (max-width:640px){
+ .nm .nm-cats{flex-wrap:wrap;overflow:visible;margin:0;padding:0;-webkit-mask-image:none;mask-image:none}
+ .nm .nm-cats .chip{padding:8px 13px}
+}
+@media (max-width:380px){.nm .nm-loc{flex-wrap:wrap}.nm .nm-loc select{flex:1 1 100%}.nm .nm-loc #nmPin{flex:1 1 0;width:auto}}
+.nm select,.nm input{max-width:100%}
+.nm-c,.nm-gi,.nm-zone,.nm-src{overflow-wrap:anywhere;min-width:0}
+#nmQ{transition:border-color .2s,box-shadow .25s}
+#nmQ:focus{border-color:var(--iv);box-shadow:0 0 0 6px rgba(240,234,222,.06)}
+.nm-c:hover{border-color:var(--mut2)}
+.nm-zone>summary::after{transition:transform .25s var(--ease)}
+.nm-zone[open]>summary::after{transform:rotate(180deg)}
+@media (prefers-reduced-motion:no-preference){
+ .nm-list>.nm-c,.nm-gl>.nm-gi{animation:nmIn .32s var(--ease) both}
+ .nm-list>.nm-c:nth-child(2),.nm-gl>.nm-gi:nth-child(2){animation-delay:.03s}
+ .nm-list>.nm-c:nth-child(3),.nm-gl>.nm-gi:nth-child(3){animation-delay:.06s}
+ .nm-list>.nm-c:nth-child(n+4),.nm-gl>.nm-gi:nth-child(n+4){animation-delay:.09s}
+ .nm details[open]>:not(summary){animation:nmIn .25s var(--ease) both}
+ @keyframes nmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}

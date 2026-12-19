@@ -505,7 +505,11 @@ const toTop=()=>{if(scrollY>0)scrollTo({top:0,behavior:RMQ.matches||scrollY>inne
 const ORDER=Object.keys(CITYN);
 function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns){const a=b.dataset.city===city;b.setAttribute('aria-current',a?'true':'false');if(a)on=b}
  const pill=$('.cpill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft}px)`;
-  const tr=$('#cities');const l=on.offsetLeft-tr.clientWidth/2+on.offsetWidth/2;tr.scrollTo({left:l,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
+  const tr=$('#cities');const l=on.offsetLeft-tr.clientWidth/2+on.offsetWidth/2;tr.scrollTo({left:l,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}sidTag()}
+$('#cities').addEventListener('scroll',sidTag,{passive:true});
+// personal hello under the Lucknow button; placed by hand because the city row scrolls and clips
+function sidTag(){const t=$('#sidtag'),b=$('[data-city="lucknow"]');if(!t||!b)return;t.classList.toggle('hide',city!=='lucknow');if(city!=='lucknow')return;
+ const r=b.getBoundingClientRect(),h=$('.hd').getBoundingClientRect();t.style.left=(r.left+r.width/2-h.left)+'px';t.style.top=(r.bottom-h.top+6)+'px'}
 function setCity(c,dir=0){city=c;if(c==='lucknow'&&dir)toast('HI SID, FROM FUTURE 😉'); // personal hello, see the aside above the footer
  try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];

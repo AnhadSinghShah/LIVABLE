@@ -1,7 +1,7 @@
 # LIVABLE public website (`frontend/`)
 
 A static site with no build step and no server of its own: `index.html`, `styles.css`,
-`app.js`, `sky.js` (painted city skies), `hero.js` (the moving layer and parallax over the hero sky; decoration, not data), `config.js` and the self-hosted Inter Tight font.
+`app.js`, `sky.js` (painted city skies, and `PHOTO`/`PHOTO_CREDIT`: the licensed hero photographs in `img/city/` with their credits), `hero.js` (the moving layer and parallax over the hero; decoration, not data), `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows
 - **City in numbers** (`numbers.js`, figures in `city-numbers.js`): murders, rapes, kidnappings and abductions,
@@ -12,6 +12,7 @@ A static site with no build step and no server of its own: `index.html`, `styles
 - **Who represents the city** (`representatives.js`, figures in `representatives-data.js`): each Lok Sabha MP
   whose seat is named after the city, with tabs for overview, Parliament activity, MP fund (MPLADS allocated limit, works recommended, sanctioned, completed and money paid)
   and sources. Collected by hand from sansad.in and the MPLADS dashboard; rules at the top of the data file.
+- **Swipe through today band** (`#swipe`, `drawSwipe` in `app.js`): a preview deck of the city's swipe view built from Pulse's air reading and stories, linking to `reel.html?city=`.
 - **Three-dot menu** in the header: every section and page, the only section menu on phones.
 - **Air**: latest PM2.5 per official station from `latest_air_quality(city)`, and the last
   24 hours for the main station from `air_quality_series(city, pollutant, hours)`.

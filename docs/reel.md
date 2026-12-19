@@ -14,7 +14,7 @@ A swipeable, one-card-per-screen feed for a city. Built 2026-12-15 as a prototyp
 ## Motion (built)
 - Cards build in as they arrive (staggered fade and rise, headline unblurs), numbers count up, air bars grow towards a tick at the 24-hour limit, soft glow per card type.
 - The outgoing card sinks back as the next slides over it (CSS scroll-driven animations; Chrome on Android, desktop Chrome and Edge. Other browsers just snap).
-- Intro card shows the drawn city sky from sky.js, slowly drifting.
+- Intro card shows the city's licensed photograph (sky.js `PHOTO`, credited on the card), slowly drifting; the drawn sky is the fallback.
 - Reduced-motion setting: only fades, no movement.
 
 ## Return and growth features (built)

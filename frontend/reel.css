@@ -165,3 +165,7 @@ p{margin:0}
 .prog i{transition:background .3s,transform .3s var(--ease)}
 .prog i.cur{transform:scaleX(1.6)}
 @media (prefers-reduced-motion:reduce){.skel i,.since{animation:none}.c-intro .sky{transition:none}}
+
+/* photo credit on the intro card (the licence asks for it where the photo is shown) */
+.c-intro .pcred{margin-top:18px;font-size:11px;line-height:1.4;opacity:.62;max-width:34em}
+.c-intro .pcred a{color:inherit}

@@ -181,7 +181,27 @@ function drawToday(){
  $('#tdUpd').textContent=`Updated ${fmtTime(new Date())}`;
  $('#tdWhen').textContent='The short version, counted from public records. Nothing here is written by a machine.';
  drawLatest(n);drawCards(n);
- $('#tdReel').classList.toggle('hide',!REEL.has(city));$('#tdReel').href=`reel.html?city=${city}`}
+ $('#tdReel').classList.toggle('hide',!REEL.has(city));$('#tdReel').href=`reel.html?city=${city}`;drawSwipe(n,a)}
+// Swipe through today, previewed on the home page: the first cards of the city's swipe view, built from the same
+// air reading and stories as Pulse. Nothing is written for the preview; a card that has no data is left out.
+let swTimer=0,swOn=false;
+function drawSwipe(n,a){const href=`reel.html?city=${city}`;for(const el of $$('#swGo,#swDeck,#heroSwipe'))el.href=href;
+ $('#swDeck').setAttribute('aria-label',`Open Swipe through today for ${CITYN[city]}`);
+ const rec=(window.LIVABLE_REEL_CARDS||[]).some(c=>c.kind==='record'&&c.city===city);
+ $('#swP').textContent=`Official air readings${rec?', follow-ups on old promises and money,':' and'} the day’s local stories, one card per screen. Every card names its source and date.`;
+ const C=[],box=$('#swCards');
+ if(!n){box.innerHTML='<span class="swc ld"></span><span class="swc ld"></span><span class="swc ld"></span>';return}
+ if(a&&a.top&&!a.fail&&!a.none)C.push(`<span class="swk">Air · official station</span><span class="swv"><b>${Math.round(a.top.value)}</b> µg/m³</span><span class="swh">Fine dust at ${esc(stn(a.top.station_name))}</span><span class="sws">${esc(fmtWhen(a.top.measured_at))}</span>`);
+ if(!n.fail)for(const {d} of dedupe(n.rows.filter(readable)).slice(0,4-C.length))
+  C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${esc(headOf(d))}</span><span class="sws">${esc(d.publisher||'')}</span>`);
+ if(!C.length)C.push(`<span class="swk">${esc(CITYN[city])}</span><span class="swh">Open the swipe view for what LIVABLE has collected.</span>`);
+ box.innerHTML=C.map(h=>`<span class="swc">${h}</span>`).join('');swK();swCycle()}
+const swK=()=>[...$('#swCards').children].forEach((c,i)=>c.style.setProperty('--k',i)); // CSSOM, not a style attribute: the CSP forbids those
+// the top card slides up and goes to the back every few seconds, only while the deck is on screen and not hovered
+function swCycle(){clearInterval(swTimer);if(RMQ.matches||!swOn)return;
+ swTimer=setInterval(()=>{const box=$('#swCards'),f=box.firstElementChild;if(!f||box.children.length<2||$('#swDeck').matches(':hover,:focus-visible'))return;
+  f.classList.add('out');setTimeout(()=>{f.classList.toggle('out',false);box.append(f);swK()},420)},3400)}
+new IntersectionObserver(es=>{swOn=es[es.length-1].isIntersecting;swOn?swCycle():clearInterval(swTimer)}).observe($('#swDeck'));
 // Latest changes: newest readable stories, one per event. Two papers' headlines about the same thing share most words.
 const sig=d=>new Set(headOf(d).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g)||[]);
 const same=(a,b)=>{let k=0;for(const w of a)if(b.has(w))k++;return k/Math.max(1,Math.min(a.size,b.size))>=.5};
@@ -457,13 +477,23 @@ function heroFact(c){const D=window.LIVABLE_CITY_NUMBERS,g=D&&D.cities[c]&&(D.ci
 function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto');
  if(again){hero.classList.add('pre');hcv.classList.remove('lit')}
  const [w,h]=skySize({width:hcv.offsetWidth,height:hcv.offsetHeight},skyMax());
- const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null);
- Promise.all([Promise.race([pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
+ const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null),photo=ph?loadPhoto(ph):null;
+ Promise.all([Promise.race([photo||pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
   $('#hcity').textContent=$('#hname').textContent=CITYN[c];heroFact(c);$('#early').classList.toggle('hide',!EARLY.has(c));fitWord();
-  img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);if(ph)img.src=ph;
+  img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);picNote(c);
+  if(ph){img.classList.remove('lit');img.alt=PHOTO_CREDIT[c].what;img.style.objectPosition=PHOTO_CREDIT[c].pos||'';img.srcset=photoSet(ph);photo.then(()=>{if(my===heroSeq)img.classList.add('lit')})}
   pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');LIVABLE_HERO.skyReady(hcv);
    if(!again)warmSkies(ORDER.filter(k=>k!==c&&!PHOTO[k]),skyMax(),{width:hcv.offsetWidth,height:hcv.offsetHeight})});
   LIVABLE_HERO.set(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(my===heroSeq)hero.classList.remove('pre')}))})}
+// photographs: 900 or 1600 px wide by screen width; a city's picture is decoded before the hero opens on it
+// portrait screens (phones) get a 3:4 crop of the same photograph, sharper than stretching the wide one
+const tallQ=matchMedia('(max-aspect-ratio: 4/5)');
+const photoSet=b=>tallQ.matches?`${b}-tall.webp`:`${b}-900.webp 900w, ${b}-1600.webp 1600w`;
+tallQ.addEventListener&&tallQ.addEventListener('change',()=>heroGo(false));
+function loadPhoto(b){const i=new Image();i.sizes='100vw';i.srcset=photoSet(b);return (i.decode?i.decode():new Promise((ok,no)=>{i.onload=ok;i.onerror=no})).catch(()=>null)}
+function picNote(c){const k=PHOTO_CREDIT[c],el=$('#picNote');if(!el)return;
+ el.innerHTML=k?`The picture at the top is a photograph: ${esc(k.what)}, by ${esc(k.by)}, taken ${esc(fmtDate(k.taken))}, from <a href="${esc(k.src)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, <a href="${esc(k.licUrl)}" target="_blank" rel="noopener noreferrer">${esc(k.lic)}</a>, ${esc(k.edit||'resized')}. It is not a live view. The falling snow over Dehradun in winter is decoration, not a weather report.`
+  :'The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.'}
 // picking a city in the header brings its hero back into view
 const toTop=()=>{if(scrollY>0)scrollTo({top:0,behavior:RMQ.matches||scrollY>innerHeight*2?'instant':'smooth'})};
 const ORDER=Object.keys(CITYN);
@@ -489,7 +519,7 @@ $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="sm
 const pillTo=(p,a)=>{p.classList.toggle('on',!!a);if(a){p.style.width=a.offsetWidth+'px';p.style.transform=`translateX(${a.offsetLeft}px)`}};
 const navPill=()=>pillTo($('.npill'),$('.nav a.on'));
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $$('.nav a,.morem a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id);navPill()}},{rootMargin:'-45% 0px -50% 0px'});
-for(const id of ['today','reps','air','numbers','news','next','about'])io.observe(document.getElementById(id));
+for(const id of ['swipe','today','reps','air','numbers','news','next','about'])io.observe(document.getElementById(id));
 $('.nav').addEventListener('pointerover',e=>{const a=e.target.closest('.nav a');if(a&&e.pointerType==='mouse')pillTo($('.nhov'),a)});
 $('.nav').addEventListener('pointerleave',()=>$('.nhov').classList.remove('on'));
 $('.nav').addEventListener('click',e=>{const a=e.target.closest('.nav a');if(!a)return;if(navigator.vibrate)navigator.vibrate(6);if(RMQ.matches)return;

@@ -405,6 +405,8 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .fb p a{color:inherit}
 @media (max-width:640px){.doc .mt-table td:first-child{white-space:normal}.doc .mt-table{display:block;overflow-x:auto}}
 .corr .it{display:block}.corr .it .ex{margin:6px 0}
+/* water row under the city numbers */
+.nwnote{margin:-6px 0 14px;max-width:64ch}
 
 /* ===== mock-up pass: one-row header, pill section labels, coloured panels ===== */
 :root{--lav:#cdc5e0;--bg2:#151513}
@@ -776,3 +778,28 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .hero .frame:has(#heroPhoto.lit)::after{background:linear-gradient(180deg,rgba(0,0,0,.18) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,.28) 55%,rgba(0,0,0,.78))}
 @media (prefers-reduced-motion:reduce){#heroPhoto{transition:none;scale:none}}
 @media(max-width:720px){.hero .frame:has(#heroPhoto.lit)::after{background:linear-gradient(180deg,rgba(0,0,0,.2) 0,rgba(0,0,0,.08) 22%,rgba(0,0,0,.42) 48%,rgba(0,0,0,.84))}}
+/* Near Me (nearme.html) */
+.nm .nm-ctl{display:grid;gap:14px;margin:0 0 8px}
+.nm .nm-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.nm select{min-height:36px;border:1px solid var(--ld);background:#151513;color:var(--iv);border-radius:999px;padding:0 14px}
+.nm .nm-ctl>.small{margin:0}
+.nm-list{list-style:none;padding:0!important;margin:0;display:grid;gap:12px}
+.nm-c{border:1px solid var(--ld);border-radius:16px;padding:18px 20px;margin:0!important;transition:border-color .2s}
+.nm-c:hover{border-color:var(--mut2)}
+.nm-c p{margin:6px 0}
+.nm-ch{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px}
+.nm-ch h3{margin:0;font-size:18px;letter-spacing:-.01em;line-height:1.3;color:var(--iv);overflow-wrap:anywhere}
+.nm-area{color:var(--rust2)!important}
+.nm-addr{color:var(--iv)!important}
+.nm-ph{list-style:none;padding:0!important;margin:10px 0;display:grid;gap:2px}
+.nm-ph li{margin:0!important}
+.nm-ph a{font-size:17px;font-variant-numeric:tabular-nums;text-decoration:none;border-bottom:1px solid var(--ld)}
+.nm-ph a:hover{border-color:var(--iv)}
+.nm-none{color:#f0916a!important;font-weight:500}
+.nm-miss{font-style:italic}
+.nm-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.nm-acts .btn{text-decoration:none}
+.nm-acts .btn.iv{color:var(--ink)}
+.nm-src{color:var(--mut)!important}
+.nm-sec h2 .small{color:var(--mut);font-weight:400;font-size:14px}
+@media (max-width:640px){.nm .nm-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--g));padding:0 var(--g) 4px}.nm .nm-cats::-webkit-scrollbar{display:none}.nm .chip{flex:none}.nm-c{padding:16px}}

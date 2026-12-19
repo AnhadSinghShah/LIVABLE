@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-19 — Phase 1, part 2: Bhopal's municipal helpline and 21 zone offices in Near Me
+- Why: Phase 1 of the approved plan makes Bhopal's Near Me useful first. Research notes: `livable/audit-phase1/bhopal-research-notes.md` in the project files.
+- Added from the Bhopal Municipal Corporation's own website (read 19 Dec 2026, labelled Officially reported): the corporation helpline (155304; toll free 18002330014), and one entry per zone for all 21 zones with three numbers each: the zonal officer, the sanitation and garbage in-charge (AHO) and the assistant engineer for water works and sewage. Names and mobile numbers are exactly as the corporation's telephone directory prints them; the role leads, the name follows.
+- Near Me: the locality picker lists the zones in number order; picking one shows that zone's office with the city-wide numbers. In the whole-city view, the 21 zone offices fold into one "21 area offices" list so the city-wide numbers stay on top; a search opens them. "Government hospitals" is now called "Healthcare" (still government services only).
+- Not added, and why: police stations (the official MP Police websites fail their security certificate check in a normal browser, and directory sites are not allowed as sources); which localities fall in each zone (no official list found yet, the card says so); ward councillors (Phase 2, Representatives).
+- Checked in headless Chromium at 390 and 1440 px: whole city, Zone 5, search "garbage", no sideways scrolling, no script errors. Per-city pages and sitemap rebuilt.
+
 ## 2026-12-19 — Phase 1, part 1: pages that read correctly before scripts run, and trust fixes
 - Why: the founder approved Phase 1 of the audit ("LIVABLE audit and Phase 1 plan"; copy in the project files at `livable/audit-phase1/`).
 - Fixed: the home page was blank without JavaScript or if `app.js` failed, because every section and the hero text started invisible for the reveal motion. The motion now only hides content once a script has added a `js` class to the page.

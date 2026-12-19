@@ -4,6 +4,7 @@
 
 - On phones the category chips now wrap onto a second line instead of running off the right edge, and below 380 px the city, location and PIN controls wrap too. Checked at 320 to 1440 px: no element extends past the screen.
 - Small motion: cards and guides fade up when the list changes, opened sections fade in, the search box brightens on focus and the zone section's + turns. All of it is off when the device asks for reduced motion.
+- Dropdowns (city, zone, and the filters on other pages) draw their own arrow with space around it, instead of the browser's arrow pressed against the rounded edge.
 - Fonts are cached for a year (`_headers`), and the Near Me assets are re-versioned so browsers fetch the new styles.
 
 ## 2026-12-20 — Near Me usability pass: search first, four categories, folded detail

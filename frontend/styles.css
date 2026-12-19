@@ -944,3 +944,8 @@ html:not(.js) .nmh-f{display:none}
  .nm details[open]>:not(summary){animation:nmIn .25s var(--ease) both}
  @keyframes nmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
+/* dark dropdowns: our own arrow with room around it, instead of the browser's arrow pressed against the edge */
+.nm select,.filters select{-webkit-appearance:none;appearance:none;padding-right:44px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a29c90' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:12px 8px;cursor:pointer;transition:border-color .2s}
+.nm select:hover,.filters select:hover{border-color:var(--mut2)}
+.nm select:focus-visible,.filters select:focus-visible{outline:2px solid var(--iv);outline-offset:2px}
+.nm select option,.filters select option{background:#151513;color:var(--iv)}

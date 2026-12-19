@@ -39,3 +39,14 @@ def test_no_paid_or_private_fields():
 def test_submissions_kept_apart():
     for c in DATA["cities"].values():
         assert all(s["label"] == "citizen_submitted" for s in c["submitted"])
+
+
+def test_guides_are_sourced_and_say_what_is_missing():
+    for city, c in DATA["cities"].items():
+        for g in c.get("guides", []):
+            assert g["title"] and g["authority"] and g["steps"] and g["gap"], g["id"]
+            assert g["src"] and all(x["url"].startswith("https://") for x in g["src"]), g["id"]
+            assert re.fullmatch(r"\d{4}-\d\d-\d\d", g["checked"]), g["id"]
+            for p in g["phones"]:
+                assert re.search(r"\d{3}", p["n"]) and p["label"], g["id"]
+            assert not set(g) & {"sponsored", "featured", "paid", "rank", "promoted"}, g["id"]

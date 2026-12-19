@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-19 — Phase 1, part 3: "Report a problem in Bhopal" guides on Near Me
+- Why: Phase 1 of the approved plan adds civic issue guidance (information only; LIVABLE never files complaints).
+- Eight guides for Bhopal: water shortage, sewage overflow, garbage not collected, drainage or waterlogging, damaged roads, streetlights, electricity outage at home, other public infrastructure. Each says who handles it, the steps and official numbers (BMC help numbers, the zone office role whose title covers it, MPCZ 1912), how to escalate through the CM Helpline (181, cmhelpline.mp.gov.in, track by complaint number), what LIVABLE could not find, and its sources with the date checked. LIVABLE's own practical tips are marked "not an official rule".
+- Search understands everyday Hindi and English words for these problems (for example "kachra", "bijli", "नाली", "pothole") and shows the matching guide first.
+- The Bhopal Near Me page for search engines (`/nearme/bhopal`) includes the guides and mentions them in its description. No separate page per guide yet: the official material found is not enough to make each one worth its own page.
+- Rules added to `nearme-data.js`; `test_nearme_data.py` checks every guide has sources, a checked date, a "not found yet" line and no paid fields.
+- Not found, and said so in each guide: official complaint steps, time limits or documents from BMC; which roads the corporation maintains; the BMC electricity branch's streetlight contact; MPCZ's restoration time limits.
+
 ## 2026-12-19 — Phase 1, part 2: Bhopal's municipal helpline and 21 zone offices in Near Me
 - Why: Phase 1 of the approved plan makes Bhopal's Near Me useful first. Research notes: `livable/audit-phase1/bhopal-research-notes.md` in the project files.
 - Added from the Bhopal Municipal Corporation's own website (read 19 Dec 2026, labelled Officially reported): the corporation helpline (155304; toll free 18002330014), and one entry per zone for all 21 zones with three numbers each: the zonal officer, the sanitation and garbage in-charge (AHO) and the assistant engineer for water works and sewage. Names and mobile numbers are exactly as the corporation's telephone directory prints them; the role leads, the name follows.

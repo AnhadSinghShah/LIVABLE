@@ -1,5 +1,6 @@
 /* City memory page: renders hand-researched timelines from memory-data.js. No network requests. */
 'use strict';
+document.documentElement.classList.add('js');
 (()=>{
 const D=window.LIVABLE_MEMORY,box=document.getElementById('mem');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

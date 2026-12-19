@@ -169,3 +169,5 @@ p{margin:0}
 /* photo credit on the intro card (the licence asks for it where the photo is shown) */
 .c-intro .pcred{margin-top:18px;font-size:11px;line-height:1.4;opacity:.62;max-width:34em}
 .c-intro .pcred a{color:inherit}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html:not(.js) .jsl,.js .njs{display:none}

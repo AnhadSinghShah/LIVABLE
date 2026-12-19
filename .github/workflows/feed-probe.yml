@@ -19,17 +19,9 @@ jobs:
         run: |
           uv venv
           uv pip install -e .
-      - name: Lucknow newspapers and air stations
+      - name: Hindi and Dehradun newspapers
         working-directory: backend
-        run: uv run python scripts/lucknow_probe.py
-        env:
-          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
-      - name: NCRB 2024 city tables, Lucknow rows
-        run: |
-          sudo apt-get install -y -qq poppler-utils >/dev/null
-          curl -sSL -A "LIVABLE research (public records)" -o ncrb.pdf https://www.ncrb.mha.gov.in/uploads/files/11CrimeinIndia2024-VolumeI.pdf
-          pdftotext -layout ncrb.pdf ncrb.txt
-          awk 'BEGIN{IGNORECASE=1} /TABLE *(1B|1C|2B|2D)\.[0-9]+/{h=$0; t=NR; n=0} t && NR>t && NR<=t+14 && !seen[t]{hd[t]=hd[t] "\n  | " $0} t && (/Lucknow/ || /^ *[0-9]+ +Delhi *($| [0-9])/) { if(!seen[t]++) print "\n=== " t ": " h hd[t]; print NR": "$0; for(k=0;k<3;k++){getline; print NR": "$0} }' ncrb.txt | head -700
+        run: uv run python scripts/metro_probe.py
       - name: Tender portals
         working-directory: backend
         if: false

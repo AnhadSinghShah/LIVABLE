@@ -12,10 +12,18 @@ const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
 const tel=p=>(p.tel||p.n).replace(/[^\d+]/g,'');
 if(!D||!D.cities){box.innerHTML='<p class="state">The directory could not be loaded.</p>';return}
 const CITIES=Object.keys(D.cities);
-let city=(location.hash.slice(1).split('/')[0]),cat='all',area='',q='';
+const PAGE=document.body.dataset.city||''; // set on the per-city pages, nearme/<city>.html
+let city=PAGE||(location.hash.slice(1).split('/')[0]),cat='all',area='',q='',pinMsg='';
 if(!D.cities[city]){try{city=localStorage.getItem('livable-city')}catch(e){city=''}}
 if(!D.cities[city])city=CITIES[0];
 const catName=id=>(D.cats.find(c=>c.id===id)||{}).name||id;
+// PIN code to city, by the India Post ranges each city's own PINs fall in. Picks a city only; entries are not mapped to PIN areas.
+// shortcut: whole-city ranges only (no village-level PINs outside them); add ranges when a city's coverage grows.
+const PINS=[[462000,463999,'bhopal'],[248000,248999,'dehradun'],[110000,110099,'delhi'],[400001,400104,'mumbai'],[560000,560300,'bengaluru'],[226000,226999,'lucknow']];
+const pinCity=v=>(PINS.find(([a,b])=>+v>=a&&+v<=b)||[])[2];
+// the address this city has on its own page, for the address bar and for sharing
+const cityUrl=c=>location.origin+'/nearme/'+c;
+const go=c=>{city=c;area='';try{localStorage.setItem('livable-city',c)}catch(x){}history.replaceState(null,'',PAGE?c:'#'+c)};
 
 // Order inside a card: what you need in a hurry (numbers, call), then where, then the source.
 const card=s=>{const web=safe(s.web),first=s.phones[0];
@@ -46,21 +54,33 @@ function render(){
  if(!areas.includes(area))area='';
  const have=D.cats.filter(c=>all.some(s=>s.cat===c.id));
  if(cat!=='all'&&!have.some(c=>c.id===cat))cat='all';
- document.getElementById('nmTitle').textContent=`Public services in ${C.name}`;
- document.title=`Near Me · ${C.name} · LIVABLE`;
+ document.getElementById('nmSub').innerHTML=`Official numbers for emergencies, government hospitals, the municipal corporation, water and electricity in <b>${esc(C.name)}</b>, each with its source and the day LIVABLE checked it.`;
+ document.title=`Near Me: public services in ${C.name} · LIVABLE`;
+ if(PAGE)document.getElementById('nmTitle').textContent=`Find what you need nearby in ${C.name}`;
+ // the city's own Dial 100 / 101 / 108 style numbers, exactly as its helpline entry prints them
+ const quick=(C.services.find(s=>s.cat==='emergency')||{phones:[]}).phones.filter(p=>/police|fire|ambulance/i.test(p.label)).slice(0,3);
  box.innerHTML=`
  <div class="nm-ctl">
+  <div class="nm-row nm-search">
+   <label class="sr" for="nmQ">Search public services in ${esc(C.name)}</label>
+   <input id="nmQ" type="search" placeholder="Hospital, electricity, AIIMS, 1912, an area…" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
+  </div>
+  <div class="nm-sos"><a class="btn sm iv" href="tel:112">Emergency: call 112</a>${quick.map(p=>`<a class="nm-sosn" href="tel:${esc(tel(p))}">${esc(p.label.replace(/\s*\(.*\)/,''))} <b>${esc(p.n)}</b></a>`).join('')}</div>
   <p class="nm-where" id="nmWhere" aria-live="polite"></p>
   <div class="nm-row nm-cities">
    <div class="chips" role="group" aria-label="City">${CITIES.map(c=>`<button type="button" class="chip" data-city="${c}" aria-pressed="${c===city}">${esc(D.cities[c].name)}</button>`).join('')}</div>
-   <button type="button" class="btn sm" id="nmLoc">Use my location</button>
   </div>
-  <p class="small" id="nmLocMsg" aria-live="polite">Optional. Read once in this browser to pick the nearest city LIVABLE covers; never sent or stored. Offices have no map positions yet, so they are not sorted by distance.</p>
-  <div class="nm-row">
-   <label class="sr" for="nmQ">Search public services in ${esc(C.name)}</label>
-   <input id="nmQ" type="search" placeholder="Search: hospital, AIIMS, 1916, water" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
-   ${areas.length?`<label class="sr" for="nmArea">Area</label><select id="nmArea"><option value="">Whole city</option>${areas.map(a=>`<option${a===area?' selected':''}>${esc(a)}</option>`).join('')}</select>`:''}
+  <div class="nm-row nm-loc">
+   <button type="button" class="btn sm" id="nmLoc" aria-expanded="false" aria-controls="nmAsk">Use my location</button>
+   <label class="sr" for="nmPin">PIN code</label><input id="nmPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="PIN code" autocomplete="postal-code">
+   ${areas.length?`<label class="sr" for="nmArea">Locality</label><select id="nmArea"><option value="">Whole city</option>${areas.map(a=>`<option${a===area?' selected':''}>${esc(a)}</option>`).join('')}</select>`:''}
+   <button type="button" class="btn sm" id="nmShare">Share this page</button>
   </div>
+  <div class="nm-ask" id="nmAsk" hidden>
+   <p>LIVABLE uses your location once, in this browser, only to pick the nearest of the ${CITIES.length} cities it covers. It is never sent, saved or put in the link. Offices have no map positions yet, so nothing is sorted by distance.</p>
+   <div class="nm-row"><button type="button" class="btn sm iv" id="nmLocGo">Share my location once</button><button type="button" class="btn sm" id="nmLocNo">Pick a city instead</button></div>
+  </div>
+  <p class="small" id="nmLocMsg" aria-live="polite">${esc(pinMsg)}</p>
   <div class="chips nm-cats" role="group" aria-label="Category"><button type="button" class="chip" data-cat="all" aria-pressed="${cat==='all'}">All</button>${have.map(c=>`<button type="button" class="chip" data-cat="${c.id}" aria-pressed="${c.id===cat}">${esc(c.name)}</button>`).join('')}</div>
  </div>
  <div id="nmRes"></div>
@@ -92,12 +112,25 @@ function results(){
 }
 box.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.city){city=b.dataset.city;area='';try{localStorage.setItem('livable-city',city)}catch(x){}history.replaceState(null,'','#'+city);render();box.querySelector(`[data-city="${city}"]`).focus()}
+ if(b.dataset.city){go(b.dataset.city);pinMsg='';render();box.querySelector(`[data-city="${city}"]`).focus()}
  else if(b.dataset.cat){cat=b.dataset.cat;for(const c of box.querySelectorAll('[data-cat]'))c.setAttribute('aria-pressed',c===b);results()}
- else if(b.id==='nmLoc')locate(b);
+ else if(b.id==='nmLoc'){const a=document.getElementById('nmAsk'),open=a.hidden;a.hidden=!open;b.setAttribute('aria-expanded',open);if(open)document.getElementById('nmLocGo').focus()}
+ else if(b.id==='nmLocGo'){document.getElementById('nmAsk').hidden=true;locate(document.getElementById('nmLoc'))}
+ else if(b.id==='nmLocNo'){document.getElementById('nmAsk').hidden=true;document.getElementById('nmLoc').setAttribute('aria-expanded','false');box.querySelector('[data-city][aria-pressed="true"]').focus()}
+ else if(b.id==='nmShare')share();
 });
 box.addEventListener('change',e=>{if(e.target.id==='nmArea'){area=e.target.value;results()}});
-box.addEventListener('input',e=>{if(e.target.id==='nmQ'){q=e.target.value.trim();results()}});
+box.addEventListener('input',e=>{if(e.target.id==='nmQ'){q=e.target.value.trim();results()}
+ else if(e.target.id==='nmPin'){const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length===6)pin(v)}});
+function pin(v){const c=pinCity(v),msg=document.getElementById('nmLocMsg');
+ if(!c){msg.textContent=`PIN ${v} is not in the ${CITIES.length} cities LIVABLE covers yet. Pick a city above.`;return}
+ const hits=[...D.national,...D.cities[c].services].filter(s=>(s.address||'').includes(v)).length;
+ pinMsg=`PIN ${v} is in ${D.cities[c].name}. Showing the whole city: offices are not mapped to PIN areas yet${hits?`, though ${hits} ${hits===1?'entry lists':'entries list'} this PIN in ${hits===1?'its':'their'} address`:''}.`;
+ if(c!==city){go(c);render()}else msg.textContent=pinMsg}
+async function share(){const C=D.cities[city],url=cityUrl(city),msg=document.getElementById('nmLocMsg');
+ const data={title:`Public services in ${C.name} · LIVABLE`,text:`Official emergency, hospital, municipal, water and electricity numbers for ${C.name}, each with its source.`,url};
+ try{if(navigator.share){await navigator.share(data);return}await navigator.clipboard.writeText(url);msg.textContent=`Link copied: ${url}`}
+ catch(e){if(e&&e.name!=='AbortError')msg.textContent=`Copy this link to share: ${url}`}}
 function locate(b){
  const msg=document.getElementById('nmLocMsg');
  if(!navigator.geolocation){msg.textContent='This browser cannot share location. Pick your city above.';return}
@@ -107,10 +140,10 @@ function locate(b){
   const km=c=>{const[a,o]=D.cities[c].centre;return 6371*2*Math.asin(Math.sqrt(Math.sin((a-la)*r/2)**2+Math.cos(la*r)*Math.cos(a*r)*Math.sin((o-lo)*r/2)**2))};
   const near=CITIES.reduce((x,c)=>km(c)<km(x)?c:x);
   if(km(near)>80){b.disabled=false;msg.textContent=`You seem to be outside the ${CITIES.length} cities LIVABLE covers. Pick one above.`;return}
-  city=near;area='';history.replaceState(null,'','#'+city);render();
+  go(near);pinMsg='';render();
   document.getElementById('nmLocMsg').textContent=`Showing ${D.cities[city].name}, the nearest city LIVABLE covers. Your location was not saved.`;
- },()=>{b.disabled=false;msg.textContent='Location not shared. Pick your city above.'},{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
+ },e=>{b.disabled=false;msg.textContent=e&&e.code===1?'Location not shared. Pick your city above, or type your PIN code.':'Your location could not be found. Pick your city above, or type your PIN code.'},{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
 }
-addEventListener('hashchange',()=>{const c=location.hash.slice(1).split('/')[0];if(D.cities[c]&&c!==city){city=c;area='';render()}});
+addEventListener('hashchange',()=>{const c=location.hash.slice(1).split('/')[0];if(!PAGE&&D.cities[c]&&c!==city){city=c;area='';render()}});
 render();
 })();

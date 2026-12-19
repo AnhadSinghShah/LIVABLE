@@ -9,7 +9,7 @@ const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
 const tel=p=>(p.tel||p.n).replace(/[^\d+]/g,'');
 const day=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(Date.UTC(+m[1],m[2]-1,+m[3])):esc(v)};
 function render(city){const C=D.cities[city];
- document.getElementById('nmGo').href=`nearme.html#${encodeURIComponent(city)}`;
+ document.getElementById('nmGo').href=D.cities[city]?`nearme/${encodeURIComponent(city)}`:'nearme.html';
  if(!C){box.innerHTML='<li class="small">LIVABLE has not collected public services for this city yet.</li>';return}
  // the city's own entry first (its district helplines), then 112; first entry with a number in each category
  const all=[...C.services,...D.national];

@@ -116,11 +116,11 @@
    <div class="pn">
     <div class="pn-h"><span class="pill">Today</span><span class="small" id="tdUpd"></span></div>
     <ul class="tdl" id="tdList" aria-live="polite"><li class="state ld">Loading…</li></ul>
-    <div class="tdf">
-     <p class="small">Follow what you care about. Saved on this device only, no account.</p>
+    <details class="tdf">
+     <summary class="small">Follow topics. Saved on this device only, no account.</summary>
      <div class="chips" id="tdChips"></div>
-    </div>
-    <div class="tdacts"><a class="btn sm ink hide" id="tdReel" href="reel.html">Swipe through today</a><button type="button" class="btn sm hide" id="tdInstall">Add to home screen</button></div>
+    </details>
+    <div class="tdacts"><button type="button" class="btn sm hide" id="tdInstall">Add to home screen</button></div>
    </div>
    <div class="pn dkp">
     <div class="pn-h"><span class="pill">Latest changes</span><a class="btn sm" href="#news">Full feed</a></div>
@@ -133,7 +133,7 @@
 
 <section class="sec" id="reps" aria-labelledby="h-reps">
  <div class="wrap">
-  <div class="sh"><div><span class="pill">Representatives</span><h2 id="h-reps">Who represents <span data-cityname>Bhopal</span></h2><p>Each Lok Sabha MP elected from the city: what they do in Parliament and the development money they are allotted, from official records only.</p></div></div>
+  <div class="sh"><div><h2 id="h-reps">Who represents <span data-cityname>Bhopal</span></h2><p>Each Lok Sabha MP elected from the city: what they do in Parliament and the development money they are allotted, from official records only.</p></div></div>
   <div id="rbody" class="rbody"></div>
  </div>
 </section>
@@ -145,7 +145,7 @@
   <div class="pn mint airp" id="airp" aria-live="polite"><p class="state ld">Loading the latest readings…</p></div>
   <div class="dash3">
    <article class="pn lav" aria-labelledby="h-money"><div class="pn-h"><span class="pill" id="h-money">Public money</span><span class="small">₹ crore</span></div><div id="cMoney" class="cbody"></div></article>
-   <article class="pn rust" aria-labelledby="h-cov"><div class="pn-h"><span class="pill" id="h-cov">In the papers</span><span class="small">Last 24 hours</span></div><div id="cTopics" class="cbody"></div></article>
+   <article class="pn dkp cov" aria-labelledby="h-cov"><div class="pn-h"><span class="pill" id="h-cov">In the papers</span><span class="small">Last 24 hours</span></div><div id="cTopics" class="cbody"></div></article>
    <article class="pn" aria-labelledby="h-open"><div class="pn-h"><span class="pill" id="h-open">Still open</span><span class="small">Follow-up</span></div><div id="cOpen" class="cbody"></div></article>
   </div>
  </div>
@@ -153,7 +153,7 @@
 
 <section class="sec" id="numbers" aria-labelledby="h-num">
  <div class="wrap">
-  <div class="sh"><div><span class="pill">Numbers</span><h2 id="h-num"><span data-cityname>Bhopal</span> in numbers</h2><p>Counted only from published records. Tap a number to see its sources.</p></div></div>
+  <div class="sh"><div><h2 id="h-num"><span data-cityname>Bhopal</span> in numbers</h2><p>Counted only from published records. Tap a number to see its sources.</p></div></div>
   <div id="nbody" class="nbody"><p class="state ld">Loading…</p></div>
   <p class="small nfine">Figures checked by LIVABLE on <span id="nCheck"></span>. Crime counts are cases registered by police, not all crimes that happened. Cities differ in size and in how willing people are to report, so a bigger number does not on its own mean a less safe city.</p>
  </div>
@@ -178,7 +178,7 @@
   <div id="latest">
    <p class="note hide" id="newsNote"></p>
    <ol class="list" id="newsList" aria-live="polite"><li class="state ld">Loading…</li></ol>
-   <button type="button" class="linkb hide" id="newsMore">Show more</button>
+   <button type="button" class="linkb hide" id="newsMore" aria-controls="newsList" aria-expanded="false">Show more</button>
   </div>
   <div id="found" class="hide">
    <p class="small understood hide" id="understood"></p>
@@ -210,7 +210,7 @@
 
 <section class="sec" id="about" aria-labelledby="h-about">
  <div class="wrap">
-  <div class="sh"><div><span class="pill">About</span><h2 id="h-about">How LIVABLE works</h2><p>An independent project to make a city’s public record easy to read and hard to forget. We follow roads, lakes, offices and public money. Never private people.</p></div></div>
+  <div class="sh"><div><h2 id="h-about">How LIVABLE works</h2><p>An independent project to make a city’s public record easy to read and hard to forget. We follow roads, lakes, offices and public money. Never private people.</p></div></div>
   <div class="cols">
    <div><h3>What we collect</h3><p>Local news in English and Hindi from six newspapers and the GDELT news index, official air readings through OpenAQ, and crime, tree-loss and water figures checked by hand. Collection runs every hour. For older years, an archive of Madhya Pradesh High Court orders that name a public body in Bhopal, from an open court dataset. Private people are never named.</p></div>
    <div><h3>How we label</h3><p>Every story carries one of seven labels, never used interchangeably. One outlet alone is “Unconfirmed”; two outlets with different owners make it “Independently reported”. Tap “Why” under a story to see the reason and who else reported it. <a href="methodology.html">How labels work</a></p><details class="lg"><summary>The seven labels</summary><ul class="legend" id="legend"></ul></details></div>

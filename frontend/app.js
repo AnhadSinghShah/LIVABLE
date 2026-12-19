@@ -62,7 +62,7 @@ function item(d,q){
  const topic=(d.topics||[])[0];
  return `<li class="it" data-id="${esc(d.id)}"><h3 lang="${translated?'en':esc(d.language||'en')}">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
   ${d.extract?`<p class="ex">${hl(d.extract,q)}</p>`:''}
-  <div class="meta">${when}<span>${esc(d.publisher||'Publisher not recorded')}</span>${topic?`<span>${esc(topicName(topic))}</span>`:''}${d.event_date?`<span>Happened ${esc(fmtDate(d.event_date))}</span>`:''}${d.verification?lab(d.verification):''}${translated?`<span class="mt" title="${esc(MT_CREDIT[d.title_en_method]||'Machine-translated')}">${human?'Translated by LIVABLE':'Machine-translated'}</span>`:''}${url?`<button type="button" class="linkb shr" data-surl="${esc(url)}" data-stitle="${esc(head)}">Share</button>`:''}</div>
+  <div class="meta">${when}<span>${esc(d.publisher||'Publisher not recorded')}</span>${topic?`<span>${esc(topicName(topic))}</span>`:''}${d.event_date?`<span>Happened ${esc(fmtDate(d.event_date))}</span>`:''}${lab(d.verification)}${translated?`<span class="mt" title="${esc(MT_CREDIT[d.title_en_method]||'Machine-translated')}">${human?'Translated by LIVABLE':'Machine-translated'}</span>`:''}${url?`<button type="button" class="linkb shr" data-surl="${esc(url)}" data-stitle="${esc(head)}">Share</button>`:''}</div>
   ${translated?`<details class="orig"><summary>Original headline</summary><p lang="${esc(d.language)}">${hl(d.title,q)}</p></details>`:''}
  </li>`}
 
@@ -140,7 +140,6 @@ for(const el of $$('.sec'))seenIO.observe(el);
 /* ---------- today: a 30-second brief for busy people ---------- */
 // Everything here is counted from the same public records shown below. No summaries are written by a machine.
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const REEL=new Set(Object.keys(CITYN)); // every city has a swipe view
 let follows=new Set(store.get('livable-follows',[])); // shared with the swipe view
 const T={air:null,news:null,last:null};
 const ago=v=>{const h=hoursAgo(v);return h<1?'less than an hour ago':h<24?`${Math.round(h)} hour${Math.round(h)===1?'':'s'} ago`:h<48?'yesterday':`${Math.round(h/24)} days ago`};
@@ -181,7 +180,7 @@ function drawToday(){
  $('#tdUpd').textContent=`Updated ${fmtTime(new Date())}`;
  $('#tdWhen').textContent='The short version, counted from public records. Nothing here is written by a machine.';
  drawLatest(n);drawCards(n);
- $('#tdReel').classList.toggle('hide',!REEL.has(city));$('#tdReel').href=`reel.html?city=${city}`;drawSwipe(n,a)}
+ drawSwipe(n,a)}
 // Swipe through today, previewed on the home page: the first cards of the city's swipe view, built from the same
 // air reading and stories as Pulse. Nothing is written for the preview; a card that has no data is left out.
 let swTimer=0,swOn=false;
@@ -209,9 +208,9 @@ function dedupe(rows){const out=[];for(const d of rows){const s=sig(d),hit=out.f
 function drawLatest(n){const box=$('#tdLatest');
  if(!n){box.innerHTML='<li class="small">Loading…</li>';return}
  if(n.fail){box.innerHTML=`<li class="small">${esc(failText(n.fail,'News stories'))}</li>`;return}
- const g=dedupe(n.rows.filter(readable)).slice(0,6);
+ const g=dedupe(n.rows.filter(readable)).slice(0,3); // the feed below has the rest
  box.innerHTML=g.length?g.map(({d,more})=>{const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
-  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(headOf(d))}</a>`:esc(headOf(d))}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''}</span></div></li>`}).join('')
+  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(headOf(d))}</a>`:esc(headOf(d))}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}).join('')
   :`<li class="small">No new stories tagged ${esc(CITYN[city])} lately.</li>`}
 // The three cards under the air panel. Each shows only checked records, or says plainly that there are none yet.
 const HANDC=t=>(window.LIVABLE_REEL_CARDS||[]).find(c=>c.kind==='record'&&c.type===t&&c.city===city);
@@ -287,13 +286,18 @@ async function loadNews(more,auto=true){
    if(all.length){setScope(false);NS=st;rows=all;$('#newsNote').textContent=`No ${langWord()} story is tagged ${CITYN[city]} yet, so this shows all ${langWord()} stories collected.`.replace(/\s+/g,' ');$('#newsNote').classList.remove('hide')}}
   if(!more)list.innerHTML='';
   if(!rows.length&&!more){list.innerHTML=`<li class="state">No ${esc(langWord())} stories ${newsCity?`tagged ${esc(CITYN[city])} `:''}collected yet.${LANG==='en'?' Try Hindi.':''}</li>`.replace(/\s+/g,' ');$('#newsMore').classList.add('hide');return}
-  list.insertAdjacentHTML('beforeend',rows.map(d=>item(d,'')).join(''));NS.shown+=rows.length;enrich(list);
-  $('#newsMore').classList.toggle('hide',NS.done);
+  list.insertAdjacentHTML('beforeend',rows.slice(0,PAGE).map(d=>item(d,'')).join(''));NS.shown+=rows.length;enrich(list);
+  capNews(false);
  }catch(e){if(my===newsSeq&&!more)list.innerHTML=`<li class="state">${esc(failText(e,'News stories'))} ${e.status===-1||e.status>=500?retryBtn('news'):''}</li>`}
  finally{$('#newsMore').disabled=false}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(b){setScope(b.dataset.scope==='city');loadNews(false,false);if(S.q||S.topic)runSearch(false);return}
  const l=e.target.closest('[data-lang]');if(l&&l.dataset.lang!==LANG){setLang(l.dataset.lang);loadNews(false);if(S.q||S.topic)runSearch(false)}});
-$('#newsMore').addEventListener('click',()=>loadNews(true));
+// The home page shows 3 stories, up to PAGE (10) on "Show more". Older ones stay reachable through search and the archive.
+const NEWS_CAP=3;
+function capNews(open){const list=$('#newsList'),n=list.querySelectorAll('li.it').length,b=$('#newsMore');
+ list.classList.toggle('capped',!open);b.classList.toggle('hide',n<=NEWS_CAP);b.setAttribute('aria-expanded',open);
+ b.textContent=open?'Show less':`Show ${n-NEWS_CAP} more`}
+$('#newsMore').addEventListener('click',()=>{const open=$('#newsList').classList.contains('capped');capNews(open);if(!open)$('#news').scrollIntoView({block:'start'})});
 
 /* ---------- understanding a search ----------
    People type the way they talk: "2014 rape case Bhopal", "upper lake 2019", "भोपाल नाला".

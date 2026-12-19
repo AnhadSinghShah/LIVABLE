@@ -24,6 +24,13 @@ jobs:
         run: uv run python scripts/lucknow_probe.py
         env:
           OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+      - name: NCRB 2024 city tables, Lucknow rows
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          curl -sSL -A "LIVABLE research (public records)" -o ncrb.pdf https://www.ncrb.mha.gov.in/uploads/files/11CrimeinIndia2024-VolumeI.pdf
+          pdftotext -layout ncrb.pdf ncrb.txt
+          grep -n -E "^ *(TABLE|Table) *[12][BCD]\.[0-9]" ncrb.txt | head -40
+          grep -n -i -B2 -A0 "lucknow" ncrb.txt | head -120
       - name: Tender portals
         working-directory: backend
         if: false

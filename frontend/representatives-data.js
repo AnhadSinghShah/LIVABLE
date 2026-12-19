@@ -17,7 +17,16 @@ fundChecked:'2026-12-18',
 sources:{
  lsMembers:{name:'Digital Sansad, Lok Sabha members (member profile, dashboard and questions)',url:'https://sansad.in/ls/members'},
  mplads:{name:'MPLADS eSAKSHI public dashboard, Ministry of Statistics and Programme Implementation',url:'https://mplads.mospi.gov.in/digigov/dashboard.html'},
- vs:{name:'Madhya Pradesh Vidhan Sabha, proceedings and question lists',url:'https://mpvidhansabha.nic.in/house%20proceedings/hp.htm'}
+ vs:{name:'Madhya Pradesh Vidhan Sabha, proceedings and question lists',url:'https://mpvidhansabha.nic.in/house%20proceedings/hp.htm'},
+ eciAc22:{name:'Election Commission of India, results of the 2022 Uttar Pradesh assembly election',url:'https://results.eci.gov.in/ResultAcGenMar2022/ConstituencywiseS24171.htm?ac=171'},
+ lmc:{name:'Lucknow Nagar Nigam (Lucknow Municipal Corporation), official website',url:'https://lmc.up.nic.in/'},
+ lkoDm:{name:'District Lucknow, official website: Who\'s who',url:'https://lucknow.nic.in/who-is-who/'}
+},
+// what each level is responsible for, in general terms (Constitution of India: Union and State lists, and the Twelfth Schedule for municipalities)
+roles:{
+ mp:'Makes Union laws, questions the central government and votes on its budget. Can recommend local works under the MP fund (MPLADS); the district builds and pays for them.',
+ mla:'Makes state laws, questions the state government and votes on its budget. State subjects include police, state roads, hospitals and the powers given to city corporations.',
+ local:'The municipal corporation runs city services such as sanitation and garbage, local roads and drains, street lights, property tax and birth and death registration. The elected mayor and ward councillors (corporators) sit on the corporation; the municipal commissioner is a state-appointed officer who runs its departments.'
 },
 // what the public MPLADS dashboard can and cannot tell us, shown on every fund tab
 fundNote:'Works and money are the totals the public dashboard shows when filtered to this MP (18th Lok Sabha, this seat). They change in real time as MPs, districts and agencies update the portal. Recommended means the MP asked for it; sanctioned means the district approved it; paid is vendor payments released so far for completed and ongoing works. A work counts as completed only once the agency marks it complete, so paid can be higher than completed. Money recommended is not money spent.',
@@ -160,5 +169,32 @@ cities:{
      [3230,'Implementation of Nirbhaya Fund Projects in Karnataka','Women and Child Development','2026-08-07',1,'https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU3230_aUbdHN.pdf?source=lsapps'],
      [3106,'Periodic Safety Audits of Operational Metro Rail Systems','Housing and Urban Affairs','2026-08-06',1,'https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU3106_TPAOeV.pdf?source=lsapps']],
     fund:{allocated:172218017.11,portalName:'Shri LS Tejasvi Surya',portalSeat:'BANGALORE SOUTH',works:{recommended:[139,154635127],sanctioned:[65,67435127],completed:[27,26235127],paid:52377559,asOf:'2026-12-18'}}}
+  ]},
+ lucknow:{
+  note:'Lucknow has one Lok Sabha seat named after it. Parts of the city\'s southern and northern edges fall in the Mohanlalganj (SC) seat, which also covers large rural areas; its MP is R.K. Chaudhary (Samajwadi Party), elected in June 2024 according to the Election Commission\'s result page, and is not listed here as Lucknow\'s MP.',
+  mla:{status:'officially_reported',text:'Five assembly seats are named after Lucknow. Four more seats in Lucknow district cover the city\'s edges and rural areas. Names are the winners as the Election Commission published them; the state assembly\'s own member list could not be opened on 19 Dec 2026, so a change after the last election would not show here.',
+   seats:[
+    {no:171,seat:'Lucknow West',name:'Armaan Khan',party:'Samajwadi Party',elected:'March 2022',url:'https://results.eci.gov.in/ResultAcGenMar2022/ConstituencywiseS24171.htm?ac=171'},
+    {no:172,seat:'Lucknow North',name:'Dr. Neeraj Bora',party:'Bharatiya Janata Party',elected:'March 2022',url:'https://results.eci.gov.in/ResultAcGenMar2022/ConstituencywiseS24172.htm?ac=172'},
+    {no:173,seat:'Lucknow East',name:'O. P. Srivastava',party:'Bharatiya Janata Party',elected:'June 2024 by-election',url:'https://results.eci.gov.in/AcResultByeJune2024/ConstituencywiseS24173.htm',note:'Ashutosh Tandon (BJP) won this seat in March 2022; the seat then went to a by-election.'},
+    {no:174,seat:'Lucknow Central',name:'Ravidas Mehrotra',party:'Samajwadi Party',elected:'March 2022',url:'https://results.eci.gov.in/ResultAcGenMar2022/ConstituencywiseS24174.htm?ac=174'},
+    {no:175,seat:'Lucknow Cantt',name:'Brajesh Pathak',party:'Bharatiya Janata Party',elected:'March 2022',url:'https://results.eci.gov.in/ResultAcGenMar2022/ConstituencywiseS24175.htm?ac=175'},
+    {no:168,seat:'Malihabad',name:'Jai Devi',party:'Bharatiya Janata Party',elected:'March 2022',edge:true,url:'https://results.eci.gov.in/ResultAcGenMar2022/ConstituencywiseS24168.htm?ac=168'},
+    {no:169,seat:'Bakshi Kaa Talab',name:'Yogesh Shukla',party:'Bharatiya Janata Party',elected:'March 2022',edge:true,url:'https://results.eci.gov.in/ResultAcGenMar2022/ConstituencywiseS24169.htm?ac=169'},
+    {no:170,seat:'Sarojini Nagar',name:'Rajeshwar Singh',party:'Bharatiya Janata Party',elected:'March 2022',edge:true,url:'https://results.eci.gov.in/ResultAcGenMar2022/ConstituencywiseS24170.htm?ac=170'},
+    {no:176,seat:'Mohanlalganj',name:'Amresh Kumar',party:'Bharatiya Janata Party',elected:'March 2022',edge:true,url:'https://results.eci.gov.in/ResultAcGenMar2022/ConstituencywiseS24176.htm?ac=176'}]},
+  checked:'2026-12-19',
+  local:{body:'Lucknow Nagar Nigam (Lucknow Municipal Corporation)',status:'officially_reported',
+   people:[
+    {role:'Mayor (Mahapaur), elected',name:'Sushma Kharkwal',src:'lmc',note:'Named as mayor on the corporation\'s home page.'},
+    {role:'Municipal Commissioner (Nagar Ayukt), state-appointed officer',name:'Gaurav Kumar, IAS',src:'lkoDm',note:'As listed on the district website, which shows no date of last update.'}],
+   wards:{text:'Your ward councillor (parshad) is listed in the corporation\'s list of corporators sworn in on 26 May 2023 for 2023 to 2027. LIVABLE cannot yet tell you which ward you live in: it has no official ward map it can search.',url:'https://lmc.up.nic.in/pdf/Corporator_2023_2027_sapath_date_26_05_2023_Main_List.pdf',name:'List of corporators 2023–2027 (PDF, Hindi)'},
+   contact:{text:'Complaints: the corporation\'s control room, toll-free 1533, and its online complaint form, both listed on its contact page.',url:'https://lmc.up.nic.in/helpline.aspx'}},
+  mps:[
+   {id:4268,name:'Rajnath Singh',seat:'Lucknow',state:'Uttar Pradesh',party:'Bharatiya Janata Party',terms:4,email:'rajnath@mpls.sansad.in',recordUpdated:'2025-08-15',
+    minister:'Union Cabinet Minister, Defence (from 9 Jun 2024)',
+    roles:[],
+    p:{questions:0,debates:14,specialMentions:0,bills:2,assurances:0,committees:0},recentQ:[],
+    fund:{allocated:154808797.11,portalName:'Rajnath Singh',portalSeat:'LUCKNOW',works:{recommended:[102,105720976],sanctioned:[100,102408976],completed:[31,27144976],paid:85549607,asOf:'2026-12-19'}}}
   ]}
 }};

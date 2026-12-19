@@ -5,8 +5,10 @@
 const CFG=window.LIVABLE_CONFIG||{};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',bengaluru:'Bengaluru'};
-const EARLY=new Set(['delhi','mumbai','bengaluru']); // fewer sources so far: no local-language papers yet
+const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',bengaluru:'Bengaluru',lucknow:'Lucknow'};
+const EARLY_METRO='Early coverage: fewer sources so far, and no local-language papers yet.';
+const EARLY={delhi:EARLY_METRO,mumbai:EARLY_METRO,bengaluru:EARLY_METRO,
+ lucknow:'New here, added 19 Dec 2026: local news from four papers\u2019 Lucknow desks, official air stations and representatives. City memory and most numbers are not added yet.'};
 const MT_CREDIT={'mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const LDESC={verified:'A person at LIVABLE checked it against a primary record plus an independent check. Never given automatically.',officially_reported:'Comes from a government body\'s own publication. Says what the government says, not that it is true.',independently_reported:'Reported separately by at least two outlets with different owners, not copies of one another.',citizen_submitted:'Sent by a resident. Shown only after LIVABLE checks place and date.',unconfirmed:'Reported by one outlet so far, or only by copies of one report. Read as “reported by”, not as fact.',disputed:'Credible sources disagree. Both are shown. Set by a person.',no_public_update_found:'We searched and found nothing said since. Set by a person, with the date of the search.'};
@@ -299,7 +301,7 @@ $('#newsMore').addEventListener('click',()=>loadNews(true));
    People type the way they talk: "2014 rape case Bhopal", "upper lake 2019", "भोपाल नाला".
    A year becomes a date range, a city name becomes the city, filler words are dropped.
    Words about sexual violence are not searched for: those items are never listed (see #sens). */
-const CITYWORDS={bhopal:['bhopal','भोपाल'],dehradun:['dehradun','dehra dun','देहरादून'],delhi:['new delhi','delhi','नई दिल्ली','दिल्ली'],mumbai:['mumbai','bombay','मुंबई','मुम्बई'],bengaluru:['bengaluru','bangalore','बेंगलुरु','बेंगलूरु','बंगलूरू']};
+const CITYWORDS={bhopal:['bhopal','भोपाल'],dehradun:['dehradun','dehra dun','देहरादून'],delhi:['new delhi','delhi','नई दिल्ली','दिल्ली'],mumbai:['mumbai','bombay','मुंबई','मुम्बई'],bengaluru:['bengaluru','bangalore','बेंगलुरु','बेंगलूरु','बंगलूरू'],lucknow:['lucknow','लखनऊ']};
 const STOP=new Set('a an the in of on at for from to about and or what when which who whom did does was were is are be been happened happen happening news story stories case cases matter incident incidents report reports latest update updates year city me show tell find search please any all ka ki ke ko me mein se aur kya hua tha thi mamla मामला मामले कांड केस का की के को में से और क्या हुआ हुई था थी खबर समाचार साल वर्ष'.split(' '));
 const LB='(^|[^a-z0-9\\u0900-\\u097f])',RB='(?=$|[^a-z0-9\\u0900-\\u097f])';
 const SENS_W='rapes?|raped|raping|rapist|gang-?rapes?|molest\\w*|pocso|sexual(?:ly)?|sex abuse|eve-?teasing|दुष्कर्म|बलात्कार|गैंगरेप|रेप|यौन|छेड़छाड़|छेड़खानी|पॉक्सो';
@@ -479,7 +481,7 @@ function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto')
  const [w,h]=skySize({width:hcv.offsetWidth,height:hcv.offsetHeight},skyMax());
  const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null),photo=ph?loadPhoto(ph):null;
  Promise.all([Promise.race([photo||pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
-  $('#hcity').textContent=$('#hname').textContent=CITYN[c];heroFact(c);$('#early').classList.toggle('hide',!EARLY.has(c));fitWord();
+  $('#hcity').textContent=$('#hname').textContent=CITYN[c];heroFact(c);$('#early').textContent=EARLY[c]||'';$('#early').classList.toggle('hide',!EARLY[c]);fitWord();
   img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);picNote(c);
   if(ph){img.classList.remove('lit');img.alt=PHOTO_CREDIT[c].what;img.style.objectPosition=PHOTO_CREDIT[c].pos||'';img.srcset=photoSet(ph);photo.then(()=>{if(my===heroSeq)img.classList.add('lit')})}
   pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');LIVABLE_HERO.skyReady(hcv);

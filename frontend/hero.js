@@ -5,6 +5,7 @@
    Over a photograph only PHOTO_FX runs. Dehradun also gets light snow in December, January and February.
  bhopal: lake glints, boats and birds · dehradun: valley mist, lights on the hills and birds · delhi: kites and birds
    mumbai: sea glints, boats and gulls · bengaluru: falling blossom and birds
+   lucknow: glints on the Gomti, kites and birds
    Runs at most 30 frames a second, only while the hero is on screen and the tab is open, and not at all with
    "reduce motion" on. */
 'use strict';
@@ -15,7 +16,8 @@ const THEME={
  dehradun:{mist:7,birds:7,lights:90,cars:6,clouds:3},
  delhi:{kites:8,birds:6,lights:100,cars:16,clouds:2},
  mumbai:{glints:64,birds:6,boats:5,lights:130,cars:18,clouds:3},
- bengaluru:{petals:22,birds:6,lights:100,cars:14,clouds:3}};
+ bengaluru:{petals:22,birds:6,lights:100,cars:14,clouds:3},
+ lucknow:{glints:34,kites:6,birds:8,lights:90,cars:12,clouds:3}};
 // Over a photograph (sky.js PHOTO) the drawn birds, boats and lights would sit in the wrong places, so only these run.
 // Dehradun gets a light snowfall in December, January and February: a seasonal touch, not a weather report.
 const WINTER=[11,0,1].includes(new Date().getMonth());

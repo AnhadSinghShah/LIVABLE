@@ -31,6 +31,7 @@ CITY_SEARCH = {
     "Delhi": (28.6139, 77.2090),
     "Mumbai": (19.0760, 72.8777),
     "Bengaluru": (12.9716, 77.5946),
+    "Lucknow": (26.8467, 80.9462),
 }
 # How a station's own name or locality spells each city (OpenAQ uses e.g. "Bengaluru").
 CITY_LABELS = {"Bengaluru": ("bengaluru", "bangalore"), "Mumbai": ("mumbai", "navi mumbai")}
@@ -42,7 +43,7 @@ def STALE_BEFORE() -> str:  # noqa: N802 - reads like a constant at the call sit
     from datetime import date, timedelta
 
     return (date.today() - timedelta(days=7)).isoformat()
-METRO_CITIES = ("Delhi", "Mumbai", "Bengaluru")
+METRO_CITIES = ("Delhi", "Mumbai", "Bengaluru", "Lucknow")
 SEARCH_RADIUS_M = 25000
 
 

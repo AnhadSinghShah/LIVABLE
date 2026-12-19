@@ -45,12 +45,13 @@ not no new after before over under into out up down off about against amid among
 than then also more most less very just only all any some such own same so too yet per via
 news latest today live update updates report reports reported city district state madhya pradesh
 mp india indian bhopal dehradun delhi mumbai bengaluru bangalore uttarakhand karnataka maharashtra
+lucknow uttar up
 here what why how who when where which while during
 """.split())
 STOP_HI = set("""
 का की के में से को पर और है हैं था थी थे ने भी तो ही एक यह वह इस उस लिए कर किया गया गई गए
 होगा होगी होंगे रहा रही रहे साथ बाद पहले तक अब नहीं न हो हुआ हुई हुए जा जो कि या तथा व
-भोपाल देहरादून दिल्ली मुंबई बेंगलुरु मप्र प्रदेश मध्य शहर जिले जिला खबर
+भोपाल देहरादून दिल्ली मुंबई बेंगलुरु लखनऊ मप्र प्रदेश मध्य उत्तर शहर जिले जिला खबर
 """.split())
 WORD = re.compile(r"[a-z]+|[ऀ-ॿ]+")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")

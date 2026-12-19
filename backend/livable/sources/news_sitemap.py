@@ -47,6 +47,11 @@ CITY_DESKS: dict[tuple[str, str], str] = {
     ("www.hindustantimes.com", "/cities/delhi-news/"): "Delhi",
     ("www.hindustantimes.com", "/cities/mumbai-news/"): "Mumbai",
     ("www.hindustantimes.com", "/cities/bengaluru-news/"): "Bengaluru",
+    # Lucknow added 2026-12-19 (scripts/lucknow_probe.py). A capital-city desk also files state news.
+    ("www.hindustantimes.com", "/cities/lucknow-news/"): "Lucknow",
+    ("www.patrika.com", "/lucknow-news/"): "Lucknow",
+    ("www.jagran.com", "/uttar-pradesh/lucknow-city-"): "Lucknow",
+    ("www.amarujala.com", "/lucknow/"): "Lucknow",
 }
 
 

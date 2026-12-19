@@ -3,7 +3,7 @@
    set its address in PHOTO (and its credit in PHOTO_CREDIT) and the canvas is replaced by the image.
    The founder chose the drawn skies over photographs on 19 Dec 2026. */
 'use strict';
-const PHOTO={bhopal:'',dehradun:'',delhi:'',mumbai:'',bengaluru:''};
+const PHOTO={bhopal:'',dehradun:'',delhi:'',mumbai:'',bengaluru:'',lucknow:''};
 const PHOTO_CREDIT={};
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const rs=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -28,7 +28,8 @@ const SC={
  dehradun:{seed:12,sun:[.24,.44],hz:.74,cloud:.95,haze:.8,hills:true,water:false,cityH:.07},
  delhi:{seed:19,sun:[.66,.5],hz:.76,cloud:.8,haze:1.2,water:false,cityH:.08},
  mumbai:{seed:27,sun:[.3,.48],hz:.7,cloud:1,haze:.8,water:true,cityH:.11},
- bengaluru:{seed:31,sun:[.74,.42],hz:.75,cloud:1.1,haze:.6,water:false,cityH:.09}};
+ bengaluru:{seed:31,sun:[.74,.42],hz:.75,cloud:1.1,haze:.6,water:false,cityH:.09},
+ lucknow:{seed:43,sun:[.58,.47],hz:.73,cloud:.9,haze:1,water:true,cityH:.08}};
 let R=rs(1);
 function scene(cv,o){
  const W=cv.width,H=cv.height,ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),d=img.data;

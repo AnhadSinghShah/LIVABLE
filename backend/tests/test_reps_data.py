@@ -3,7 +3,8 @@ import re
 from pathlib import Path
 
 TEXT = (Path(__file__).resolve().parents[2] / "frontend" / "representatives-data.js").read_text(encoding="utf-8")
-OFFICIAL = ("https://sansad.in/", "https://mplads.mospi.gov.in/", "https://mpvidhansabha.nic.in/")
+OFFICIAL = ("https://sansad.in/", "https://mplads.mospi.gov.in/", "https://mpvidhansabha.nic.in/",
+            "https://results.eci.gov.in/", "https://lmc.up.nic.in/", "https://lucknow.nic.in/")
 
 
 def test_only_official_sources():

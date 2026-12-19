@@ -48,6 +48,16 @@ def entries_html(data, city):
                 f'{" " + esc(s["address"]) + "." if s["address"] else ""}'
                 f' Source: <a href="{esc(s["src"]["url"])}">{esc(s["src"]["name"])}</a>, checked {esc(s["checked"])}.</li>')
         out.append(" </ul>")
+    if c.get("guides"):
+        out.append(f' <h2>Report a problem in {esc(c["name"])}</h2>\n <ul class="nm-pre">')
+        for g in c["guides"]:
+            phones = ", ".join(f'<a href="tel:{esc(tel(p))}">{esc(p["n"])}</a> ({esc(p["label"])})' for p in g["phones"])
+            srcs = ", ".join(f'<a href="{esc(x["url"])}">{esc(x["name"])}</a>' for x in g["src"])
+            out.append(
+                f'  <li><b>{esc(g["title"])}</b>. Who handles it: {esc(g["authority"])}. {" ".join(esc(x) for x in g["steps"])}'
+                f'{" " + phones + "." if phones else ""} If it is not fixed: {esc(g["escalate"])} Not found yet: {esc(g["gap"])}'
+                f' Sources: {srcs}, checked {esc(g["checked"])}.</li>')
+        out.append(" </ul>")
     return "\n".join(out)
 
 
@@ -55,7 +65,8 @@ def city_page(template, data, city):
     c = data["cities"][city]
     have = [k["name"].lower() for k in data["cats"] if any(s["cat"] == k["id"] for s in c["services"] + data["national"])]
     desc = (f"Official {', '.join(have[:-1])} and {have[-1]} contacts in {c['name']}, copied from government "
-            f"and utility websites, each with its source and the date it was checked. Free, no ads.")
+            f"and utility websites, each with its source and the date it was checked."
+            f"{' Who handles water, sewage, garbage, road and power problems, and how to report them.' if c.get('guides') else ''} Free, no ads.")
     title = f"Near Me: public services in {c['name']} · LIVABLE"
     url = f"{SITE}/nearme/{city}"
     s = template

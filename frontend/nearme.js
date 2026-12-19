@@ -85,6 +85,11 @@ function render(){
   <div class="chips nm-cats" role="group" aria-label="Category"><button type="button" class="chip" data-cat="all" aria-pressed="${cat==='all'}">All</button>${have.map(c=>`<button type="button" class="chip" data-cat="${c.id}" aria-pressed="${c.id===cat}">${esc(c.name)}</button>`).join('')}</div>
  </div>
  <div id="nmRes"></div>
+ ${(C.guides||[]).length?`<section class="nm-sec nm-guides" id="report" aria-labelledby="nm-report">
+  <h2 id="nm-report">Report a problem in ${esc(C.name)}</h2>
+  <p class="small">Who handles common problems, the official numbers to call, and what LIVABLE could not find. LIVABLE does not file complaints for you.</p>
+  ${C.guides.map(guide).join('')}
+ </section>`:''}
  <section class="nm-sec">
   <h2>Citizen submissions</h2>
   ${C.submitted.length?`<ul class="nm-list">${C.submitted.map(card).join('')}</ul>`:`<p class="small">None yet. When residents send contacts, they will appear here, labelled ${lab('citizen_submitted')}, kept apart from official entries until checked. To send one, see <a href="corrections.html">Corrections</a>.</p>`}
@@ -100,6 +105,16 @@ const group=list=>{const zoned=area||q?[]:list.filter(s=>s.area);
  if(zoned.length<=12)return `<ul class="nm-list">${list.map(card).join('')}</ul>`;
  const rest=list.filter(s=>!s.area);
  return `${rest.length?`<ul class="nm-list">${rest.map(card).join('')}</ul>`:''}<details class="nm-zones"><summary>${zoned.length} area offices. Open the list, or pick your area above.</summary><ul class="nm-list">${zoned.map(card).join('')}</ul></details>`};
+// A civic problem guide: steps and numbers exactly as the data gives them, then what is missing and the sources.
+const guide=g=>`<details class="nm-g" id="g-${esc(g.id)}"><summary>${esc(g.title)}</summary>
+ <p><b>Who handles it:</b> ${esc(g.authority)}</p>
+ <ol>${g.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+ ${g.phones.length?`<ul class="nm-ph">${g.phones.map(p=>`<li><a href="tel:${esc(tel(p))}">${esc(p.n)}</a> <span class="small">${esc(p.label)}</span></li>`).join('')}</ul>`:''}
+ <p><b>If it is not fixed:</b> ${esc(g.escalate)}</p>
+ <p class="small nm-miss">Not found yet: ${esc(g.gap)}</p>
+ <p class="small nm-src">Sources: ${g.src.map(x=>`<a href="${esc(safe(x.url))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')} · checked ${day(g.checked)} ${lab('officially_reported')}</p>
+</details>`;
+const guideHit=g=>q.toLowerCase().split(/\s+/).filter(Boolean).some(w=>w.length>2&&[g.title,...g.words].join(' ').toLowerCase().includes(w));
 function results(){
  const C=D.cities[city],all=[...D.national,...C.services];
  const shown=all.filter(s=>(!s.area||!area||s.area===area)&&(!q||matches(s)));
@@ -108,7 +123,8 @@ function results(){
  const empty=D.cats.filter(c=>!all.some(s=>s.cat===c.id));
  const n=secs.reduce((k,[,l])=>k+l.length,0);
  document.getElementById('nmWhere').innerHTML=`Showing <b>${esc(C.name)}</b>, ${area?esc(area):'whole city'}${cat!=='all'?` · ${esc(catName(cat))}`:''}${q?` · matching “${esc(q)}”`:''} <span class="small">${n} ${n===1?'entry':'entries'}</span>`;
- document.getElementById('nmRes').innerHTML=`
+ const gh=q?(C.guides||[]).filter(guideHit):[];
+ document.getElementById('nmRes').innerHTML=`${gh.length?`<section class="nm-sec nm-guides"><h2>How to report it</h2>${gh.map(g=>guide(g).replace('<details','<details open').replace(` id="g-${esc(g.id)}"`,'')).join('')}</section>`:''}
  ${secs.length?secs.map(([c,list])=>`
  <section class="nm-sec" aria-labelledby="nm-${c.id}">
   <h2 id="nm-${c.id}">${esc(c.name)} <span class="small">${list.length}</span></h2>

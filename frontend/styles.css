@@ -878,3 +878,6 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 html:not(.js) .jsl,.js .njs{display:none}
 html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before,html:not(.js) .ld::after{content:none}
 .nm-zones{margin-top:12px}.nm-zones>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:10px 0;color:var(--iv);text-decoration:underline;text-underline-offset:4px}.nm-zones>.nm-list{margin-top:8px}
+.nm-g{border-top:1px solid var(--ld);padding:4px 0}.nm-g:last-child{border-bottom:1px solid var(--ld)}
+.nm-g>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:18px;color:var(--iv)}
+.nm-g[open]>summary{margin-bottom:6px}.nm-g ol{margin:8px 0 12px;padding-left:22px}.nm-g ol li{margin:4px 0}.nm-g p{margin:8px 0}

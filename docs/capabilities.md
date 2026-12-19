@@ -56,3 +56,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - NOT YET: a second source for the 13 entries that rest on one newspaper (the NGT's own orders on greentribunal.gov.in are the obvious next check); the March 2022 buffer notification itself; MPPCB's own water quality data for the lake; timelines for other places or cities; timelines stored in the database and linked to collected stories (today a static file, like city numbers).
 - PROPOSED (ideas from the 2024 prototype, to rebuild only with sources): an evidence panel that sorts a topic's material into fact, contradiction, missing record and question to ask; residents adding RTI replies they received (needs the citizen-submission privacy rules first); a sourced list of public data sources per city.
 - DROPPED from the prototype: keyword-matched "investigate" answers presented as research, a script generator framed to "make people uncomfortable", and any figure without a source.
+
+## Added 2026-12-19 (Near Me)
+- IMPLEMENTED: Near Me page (frontend/nearme.html) with 58 hand-collected government and public-service contacts across five cities, each with source, date checked and label. City, area (Dehradun) and category filters; location used once in the browser to pick the nearest city, never sent or stored. "No verified contact found" where nothing official was found.
+- NOT YET: police stations by area; data in the database with a re-check job; call-verified entries; resident submission form.
+- PROPOSED (not built): private listings, Sponsored labels, verified business badges, aggregate analytics and a business dashboard. Design in docs/near-me.md.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-19 — Near Me: official public-service contacts
+- Why: the founder asked for a Near Me section where people find essential local services and verified contacts without searching many websites, government services first and always free.
+- New page `nearme.html`, linked from the three-dot menu and every footer: emergency helplines, government hospitals, police, municipal corporation, water and sewage, electricity, garbage and sanitation, for all five cities. 58 entries copied from district portals, utility, hospital and 112.gov.in pages on 19 Dec 2026, each with its source and date, labelled Officially reported (not yet call-checked).
+- Categories with nothing official say "No verified contact found". No number is guessed; the AIIMS Bhopal number on the district portal is a digit short, so the hospital's own numbers are shown and the gap noted.
+- "Use my location" picks the nearest city in the browser only; nothing is sent or stored (privacy page updated). Manual choice is the default.
+- No paid or private listings. The design for them, and for cookie-free revenue analytics, is in `docs/near-me.md`.
+- `backend/tests/test_nearme_data.py` enforces the data rules. Checked in headless Chromium at 1280 px and 390 px: no page errors, no overflow beyond the scrollable chip row.
+
 ## 2026-12-19 — Numbers page: big figures fit their tiles, shorter source lists
 - Why: the founder saw Mumbai's 10,854 thefts and Delhi's 1,80,973 run out of their tiles, and asked for long sources to be shortened.
 - Before: every big figure used the same size (up to 64px), so six- and eight-character figures overflowed the tile at desktop width (and Delhi's also at laptop and phone widths).

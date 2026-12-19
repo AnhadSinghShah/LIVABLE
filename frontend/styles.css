@@ -812,3 +812,20 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .tdf>summary::before{content:'+ '}.tdf[open]>summary::before{content:'– '}
 .tdf[open]>summary{margin-bottom:10px}
 .pn.cov .hb i{background:rgba(236,230,216,.14)}.pn.cov .hb b{background:var(--rust)}
+/* Near Me (Dec 2026): where you are searching, a search box, two columns of cards on wide screens */
+.docpage .doc.nm{max-width:1080px}
+.nm .lede{max-width:60ch}
+.nm-where{margin:0;font-size:17px;color:var(--iv)!important}
+.nm-where .small{color:var(--mut);margin-left:6px}
+.nm-cities{justify-content:space-between}
+#nmQ{flex:1 1 260px;min-height:44px;border:1px solid var(--ld);background:#151513;color:var(--iv);border-radius:999px;padding:0 18px;font:inherit}
+#nmQ:focus-visible{outline:2px solid var(--iv);outline-offset:2px}
+.nm-miss{font-style:normal;color:var(--mut)!important}
+.nm-empty{margin-top:14px!important}
+@media (min-width:900px){.nm-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media (max-width:640px){
+ .nm .nm-cities{flex-wrap:nowrap;flex-direction:column;align-items:stretch}
+ .nm .nm-cities .chips,.nm .nm-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--g));padding:0 var(--g) 4px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+ .nm .nm-cities .chips::-webkit-scrollbar{display:none}
+ .nm .nm-cities .btn{align-self:flex-start}
+}

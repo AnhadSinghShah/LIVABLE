@@ -54,6 +54,7 @@
   <div class="more" id="more">
    <button type="button" class="ib" id="moreb" aria-expanded="false" aria-controls="morem" aria-label="All sections"><svg class="i-d" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg><svg class="i-x" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
    <nav class="morem" id="morem" aria-label="All sections">
+    <a href="#swipe">Swipe through today</a>
     <a href="#today">Pulse</a>
     <a href="#reps">Representatives</a>
     <a href="#air">Conditions</a>
@@ -63,7 +64,6 @@
     <a href="#about">How it works</a>
     <hr>
     <a class="sub" href="memory.html">City memory</a>
-    <a class="sub" href="reel.html">Swipe through today</a>
     <a class="sub" href="methodology.html">Methodology</a>
     <a class="sub" href="corrections.html">Corrections</a>
    </nav>
@@ -77,7 +77,7 @@
 <section class="hero pre" id="top" aria-labelledby="h-hero">
  <div class="frame">
   <div class="hsky" id="hsky"><div class="hzoom">
-   <img class="photo hide" id="heroPhoto" alt="">
+   <img class="photo hide" id="heroPhoto" alt="" sizes="100vw" decoding="async">
    <canvas id="heroCv" aria-hidden="true"></canvas>
    <canvas id="heroFx" aria-hidden="true"></canvas>
   </div></div>
@@ -87,9 +87,24 @@
     <p><b>Know your city. Beyond what you’re told.</b><span class="hlong">What is published about <span id="hname">Bhopal</span>, kept in one place, with a source and a date for everything.</span></p>
     <p class="hfact hide" id="hfact"></p>
     <p class="early hide" id="early">Early coverage: fewer sources so far, and no local-language papers yet.</p>
-    <a class="btn iv" href="#today">See what changed<span class="arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a>
+    <div class="hacts"><a class="btn iv" id="heroSwipe" href="reel.html">Swipe through today<span class="arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a><a class="tl" href="#today">See what changed</a></div>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="sec swp" id="swipe" aria-labelledby="h-swipe">
+ <div class="wrap swg">
+  <div class="swt">
+   <span class="pill"><span class="swdot" aria-hidden="true"></span>Swipe through today</span>
+   <h2 id="h-swipe">Today in <span data-cityname>Bhopal</span>, one card at a time</h2>
+   <p id="swP">Official air readings and the day’s local stories, one card per screen. Every card names its source and date.</p>
+   <div class="swa"><a class="btn iv" id="swGo" href="reel.html">Start swiping<span class="arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a><span class="small swhint"><span class="onph">Swipe up to move on</span><span class="ondk">Scroll or use the arrow keys</span></span></div>
+  </div>
+  <a class="swdeck" id="swDeck" href="reel.html" aria-label="Open Swipe through today">
+   <span class="swcards" id="swCards" aria-hidden="true"><span class="swc ld"></span><span class="swc ld"></span><span class="swc ld"></span></span>
+   <span class="swcue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9l4-4 4 4"/></svg>Swipe</span>
+  </a>
  </div>
 </section>
 
@@ -198,9 +213,9 @@
   <div class="cols">
    <div><h3>What we collect</h3><p>Local news in English and Hindi from six newspapers and the GDELT news index, official air readings through OpenAQ, and crime and tree-loss figures checked by hand. Collection runs every hour. For older years, an archive of Madhya Pradesh High Court orders that name a public body in Bhopal, from an open court dataset. Private people are never named.</p></div>
    <div><h3>How we label</h3><p>Every story carries one of seven labels, never used interchangeably. One outlet alone is “Unconfirmed”; two outlets with different owners make it “Independently reported”. Tap “Why” under a story to see the reason and who else reported it. <a href="methodology.html">How labels work</a></p><details class="lg"><summary>The seven labels</summary><ul class="legend" id="legend"></ul></details></div>
-   <div id="pic"><h3>What comes next</h3><p>More sources for Delhi, Mumbai and Bengaluru, public tenders, a city map, tracking issues over time, and reports from residents.</p></div>
+   <div><h3>What comes next</h3><p>More sources for Delhi, Mumbai and Bengaluru, public tenders, a city map, tracking issues over time, and reports from residents.</p></div>
   </div>
-  <p class="small privacy">Hindi headlines are machine-translated with Meta NLLB-200 and marked; the original is one tap away. No cookies, no tracking; visits are only counted (<a href="privacy.html">privacy</a>). Every change is dated and listed on the <a href="corrections.html">corrections</a> page. <span class="ast">*</span> The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.</p>
+  <p class="small privacy" id="pic">Hindi headlines are machine-translated with Meta NLLB-200 and marked; the original is one tap away. No cookies, no tracking; visits are only counted (<a href="privacy.html">privacy</a>). Every change is dated and listed on the <a href="corrections.html">corrections</a> page. <span class="ast">*</span> <span id="picNote">The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.</span></p>
  </div>
 </section>
 </main>

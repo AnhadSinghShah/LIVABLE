@@ -118,11 +118,15 @@ function sinceBanner(docs){
    the card being read. Cards off screen are not rendered by the browser (content-visibility in reel.css). */
 let buildSeq=0;
 const mins=n=>Math.max(1,Math.round(n*20/60));
-const introHtml=n=>`<section class="card c-intro" id="card-intro"><canvas class="sky" aria-hidden="true"></canvas><div class="ci">
+// the intro shows the city's photograph from sky.js PHOTO (credited on the card, as its licence requires), else the drawn sky
+const PH=c=>typeof PHOTO!=='undefined'&&PHOTO[c]?PHOTO[c]:'';
+const introPic=()=>{const ph=PH(city),k=ph&&PHOTO_CREDIT[city];return ph?`<img class="sky" alt="" src="${esc(ph)}-${matchMedia('(max-aspect-ratio: 4/5)').matches?'tall':'1600'}.webp" decoding="async">`:'<canvas class="sky" aria-hidden="true"></canvas>'};
+const introCredit=()=>{const k=PH(city)&&PHOTO_CREDIT[city];return k?`<p class="pcred">Photo: ${esc(k.what)}. ${esc(k.by)}, <a href="${esc(k.src)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, ${esc(k.lic)}.</p>`:''};
+const introHtml=n=>`<section class="card c-intro" id="card-intro">${introPic()}<div class="ci">
   <p class="kick">Know your city · ${esc(CITYN[city])}</p>
   <h2 id="introN">${n==null?'Reading the public record…':`${n} cards. About ${mins(n)} minute${mins(n)>1?'s':''}.`}</h2>
   <p class="body">${HAND.some(c=>c.city===city&&c.kind==='record')?'Measured air, follow-ups on money and promises, and local stories':'Air from official stations when they report, and local stories'} from the city's papers, all in English. Every card says where it came from and how sure we are.</p>
-  <p class="hint" aria-hidden="true">Swipe up ↑</p></div></section>`;
+  <p class="hint" aria-hidden="true">Swipe up ↑</p>${introCredit()}</div></section>`;
 const endHtml=()=>`<section class="card c-end" id="card-end"><div class="ci">
   <p class="kick">You're caught up</p><h2>Come back tomorrow. We'll show you only what changed.</h2>
   <p class="body">Follow what matters to you and those cards come first.</p>
@@ -153,7 +157,9 @@ async function build(){
  const loading=document.createElement('section');loading.className='card c-wait';loading.innerHTML='<div class="ci"><p class="kick">Loading</p><div class="skel"><i></i><i></i><i></i></div><p class="note">Fetching live air readings and local stories…</p></div>';
  reel.insertBefore(loading,reel.children[1]||null);
  setupProgress();updateInstallUi();
- const sky=reel.querySelector('.sky');if(sky&&typeof paintSky==='function')paintSky(sky,city,innerWidth<=720?560:900,undefined,()=>my===buildSeq).catch(()=>{});
+ const sky=reel.querySelector('.sky');
+ if(sky&&sky.tagName==='IMG'){const lit=()=>sky.classList.add('lit');sky.complete?lit():sky.addEventListener('load',lit)}
+ else if(sky&&typeof paintSky==='function')paintSky(sky,city,innerWidth<=720?560:900,undefined,()=>my===buildSeq).catch(()=>{});
  const [air,news]=await Promise.all([airCard(),newsCards(skip)]);
  if(my!==buildSeq)return; // the city changed while this was loading
  loading.remove();

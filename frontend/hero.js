@@ -2,7 +2,8 @@
    It is decoration, not data. Nothing here is a reading, a forecast or a live view of the city.
    Every city: windows lighting up and going dark on its skyline, traffic lights along the waterfront or road,
    slow clouds, and now and then a plane's blinking lights. On top of that:
-   bhopal: lake glints, boats and birds · dehradun: valley mist, lights on the hills and birds · delhi: kites and birds
+   Over a photograph only PHOTO_FX runs (Dehradun's winter snow).
+ bhopal: lake glints, boats and birds · dehradun: valley mist, lights on the hills and birds · delhi: kites and birds
    mumbai: sea glints, boats and gulls · bengaluru: falling blossom and birds
    Runs at most 30 frames a second, only while the hero is on screen and the tab is open, and not at all with
    "reduce motion" on. */
@@ -15,6 +16,10 @@ const THEME={
  delhi:{kites:8,birds:6,lights:100,cars:16,clouds:2},
  mumbai:{glints:64,birds:6,boats:5,lights:130,cars:18,clouds:3},
  bengaluru:{petals:22,birds:6,lights:100,cars:14,clouds:3}};
+// Over a photograph (sky.js PHOTO) the drawn birds, boats and lights would sit in the wrong places, so only these run.
+// Dehradun gets a light snowfall in December, January and February: a seasonal touch, not a weather report.
+const WINTER=[11,0,1].includes(new Date().getMonth());
+const PHOTO_FX={dehradun:WINTER?{snow:46}:{}};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let frame,sky,bot,cv,ctx,W=0,H=0,dpr=1,key='',o={},P=[],raf=0,last=0,t=0,onScreen=true,px=-1e4,py=-1e4,kick=0,mx=0,my=0,tx=0,ty=0,ripples=[],mist=null,skySrc=null,plane=null,planeAt=0;
 
@@ -29,8 +34,9 @@ function lights(){P=P.filter(p=>p.k!=='l');const n=(THEME[key]||{}).lights||0;if
   if(d[k]*.3+d[k+1]*.59+d[k+2]*.11<55){got++;P.push({k:'l',x:x*W/w,y:(y+y0)*H/h,ph:rnd(0,7),sp:rnd(.4,1.6),on:Math.random()<.8,c:Math.random()<.2?'214,232,255':'255,196,128'})}}}
 function newPlane(){const r=Math.random()<.5;plane={x:r?-30*dpr:W+30*dpr,y:rnd(.08,.3)*H,vx:(r?1:-1)*rnd(22,34)*dpr}}
 function build(){
- const th=THEME[key]||{},sc=(typeof SC!=='undefined'&&SC[key])||{hz:.72,sun:[.5,.45]},hz=sc.hz*H,sx=sc.sun[0]*W,s=dpr;
- o={hz,sx,water:!!sc.water};P=[];ripples=[];
+ const ph=typeof PHOTO!=='undefined'&&!!PHOTO[key],th=(ph?PHOTO_FX[key]:THEME[key])||{},sc=(typeof SC!=='undefined'&&SC[key])||{hz:.72,sun:[.5,.45]},hz=sc.hz*H,sx=sc.sun[0]*W,s=dpr;
+ o={hz,sx,water:!!sc.water&&!ph,photo:ph};P=[];ripples=[];
+ for(let i=0;i<(th.snow||0);i++){const z=Math.random();P.push({k:'w',x:rnd(0,W),y:rnd(-H,H),vy:(10+z*22)*s,r:(.7+z*1.7)*s,ph:rnd(0,7),a:.3+z*.5})}
  for(let i=0;i<(th.glints||0);i++){const spread=rnd(-1,1)*rnd(0,1);P.push({k:'g',x:sx+spread*W*.32,y:rnd(hz+3*s,H*.98),w:rnd(6,18)*s,ph:rnd(0,7),sp:rnd(1.2,2.6)})}
  for(let i=0;i<(th.birds||0);i++)P.push({k:'b',x:rnd(0,W),y:rnd(H*.14,hz-H*.12),vx:rnd(14,26)*s*(Math.random()<.5?-1:1),vy:0,sz:rnd(5,8)*s,ph:rnd(0,7)});
  if(th.mist){mist=mist||mistSprite();for(let i=0;i<th.mist;i++)P.push({k:'m',x:rnd(-W*.3,W),y:hz-rnd(H*.02,H*.16),w:rnd(.5,.9)*W,h:rnd(.08,.14)*H,vx:rnd(4,10)*s,a:rnd(.35,.7)})}
@@ -73,11 +79,13 @@ function draw(dt){
    ctx.beginPath();ctx.moveTo(p.x-z*.1,y-z*1.5);ctx.lineTo(p.x-z*.1,y-z*.08);ctx.lineTo(p.x+z*.75,y-z*.08);ctx.closePath();ctx.fill();
    ctx.fillStyle='rgba(16,11,11,.3)';ctx.fillRect(p.x-z*.7,y+z*.4,z*1.4,z*.5);
    if(p.lit&&Math.sin(t*2+p.ph)>-.6){ctx.fillStyle='rgba(255,200,130,.9)';ctx.fillRect(p.x+z*.5,y-z*.35,1.6*s,1.6*s)}}
+  else if(p.k==='w'){p.y+=p.vy*dt;p.x+=Math.sin(t*.7+p.ph)*8*s*dt;push(p,'x','y',.4);if(p.y>H+4*s){p.y=-4*s;p.x=rnd(0,W)}
+   ctx.fillStyle=`rgba(250,248,244,${p.a.toFixed(2)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}
   else if(p.k==='p'){p.y+=p.vy*dt;p.vx*=.95;p.x+=(Math.sin(t*.9+p.ph)*10*s+p.vx)*dt;p.rot+=dt*.8;push(p,'x','y',.6);
    if(p.y>H+10*s){p.y=-10*s;p.x=rnd(0,W)}
    ctx.fillStyle='rgba(206,160,226,.8)';ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.55,p.rot,0,6.283);ctx.fill()}}
  // now and then a plane crosses, its lights blinking
- if(!plane&&t>planeAt)newPlane();if(plane){plane.x+=plane.vx*dt;const on=(t*1.2)%1<.12;ctx.fillStyle='rgba(255,250,240,.8)';ctx.fillRect(plane.x,plane.y,1.6*s,1.6*s);
+ if(!plane&&t>planeAt&&!o.photo)newPlane();if(plane){plane.x+=plane.vx*dt;const on=(t*1.2)%1<.12;ctx.fillStyle='rgba(255,250,240,.8)';ctx.fillRect(plane.x,plane.y,1.6*s,1.6*s);
   if(on){ctx.fillStyle='rgba(255,80,60,.95)';ctx.fillRect(plane.x-(plane.vx>0?4:-4)*s,plane.y+s,2*s,2*s)}
   if(plane.x<-40*s||plane.x>W+40*s){plane=null;planeAt=t+rnd(10,25)}}
  // a tap on the water draws a ripple

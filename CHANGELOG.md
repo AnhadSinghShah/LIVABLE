@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-19 — Swipe through today up front, real photographs of each city, Dehradun winter snow
+- Why: the founder asked for Swipe through today to be a signature feature people find at once, for city pictures that look like the real cities (Dehradun's drawn sky looked like Rajasthan), a subtle winter touch for Dehradun, and refined micro-interactions.
+- Home page: a new band right under the hero, "Today in <city>, one card at a time", with a preview deck built from the same data as Pulse (the latest official air reading and the newest local stories; a card with no data is left out, nothing is written for it). The top card slides away every few seconds while the deck is on screen, pauses on hover or focus, and stops with reduced motion. The deck and "Start swiping" open the swipe view for the chosen city. The hero's main button is now "Swipe through today", with "See what changed" beside it, and the three-dot menu lists it first.
+- Hero pictures: the computer-drawn skies are replaced on the home page by photographs from Wikimedia Commons, all CC BY-SA, self-hosted as WebP (wide 1600 and 900 px, plus a 3:4 crop for phones): Taj-ul-Masajid on the lake (Bhopal), evening over Dehradun and its hills (Dehradun, cropped to remove a phone camera stamp), India Gate at dusk (Delhi), Marine Drive at blue hour (Mumbai), Vidhana Soudha at night (Bengaluru). The footer note under the page names the photo, photographer, date taken, licence and Commons page for the city on screen. The swipe view's intro card uses the same photo with a credit line.
+- Over a photograph the drawn birds, boats, cars and window lights are off (they would sit in the wrong places). Dehradun gets a light snowfall only in December, January and February; it is decoration and the footer says so. Nothing moves with reduced motion.
+- Motion: photos fade and settle in once decoded, panels in "What comes next" lift slightly on hover, the swipe band's label dot pulses and its "Swipe" cue nudges upward. No bounce or new parallax.
+- Not changed: the numbers page (PR 36), data, sources and labels.
+- Checked in headless Chromium at 1440x900, 820x1180 and 390x844: all five cities switch with the right photo and credit, no horizontal overflow, no console errors or failed requests (other than Cloudflare's beacon, which the test machine cannot reach), and nothing painted on the effects layer with reduced motion.
+- Known limit: on phones Delhi's India Gate sits behind the hero text; the photo's subject is low in the frame.
+
 ## 2026-12-19 — Numbers page: big figures fit their tiles, shorter source lists
 - Why: the founder saw Mumbai's 10,854 thefts and Delhi's 1,80,973 run out of their tiles, and asked for long sources to be shortened.
 - Before: every big figure used the same size (up to 64px), so six- and eight-character figures overflowed the tile at desktop width (and Delhi's also at laptop and phone widths).

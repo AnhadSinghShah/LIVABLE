@@ -719,3 +719,60 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .pn:not(.dkp) .btn:not(.ink):not(.iv):hover{border-color:var(--ink)}
 /* MP tabs: all four fit on a phone instead of cutting off "Sources" */
 @media(max-width:420px){.rtabs{gap:0}.rtabs button{padding:10px 8px;font-size:14px}}
+
+/* hero: two actions, the swipe view first */
+.hacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hacts .tl{font-size:15px;color:var(--iv);text-underline-offset:5px;text-decoration-thickness:1px;padding:10px 4px}
+.hacts .tl:hover{text-decoration-thickness:2px}
+
+/* Swipe through today: a signature band with a live preview deck */
+.swp .swg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(28px,6vw,96px);align-items:center}
+.swt h2{font-size:clamp(40px,5.6vw,76px);margin-bottom:20px}
+.swt p{color:#cfc8ba;max-width:460px}
+.swt .pill{color:var(--rust2);border-color:rgba(227,113,71,.5);margin-bottom:22px}
+.swdot{width:7px;height:7px;border-radius:50%;background:var(--rust2)}
+.swa{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:8px}
+.swhint .onph{display:none}
+.swdeck{position:relative;display:block;height:400px;text-decoration:none;color:var(--ink);border-radius:30px;background:#151413;border:1px solid var(--ld);padding:34px 26px 64px;overflow:hidden;
+ transition:border-color .3s,transform .4s var(--ease)}
+.swdeck:hover{border-color:#4a4741}
+.swcards{position:absolute;left:26px;right:26px;top:52px;bottom:70px;display:block}
+.swc{--k:0;position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;background:var(--iv);border-radius:20px;padding:24px 22px;overflow:hidden;
+ transform:translateY(calc(var(--k) * -16px)) scale(calc(1 - var(--k) * .06));transform-origin:50% 0;z-index:calc(10 - var(--k));
+ opacity:calc(1 - var(--k) * .28);box-shadow:0 18px 40px -18px rgba(0,0,0,.6);transition:transform .5s var(--ease),opacity .4s}
+.swc:nth-child(n+4){opacity:0}
+.swc>*{transition:opacity .35s .1s}.swc:not(:first-child)>*{opacity:0;transition-delay:0s}
+.swc.out{transform:translateY(-120%) rotate(-4deg);opacity:0;transition:transform .42s cubic-bezier(.5,0,.75,0),opacity .35s}
+.swk{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rust)}
+.swv{font-size:16px;color:var(--mut2)}.swv b{font-size:64px;font-weight:400;letter-spacing:-.04em;color:var(--ink);line-height:1;margin-right:4px}
+.swh{font-size:21px;line-height:1.22;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.sws{margin-top:auto;font-size:13px;color:var(--mut2)}
+.swc.ld{min-height:0}.swc.ld::before{top:30px;left:22px}.swc.ld::after{top:56px;left:22px}
+.swcue{position:absolute;left:50%;bottom:20px;translate:-50% 0;display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+@media (prefers-reduced-motion:no-preference){
+ .swcue svg{animation:swUp 1.8s var(--ease) infinite}
+ .swdot{animation:swPulse 2.4s ease-out infinite}
+ .swdeck:hover{transform:translateY(-4px)}
+ .swdeck:hover .swc:first-child{transform:translateY(-6px)}
+}
+@keyframes swUp{0%,100%{transform:none;opacity:.5}45%{transform:translateY(-5px);opacity:1}}
+@keyframes swPulse{0%{box-shadow:0 0 0 0 rgba(227,113,71,.55)}70%,100%{box-shadow:0 0 0 8px rgba(227,113,71,0)}}
+@media(max-width:860px){
+ .swp .swg{grid-template-columns:minmax(0,1fr)}
+ .swdeck{height:360px;max-width:440px;width:100%}
+ .swhint .onph{display:inline}.swhint .ondk{display:none}
+}
+@media(max-width:420px){.swdeck{height:330px;padding:28px 18px 60px}.swcards{left:18px;right:18px;top:46px}.swh{font-size:19px}.swv b{font-size:54px}}
+
+/* cards: a quiet lift on hover where a whole card is a link or a panel */
+@media (prefers-reduced-motion:no-preference) and (hover:hover){
+ #next .pn,.cols>div{transition:transform .3s var(--ease),box-shadow .3s}
+ #next .pn:hover{transform:translateY(-3px);box-shadow:0 16px 30px -20px rgba(0,0,0,.7)}
+}
+
+/* hero photograph: fades in once decoded; a little more shade at the foot so the text reads over bright skies */
+#heroPhoto{opacity:0;transition:opacity .9s ease,scale 1.4s var(--ease);scale:1.03}
+#heroPhoto.lit{opacity:1;scale:1}
+.hero .frame:has(#heroPhoto.lit)::after{background:linear-gradient(180deg,rgba(0,0,0,.18) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,.28) 55%,rgba(0,0,0,.78))}
+@media (prefers-reduced-motion:reduce){#heroPhoto{transition:none;scale:none}}
+@media(max-width:720px){.hero .frame:has(#heroPhoto.lit)::after{background:linear-gradient(180deg,rgba(0,0,0,.2) 0,rgba(0,0,0,.08) 22%,rgba(0,0,0,.42) 48%,rgba(0,0,0,.84))}}

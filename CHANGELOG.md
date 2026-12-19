@@ -9,7 +9,7 @@
 - Report a problem: each issue shows three things (who handles it, what to do with a tap-to-call number, a link to your zone office); steps, escalation, gaps and sources fold under "Steps, escalation and sources".
 - Cards: numbers stay tap-to-call; address shown in full above the buttons; Website button names its domain; label, date checked and Source sit on one quiet line; notes and missing-field lines fold under "More". Nothing removed.
 - Per-city pages for search engines use the same four groups and list area offices last.
-- Checked in headless Chromium at 390 and 1440 px: categories, zone picker, search (including "kachra"), city switch to Dehradun, no sideways scrolling, no script errors; page without JavaScript still shows the full directory. Phone page height 6,600 px (was about 8,100 px with the zones listed).
+- Checked in headless Chromium at 390 and 1440 px: categories, zone picker, search (including "kachra"), city switch to Dehradun, no sideways scrolling, no script errors; page without JavaScript still shows the full directory. Phone page height with everything collapsed: about 6,600 px.
 
 ## 2026-12-19 — Phase 1, part 4: home page hierarchy and a Near Me search box
 - Why: last step of the approved Phase 1 plan: Swipe through today, Near Me, Pulse and Representatives lead; the rest stays, more quietly.

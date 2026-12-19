@@ -29,13 +29,13 @@ function card(m){
    <p class="small">18th Lok Sabha, from June 2024. A count shows activity, not how good the work was. ${lab('officially_reported')}</p>
    ${m.recentQ.length?`<h4>Latest questions</h4><ol class="rq">${m.recentQ.map(([no,s,min,d,j,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a><span class="small">${fmtDay(d)} · Q${no} to ${esc(min)}${j>1?` · asked with ${j-1} other MP${j>2?'s':''}`:''}</span></li>`).join('')}</ol>
     <p class="small"><a href="${prof}" target="_blank" rel="noopener noreferrer">Every question on sansad.in</a></p>`:''}`},
-  fund:()=>{const f=m.fund,w=f.works,fs=`<a class="rfs" href="${esc(D.sources.mplads.url)}" target="_blank" rel="noopener noreferrer" title="On the dashboard choose 18th Lok Sabha, then the state, ${esc(f.portalSeat)} and ${esc(f.portalName)}">Source: MPLADS dashboard (MoSPI), read ${fmtDay(D.fundChecked)}</a>`;return `<div class="rfund"><div class="rstat rbig"><b>${crore(f.allocated)}</b><span>allocated limit, this Lok Sabha term</span><em>₹${nf.format(f.allocated)} exactly, as the portal shows it</em>${fs}</div>
+  fund:()=>{const f=m.fund,w=f.works,fs=`<a class="rfs" href="${esc(D.sources.mplads.url)}" target="_blank" rel="noopener noreferrer" title="On the dashboard choose 18th Lok Sabha, then the state, ${esc(f.portalSeat)} and ${esc(f.portalName)}">Source: MPLADS dashboard (MoSPI), read ${fmtDay(w?w.asOf:D.fundChecked)}</a>`;return `<div class="rfund"><div class="rstat rbig"><b>${crore(f.allocated)}</b><span>allocated limit, this Lok Sabha term</span><em>₹${nf.format(f.allocated)} exactly, as the portal shows it</em>${fs}</div>
    ${w?`<ul class="rnot">${[['Works recommended by the MP',w.recommended],['Works sanctioned by the district',w.sanctioned],['Works marked completed',w.completed]].map(([k,[c,a]])=>`<li><span>${k}</span><b>${nf.format(c)}&nbsp;works · ${crore(a).replace(' ','&nbsp;')}${fs}</b></li>`).join('')}<li><span>Money paid for works so far</span><b>${crore(w.paid)}${fs}</b></li></ul>
     <p class="small">As shown on the portal on ${fmtDay(w.asOf)}, for works recommended on or after 1 Apr 2023.</p>`
    :`<ul class="rnot"><li><span>Works and money paid</span><b>${lab('no_public_update_found')}</b></li></ul>`}</div>
    <p class="note">${esc(D.fundNote)}</p>
    <p class="small">Term 4 Jun 2024 to 3 Jun 2029. Under MPLADS an MP recommends works; the district collector sanctions them and pays the agency that builds them. ${esc(D.fundBefore)} The portal lists this MP as “${esc(f.portalName)}”, seat “${esc(f.portalSeat)}”. ${lab('officially_reported')}</p>`},
-  src:()=>`<ul class="rsrc"><li>${src('lsMembers')}: <a href="${prof}" target="_blank" rel="noopener noreferrer">profile</a>. Profile, positions, counts and questions.</li><li>${src('mplads')}, filtered to this MP. Allocated limit, works and money paid.</li></ul><p class="small">Checked by LIVABLE on ${fmtDay(D.checked)}${D.fundChecked?`; MP fund works on ${fmtDay(D.fundChecked)}`:''}. Personal phone numbers and home addresses on these sites are left out on purpose.</p>`
+  src:()=>`<ul class="rsrc"><li>${src('lsMembers')}: <a href="${prof}" target="_blank" rel="noopener noreferrer">profile</a>. Profile, positions, counts and questions.</li><li>${src('mplads')}, filtered to this MP. Allocated limit, works and money paid.</li></ul><p class="small">Checked by LIVABLE on ${fmtDay(D.cities[city].checked||D.checked)}${m.fund.works?`; MP fund works on ${fmtDay(m.fund.works.asOf)}`:''}. Personal phone numbers and home addresses on these sites are left out on purpose.</p>`
  }[tab];
  return `<article class="pn rcard" aria-labelledby="rname"><div class="rhead"><div><h3 id="rname">${esc(m.name)}</h3><p class="small">MP for ${esc(m.seat)} · ${esc(m.party)}</p></div></div>
   <div class="rtabs" role="tablist" aria-label="About ${esc(m.name)}">${TABS.map(([k,n])=>`<button type="button" role="tab" id="rt-${k}" aria-controls="rpanel" aria-selected="${k===tab}" tabindex="${k===tab?0:-1}" data-rtab="${k}">${n}</button>`).join('')}</div>
@@ -44,11 +44,24 @@ function card(m){
 function render(c){
  if(c!==city){city=c;pick=0;tab='ov'}
  const C=D.cities[c],box=$('#rbody');if(!C||!box)return;
- const ms=C.mps;
- box.innerHTML=`<p class="note">${esc(C.note)}</p>
+ const ms=C.mps,ck=fmtDay(C.checked||D.checked),ext=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+ const lvl=(n,t,role)=>`<h3 class="rlvl"><span class="rn">${n}</span>${t}</h3>${role?`<p class="small rrole">${esc(role)}</p>`:''}`;
+ const M=C.mla,seats=M.seats||[],row=s=>`<li><span class="rseat">${esc(s.seat)}<span class="small"> · seat ${s.no}</span></span><span class="rwho"><b>${esc(s.name)}</b><span class="small">${esc(s.party)} · ${ext(s.url,'ECI result, '+s.elected)}${s.note?`. ${esc(s.note)}`:''}</span></span></li>`;
+ const L=C.local;
+ box.innerHTML=`${lvl(1,'Parliament: Lok Sabha MP',D.roles.mp)}<p class="note">${esc(C.note)}</p>
   ${ms.length?`<div class="chips rpick" role="group" aria-label="Choose an MP">${ms.map((m,i)=>`<button type="button" class="chip" data-rpick="${i}" aria-pressed="${i===pick}">${esc(m.seat)}<span class="small"> · ${esc(m.name)}</span></button>`).join('')}</div>${card(ms[pick])}`:''}
-  <article class="pn dkp rmla"><div class="pn-h"><span class="pill">MLAs, state assembly</span>${C.mla.status?lab(C.mla.status):'<span class="soon">Not added yet</span>'}</div>
-   <p>${esc(C.mla.text)}</p>${C.mla.questions?`<p class="small">${esc(C.mla.questions)} ${src(C.mla.src)}. Last checked ${fmtDay(D.checked)}.</p>`:''}</article>`}
+  ${lvl(2,'State assembly: MLAs',D.roles.mla)}
+  <article class="pn dkp rmla"><div class="pn-h"><span class="pill">Assembly seats</span>${M.status?lab(M.status):'<span class="soon">Not added yet</span>'}</div>
+   <p>${esc(M.text)}</p>
+   ${seats.length?`<ul class="rseats">${seats.filter(s=>!s.edge).map(row).join('')}</ul>${seats.some(s=>s.edge)?`<p class="small rsub">Partly in the city, mostly outside it</p><ul class="rseats">${seats.filter(s=>s.edge).map(row).join('')}</ul>`:''}<p class="small">Checked by LIVABLE on ${ck}.</p>`:''}
+   ${M.questions?`<p class="small">${esc(M.questions)} ${src(M.src)}. Last checked ${ck}.</p>`:''}</article>
+  ${lvl(3,'City government: mayor and councillors',D.roles.local)}
+  <article class="pn dkp rlocal"><div class="pn-h"><span class="pill">Municipal corporation</span>${L?lab(L.status):'<span class="soon">Not added yet</span>'}</div>
+   ${L?`<p><b>${esc(L.body)}</b></p><dl class="rdl">${L.people.map(p=>`<div><dt>${esc(p.role)}</dt><dd><b>${esc(p.name)}</b><span class="small"> ${esc(p.note)} ${src(p.src)}.</span></dd></div>`).join('')}</dl>
+    <p>${esc(L.wards.text)} ${ext(L.wards.url,L.wards.name)}.</p>
+    ${L.contact?`<p class="small">${esc(L.contact.text)} ${ext(L.contact.url,'Contact page')}.</p>`:''}
+    <p class="small">Checked by LIVABLE on ${ck}.</p>`
+   :`<p>The mayor, municipal commissioner and ward councillors for ${esc(c[0].toUpperCase()+c.slice(1))} are not added yet. LIVABLE adds them only from the corporation's or the state's own records.</p>`}</article>`}
 
 document.addEventListener('click',e=>{
  const p=e.target.closest('[data-rpick]');if(p){pick=+p.dataset.rpick;tab='ov';render(city);return}

@@ -67,6 +67,7 @@ sources:{
   note:'Satellite-based (Landsat, 30-metre squares), at 30% canopy density. A computer model classifies each square, so these are modelled from images, not counted on the ground. "Loss" includes felling, fire, storms and disease; it is not the same as deforestation. Methods improved around 2011–2015, so early and recent years are not fully comparable. District boundaries are GADM\'s.'},
  cagDJB:{name:'Comptroller and Auditor General of India, press release on the Performance Audit of the Functioning of Delhi Jal Board (Report No. 3 of 2025)',url:'https://cag.gov.in/uploads/PressRelease/PR-Press-Release-on-Report-No-3-of-2025-069c383c1c5b4d3-75064279.pdf',published:'2026-03-24',checked:'2026-12-16',
   note:'The report was laid before the Delhi Legislative Assembly on 23 March 2026. It covers 2017-18 to 2021-22. The auditors note that Delhi Jal Board had no flow meters at treatment plants, reservoirs and borewells, so its own volumes could not be measured accurately.'},
+ ncrb24lko:{name:'NCRB, Crime in India 2024, Volume I, Table 1B.4 (IPC/BNS crimes, head-wise and city-wise), row 14: Lucknow',url:'https://www.ncrb.mha.gov.in/uploads/files/11CrimeinIndia2024-VolumeI.pdf',published:'2026-05-06',checked:'2026-12-19'},
  fpjMum1210:{name:'Free Press Journal, “Mumbai water crisis deepens: evaporation losses double to 400 million litres daily; city\'s 7 lakes at 70 per cent capacity”',url:'https://www.freepressjournal.in/mumbai/mumbai-water-crisis-deepens-evaporation-losses-double-to-400-million-litres-daily-citys-7-lakes-at-70-per-cent-capacity',published:'2026-12-10',checked:'2026-12-16',note:'Quotes a senior official of the Brihanmumbai Municipal Corporation; names no document.'},
  fpjMum1129:{name:'Free Press Journal, “Mumbai water crisis looms as seven lakes\' stock drops to 74.48%”',url:'https://www.freepressjournal.in/mumbai/mumbai-water-crisis-looms-as-seven-lakes-stock-drops-to-7448-1328-percentage-points-below-last-year',published:'2026-11-29',checked:'2026-12-16'},
  fpjMum1112:{name:'Free Press Journal, “Mumbai on verge of water crisis? City\'s 7 lakes record lowest water stock in 8 years”',url:'https://www.freepressjournal.in/mumbai/mumbai-on-verge-of-water-crisis-citys-7-lakes-record-lowest-water-stock-in-8-years-bmc-audit-finds-near-doubling-of-evaporation-losses-mumbai-news',published:'2026-11-12',checked:'2026-12-16',note:'The paper takes the 3 November figures from a report by the Marathi news site SaamTV, so these are second-hand.'},
@@ -130,6 +131,25 @@ cities:{
    {title:'About half the district is under trees',body:'Satellite data put dense tree cover at about 150,800 hectares in 2010, roughly half of Dehradun district\'s 306,700 hectares.',label:'independently_reported',src:'gfw'}
   ]},
 
+ lucknow:{name:'Lucknow',
+  note:'Lucknow is one of the 19 cities in the government\'s yearly crime book (NCRB). LIVABLE has read two of its rows so far, murder and rape for 2024; the rest of its city figures are not added yet, and no water or tree figure has been checked for Lucknow.',
+  metrics:{
+   murder:{rows:[
+    {kind:'fir',headline:true,value:97,unit:'cases',unitShort:'cases',periodShort:'2024',period:'2024 (Jan–Dec), Lucknow city: 52 registered under the old penal code (IPC) and 45 under the new one (BNS), 98 victims',label:'officially_reported',src:'ncrb24lko',note:'3.3 per lakh people (2011 census population of 29.01 lakh, as NCRB uses).'}],
+    rate:{2024:3.3},
+    monthlyWhy:'No monthly figures found yet.'},
+   rape:{rows:[
+    {kind:'fir',headline:true,value:161,unit:'cases',unitShort:'cases',periodShort:'2024',period:'2024 (Jan–Dec), Lucknow city: 91 under IPC and 70 under BNS, 162 victims',label:'officially_reported',src:'ncrb24lko',note:'NCRB counts a case only under its most serious crime, and most rapes of children fall under the child-protection law (POCSO), which it counts separately.'}],
+    monthlyWhy:'No monthly figures found yet.'},
+   kidnap:{why:'In the national city tables; LIVABLE has not read this row yet',monthlyWhy:'No monthly figures found yet.'},
+   theft:{why:'In the national city tables; LIVABLE has not read this row yet',monthlyWhy:'No monthly figures found yet.'},
+   trees:{why:'Not checked for Lucknow yet',monthlyWhy:'Satellite tree loss is published once a year.'},
+   storage:{why:'No public reading checked yet',chartWhy:'No published readings found.'},
+   waterloss:{why:'No public figure checked yet',chartWhy:'No published figures found.'}
+  },
+  good:[
+   {title:'One of India\'s top clean cities',body:'In the government\'s 2024-25 cleanliness survey (Swachh Survekshan), Lucknow was named with Ahmedabad and Bhopal as the top clean cities among those not in the separate "Super Swachh League".',label:'officially_reported',src:'pibSS25'}
+  ]},
  delhi:{name:'Delhi',
   metrics:{
    murder:{rows:[

@@ -26,6 +26,8 @@ def test_city_desk_matches_host_and_prefix_exactly():
     assert city_desk("https://www.jagran.com/uttarakhand/dehradun-city-x-1.html") == "Dehradun"
     assert city_desk("https://www.jagran.com/uttarakhand/haridwar-x-1.html") is None
     assert city_desk("https://evil.test/bhopal-news/x") is None
+    assert city_desk("https://www.jagran.com/uttar-pradesh/lucknow-city-x-1.html") == "Lucknow"
+    assert city_desk("https://www.jagran.com/uttar-pradesh/kanpur-city-x-1.html") is None
 
 
 def test_garhwal_post_rss():

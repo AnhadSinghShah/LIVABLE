@@ -61,3 +61,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: Near Me page (frontend/nearme.html) with 58 hand-collected government and public-service contacts across five cities, each with source, date checked and label. City, area (Dehradun) and category filters; location used once in the browser to pick the nearest city, never sent or stored. "No verified contact found" where nothing official was found.
 - NOT YET: police stations by area; data in the database with a re-check job; call-verified entries; resident submission form.
 - PROPOSED (not built): private listings, Sponsored labels, verified business badges, aggregate analytics and a business dashboard. Design in docs/near-me.md.
+## Added 2026-12-16 (water)
+- IMPLEMENTED: "Water in <city>" tiles (stored water; water lost or misused) in web/city-numbers.js, hand-researched with sources, dates and labels; live news counts.
+- PENDING: official daily lake and reservoir readings (CWC, BMC, KSNDMC) and CGWB groundwater; these sites refuse connections from outside India, so they cannot be collected automatically from GitHub Actions. Bhopal Upper Lake, Kolar and Kerwa daily levels; Dehradun water figures.
+- PROPOSED: a collector run from a machine in India, or a free Indian-hosted relay, if one can be found that respects the sites' terms.

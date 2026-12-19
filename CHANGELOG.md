@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-19 — Water in each city (stored, lost, misused)
+- New "Water in <city>" row under the city numbers: two tiles, "Water in the lakes and dams" and "Water lost or misused", with the same tap-for-sources detail, label on every figure, animated bar charts where dated figures exist, and a live count of matching news stories.
+- Delhi: CAG audit of Delhi Jal Board (laid 23 March 2026, covers 2017-22): 51–53% non-revenue water, transmission loss 16% → 21%, 212.59 MGD untreated sewage from unauthorised colonies, raw water 24% short of need. Officially reported (read from CAG's own press release).
+- Mumbai: seven-lake stock 70% on 10 Dec 2026, 74.48% on 29 Nov, 84.35% on 3 Nov; same-date history 2018 and 2023–2026; ~34% of supply lost to theft and leaks; 400 MLD evaporation; the 30 Nov state order against drinking water for construction and car washing. All as printed by Free Press Journal, so Unconfirmed.
+- Bengaluru: KRS 90.40 ft of 124.80 ft on 4 Dec 2026, four Cauvery dams 35.0 tmc ft on 7 Dec, unaccounted-for water 32.84% (48.45% in 2015-16). Deccan Herald, Unconfirmed.
+- Bhopal: no recent Upper Lake reading was published that we found; the tile says so and shows the last one (full, 1,666.8 ft, 4 Sep 2026). 7,000+ pipeline leaks in a state survey; NGT order of 30 Nov 2026 on 8 MLD untreated sewage into the Lower Lake. Free Press Journal, Unconfirmed.
+- Dehradun: no public figure found; tiles say so.
+- Not possible yet at ₹0: automatic daily levels. The Central Water Commission (reservoir bulletins, river gauges), Central Ground Water Board, Karnataka's KSNDMC and Delhi's planning department refuse connections from outside India, which includes GitHub's free servers. Groundwater and official lake readings stay pending until LIVABLE has a free way to reach them.
+
 ## 2026-12-19 — Near Me: official public-service contacts
 - Why: the founder asked for a Near Me section where people find essential local services and verified contacts without searching many websites, government services first and always free.
 - New page `nearme.html`, linked from the three-dot menu and every footer: emergency helplines, government hospitals, police, municipal corporation, water and sewage, electricity, garbage and sanitation, for all five cities. 58 entries copied from district portals, utility, hospital and 112.gov.in pages on 19 Dec 2026, each with its source and date, labelled Officially reported (not yet call-checked).
@@ -126,7 +135,6 @@
 - Air and news loaders now drop an answer that arrives after the city (or, for news, the scope or language) has changed. Tested by slowing Bhopal's responses and swiping to Dehradun: before, the air box showed a Bhopal station under Dehradun; now it shows Dehradun's.
 - Swipe view (reel): only the card on screen now has the glow and its breathing animation. Before, every card already seen kept a ~1200 px glow animating forever (10 after ten swipes). The blur on headlines and on the outgoing card is gone, since blurring during a scroll is slow on phones. Measured after ten swipes: painted layer area 8.9 to 4.2 megapixels, breathing animations 10 to 1.
 - Not yet: an automated browser test for this (the repository has no web test setup); a check on a real low-end phone.
-
 ## 2026-12-16 — City archive (court orders) and search that understands questions
 - Why: searching "2014 rape case Bhopal" found nothing. Two reasons: news collection only began in December 2026, and sexual-violence stories are never listed (survivor protection). The site gave no explanation for either.
 - New `archive_records` table (migration 0018) and `livable-archive` job: orders of the High Court of Madhya Pradesh that name a public body or organisation in Bhopal, from the open Indian High Court Judgments dataset (CC-BY-4.0, AWS Open Data; free). Live test on 2026-12-16: 650,724 orders read for 2010 to 2026, 1,224 kept, dated 2011 to 2025. Each links to the judgment PDF.

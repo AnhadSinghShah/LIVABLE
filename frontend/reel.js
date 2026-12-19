@@ -3,6 +3,7 @@
    Hand-researched cards come from reel-cards.js and carry their sources.
    Sample cards say "Sample" on screen and contain no facts. */
 'use strict';
+document.documentElement.classList.add('js');
 (()=>{
 const CFG=window.LIVABLE_CONFIG||{},HAND=window.LIVABLE_REEL_CARDS||[];
 const $=s=>document.querySelector(s);

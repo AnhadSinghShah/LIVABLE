@@ -71,8 +71,9 @@ def city_page(template, data, city):
                   f'<h1 id="nmTitle">Find what you need nearby in {esc(c["name"])}</h1>')
     s = s.replace("water and electricity, each with", f"water and electricity in {esc(c['name'])}, each with", 1)
     others = " · ".join(f'<a href="{k}">{esc(v["name"])}</a>' for k, v in data["cities"].items() if k != city)
-    s = s.replace('<div id="nm"><p class="state">Loading…</p></div>',
-                  f'<div id="nm">\n{entries_html(data, city)}\n <p>Other cities: {others}</p>\n</div>')
+    s, n = re.subn(r'<div id="nm">.*?</div>',
+                   lambda _: f'<div id="nm">\n{entries_html(data, city)}\n <p>Other cities: {others}</p>\n</div>', s, count=1, flags=re.S)
+    assert n == 1, "nearme.html lost its <div id=\"nm\"> placeholder"
     assert f'data-city="{city}"' in s and url in s and "nm-pre" in s, city
     return s
 

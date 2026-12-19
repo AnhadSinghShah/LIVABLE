@@ -2,6 +2,7 @@
    Location, if the reader asks for it, is read once in the browser to pick the nearest city and then dropped:
    it is never sent anywhere, stored or put in the address bar. */
 'use strict';
+document.documentElement.classList.add('js');
 (()=>{
 const D=window.LIVABLE_NEARME,box=document.getElementById('nm');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

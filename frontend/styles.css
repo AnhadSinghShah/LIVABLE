@@ -161,7 +161,6 @@ footer{border-top:1px solid var(--ld);padding:28px 0 40px}
 .ctrack{position:relative;display:inline-flex;gap:2px;border:1px solid var(--ld);border-radius:999px;padding:3px;background:#121210}
 .ctrack button{position:relative;z-index:1;border:0;background:none;padding:8px 16px;border-radius:999px;cursor:pointer;font-size:14.5px;color:#cfc8ba;white-space:nowrap;transition:color .25s}
 .ctrack button[aria-current=true]{color:var(--ink)}
-.sidtag{position:absolute;transform:translateX(-50%);z-index:21;pointer-events:none;white-space:nowrap;font-size:11px;letter-spacing:.1em;color:var(--iv);background:#1d1c1a;border:1px solid var(--ld);border-radius:999px;padding:3px 9px}
 .cpill{position:absolute;z-index:0;top:3px;bottom:3px;left:0;width:0;border-radius:999px;background:var(--iv);transition:transform .35s cubic-bezier(.3,.7,.2,1),width .35s cubic-bezier(.3,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.cpill{transition:none}}
 
@@ -296,7 +295,7 @@ details.lg summary{cursor:pointer;color:var(--iv);font-size:15px;text-decoration
 details.lg .legend{margin-top:12px}
 /* motion */
 @media (prefers-reduced-motion:no-preference){
- .sec .wrap{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+ .js .sec .wrap{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
  .sec.seen .wrap{opacity:1;transform:none}
  .chart .rv{transform:scaleX(0);transform-box:fill-box;transform-origin:0 0}
  .sec.play .chart .rv{transform:scaleX(1);transition:transform 1.4s cubic-bezier(.3,.6,.2,1) .15s}
@@ -629,10 +628,10 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .hero .hword,.hero .hside{transition:opacity .8s ease .45s,translate 1s cubic-bezier(.2,.75,.25,1) .4s}
 .hero .hside{transition-delay:.65s,.6s}
 /* closed: a card, sky zoomed in, text below and faded. Closing is quick, opening is slow. */
-.hero.pre .frame{clip-path:inset(9% 7% round 28px);transition-duration:.38s}
-.hero.pre .hzoom{scale:1.16;transition-duration:.38s}
-.hero.pre #heroCv{transition-duration:.3s}
-.hero.pre .hword,.hero.pre .hside{opacity:0;translate:0 34px;transition:opacity .25s,translate .3s}
+.js .hero.pre .frame{clip-path:inset(9% 7% round 28px);transition-duration:.38s}
+.js .hero.pre .hzoom{scale:1.16;transition-duration:.38s}
+.js .hero.pre #heroCv{transition-duration:.3s}
+.js .hero.pre .hword,.js .hero.pre .hside{opacity:0;translate:0 34px;transition:opacity .25s,translate .3s}
 .hfact{font-size:14.5px;color:#e4ddcf;border-top:1px solid rgba(236,230,217,.22);padding-top:12px}
 .hfk{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--rust2);margin-bottom:4px}
 .hfs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:13px;color:#cfc7b8}
@@ -641,7 +640,7 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 @media(max-width:960px){.hero .hside{order:-1}}
 @media(max-width:720px){
  .hero .frame{height:calc(100vh - 64px);height:calc(100svh - 64px);min-height:500px}
- .hero.pre .frame{clip-path:inset(6% 5% round 22px)}
+ .js .hero.pre .frame{clip-path:inset(6% 5% round 22px)}
  .hfact{font-size:14px}
  .hero .hlong{display:none}.hero .hside b{margin:0}.hero .hside p{margin-bottom:14px}
 }
@@ -875,3 +874,6 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .nm #nmLocMsg:empty{display:none}
 .nm-pre li{margin:4px 0}
 @media (max-width:640px){.nm .nm-sub{font-size:17px;margin-bottom:18px}}
+/* without scripts, say so instead of an endless "Loading…" (scripts add .js to <html>) */
+html:not(.js) .jsl,.js .njs{display:none}
+html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before,html:not(.js) .ld::after{content:none}

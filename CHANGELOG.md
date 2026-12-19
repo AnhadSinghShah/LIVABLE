@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-19 — Phase 1, part 1: pages that read correctly before scripts run, and trust fixes
+- Why: the founder approved Phase 1 of the audit ("LIVABLE audit and Phase 1 plan"; copy in the project files at `livable/audit-phase1/`).
+- Fixed: the home page was blank without JavaScript or if `app.js` failed, because every section and the hero text started invisible for the reveal motion. The motion now only hides content once a script has added a `js` class to the page.
+- Fixed: "Figures checked by LIVABLE on ." showed with no date until `numbers.js` ran. The date is now in the HTML too; `backend/tests/test_static_pages.py` fails if it drifts from `city-numbers.js` or if any page shows an empty date.
+- Fixed: "Loading…" never ended without JavaScript (home page panels, Near Me, City memory, Corrections, swipe view). Each now says the part needs JavaScript; Near Me links to the per-city pages, which work without it.
+- Pulse "Latest changes" prefers stories whose headline names the city, so national stories filed under a city desk no longer show as what changed in the city. The full feed is unchanged.
+- The "HI SID, FROM FUTURE" tag under the Lucknow button and its pop-up are removed; the personal aside above the footer on Lucknow stays.
+- Being built: each item says "Designed, not live", and the intro names the three statuses (Live, In development, Designed, not live).
+- Canonical links on the home page and swipe view; the swipe view has a page heading for screen readers; its link preview URL is `/reel`.
+- Checked in headless Chromium at 390 and 1440 px, scripts on and off, ten pages: no console errors (other than the analytics beacon the test machine cannot reach), no sideways scrolling.
+- Not changed: data, labels, Near Me layout, feed, sections and their order.
+
 ## 2026-12-19 — Near Me location fixed, PIN codes, one Google-readable page per city
 - Why: the founder asked for Near Me to be the signature local tool and for LIVABLE to be easier to find on Google and to share, without a redesign. Audit: `near-me-seo/audit.md` in the project files.
 - Fixed: "Use my location" could never work on the live site, because `_headers` sent `Permissions-Policy: geolocation=()`. It is now `geolocation=(self)` (the site's own pages only). Earlier local tests missed this because a local server does not send `_headers`.

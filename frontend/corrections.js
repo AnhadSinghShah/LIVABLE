@@ -1,5 +1,6 @@
 /* Corrections page: lists public_corrections() from LIVABLE's database. No sample data. */
 'use strict';
+document.documentElement.classList.add('js');
 (()=>{
 const CFG=window.LIVABLE_CONFIG||{};
 const $=s=>document.querySelector(s);

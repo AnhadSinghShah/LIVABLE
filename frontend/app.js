@@ -1,6 +1,7 @@
 /* LIVABLE public site. Reads only from LIVABLE's public, read-only database functions.
    Nothing here is sample data: if the database has nothing, the page says so. */
 'use strict';
+document.documentElement.classList.add('js'); // CSS hides content for the reveal motion only when scripts run
 (()=>{
 const CFG=window.LIVABLE_CONFIG||{};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -207,10 +208,14 @@ new IntersectionObserver(es=>{swOn=es[es.length-1].isIntersecting;swOn?swCycle()
 const sig=d=>new Set(headOf(d).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g)||[]);
 const same=(a,b)=>{let k=0;for(const w of a)if(b.has(w))k++;return k/Math.max(1,Math.min(a.size,b.size))>=.5};
 function dedupe(rows){const out=[];for(const d of rows){const s=sig(d),hit=out.find(o=>same(o.s,s));if(hit)hit.more.push(d.publisher);else out.push({d,s,more:[]})}return out}
+const CITYW={bhopal:/bhopal|भोपाल/i,dehradun:/dehradun|doon|देहरादून|दून/i,delhi:/delhi|दिल्ली/i,mumbai:/mumbai|bombay|मुंबई/i,bengaluru:/bengaluru|bangalore|बेंगलुरु|बेंगलूरु|बेंगलुरू/i,lucknow:/lucknow|लखनऊ/i};
+const namesCity=d=>CITYW[city].test(`${d.title||''} ${d.title_en||''}`);
 function drawLatest(n){const box=$('#tdLatest');
  if(!n){box.innerHTML='<li class="small">Loading…</li>';return}
  if(n.fail){box.innerHTML=`<li class="small">${esc(failText(n.fail,'News stories'))}</li>`;return}
- const g=dedupe(n.rows.filter(readable)).slice(0,3); // the feed below has the rest
+ // a city desk also files state and national news; here prefer stories whose headline names the city
+ const rows=n.rows.filter(readable),named=rows.filter(namesCity);
+ const g=dedupe(named.length?named:rows).slice(0,3); // the feed below has the rest
  box.innerHTML=g.length?g.map(({d,more})=>{const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
   return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(headOf(d))}</a>`:esc(headOf(d))}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}).join('')
   :`<li class="small">No new stories tagged ${esc(CITYN[city])} lately.</li>`}
@@ -505,12 +510,9 @@ const toTop=()=>{if(scrollY>0)scrollTo({top:0,behavior:RMQ.matches||scrollY>inne
 const ORDER=Object.keys(CITYN);
 function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns){const a=b.dataset.city===city;b.setAttribute('aria-current',a?'true':'false');if(a)on=b}
  const pill=$('.cpill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft}px)`;
-  const tr=$('#cities');const l=on.offsetLeft-tr.clientWidth/2+on.offsetWidth/2;tr.scrollTo({left:l,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}sidTag()}
-$('#cities').addEventListener('scroll',sidTag,{passive:true});
+  const tr=$('#cities');const l=on.offsetLeft-tr.clientWidth/2+on.offsetWidth/2;tr.scrollTo({left:l,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
 // personal hello under the Lucknow button; placed by hand because the city row scrolls and clips
-function sidTag(){const t=$('#sidtag'),b=$('[data-city="lucknow"]');if(!t||!b)return;t.classList.toggle('hide',city!=='lucknow');if(city!=='lucknow')return;
- const r=b.getBoundingClientRect(),h=$('.hd').getBoundingClientRect();t.style.left=(r.left+r.width/2-h.left)+'px';t.style.top=(r.bottom-h.top+6)+'px'}
-function setCity(c,dir=0){city=c;if(c==='lucknow'&&dir)toast('HI SID, FROM FUTURE 😉'); // personal hello, see the aside above the footer
+function setCity(c,dir=0){city=c; // Lucknow shows a personal aside above the footer (#sid), away from city information
  try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
  markCity();

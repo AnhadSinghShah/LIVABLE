@@ -11,8 +11,10 @@ Near Me is a city utility first and a discovery product second. The public-servi
 - Reached from the three-dot menu ("Near Me: public services") and every page footer.
 - Seven categories: emergency helplines, government hospitals, police, municipal corporation, water and sewage, electricity, garbage and sanitation.
 - City chips (default: the city last chosen on the home page), an optional area filter where area-level offices were collected (Dehradun so far), and category chips.
+- A "Showing: city, area" line with the entry count, and a search box that matches name, area, address, website, source, numbers and category. Only categories with entries get a chip; categories with nothing collected are named together in one "Not found yet" note.
+- Location does not sort by distance: the data has no coordinates per office, and the page says so.
 - "Use my location" only on tap. The browser's coarse position is compared with five rough city centres in the page and then dropped. It is never sent, stored or put in the URL. Manual choice is always available.
-- Each entry: name, address (or "Address not listed by the source"), numbers as tap-to-call links exactly as printed, hours (or "Hours not listed by the source"), official website, Directions (a map search for the name and address, only when an address exists), verification label, source link and the date checked.
+- Each entry (numbers and Call first, then address): name, address (or "Address not listed by the source"), numbers as tap-to-call links exactly as printed, hours (or "Hours not listed by the source"), official website, Directions (a map search for the name and address, only when an address exists), verification label, source link and the date checked.
 - A category with nothing collected says **No verified contact found**. Nothing is filled in.
 - All entries are labelled **Officially reported**: copied from an official page, not yet confirmed by calling. **Verified** is reserved for a second, independent check.
 - A separate "Citizen submissions" block, empty today, for contacts sent by residents, labelled Citizen submitted and never mixed with official entries.

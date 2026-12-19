@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-19 — Clearer home page, a more useful Near Me, Near Me on the home page
+- Why: the founder asked for refinement, not a redesign: less repetition on the home page, Swipe through today and Near Me easy to find, and a Near Me that answers "where am I searching, what is here, can I trust it, what next".
+- Feed: 3 stories by default, "Show N more" reveals up to 10, "Show less" collapses. Search and the archive are unchanged. Every story now shows its label ("Not yet labelled" when none), as the site README already promised.
+- Pulse: Latest changes shows the 3 newest (with labels) instead of 6, so it no longer repeats the feed. The third Swipe button (inside Pulse) is gone; the hero and the Swipe band keep theirs. Follow-topic chips sit behind a toggle. The two panels are the same height.
+- Calmer: section headings are smaller; pills that only repeated their heading (Representatives, Numbers, About) are removed; the orange "In the papers" panel uses the dark panel and a smaller count. The Public money card names the 2025-26 financial year.
+- Near Me page: a search box (name, area, address, website, source, numbers, category); a "Showing <city>, <area> · N entries" line; Use my location beside the city chips, with a note that offices have no map positions so nothing is sorted by distance; chips only for categories that have entries, and one "Not found yet" note for the rest; cards lead with numbers and Call/Directions/Official website, with missing address and hours folded into one line; two columns on wide screens. Data, labels and location privacy unchanged.
+- Home page: a Near Me band after Swipe through today, one official number per category for the chosen city with its label, source and checked date, and a link to the full page. Added to the header nav and menu.
+- Tested in headless Chromium at 1440, 820 and 390 px: no sideways overflow, no console errors (besides the analytics script blocked in the test sandbox), Show more/less, city switching, Near Me search, categories, area filter, location granted and denied, and keyboard tab order.
+- Not changed: hero, Swipe band, representatives, numbers, conditions data, Being built, memory, swipe view.
+
 ## 2026-12-19 — Hero backgrounds back to the drawn, animated skies
 - Why: the founder found the photographs from PR 38 worse than the drawn skies and asked for the earlier backgrounds back.
 - All five cities' hero backgrounds are the computer-drawn skies with their moving layer again (birds, boats, kites, lights), exactly as before PR 38. The photographs and their files (`frontend/img/city/`) are removed; the swipe view's intro card uses the drawn sky again.

@@ -36,15 +36,18 @@ def entries_html(data, city):
     c = data["cities"][city]
     services = c["services"] + data["national"]
     out = []
-    for cat in data["cats"]:
-        items = [s for s in services if s["cat"] == cat["id"]]
+    zoned = [s for s in services if s.get("area")]
+    sections = [(g["name"], [s for s in services if s["cat"] in g["cats"] and not s.get("area")]) for g in data["groups"]]
+    if zoned:
+        sections.append(("Area offices", zoned))
+    for name, items in sections:
         if not items:
             continue
-        out.append(f' <h2>{esc(cat["name"])} in {esc(c["name"])}</h2>\n <ul class="nm-pre">')
+        out.append(f' <h2>{esc(name)} in {esc(c["name"])}</h2>\n <ul class="nm-pre">')
         for s in items:
             phones = ", ".join(f'<a href="tel:{esc(tel(p))}">{esc(p["n"])}</a> ({esc(p["label"])})' for p in s["phones"])
             out.append(
-                f'  <li><b>{esc(s["name"])}</b>. {phones or "No verified contact found."}'
+                f'  <li><b>{esc(s["name"])}</b>{" (" + esc(s["area"]) + ")" if s.get("area") else ""}. {phones or "No verified contact found."}'
                 f'{" " + esc(s["address"]) + "." if s["address"] else ""}'
                 f' Source: <a href="{esc(s["src"]["url"])}">{esc(s["src"]["name"])}</a>, checked {esc(s["checked"])}.</li>')
         out.append(" </ul>")
@@ -63,7 +66,7 @@ def entries_html(data, city):
 
 def city_page(template, data, city):
     c = data["cities"][city]
-    have = [k["name"].lower() for k in data["cats"] if any(s["cat"] == k["id"] for s in c["services"] + data["national"])]
+    have = [g["name"].lower() for g in data["groups"] if any(s["cat"] in g["cats"] for s in c["services"] + data["national"])]
     desc = (f"Official {', '.join(have[:-1])} and {have[-1]} contacts in {c['name']}, copied from government "
             f"and utility websites, each with its source and the date it was checked."
             f"{' Who handles water, sewage, garbage, road and power problems, and how to report them.' if c.get('guides') else ''} Free, no ads.")

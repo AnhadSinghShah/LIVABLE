@@ -9,6 +9,7 @@
      (Mumbai City's district page prints landlines without the 022 code; "tel" adds it only for the call link.)
    - "label" is one of LIVABLE's seven verification labels. Copied from an official page is "officially_reported";
      "verified" would need a second, independent check (calling the number) that has not been done.
+   - "groups" are the four categories the page shows; each lists the "cats" it holds. Every cat must be in one group.
    - "guides" (optional, per city): who handles a common civic problem and the official numbers, as official pages state them.
      Each has "gap" saying what LIVABLE could not find. Information only: LIVABLE never files complaints.
    - Citizen submissions go in "submitted", labelled "citizen_submitted", never mixed with official entries.
@@ -17,6 +18,12 @@
 'use strict';
 window.LIVABLE_NEARME={
 "checked":"2026-12-19",
+"groups":[
+ {"id":"emergency","name":"Emergency","cats":["emergency","police"]},
+ {"id":"health","name":"Healthcare","cats":["hospital"]},
+ {"id":"municipal","name":"Municipal","cats":["municipal","garbage"]},
+ {"id":"utilities","name":"Utilities","cats":["water","electricity"]}
+],
 "cats":[
  {"id":"emergency","name":"Emergency helplines"},
  {"id":"hospital","name":"Healthcare"},

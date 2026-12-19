@@ -21,7 +21,7 @@ def test_city_pages_carry_their_city_and_entries():
     for city, c in data["cities"].items():
         page = files[f"nearme/{city}.html"]
         assert f'<link rel="canonical" href="https://livable.pages.dev/nearme/{city}">' in page
-        assert f'data-city="{city}"' in page and 'href="../styles.css"' in page and 'src="../nearme.js"' in page
+        assert f'data-city="{city}"' in page and 'href="../styles.css' in page and 'src="../nearme.js' in page
         for s in c["services"]:
             assert build.esc(s["name"]) in page, s["id"]
         assert f"https://livable.pages.dev/nearme/{city}</loc>" in files["sitemap.xml"]

@@ -19,9 +19,11 @@ jobs:
         run: |
           uv venv
           uv pip install -e .
-      - name: Hindi and Dehradun newspapers
+      - name: Lucknow newspapers and air stations
         working-directory: backend
-        run: uv run python scripts/metro_probe.py
+        run: uv run python scripts/lucknow_probe.py
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
       - name: Tender portals
         working-directory: backend
         if: false

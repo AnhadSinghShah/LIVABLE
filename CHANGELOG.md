@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-21 — Near Me polish: nothing spills out, small motion, fonts cached
+
+- On phones the category chips now wrap onto a second line instead of running off the right edge, and below 380 px the city, location and PIN controls wrap too. Checked at 320 to 1440 px: no element extends past the screen.
+- Small motion: cards and guides fade up when the list changes, opened sections fade in, the search box brightens on focus and the zone section's + turns. All of it is off when the device asks for reduced motion.
+- Dropdowns (city, zone, and the filters on other pages) draw their own arrow with space around it, instead of the browser's arrow pressed against the rounded edge.
+- Fonts are cached for a year (`_headers`), and the Near Me assets are re-versioned so browsers fetch the new styles.
+
+## 2026-12-20 — Near Me usability pass: search first, four categories, folded detail
+- Why: the founder reviewed the live page and asked for a focused usability pass, not new features: a first-time visitor should find an emergency number, a hospital or a municipal complaint contact without confusion or long scrolling.
+- Loading: the live page loaded correctly when tested (all files 200, no script errors), so the cause the founder saw was not reproduced. Hardened anyway: script and stylesheet links on Near Me carry a version (`?v=20261220`) so a browser cannot mix an old script with new HTML; if drawing the search ever fails, the plain server-written directory stays on screen instead of an empty box.
+- Search is the first control, larger, with examples ("hospital, water, kachra, 1912"); the 112 strip sits under it. City is a dropdown next to "My location" and PIN code instead of a row of chips.
+- Four categories on screen: Emergency (helplines, police), Healthcare, Municipal (corporation, sanitation), Utilities (water, electricity). Defined once as `groups` in `nearme-data.js`; the data's finer categories are unchanged; a test checks every category belongs to one group.
+- Zone and area offices moved out of the main list into an expandable "Find my municipal zone" (Bhopal; "Find my area office" in Dehradun) with a zone picker. Search still finds them. Bhopal's whole-city list goes from 29 cards to 8.
+- Report a problem: each issue shows three things (who handles it, what to do with a tap-to-call number, a link to your zone office); steps, escalation, gaps and sources fold under "Steps, escalation and sources".
+- Cards: numbers stay tap-to-call; address shown in full above the buttons; Website button names its domain; label, date checked and Source sit on one quiet line; notes and missing-field lines fold under "More". Nothing removed.
+- Per-city pages for search engines use the same four groups and list area offices last.
+- Checked in headless Chromium at 390 and 1440 px: categories, zone picker, search (including "kachra"), city switch to Dehradun, no sideways scrolling, no script errors; page without JavaScript still shows the full directory. Phone page height with everything collapsed: about 6,600 px.
+
 ## 2026-12-19 — Phase 1, part 4: home page hierarchy and a Near Me search box
 - Why: last step of the approved Phase 1 plan: Swipe through today, Near Me, Pulse and Representatives lead; the rest stays, more quietly.
 - From Conditions down (Conditions, Numbers, Feed, Being built, How LIVABLE works) sections open with smaller headings and less space above. Order and content unchanged.

@@ -50,3 +50,8 @@ def test_guides_are_sourced_and_say_what_is_missing():
             for p in g["phones"]:
                 assert re.search(r"\d{3}", p["n"]) and p["label"], g["id"]
             assert not set(g) & {"sponsored", "featured", "paid", "rank", "promoted"}, g["id"]
+
+
+def test_every_category_is_in_exactly_one_group():
+    grouped = [c for g in DATA["groups"] for c in g["cats"]]
+    assert sorted(grouped) == sorted(c["id"] for c in DATA["cats"])

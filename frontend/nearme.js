@@ -26,122 +26,137 @@ const pinCity=v=>(PINS.find(([a,b])=>+v>=a&&+v<=b)||[])[2];
 const cityUrl=c=>location.origin+'/nearme/'+c;
 const go=c=>{city=c;area='';try{localStorage.setItem('livable-city',c)}catch(x){}history.replaceState(null,'',PAGE?c:'#'+c)};
 
-// Order inside a card: what you need in a hurry (numbers, call), then where, then the source.
+// Four groups on screen (Emergency, Healthcare, Municipal, Utilities); the data keeps its finer categories.
+const GROUPS=D.groups||D.cats.map(c=>({id:c.id,name:c.name,cats:[c.id]}));
+const groupOf=s=>(GROUPS.find(g=>g.cats.includes(s.cat))||GROUPS[0]).id;
+const dirUrl=s=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+', '+s.address)}`;
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+// One quiet line per card: label, date checked, source. Notes and gaps sit behind "More".
+const srcLine=(label,checked,srcs)=>`<p class="small nm-src">${lab(label)} · checked ${day(checked)} · ${srcs.map(x=>`<a href="${esc(safe(x.url))}" target="_blank" rel="noopener">${srcs.length>1?esc(x.name):'Source'}</a>`).join(', ')}</p>`;
+// Order inside a card: name, numbers you can tap, actions, where, then the quiet source line.
 const card=s=>{const web=safe(s.web),first=s.phones[0];
  const missing=[!s.address&&'address',!s.hours&&'hours'].filter(Boolean);
+ const more=[s.note&&esc(s.note),missing.length&&`Not listed by the source: ${missing.join(' or ')}.`,`Source page: <a href="${esc(safe(s.src.url))}" target="_blank" rel="noopener">${esc(s.src.name)}</a>`].filter(Boolean);
  return `<li class="nm-c">
-  <div class="nm-ch"><h3>${esc(s.name)}</h3>${lab(s.label)}</div>
+  <h3>${esc(s.name)}</h3>
   ${s.area?`<p class="small nm-area">${esc(s.area)}</p>`:''}
   ${s.phones.length?`<ul class="nm-ph">${s.phones.map(p=>`<li><a href="tel:${esc(tel(p))}">${esc(p.n)}</a> <span class="small">${esc(p.label)}</span></li>`).join('')}</ul>`:'<p class="nm-none">No verified contact found</p>'}
-  <div class="nm-acts">
-   ${first?`<a class="btn sm iv" href="tel:${esc(tel(first))}">Call ${esc(first.n)}</a>`:''}
-   ${s.address?`<a class="btn sm" href="https://www.google.com/maps/search/?api=1&amp;query=${esc(encodeURIComponent(s.name+', '+s.address))}" target="_blank" rel="noopener">Directions</a>`:''}
-   ${web?`<a class="btn sm" href="${esc(web)}" target="_blank" rel="noopener">Official website</a>`:''}
-  </div>
   ${s.address?`<p class="nm-addr">${esc(s.address)}</p>`:''}
   ${s.hours?`<p class="small">${esc(s.hours)}</p>`:''}
-  ${s.note?`<p class="small nm-note">${esc(s.note)}</p>`:''}
-  ${missing.length?`<p class="small nm-miss">Not listed by the source: ${missing.join(' or ')}.</p>`:''}
-  <p class="small nm-src">Source: <a href="${esc(safe(s.src.url))}" target="_blank" rel="noopener">${esc(s.src.name)}</a> · checked ${day(s.checked)}</p>
+  <div class="nm-acts">
+   ${first?`<a class="btn sm iv" href="tel:${esc(tel(first))}">Call ${esc(first.n)}</a>`:''}
+   ${s.address?`<a class="btn sm" href="${esc(dirUrl(s))}" target="_blank" rel="noopener">Directions</a>`:''}
+   ${web?`<a class="btn sm" href="${esc(web)}" target="_blank" rel="noopener">Website<span class="small"> · ${esc(host(web))}</span></a>`:''}
+  </div>
+  ${srcLine(s.label,s.checked,[s.src])}
+  <details class="nm-more"><summary>More</summary>${more.map(x=>`<p class="small">${x}</p>`).join('')}</details>
  </li>`};
 // Search: every word must appear somewhere in the entry (name, area, address, website, source, numbers, their labels, category).
-const hay=s=>[s.name,s.area,s.address,s.web,s.src.name,catName(s.cat),...s.phones.flatMap(p=>[p.n,p.label])].join(' ').toLowerCase();
+const hay=s=>[s.name,s.area,s.address,s.web,s.src.name,catName(s.cat),(GROUPS.find(g=>g.id===groupOf(s))||{}).name,...s.phones.flatMap(p=>[p.n,p.label])].join(' ').toLowerCase();
 const matches=s=>q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay(s).includes(w)||hay(s).replace(/[\s-]/g,'').includes(w.replace(/[\s-]/g,'')));
+
+// A civic problem: issue, who handles it and what to do stay visible; steps, escalation, gaps and sources fold away.
+const guide=(g,open)=>{const p=g.phones[0];
+ return `<li class="nm-gi" id="g-${esc(g.id)}">
+  <h3>${esc(g.title)}</h3>
+  <dl class="nm-g3"><div><dt>Who handles it</dt><dd>${esc(g.authority)}</dd></div>
+  <div><dt>What to do</dt><dd>${p?`Call <a href="tel:${esc(tel(p))}">${esc(p.n)}</a> <span class="small">${esc(p.label)}</span>`:''}${/zone/i.test(g.steps.join(' '))?`<span class="small"> or your <a href="#zones">zone office</a></span>`:''}</dd></div></dl>
+  <details class="nm-more"${open?' open':''}><summary>Steps, escalation and sources</summary>
+   <ol>${g.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+   ${g.phones.length>1?`<ul class="nm-ph">${g.phones.map(p=>`<li><a href="tel:${esc(tel(p))}">${esc(p.n)}</a> <span class="small">${esc(p.label)}</span></li>`).join('')}</ul>`:''}
+   <p><b>If it is not fixed:</b> ${esc(g.escalate)}</p>
+   <p class="small nm-miss">Not found yet: ${esc(g.gap)}</p>
+   ${srcLine('officially_reported',g.checked,g.src)}
+  </details>
+ </li>`};
+const guideHit=g=>q.toLowerCase().split(/\s+/).filter(Boolean).some(w=>w.length>2&&[g.title,...g.words].join(' ').toLowerCase().includes(w));
 
 // Controls are drawn on city change only, so typing in the search box never loses focus.
 function render(){
  const C=D.cities[city],all=[...D.national,...C.services];
  const areas=[...new Set(C.services.map(s=>s.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
  if(!areas.includes(area))area='';
- const have=D.cats.filter(c=>all.some(s=>s.cat===c.id));
- if(cat!=='all'&&!have.some(c=>c.id===cat))cat='all';
- document.getElementById('nmSub').innerHTML=`Official numbers for emergencies, government hospitals, the municipal corporation, water and electricity in <b>${esc(C.name)}</b>, each with its source and the day LIVABLE checked it.`;
+ const have=GROUPS.filter(g=>all.some(s=>groupOf(s)===g.id));
+ if(cat!=='all'&&!have.some(g=>g.id===cat))cat='all';
+ const zones=areas.length&&areas.every(a=>/^zone\b/i.test(a));
+ document.getElementById('nmSub').innerHTML=`Official numbers for emergencies, government hospitals, the municipal corporation and utilities in <b>${esc(C.name)}</b>, each with its source and the day LIVABLE checked it.`;
  document.title=`Near Me: public services in ${C.name} · LIVABLE`;
  if(PAGE)document.getElementById('nmTitle').textContent=`Find what you need nearby in ${C.name}`;
  // the city's own Dial 100 / 101 / 108 style numbers, exactly as its helpline entry prints them
  const quick=(C.services.find(s=>s.cat==='emergency')||{phones:[]}).phones.filter(p=>/police|fire|ambulance/i.test(p.label)).slice(0,3);
  box.innerHTML=`
  <div class="nm-ctl">
-  <div class="nm-row nm-search">
+  <div class="nm-search">
    <label class="sr" for="nmQ">Search public services in ${esc(C.name)}</label>
-   <input id="nmQ" type="search" placeholder="Hospital, electricity, AIIMS, 1912, an area…" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
+   <input id="nmQ" type="search" placeholder="Search: hospital, water, kachra, 1912…" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
   </div>
   <div class="nm-sos"><a class="btn sm iv" href="tel:112">Emergency: call 112</a>${quick.map(p=>`<a class="nm-sosn" href="tel:${esc(tel(p))}">${esc(p.label.replace(/\s*\(.*\)/,''))} <b>${esc(p.n)}</b></a>`).join('')}</div>
-  <p class="nm-where" id="nmWhere" aria-live="polite"></p>
-  <div class="nm-row nm-cities">
-   <div class="chips" role="group" aria-label="City">${CITIES.map(c=>`<button type="button" class="chip" data-city="${c}" aria-pressed="${c===city}">${esc(D.cities[c].name)}</button>`).join('')}</div>
-  </div>
   <div class="nm-row nm-loc">
-   <button type="button" class="btn sm" id="nmLoc" aria-expanded="false" aria-controls="nmAsk">Use my location</button>
+   <label class="sr" for="nmCity">City</label><select id="nmCity">${CITIES.map(c=>`<option value="${c}"${c===city?' selected':''}>${esc(D.cities[c].name)}</option>`).join('')}</select>
+   <button type="button" class="btn sm" id="nmLoc" aria-expanded="false" aria-controls="nmAsk">My location</button>
    <label class="sr" for="nmPin">PIN code</label><input id="nmPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="PIN code" autocomplete="postal-code">
-   ${areas.length?`<label class="sr" for="nmArea">Locality</label><select id="nmArea"><option value="">Whole city</option>${areas.map(a=>`<option${a===area?' selected':''}>${esc(a)}</option>`).join('')}</select>`:''}
-   <button type="button" class="btn sm" id="nmShare">Share this page</button>
   </div>
   <div class="nm-ask" id="nmAsk" hidden>
    <p>LIVABLE uses your location once, in this browser, only to pick the nearest of the ${CITIES.length} cities it covers. It is never sent, saved or put in the link. Offices have no map positions yet, so nothing is sorted by distance.</p>
    <div class="nm-row"><button type="button" class="btn sm iv" id="nmLocGo">Share my location once</button><button type="button" class="btn sm" id="nmLocNo">Pick a city instead</button></div>
   </div>
   <p class="small" id="nmLocMsg" aria-live="polite">${esc(pinMsg)}</p>
-  <div class="chips nm-cats" role="group" aria-label="Category"><button type="button" class="chip" data-cat="all" aria-pressed="${cat==='all'}">All</button>${have.map(c=>`<button type="button" class="chip" data-cat="${c.id}" aria-pressed="${c.id===cat}">${esc(c.name)}</button>`).join('')}</div>
+  <div class="chips nm-cats" role="group" aria-label="Category"><button type="button" class="chip" data-cat="all" aria-pressed="${cat==='all'}">All</button>${have.map(g=>`<button type="button" class="chip" data-cat="${g.id}" aria-pressed="${g.id===cat}">${esc(g.name)}</button>`).join('')}</div>
+  <p class="nm-where" id="nmWhere" aria-live="polite"></p>
  </div>
  <div id="nmRes"></div>
+ ${areas.length?`<details class="nm-sec nm-zone" id="zones"${area?' open':''}>
+  <summary><h2>${zones?'Find my municipal zone':'Find my area office'}</h2><span class="small">${areas.length} ${zones?'zones':'areas'}</span></summary>
+  <p class="small">${zones?`Each zone office lists its zonal officer, sanitation and garbage in-charge, and water and sewage engineer. LIVABLE has not yet found an official list of which localities fall in each zone; the municipal helpline can tell you yours.`:'Offices that serve one part of the city, as the source lists them.'}</p>
+  <label class="sr" for="nmArea">${zones?'Zone':'Area'}</label><select id="nmArea"><option value="">Choose ${zones?'a zone':'an area'}</option>${areas.map(a=>`<option${a===area?' selected':''}>${esc(a)}</option>`).join('')}</select>
+  <ul class="nm-list" id="nmZone"></ul>
+ </details>`:''}
  ${(C.guides||[]).length?`<section class="nm-sec nm-guides" id="report" aria-labelledby="nm-report">
   <h2 id="nm-report">Report a problem in ${esc(C.name)}</h2>
-  <p class="small">Who handles common problems, the official numbers to call, and what LIVABLE could not find. LIVABLE does not file complaints for you.</p>
-  ${C.guides.map(guide).join('')}
+  <p class="small">Who handles common problems and whom to call. LIVABLE does not file complaints for you.</p>
+  <ul class="nm-gl">${C.guides.map(g=>guide(g)).join('')}</ul>
  </section>`:''}
- <section class="nm-sec">
+ <section class="nm-sec nm-quiet">
   <h2>Citizen submissions</h2>
   ${C.submitted.length?`<ul class="nm-list">${C.submitted.map(card).join('')}</ul>`:`<p class="small">None yet. When residents send contacts, they will appear here, labelled ${lab('citizen_submitted')}, kept apart from official entries until checked. To send one, see <a href="corrections.html">Corrections</a>.</p>`}
  </section>
- <section class="nm-sec">
+ <section class="nm-sec nm-quiet">
   <h2>How this list is made</h2>
   <p class="small">Every entry is copied by hand from a government, municipal, utility or public-hospital website, linked under it. ${lab('officially_reported')} means the official page says so; LIVABLE has not called the number to confirm it, which is what ${lab('verified')} would need. Numbers are shown exactly as printed. Government services are never paid placements and are never ranked by payment: order follows the source. Opening hours are shown only when the source prints them; LIVABLE never says a place is open now. Last full check: ${day(D.checked)}. Found a wrong number? <a href="corrections.html">Tell us</a>.</p>
+  <p><button type="button" class="btn sm" id="nmShare">Share this page</button></p>
  </section>`;
- results();
+ results();zone();
 }
-// Many area offices in one category (Bhopal's 21 zones) fold into one list in the whole-city view, so the city-wide numbers stay on top.
-const group=list=>{const zoned=area||q?[]:list.filter(s=>s.area);
- if(zoned.length<=12)return `<ul class="nm-list">${list.map(card).join('')}</ul>`;
- const rest=list.filter(s=>!s.area);
- return `${rest.length?`<ul class="nm-list">${rest.map(card).join('')}</ul>`:''}<details class="nm-zones"><summary>${zoned.length} area offices. Open the list, or pick your area above.</summary><ul class="nm-list">${zoned.map(card).join('')}</ul></details>`};
-// A civic problem guide: steps and numbers exactly as the data gives them, then what is missing and the sources.
-const guide=g=>`<details class="nm-g" id="g-${esc(g.id)}"><summary>${esc(g.title)}</summary>
- <p><b>Who handles it:</b> ${esc(g.authority)}</p>
- <ol>${g.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
- ${g.phones.length?`<ul class="nm-ph">${g.phones.map(p=>`<li><a href="tel:${esc(tel(p))}">${esc(p.n)}</a> <span class="small">${esc(p.label)}</span></li>`).join('')}</ul>`:''}
- <p><b>If it is not fixed:</b> ${esc(g.escalate)}</p>
- <p class="small nm-miss">Not found yet: ${esc(g.gap)}</p>
- <p class="small nm-src">Sources: ${g.src.map(x=>`<a href="${esc(safe(x.url))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')} · checked ${day(g.checked)} ${lab('officially_reported')}</p>
-</details>`;
-const guideHit=g=>q.toLowerCase().split(/\s+/).filter(Boolean).some(w=>w.length>2&&[g.title,...g.words].join(' ').toLowerCase().includes(w));
+function zone(){const z=document.getElementById('nmZone');if(!z)return;
+ z.innerHTML=area?D.cities[city].services.filter(s=>s.area===area).map(card).join(''):''}
 function results(){
  const C=D.cities[city],all=[...D.national,...C.services];
- const shown=all.filter(s=>(!s.area||!area||s.area===area)&&(!q||matches(s)));
- const cats=D.cats.filter(c=>cat==='all'||c.id===cat);
- const secs=cats.map(c=>[c,shown.filter(s=>s.cat===c.id)]).filter(([,l])=>l.length);
- const empty=D.cats.filter(c=>!all.some(s=>s.cat===c.id));
+ // area offices live in "Find my zone"; a search finds them too
+ const shown=all.filter(s=>(q?matches(s):!s.area)&&(cat==='all'||groupOf(s)===cat));
+ const secs=GROUPS.map(g=>[g,shown.filter(s=>groupOf(s)===g.id)]).filter(([,l])=>l.length);
+ const empty=GROUPS.filter(g=>!all.some(s=>groupOf(s)===g.id));
  const n=secs.reduce((k,[,l])=>k+l.length,0);
- document.getElementById('nmWhere').innerHTML=`Showing <b>${esc(C.name)}</b>, ${area?esc(area):'whole city'}${cat!=='all'?` · ${esc(catName(cat))}`:''}${q?` · matching “${esc(q)}”`:''} <span class="small">${n} ${n===1?'entry':'entries'}</span>`;
+ document.getElementById('nmWhere').innerHTML=`<b>${esc(C.name)}</b>${cat!=='all'?` · ${esc((GROUPS.find(g=>g.id===cat)||{}).name)}`:''}${q?` · matching “${esc(q)}”`:''} <span class="small">${n} ${n===1?'entry':'entries'}</span>`;
  const gh=q?(C.guides||[]).filter(guideHit):[];
- document.getElementById('nmRes').innerHTML=`${gh.length?`<section class="nm-sec nm-guides"><h2>How to report it</h2>${gh.map(g=>guide(g).replace('<details','<details open').replace(` id="g-${esc(g.id)}"`,'')).join('')}</section>`:''}
- ${secs.length?secs.map(([c,list])=>`
- <section class="nm-sec" aria-labelledby="nm-${c.id}">
-  <h2 id="nm-${c.id}">${esc(c.name)} <span class="small">${list.length}</span></h2>
-  ${group(list)}
- </section>`).join(''):`<div class="nm-c nm-empty"><p class="nm-none">Nothing matches${q?` “${esc(q)}”`:''} in ${esc(C.name)}${area?`, ${esc(area)}`:''}.</p><p class="small">Try another word or category${area?', or the whole city':''}. In an emergency, call <a href="tel:112">112</a>.</p></div>`}
- ${empty.length&&cat==='all'&&!q?`<div class="nm-c nm-empty"><p class="nm-none">Not found yet for ${esc(C.name)}: ${esc(empty.map(c=>c.name).join(', '))}</p><p class="small">LIVABLE has not yet found an official contact for these that it could check. ${empty.some(c=>c.id==='garbage'||c.id==='water')&&all.some(s=>s.cat==='municipal')?'Your municipal corporation, listed above, may handle water or garbage. ':''}Nothing is filled in by guesswork.</p></div>`:''}`;
+ document.getElementById('nmRes').innerHTML=`${gh.length?`<section class="nm-sec nm-guides"><h2>How to report it</h2><ul class="nm-gl">${gh.map(g=>guide(g,true).replace(` id="g-${esc(g.id)}"`,'')).join('')}</ul></section>`:''}
+ ${secs.length?secs.map(([g,list])=>`
+ <section class="nm-sec" aria-labelledby="nm-${g.id}">
+  <h2 id="nm-${g.id}">${esc(g.name)} <span class="small">${list.length}</span></h2>
+  <ul class="nm-list">${list.map(card).join('')}</ul>
+ </section>`).join(''):gh.length?'':`<div class="nm-c nm-empty"><p class="nm-none">Nothing matches${q?` “${esc(q)}”`:''} in ${esc(C.name)}.</p><p class="small">Try another word or category. In an emergency, call <a href="tel:112">112</a>.</p></div>`}
+ ${empty.length&&cat==='all'&&!q?`<p class="small nm-notyet">Not found yet for ${esc(C.name)}: ${esc(empty.map(g=>g.name).join(', '))}. Nothing is filled in by guesswork.</p>`:''}`;
 }
 box.addEventListener('click',e=>{
+ if(e.target.closest('a[href="#zones"]')){const z=document.getElementById('zones');if(z)z.open=true}
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.city){go(b.dataset.city);pinMsg='';render();box.querySelector(`[data-city="${city}"]`).focus()}
- else if(b.dataset.cat){cat=b.dataset.cat;for(const c of box.querySelectorAll('[data-cat]'))c.setAttribute('aria-pressed',c===b);results()}
+ if(b.dataset.cat){cat=b.dataset.cat;for(const c of box.querySelectorAll('[data-cat]'))c.setAttribute('aria-pressed',c===b);results()}
  else if(b.id==='nmLoc'){const a=document.getElementById('nmAsk'),open=a.hidden;a.hidden=!open;b.setAttribute('aria-expanded',open);if(open)document.getElementById('nmLocGo').focus()}
  else if(b.id==='nmLocGo'){document.getElementById('nmAsk').hidden=true;locate(document.getElementById('nmLoc'))}
- else if(b.id==='nmLocNo'){document.getElementById('nmAsk').hidden=true;document.getElementById('nmLoc').setAttribute('aria-expanded','false');box.querySelector('[data-city][aria-pressed="true"]').focus()}
+ else if(b.id==='nmLocNo'){document.getElementById('nmAsk').hidden=true;document.getElementById('nmLoc').setAttribute('aria-expanded','false');document.getElementById('nmCity').focus()}
  else if(b.id==='nmShare')share();
 });
-box.addEventListener('change',e=>{if(e.target.id==='nmArea'){area=e.target.value;results()}});
+box.addEventListener('change',e=>{if(e.target.id==='nmArea'){area=e.target.value;zone()}
+ else if(e.target.id==='nmCity'){go(e.target.value);pinMsg='';render();document.getElementById('nmCity').focus()}});
 box.addEventListener('input',e=>{if(e.target.id==='nmQ'){q=e.target.value.trim();results()}
  else if(e.target.id==='nmPin'){const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length===6)pin(v)}});
 function pin(v){const c=pinCity(v),msg=document.getElementById('nmLocMsg');
@@ -166,6 +181,8 @@ function locate(b){
   document.getElementById('nmLocMsg').textContent=`Showing ${D.cities[city].name}, the nearest city LIVABLE covers. Your location was not saved.`;
  },e=>{b.disabled=false;msg.textContent=e&&e.code===1?'Location not shared. Pick your city above, or type your PIN code.':'Your location could not be found. Pick your city above, or type your PIN code.'},{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
 }
-addEventListener('hashchange',()=>{const c=location.hash.slice(1).split('/')[0];if(!PAGE&&D.cities[c]&&c!==city){city=c;area='';render()}});
-render();
+const fallback=box.innerHTML;
+const safeRender=()=>{try{render()}catch(err){box.innerHTML=fallback;console.error('Near Me could not draw the search; showing the plain list.',err)}};
+addEventListener('hashchange',()=>{const c=location.hash.slice(1).split('/')[0];if(!PAGE&&D.cities[c]&&c!==city){city=c;area='';safeRender()}});
+safeRender();
 })();

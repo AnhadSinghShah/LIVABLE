@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-19 — Numbers page: big figures fit their tiles, shorter source lists
+- Why: the founder saw Mumbai's 10,854 thefts and Delhi's 1,80,973 run out of their tiles, and asked for long sources to be shortened.
+- Before: every big figure used the same size (up to 64px), so six- and eight-character figures overflowed the tile at desktop width (and Delhi's also at laptop and phone widths).
+- Now: each tile is a size container and long figures get a smaller cap based on their length, so they always fit. Short figures look the same as before.
+- The Sources list under a figure shows the first two; the rest sit behind "Show N more sources" (native details, no script). Every link and note is still on the page.
+- Checked in headless Chromium at 1440, 1280 and 390 px for Mumbai and Delhi: no tile figure wider than its tile; opening the toggle shows all source links.
+
 ## 2026-12-18 — A source under every MP fund figure
 - Why: the founder asked for the source right under each figure (₹12.72 crore and the rest), so every number on the MP fund tab can be traced.
 - The allocated limit and each row (recommended, sanctioned, completed, paid) now carry "Source: MPLADS dashboard (MoSPI), read 18 Dec 2026", linking to the official dashboard. The dashboard has no address for one MP, so hovering the link says which filter to choose (18th Lok Sabha, state, seat, MP).

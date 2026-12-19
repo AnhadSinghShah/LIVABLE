@@ -176,7 +176,13 @@ footer{border-top:1px solid var(--ld);padding:28px 0 40px}
 .ntile[aria-expanded=true]{background:var(--iv);color:var(--ink);border-color:var(--iv)}
 .nname{font-size:15px;color:#d2cbbe}
 .ntile[aria-expanded=true] .nname,.ntile[aria-expanded=true] .nsub{color:var(--mut2)}
-.nbig{font-size:clamp(40px,4.4vw,64px);font-weight:300;letter-spacing:-.05em;line-height:1;margin-top:auto;font-variant-numeric:tabular-nums}
+.nbig{font-size:min(clamp(40px,4.4vw,64px),40cqi);font-weight:300;letter-spacing:-.05em;line-height:1;margin-top:auto;font-variant-numeric:tabular-nums}
+/* long figures (10,854 or 1,80,973) shrink to fit the tile: cqi is the tile's inner width, Ncqi ≈ 100 ÷ the figure's width in em */
+.ntile{container-type:inline-size}
+.nbig[data-len="6"]{font-size:min(clamp(40px,4.4vw,64px),33cqi)}
+.nbig[data-len="7"]{font-size:min(clamp(40px,4.4vw,64px),30cqi)}
+.nbig[data-len="8"]{font-size:min(clamp(40px,4.4vw,64px),26cqi)}
+.nbig[data-len="9"]{font-size:min(clamp(40px,4.4vw,64px),23cqi)}
 .nbig.none{font-size:22px;letter-spacing:-.02em;line-height:1.15;color:var(--mut)}
 .nsub{font-size:13.5px;color:var(--mut);line-height:1.35}
 .nfoot{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px;width:100%}
@@ -210,6 +216,7 @@ footer{border-top:1px solid var(--ld);padding:28px 0 40px}
 .nchart p.small{margin:0}
 .nsrc{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:14.5px}
 .nsrc a{color:var(--ink);text-underline-offset:3px}
+.nsrcmore{margin-top:10px}.nsrcmore summary{cursor:pointer;font-size:14px;color:var(--mut2);text-underline-offset:3px;text-decoration:underline}.nsrcmore[open] summary{margin-bottom:10px}
 .ncare{margin:16px 0 0;border-left:2px solid var(--rust);padding-left:10px}
 .ngh{font-size:24px;margin:34px 0 12px}
 .ngood{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}

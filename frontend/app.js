@@ -493,7 +493,7 @@ tallQ.addEventListener&&tallQ.addEventListener('change',()=>heroGo(false));
 function loadPhoto(b){const i=new Image();i.sizes='100vw';i.srcset=photoSet(b);return (i.decode?i.decode():new Promise((ok,no)=>{i.onload=ok;i.onerror=no})).catch(()=>null)}
 function picNote(c){const k=PHOTO_CREDIT[c],el=$('#picNote');if(!el)return;
  el.innerHTML=k?`The picture at the top is a photograph: ${esc(k.what)}, by ${esc(k.by)}, taken ${esc(fmtDate(k.taken))}, from <a href="${esc(k.src)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, <a href="${esc(k.licUrl)}" target="_blank" rel="noopener noreferrer">${esc(k.lic)}</a>, ${esc(k.edit||'resized')}. It is not a live view. The falling snow over Dehradun in winter is decoration, not a weather report.`
-  :'The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.'}
+  :`The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.${c==='dehradun'?' The winter snow over Dehradun is decoration, not a weather report.':''}`}
 // picking a city in the header brings its hero back into view
 const toTop=()=>{if(scrollY>0)scrollTo({top:0,behavior:RMQ.matches||scrollY>innerHeight*2?'instant':'smooth'})};
 const ORDER=Object.keys(CITYN);

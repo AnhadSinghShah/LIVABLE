@@ -2,7 +2,7 @@
    It is decoration, not data. Nothing here is a reading, a forecast or a live view of the city.
    Every city: windows lighting up and going dark on its skyline, traffic lights along the waterfront or road,
    slow clouds, and now and then a plane's blinking lights. On top of that:
-   Over a photograph only PHOTO_FX runs (Dehradun's winter snow).
+   Over a photograph only PHOTO_FX runs. Dehradun also gets light snow in December, January and February.
  bhopal: lake glints, boats and birds · dehradun: valley mist, lights on the hills and birds · delhi: kites and birds
    mumbai: sea glints, boats and gulls · bengaluru: falling blossom and birds
    Runs at most 30 frames a second, only while the hero is on screen and the tab is open, and not at all with
@@ -20,6 +20,7 @@ const THEME={
 // Dehradun gets a light snowfall in December, January and February: a seasonal touch, not a weather report.
 const WINTER=[11,0,1].includes(new Date().getMonth());
 const PHOTO_FX={dehradun:WINTER?{snow:46}:{}};
+if(WINTER)THEME.dehradun.snow=46; // over the drawn sky too
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let frame,sky,bot,cv,ctx,W=0,H=0,dpr=1,key='',o={},P=[],raf=0,last=0,t=0,onScreen=true,px=-1e4,py=-1e4,kick=0,mx=0,my=0,tx=0,ty=0,ripples=[],mist=null,skySrc=null,plane=null,planeAt=0;
 

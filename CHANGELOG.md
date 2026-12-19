@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19 — Hero backgrounds back to the drawn, animated skies
+- Why: the founder found the photographs from PR 38 worse than the drawn skies and asked for the earlier backgrounds back.
+- All five cities' hero backgrounds are the computer-drawn skies with their moving layer again (birds, boats, kites, lights), exactly as before PR 38. The photographs and their files (`frontend/img/city/`) are removed; the swipe view's intro card uses the drawn sky again.
+- Kept from PR 38: Swipe through today under the hero and as the hero button, Dehradun's winter snow (now over the drawn sky, December to February only), and the small motion changes.
+- Checked in headless Chromium at 1440x900 and 390x844: every city shows its drawn sky and moving layer, no overflow, no console errors.
+
 ## 2026-12-19 — Swipe through today up front, real photographs of each city, Dehradun winter snow
 - Why: the founder asked for Swipe through today to be a signature feature people find at once, for city pictures that look like the real cities (Dehradun's drawn sky looked like Rajasthan), a subtle winter touch for Dehradun, and refined micro-interactions.
 - Home page: a new band right under the hero, "Today in <city>, one card at a time", with a preview deck built from the same data as Pulse (the latest official air reading and the newest local stories; a card with no data is left out, nothing is written for it). The top card slides away every few seconds while the deck is on screen, pauses on hover or focus, and stops with reduced motion. The deck and "Start swiping" open the swipe view for the chosen city. The hero's main button is now "Swipe through today", with "See what changed" beside it, and the three-dot menu lists it first.

@@ -113,6 +113,7 @@ button,input,select{font:inherit;color:inherit}
 .lt .it time,.lt .it .when,.lt .meta,.lt .orig,.lt .tp{color:var(--mut2)}
 .lt .it .ex{color:#3b3833}
 .lt .lab.officially_reported{color:var(--ink)}.lt .lab.verified{color:#2c6a42}.lt .lab.independently_reported{color:#3d4f86}.lt .lab.citizen_submitted{color:var(--mut2)}.lt .lab.unconfirmed,.lt .lab.none{color:var(--mut2)}.lt .lab.disputed{color:#86610b}.lt .lab.no_public_update_found{color:#a9431c}
+.lt .pn.dkp .lab.officially_reported{color:var(--iv)}
 .lt .mt{background:#e2dbcc;color:var(--ink)}
 .lt .state{color:var(--mut2);padding:16px 0}
 mark{background:#f2d9a0;color:inherit;border-radius:3px;padding:0 2px}

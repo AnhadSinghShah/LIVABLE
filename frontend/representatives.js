@@ -56,8 +56,8 @@ function render(c){
    ${seats.length?`<ul class="rseats">${seats.filter(s=>!s.edge).map(row).join('')}</ul>${seats.some(s=>s.edge)?`<p class="small rsub">Partly in the city, mostly outside it</p><ul class="rseats">${seats.filter(s=>s.edge).map(row).join('')}</ul>`:''}<p class="small">Checked by LIVABLE on ${ck}.</p>`:''}
    ${M.questions?`<p class="small">${esc(M.questions)} ${src(M.src)}. Last checked ${ck}.</p>`:''}</article>
   ${lvl(3,'City government: mayor and councillors',D.roles.local)}
-  <article class="pn dkp rlocal"><div class="pn-h"><span class="pill">${L?esc(L.body):'Municipal corporation'}</span>${L?lab(L.status):'<span class="soon">Not added yet</span>'}</div>
-   ${L?`<dl class="rdl">${L.people.map(p=>`<div><dt>${esc(p.role)}</dt><dd><b>${esc(p.name)}</b><span class="small"> ${esc(p.note)} ${src(p.src)}.</span></dd></div>`).join('')}</dl>
+  <article class="pn dkp rlocal"><div class="pn-h"><span class="pill">Municipal corporation</span>${L?lab(L.status):'<span class="soon">Not added yet</span>'}</div>
+   ${L?`<p><b>${esc(L.body)}</b></p><dl class="rdl">${L.people.map(p=>`<div><dt>${esc(p.role)}</dt><dd><b>${esc(p.name)}</b><span class="small"> ${esc(p.note)} ${src(p.src)}.</span></dd></div>`).join('')}</dl>
     <p>${esc(L.wards.text)} ${ext(L.wards.url,L.wards.name)}.</p>
     ${L.contact?`<p class="small">${esc(L.contact.text)} ${ext(L.contact.url,'Contact page')}.</p>`:''}
     <p class="small">Checked by LIVABLE on ${ck}.</p>`

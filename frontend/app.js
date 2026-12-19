@@ -481,7 +481,7 @@ function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto')
  const [w,h]=skySize({width:hcv.offsetWidth,height:hcv.offsetHeight},skyMax());
  const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null),photo=ph?loadPhoto(ph):null;
  Promise.all([Promise.race([photo||pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
-  $('#hcity').textContent=$('#hname').textContent=CITYN[c];heroFact(c);$('#early').textContent=EARLY[c]||'';$('#early').classList.toggle('hide',!EARLY[c]);fitWord();
+  $('#hcity').textContent=$('#hname').textContent=CITYN[c];heroFact(c);$('#early').textContent=EARLY[c]||'';$('#early').classList.toggle('hide',!EARLY[c]);$('#sid').classList.toggle('hide',c!=='lucknow');fitWord();
   img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);picNote(c);
   if(ph){img.classList.remove('lit');img.alt=PHOTO_CREDIT[c].what;img.style.objectPosition=PHOTO_CREDIT[c].pos||'';img.srcset=photoSet(ph);photo.then(()=>{if(my===heroSeq)img.classList.add('lit')})}
   pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');LIVABLE_HERO.skyReady(hcv);

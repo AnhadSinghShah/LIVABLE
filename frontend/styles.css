@@ -713,7 +713,26 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .rfs{display:block;margin-top:3px;font-size:12px;font-weight:400;color:var(--mut2);text-decoration:underline;text-underline-offset:2px}
 .rcard .note{color:var(--mut2);margin:14px 0 0}
 .rmla{margin-top:14px}
-.rmla p{margin:12px 0 0;font-size:15.5px}
+.rmla,.rlocal{margin-top:14px}
+.rmla p,.rlocal p{margin:12px 0 0;font-size:15.5px}
+.rmla a,.rlocal a{color:inherit}
+/* three levels of government, numbered so a reader sees which one each block is */
+.rlvl{display:flex;align-items:baseline;gap:10px;font-size:clamp(19px,2.2vw,23px);font-weight:500;letter-spacing:-.01em;margin:44px 0 4px}
+.rlvl:first-child{margin-top:0}
+.rn{font-size:13px;color:var(--rust2);font-variant-numeric:tabular-nums}
+.rrole{max-width:72ch;margin:0 0 16px;color:var(--mut)}
+.rseats{list-style:none;margin:14px 0 0;padding:0}
+.rseats li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 18px;padding:11px 0;border-top:1px solid var(--ld)}
+.rseat{font-weight:500}.rwho{display:flex;flex-direction:column;gap:2px}.rwho b{font-weight:500}
+.rsub{margin-top:22px!important;text-transform:uppercase;letter-spacing:.06em;font-size:12px!important}
+.pn.dkp .rdl dt{color:var(--mut)}
+.rlocal .rdl{margin-top:14px}
+.rlocal .rdl dd .small{display:block;margin-top:2px}
+@media(max-width:560px){.rseats li{grid-template-columns:minmax(0,1fr)}}
+/* a personal aside on the Lucknow page; kept apart from the city's information */
+.sid{max-width:var(--w);margin:0 auto;padding:22px var(--g) 30px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;color:var(--mut)}
+.sid b{font-weight:500;letter-spacing:.14em;font-size:12.5px;color:var(--iv)}
+.sid span{font-size:13px}
 @media(max-width:720px){.rfund{grid-template-columns:minmax(0,1fr)}.rstat b{font-size:28px}}
 
 /* light panels: an outline button keeps dark text (ivory text vanished on the ivory panel) */

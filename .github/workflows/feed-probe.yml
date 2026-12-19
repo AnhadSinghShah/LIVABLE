@@ -29,8 +29,7 @@ jobs:
           sudo apt-get install -y -qq poppler-utils >/dev/null
           curl -sSL -A "LIVABLE research (public records)" -o ncrb.pdf https://www.ncrb.mha.gov.in/uploads/files/11CrimeinIndia2024-VolumeI.pdf
           pdftotext -layout ncrb.pdf ncrb.txt
-          grep -n -E "^ *(TABLE|Table) *[12][BCD]\.[0-9]" ncrb.txt | head -40
-          grep -n -i -B2 -A0 "lucknow" ncrb.txt | head -120
+          awk 'BEGIN{IGNORECASE=1} /Table[^0-9A-Za-z]{0,4}(1B|1C|2B|2C|2D|1A)\.[0-9]+/{h=$0; t=NR} /Lucknow|^ *[0-9]+ +Delhi/{ if (hs[t]++==0) print "\n=== " t ": " h; print NR": "$0; getline; print NR": "$0; getline; print NR": "$0 }' ncrb.txt | head -400
       - name: Tender portals
         working-directory: backend
         if: false

@@ -19,6 +19,9 @@ concurrency:
   group: archive
   cancel-in-progress: false
 
+permissions:
+  contents: read   # least privilege for the GitHub token (security audit 2026-12-18)
+
 jobs:
   archive:
     runs-on: ubuntu-24.04

@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-12-16 — Water in each city (stored, lost, misused)
+## 2026-12-19 — Water in each city (stored, lost, misused)
 - New "Water in <city>" row under the city numbers: two tiles, "Water in the lakes and dams" and "Water lost or misused", with the same tap-for-sources detail, label on every figure, animated bar charts where dated figures exist, and a live count of matching news stories.
 - Delhi: CAG audit of Delhi Jal Board (laid 23 March 2026, covers 2017-22): 51–53% non-revenue water, transmission loss 16% → 21%, 212.59 MGD untreated sewage from unauthorised colonies, raw water 24% short of need. Officially reported (read from CAG's own press release).
 - Mumbai: seven-lake stock 70% on 10 Dec 2026, 74.48% on 29 Nov, 84.35% on 3 Nov; same-date history 2018 and 2023–2026; ~34% of supply lost to theft and leaks; 400 MLD evaporation; the 30 Nov state order against drinking water for construction and car washing. All as printed by Free Press Journal, so Unconfirmed.
@@ -9,6 +9,132 @@
 - Dehradun: no public figure found; tiles say so.
 - Not possible yet at ₹0: automatic daily levels. The Central Water Commission (reservoir bulletins, river gauges), Central Ground Water Board, Karnataka's KSNDMC and Delhi's planning department refuse connections from outside India, which includes GitHub's free servers. Groundwater and official lake readings stay pending until LIVABLE has a free way to reach them.
 
+## 2026-12-19 — Near Me: official public-service contacts
+- Why: the founder asked for a Near Me section where people find essential local services and verified contacts without searching many websites, government services first and always free.
+- New page `nearme.html`, linked from the three-dot menu and every footer: emergency helplines, government hospitals, police, municipal corporation, water and sewage, electricity, garbage and sanitation, for all five cities. 58 entries copied from district portals, utility, hospital and 112.gov.in pages on 19 Dec 2026, each with its source and date, labelled Officially reported (not yet call-checked).
+- Categories with nothing official say "No verified contact found". No number is guessed; the AIIMS Bhopal number on the district portal is a digit short, so the hospital's own numbers are shown and the gap noted.
+- "Use my location" picks the nearest city in the browser only; nothing is sent or stored (privacy page updated). Manual choice is the default.
+- No paid or private listings. The design for them, and for cookie-free revenue analytics, is in `docs/near-me.md`.
+- `backend/tests/test_nearme_data.py` enforces the data rules. Checked in headless Chromium at 1280 px and 390 px: no page errors, no overflow beyond the scrollable chip row.
+
+## 2026-12-19 — Numbers page: big figures fit their tiles, shorter source lists
+- Why: the founder saw Mumbai's 10,854 thefts and Delhi's 1,80,973 run out of their tiles, and asked for long sources to be shortened.
+- Before: every big figure used the same size (up to 64px), so six- and eight-character figures overflowed the tile at desktop width (and Delhi's also at laptop and phone widths).
+- Now: each tile is a size container and long figures get a smaller cap based on their length, so they always fit. Short figures look the same as before.
+- The Sources list under a figure shows the first two; the rest sit behind "Show N more sources" (native details, no script). Every link and note is still on the page.
+- Checked in headless Chromium at 1440, 1280 and 390 px for Mumbai and Delhi: no tile figure wider than its tile; opening the toggle shows all source links.
+
+## 2026-12-18 — A source under every MP fund figure
+- Why: the founder asked for the source right under each figure (₹12.72 crore and the rest), so every number on the MP fund tab can be traced.
+- The allocated limit and each row (recommended, sanctioned, completed, paid) now carry "Source: MPLADS dashboard (MoSPI), read 18 Dec 2026", linking to the official dashboard. The dashboard has no address for one MP, so hovering the link says which filter to choose (18th Lok Sabha, state, seat, MP).
+- Checked in headless Chromium at phone (iPhone 13) and desktop: links show under each figure, no page errors.
+
+## 2026-12-18 — Cookie-free visit counts
+- Why: the founder asked for traffic numbers, with no cookies, no consent banner and no other tracking, and agreed to update the privacy page to say so.
+- Before: Cloudflare Web Analytics was not set up (no analytics site on the account), and the privacy page promised "no analytics".
+- Now: a Web Analytics site for livable.pages.dev (automatic injection off) and Cloudflare's beacon script at the end of all seven pages. Each page's Content-Security-Policy allows `static.cloudflareinsights.com` (script) and `cloudflareinsights.com` (where counts are sent); nothing else was opened.
+- Privacy page and home footer now say visits are counted by Cloudflare Web Analytics without cookies; the privacy page lists what it records and links Cloudflare's own description.
+- Checked in headless Chromium at phone and desktop sizes: no policy violations or page errors (the beacon itself could not load from the test machine's network). Visits appear in the Cloudflare dashboard under Analytics & Logs > Web Analytics > livable.pages.dev.
+
+## 2026-12-18 — Live site fixes, and the swipe view for all five cities
+- Why: the founder asked for every bug on the live site to be fixed. Walked livable.pages.dev and a local copy at phone (iPhone 13) and desktop (1440 px) widths.
+- Pulse: "Add to home screen" showed as an empty outlined pill on iPhones (ivory text on the ivory panel). Outline buttons on light panels now use dark text.
+- Pulse on desktop: the Today panel was stretched to the height of the Latest changes panel, leaving a large empty ivory block under "Swipe through today". Panels now keep their own height.
+- MP card: the official email broke in the middle of a word ("alokshar ma.mp@…"); it now breaks after the @ only. On phones the four tabs fit without cutting off "Sources".
+- Checked in headless Chromium at both widths: no page errors, no sideways scroll. Not checked on a real phone or in Safari.
+- Swipe through today now covers Delhi, Mumbai and Bengaluru as well as Bhopal and Dehradun (the founder chose this; the swipe view had looked "gone" because its button was hidden for those three cities). The new cities get only cards built from data LIVABLE already collects: official air readings, where a station reports, and local news. No researched follow-ups were written for them, and their intro no longer promises "follow-ups on money and promises". Bengaluru has no air card because no station reading is in the database.
+- Swipe view header: the five city tabs scroll sideways on phones with the chosen city kept in view; the logo and Install button no longer get squeezed. Fixed "1 minutes" in the intro count.
+- Known data issue, not fixed here: Mumbai's only air station is named "Mumbai" and its source shows OpenAQ's provider name "Unknown Governmental Organization".
+
+## 2026-12-18 — Security audit and first hardening
+- Why: the founder asked for a full security audit and hardening of the site and repository. Full findings, evidence and what was not checked: `docs/security.md`.
+- No critical or high findings. Tables and views refuse the public key; no secret is in the code or git history.
+- Fixed: security headers for every page (`frontend/_headers`: no framing, HSTS, Permissions-Policy, COOP); the page CSP now allows only LIVABLE's own Supabase host, not every Supabase project; search highlighting no longer breaks `&amp;`-style entities; six workflows now get a read-only GitHub token.
+- Migration `0020_tighten_public_role.sql`: takes write rights on PostGIS's `spatial_ref_sys` away from the public roles (it was writable through the public key), and makes internal SQL helpers private, keeping only the website's eight read functions public. New functions now start private. Test: `test_tighten_public_role`.
+- Needs the founder (dashboard settings, not code): turn off Supabase email sign-up, protect `main`, turn on secret scanning and Dependabot alerts, decide on a dependency lock file and rate limiting.
+
+## 2026-12-18 — MP fund: works recommended, sanctioned, completed and money paid
+- Why: the founder asked why the MP fund tab did not show works recommended, works sanctioned and money paid.
+- The earlier note was wrong about what is possible: the MPLADS eSAKSHI dashboard has a filter (Lok Sabha term, state, seat, MP) that returns official per-MP totals computed by the portal, so nothing has to be added up from the partial works list.
+- Each of the 17 MP cards (Bhopal 1, Delhi 7, Mumbai 6, Bengaluru 3) now shows count and amount for works recommended, sanctioned and marked completed, and the money paid so far, copied from that filter on 18 Dec 2026, labelled Officially reported. The allocated limit returned by the filter matched the figure already stored for all 17 MPs.
+- If an MP has no figures, the tab says "No public update found".
+- Limits: totals cover only works recommended on or after 1 April 2023 (MoSPI's note); they are a snapshot, the portal updates in real time; "completed" counts only works an agency has marked complete, so several Mumbai MPs show 0 completed with crores already paid. No figure is the date a work happened; asOf is the date LIVABLE read the portal.
+- `backend/tests/test_reps_data.py` checks every MP has the figures with a date and that recommended ≥ sanctioned ≥ completed.
+
+## 2026-12-18 — Calmer three-dot menu that moves like the rest of the site
+- Why: the founder found the three-dot menu cluttered and without the site's animation.
+- Shorter list: section names now match the header (Pulse, Representatives, Conditions, Numbers, Feed, Coming next, How it works). The "On this page" and "More" headings are gone; a thin line separates the four other pages, shown smaller and quieter. The section you are reading is marked in rust.
+- Motion, using the site's own easing: the dots turn into a cross like the search button, the panel grows out of the button with a slight spring, and the links rise in one after another. It closes with a short fade. With reduced motion turned on, it simply appears.
+- Checked in headless Chromium at phone (390 px) and desktop (1440 px): opens, focus goes to the first link, a link closes it and jumps, Escape and outside clicks close it, no page errors.
+
+## 2026-12-18 — Who represents your city, and a three-dot menu
+- Why: the founder asked for a section on each city's elected representatives (their work in Parliament and the development money they get), reachable from the top of the page, and an easier menu on phones, where the section links were hidden.
+- New section "Who represents <city>" (`#reps`), second on the home page and linked from the header. One card per Lok Sabha MP whose seat is named after the city (Bhopal 1, Delhi 7, Mumbai 6, Bengaluru 3), with tabs: Overview (seat, party, terms, official email, minister role, current positions), In Parliament (questions named on, debates, special mentions, bills, assurances, committees, latest three questions with the official PDF), MP fund (allocated limit under MPLADS for this term) and Sources. Data in `frontend/representatives-data.js`, rules at the top; rendering in `frontend/representatives.js`.
+- Collected by hand on 17 Dec 2026 from sansad.in and the MPLADS eSAKSHI dashboard, labelled Officially reported. Works recommended, sanctioned and paid are shown as "Not added up yet": the public dashboard lists only the latest 13,000 to 14,000 works nationally, so per-MP totals would undercount. Ministers' zero question counts carry a note. Personal phone numbers and addresses from sansad.in are not stored.
+- Not listed, with the reason on the page: Dehradun (no seat named after it; boundary order not checked yet) and Bangalore Rural (mostly outside the city). MLAs: Bhopal's MLA fund is "No public update found" (state planning site and Bhopal district site checked); other states' MLAs are marked "Not added yet". Rajya Sabha members are not shown, because they represent a whole state, not a city.
+- Three-dot menu in the header on every screen size: every section of the page plus City memory, Swipe through today, Methodology and Corrections. Closes on a pick, a click outside or Escape.
+- Checked in headless Chromium at phone (iPhone 13) and desktop sizes: menu opens and jumps to the section, tabs and MP picker work, city switch re-renders, no page errors. `backend/tests/test_reps_data.py` checks sources are official, no phone numbers, every MP has counts and a fund figure. Figures are a snapshot and need updating by hand.
+
+## 2026-12-17 — Ready to share: link previews and city links
+- Why: the founder plans to grow LIVABLE through Instagram reels and shared links. A link to livable.pages.dev pasted into WhatsApp, Instagram or X showed no picture or summary, a link could not open a chosen city, and sharing a story sent people to the publisher with no way back to LIVABLE.
+- Link previews: every page now has Open Graph and X card tags (title, description, address) and one share picture, `frontend/share.jpg` (1200×630, 88 KB): Bhopal's drawn dusk sky from `sky.js` with "Know your city. Beyond what you're told." Addresses are absolute (`https://livable.pages.dev/`) because preview crawlers need them; change them if a custom domain is added.
+- City links: `livable.pages.dev/?city=dehradun` (or delhi, mumbai, bengaluru) opens on that city, for reel captions and bio links. Without it, or with an unknown city, the page opens on Bhopal as before. Changing city updates the address, so a copied link keeps the city.
+- Sharing a story now adds a line linking back to LIVABLE for that city, next to the publisher's link.
+- Checked in headless Chromium: ?city=dehradun opens Dehradun, switching to Mumbai sets ?city=mumbai, no address or an unknown city opens Bhopal, no page errors. Previews not yet checked in WhatsApp or Meta's sharing debugger (needs the change deployed).
+
+## 2026-12-17 — City memory: Upper Lake timeline, and what LIVABLE took from the 2024 prototype
+- Why: the founder compared LIVABLE with their first prototype (livable-v8.html, 2024) and asked to improve on it. The prototype's best ideas were a dated Upper Lake timeline and ready-to-file RTI questions; its main problem was that most of its facts and numbers had no checkable source.
+- New page `frontend/memory.html` (City memory), linked from the home page footer: 14 dated entries on the Upper Lake (Bhoj Wetland) from 2002 to September 2026, each with when it happened and, separately, when it was reported, a verification label and its sources (URL, publication date, date checked). Data in `frontend/memory-data.js`, rules at the top of that file. No network requests.
+- "Still unresolved": four open questions (final boundary, the two different counts of buildings in the 50-metre zone, the sewage outfall map, the ₹121 crore appeal), labelled No public update found or Unconfirmed.
+- "Questions you can ask": six RTI request drafts, each addressed to a named office's Public Information Officer and linked to the entries behind it, plus how to file (RTI Act Sections 6 and 7, with source).
+- Corrected from the prototype: the ₹121 crore NGT penalty (September 2023) was for three old-city ponds (Nawab Siddique Hasan Khan, Motia and Munshi Hussain Khan Talab), not the Upper Lake. The prototype dated it 2022 and tied it to the lake. The prototype also sent readers to rtionline.gov.in for state and city offices; the page now says to apply to each office's Public Information Officer.
+- Not carried over from the prototype: unsourced figures (AQI ~165, crime 74 per lakh, water quality 31/100, "847 encroachments", "34% compliance", the Bharuch figures and others), the "Researched & Verified" badge, the "make people uncomfortable" script generator, the crime items that described a child and a sexual-violence case, the shared WAQI demo token and third-party CORS proxies.
+- All 14 entries were read from their source pages on 2026-12-17. 13 rest on one newspaper (Free Press Journal) and are labelled Unconfirmed; the Ramsar listing is Officially reported.
+- New test `backend/tests/test_memory_data.py` (no database): labels, dates, sources and cross-references follow the rules.
+
+## 2026-12-16 — Pulse: castle door removed
+- Why: the founder did not like how the castle door into "Swipe through today" looked and asked for it to be removed.
+- The door, its flashback transition (`portal.js`) and the fade-in on `reel.html#flashback` are gone. Pulse has the small "Swipe through today" button again, exactly as before the door was added.
+
+## 2026-12-16 — Hero: more life in each city's sky
+- Why: the founder asked for more background activity so each city feels alive.
+- Every city now has windows that light up and go dark on its skyline (placed only on the dark buildings and hills of the painted sky), headlights and tail lights moving along the waterfront or road, slow drifting clouds, and now and then a plane's blinking lights. Bhopal and Mumbai get boats with lights on the water; Dehradun more valley mist and lights on the hills; Delhi more kites and birds; Bengaluru birds with its blossom. Windows near the pointer stay lit.
+- Still decoration, not data: none of this movement reflects real traffic, weather or activity.
+- Smoothness: phones draw the moving layer at 1x pixel density, the parallax no longer reads layout every frame, and a soft-edge bug in the mist that showed hard bands is fixed. On an emulated Pixel 7 at 4x slower CPU, switching city costs the same main-thread time as before this change (8 long tasks over five switches, 470 to 580 ms across runs, against about 475 ms before); idle stays at 60 frames a second. Not checked on a real phone or in Safari.
+
+## 2026-12-16 — Hero: full screen, a moving sky for each city
+- Why: the founder asked for the city hero to fill the screen after its opening animation, to have a themed, interactive, live-feeling background per city with the name bottom left and a short description on the right, to always open on Bhopal, and to reload together with the page when the city changes.
+- Full screen: the hero now fills the screen below the header, edge to edge. On load it opens from a rounded card into full screen once the city's sky is painted (at most ~0.9 s wait; it goes on without the sky on a very slow phone). The page scrolls normally the whole time; the sky scrolls a little slower than the page and the text fades as you scroll past.
+- Moving sky (`hero.js`): a light layer over the existing painted sky. Bhopal: glints on the lake and birds. Dehradun: mist drifting along the hills and birds. Delhi: kites. Mumbai: glints on the sea and gulls. Bengaluru: falling blossom. Birds, kites and blossom move away from the mouse or a finger; a tap on the water makes a ripple; on desktop the sky follows the mouse slightly. It is decoration only: the About section now says the picture is drawn and animated by a computer and is not a photograph or a live view. At most 30 frames a second, only while the hero is on screen and the tab is open; off with "reduce motion".
+- Description: the right side keeps the tagline and adds the city's first "Good to know" figure from `city-numbers.js`, with its source link, date and label. No new facts were written. On phones the longer sentence is hidden so the name stays at the bottom.
+- Cities: every visit opens on Bhopal (the last city is no longer restored; the swipe view still remembers it). Picking a city in the header scrolls back to the top, the hero closes, swaps city, sky and text out of sight, and opens again while the sections below load the same city. Swiping the numbers section changes the hero without scrolling.
+- Checked in headless Chromium at 1440 px and on emulated iPhone 13 and Pixel 7 (CPU 4x slower): no errors, the moving layer adds no long tasks while idle (60 frames a second throttled). A city switch costs about the same main-thread time as before (long tasks split into more, shorter pieces: 9 averaging ~58 ms vs 5 averaging ~73 ms). Not checked on a real phone or in Safari.
+
+## 2026-12-16 — Navbar: page order, search in the header, more motion
+- Why: the founder asked for the navbar to follow the page, for search to open in the header instead of jumping to the feed, for "Feed" alone instead of "Feed" plus "Memory", and for many more microinteractions in the navbar.
+- Order: Pulse, Conditions, Numbers, Feed, Coming, the same order as the sections on the page. The separate "Memory" link is gone (it pointed at the same section as Feed).
+- Search: the round search button now opens into a search field inside the header (the section links and city tabs fade out behind it). Enter runs the search and scrolls to the results in the feed; an empty Enter gives a small shake. The button turns into a close cross; Escape, a click outside or the cross closes it. "/" or Ctrl/Cmd+K opens it from anywhere on desktop. The feed's own search box is unchanged.
+- Microinteractions: an ivory pill slides between section links as you scroll, a faint pill follows the mouse over the links, links lift on click and press in on tap (with a short vibration on phones that support it), the section you jump to briefly lights its label, the asterisk in the logo turns on hover, city tabs brighten on hover, the search icon tilts on hover, and a rust hairline along the bottom of the header shows how far down the page you are. All of it is switched off with "reduce motion".
+- Checked in headless Chromium at 1440, 1000 and 390 px wide: order, open, type, Enter, "/", Escape, no sideways scroll. Not checked on a real phone or in Safari.
+
+## 2026-12-16 — Faster pages, a better swipe view, search that looks wider
+- Why: the founder reported hangs, slow loading, elements out of scale, and searches that showed an empty page for real topics.
+- Hangs: the city sky picture was painted on the page's main thread, about 1 s of frozen screen on load on an emulated mid-range phone (Pixel 7, CPU 4x slower). It is now painted in a background worker (`sky-worker.js`, falls back to the old way on browsers without OffscreenCanvas) and fades in when ready. Date formatters are made once instead of for every story. Measured on load: 7 long tasks totalling ~1.1 s before, 2 totalling ~0.13 s after; none on city switch or scroll.
+- Blank sections: a section only appeared once 18% of it was on screen, so a long feed (after "Show more") could stay invisible. Any part in view now counts.
+- Swipe view: researched cards show at once and live air and news cards slot in when they arrive, without moving the card being read; a loading card shows meanwhile. Off-screen cards are not rendered until near (`content-visibility`). The two air series load in parallel. Long cards scroll inside without a native scrollbar and fade at the foot instead. Type scales down on short phones and up on desktop. Includes PR 15 (smoother city swipe).
+- Scaling: on phones the search button is back in the header, the city tabs fade at the edge to show they scroll, the follow chips scroll inside their panel instead of running off screen, the search placeholder fits, the methodology table scrolls instead of widening the page at 320 px.
+- Microinteractions and polish: buttons press in, arrows nudge, headline underlines draw in, follow chips pop, stories ease in, details open smoothly, the header gets a hairline and blur after scrolling, the city name and panels cross-fade on a city change, shimmer placeholders replace "Loading…". All motion respects "reduce motion".
+- Search: when no story has every word, the site now shows related stories instead of an empty page, each saying why it is shown: it has one of the words (singular or plural), it is about the subject the words point to (e.g. "potholes" → Roads and transport, "dengue" → Health), or its headline is spelled alike ("polution" → "Did you mean pollution?"). If nothing related is tagged to the city, it looks in all cities and says so. A string that matches nothing in any way (e.g. "oihibibn") still gets the honest "No record found", now with subjects to browse.
+- New public function `search_similar` (migration 0019, pg_trgm word similarity, sensitive items excluded like `search_documents`). The migration cannot stop collection: if pg_trgm cannot load, the function is not created and the site works without spelling matches. 1 new test.
+- Not yet: no automated browser tests in the repo; not checked on a real low-end phone.
+- Folder: the website moved from `web/` to `frontend/`. Paths in docs, the stat-release workflow and script were updated. Cloudflare Pages must publish `frontend/`: `wrangler.toml` says so, and the dashboard's Build output directory should be changed from `web` to `frontend` if it is set there.
+
+## 2026-12-16 — Smoother city swipe, no mixed-up cities
+- Why: swiping between cities on the home page froze the screen for 150 to 216 ms on an emulated mid-range phone (Pixel 7, CPU slowed 4x), and a fast swipe could show one city's air reading and news under another city's name.
+- The hero sky is drawn once per city into memory, the other cities' while the phone is idle, and copied onto the page on a swipe. Measured: no long freeze on any city swipe once the page has been open about a second (before: 150 to 216 ms each).
+- Air and news loaders now drop an answer that arrives after the city (or, for news, the scope or language) has changed. Tested by slowing Bhopal's responses and swiping to Dehradun: before, the air box showed a Bhopal station under Dehradun; now it shows Dehradun's.
+- Swipe view (reel): only the card on screen now has the glow and its breathing animation. Before, every card already seen kept a ~1200 px glow animating forever (10 after ten swipes). The blur on headlines and on the outgoing card is gone, since blurring during a scroll is slow on phones. Measured after ten swipes: painted layer area 8.9 to 4.2 megapixels, breathing animations 10 to 1.
+- Not yet: an automated browser test for this (the repository has no web test setup); a check on a real low-end phone.
 ## 2026-12-16 — City archive (court orders) and search that understands questions
 - Why: searching "2014 rape case Bhopal" found nothing. Two reasons: news collection only began in December 2026, and sexual-violence stories are never listed (survivor protection). The site gave no explanation for either.
 - New `archive_records` table (migration 0018) and `livable-archive` job: orders of the High Court of Madhya Pradesh that name a public body or organisation in Bhopal, from the open Indian High Court Judgments dataset (CC-BY-4.0, AWS Open Data; free). Live test on 2026-12-16: 650,724 orders read for 2010 to 2026, 1,224 kept, dated 2011 to 2025. Each links to the judgment PDF.

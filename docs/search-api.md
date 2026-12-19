@@ -84,5 +84,13 @@ appear. Today the only record type is `court_order` (High Court of Madhya Prades
 (`news` and `archive` counts of sexual-violence items for that year, never their contents).
 The website uses it to say what was searched when nothing is found.
 
+## Related search
+
+`search_similar(q, city, topic, date_from, date_to, lim, lang)` → the same columns as
+`search_documents` plus `similarity` (0 to 1), best first, at most 50. Headlines (original or
+English translation) spelled like `q`, using pg_trgm `word_similarity` ≥ 0.5; `q` needs 3+
+characters. Used by the website only when no story has every word of a search. Created by
+migration 0019 only if pg_trgm can be loaded.
+
 ## Not in this API yet
 - "Earlier on this" related stories: needs event matching (Phase 2).

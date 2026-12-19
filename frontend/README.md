@@ -1,7 +1,7 @@
-# LIVABLE public website
+# LIVABLE public website (`frontend/`)
 
 A static site with no build step and no server of its own: `index.html`, `styles.css`,
-`app.js`, `sky.js`, `config.js` and the self-hosted Inter Tight font.
+`app.js`, `sky.js` (painted city skies), `hero.js` (the moving layer and parallax over the hero sky; decoration, not data), `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows
 - **City in numbers** (`numbers.js`, figures in `city-numbers.js`): murders, rapes, kidnappings and abductions,
@@ -9,11 +9,19 @@ A static site with no build step and no server of its own: `index.html`, `styles
   where real figures exist. Only the "Stories LIVABLE collected" count is live (`search_documents` with `q`).
   Rules for adding figures are at the top of `city-numbers.js`. The figures are updated by hand; a daily
   workflow (`check-stat-releases`) opens a GitHub issue when a publisher releases something newer.
+- **Who represents the city** (`representatives.js`, figures in `representatives-data.js`): each Lok Sabha MP
+  whose seat is named after the city, with tabs for overview, Parliament activity, MP fund (MPLADS allocated limit, works recommended, sanctioned, completed and money paid)
+  and sources. Collected by hand from sansad.in and the MPLADS dashboard; rules at the top of the data file.
+- **Three-dot menu** in the header: every section and page, the only section menu on phones.
 - **Air**: latest PM2.5 per official station from `latest_air_quality(city)`, and the last
   24 hours for the main station from `air_quality_series(city, pollutant, hours)`.
   The 24-hour average is compared with India's PM2.5 standard (60 µg/m³) only when
   at least 16 hourly readings exist. A single hourly reading is never judged against it.
 - **Latest news** and **Search**, both from `search_documents` (see `docs/search-api.md`).
+- **Near Me** (`nearme.html`, `nearme.js`, data in `nearme-data.js`): official contacts for public services per city, with source, date checked and label; no paid listings. Rules at the top of the data file, checked by `backend/tests/test_nearme_data.py`. See `docs/near-me.md`.
+- **City memory** (`memory.html`, `memory.js`, data in `memory-data.js`): hand-researched dated timelines with
+  sources, what is unresolved, and RTI questions addressed to named offices. One timeline so far: Bhopal's Upper Lake.
+  Rules for adding entries are at the top of `memory-data.js` and checked by `backend/tests/test_memory_data.py`.
 - **About**: what is collected now, the seven verification labels, and what comes next.
 
 It shows no sample data. If the database is not connected, empty or failing, the page says so.
@@ -30,8 +38,9 @@ A phone-first swipe feed. See `docs/reel.md`. Hand-researched cards live in `ree
 - City filter means "tagged": the headline names the city, or the paper filed it under its city desk
   (which also carries state news). The page says "Tagged Bhopal" and explains this. Readers can switch to "Everything collected". If nothing
   mentions the city yet, the page switches to everything and says so.
-- No cookies, analytics or third-party requests except the database. A Content-Security-Policy
-  allows only `*.supabase.co`.
+- No cookies. The only third-party requests are the database and Cloudflare Web Analytics (cookie-free visit
+  counts; script tag at the end of every page, site created with automatic injection off). A Content-Security-Policy
+  allows only LIVABLE's own Supabase host plus `static.cloudflareinsights.com` (script) and `cloudflareinsights.com` (beacon); `_headers` adds the headers a `<meta>` tag cannot set (no framing, HSTS).
 
 ## Connect
 Put the Supabase project URL and the **publishable** (anon) key in `config.js`. Never the service_role key.
@@ -39,7 +48,7 @@ The anon role must only be able to EXECUTE the read functions, with no direct ta
 
 ## Put it online (free)
 Any static host works. For a private GitHub repository, Cloudflare Pages or Netlify:
-connect the repository, set no build command, and set the output directory to `web`.
+connect the repository, set no build command, and set the output directory to `frontend` (the repository also has a `wrangler.toml` that says so).
 
 ## Test locally
-Serve the folder, for example with `python3 -m http.server -d web 8000`, and open http://localhost:8000.
+Serve the folder, for example with `python3 -m http.server -d frontend 8000`, and open http://localhost:8000.

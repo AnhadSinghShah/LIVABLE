@@ -1,0 +1,41 @@
+"""Rules for the hand-collected public services in frontend/nearme-data.js. No database needed."""
+import json
+import re
+from pathlib import Path
+
+TEXT = (Path(__file__).resolve().parents[2] / "frontend" / "nearme-data.js").read_text(encoding="utf-8")
+DATA = json.loads(TEXT.split("\nwindow.LIVABLE_NEARME=", 1)[1].rsplit(";", 1)[0])
+LABELS = {"verified", "officially_reported", "independently_reported", "citizen_submitted",
+          "unconfirmed", "disputed", "no_public_update_found"}
+# directory and listing sites are never a source for a government contact
+NOT_SOURCES = ("indiacustomercare", "complainthub", "justdial", "sulekha", "consumercomplaints", "callveo")
+
+
+def services():
+    yield from DATA["national"]
+    for c in DATA["cities"].values():
+        yield from c["services"]
+
+
+def test_every_service_is_sourced_dated_and_labelled():
+    cats = {c["id"] for c in DATA["cats"]}
+    ids = [s["id"] for s in services()]
+    assert len(ids) == len(set(ids))
+    for s in services():
+        assert s["cat"] in cats, s["id"]
+        assert s["label"] in LABELS and s["label"] != "citizen_submitted", s["id"]
+        assert s["src"]["url"].startswith("https://"), s["id"]
+        assert not any(x in s["src"]["url"] for x in NOT_SOURCES), s["id"]
+        assert re.fullmatch(r"\d{4}-\d\d-\d\d", s["checked"]), s["id"]
+        for p in s["phones"]:
+            assert re.search(r"\d{3}", p["n"]) and p["label"], s["id"]
+
+
+def test_no_paid_or_private_fields():
+    for s in services():
+        assert not {"sponsored", "featured", "paid", "rank", "promoted"} & set(s), s["id"]
+
+
+def test_submissions_kept_apart():
+    for c in DATA["cities"].values():
+        assert all(s["label"] == "citizen_submitted" for s in c["submitted"])

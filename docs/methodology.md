@@ -1,6 +1,6 @@
 # Verification labels and story grouping
 
-The public explanation is `web/methodology.html`. This file is for developers.
+The public explanation is `frontend/methodology.html`. This file is for developers.
 
 Code: `backend/livable/verify.py`, run by `livable-ingest --tag` after place and topic
 tagging (so every hourly collection labels new items). `livable-ingest --verify-all`

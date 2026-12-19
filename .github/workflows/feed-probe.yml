@@ -4,6 +4,9 @@ name: feed probe
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read   # least privilege for the GitHub token (security audit 2026-12-18)
+
 jobs:
   probe:
     runs-on: ubuntu-24.04

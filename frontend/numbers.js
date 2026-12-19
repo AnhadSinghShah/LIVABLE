@@ -1,5 +1,5 @@
 /* LIVABLE: "<City> in numbers". Big counts at the top of the page, each traceable to its source.
-   Figures come only from web/city-numbers.js (researched by hand, every number with a source URL,
+   Figures come only from frontend/city-numbers.js (researched by hand, every number with a source URL,
    period and publication date) and from LIVABLE's own database (live counts of news headlines).
    Nothing is estimated. A missing figure says "No public figure found". */
 'use strict';
@@ -42,7 +42,7 @@ function headline(entry){ // the figure shown big on a tile: the first registere
  return (entry?.rows||[]).find(r=>r.value!=null&&r.headline!==false)||null}
 function tile(m,entry){
  const h=headline(entry);
- const big=h?`<span class="nbig">${esc(num(h.value))}</span>`:`<span class="nbig none">No public figure</span>`;
+ const big=h?`<span class="nbig" data-len="${Math.min(num(h.value).length,9)}">${esc(num(h.value))}</span>`:`<span class="nbig none">No public figure</span>`;
  const sub=h?`${esc(h.unitShort||m.unit)} · ${esc(h.periodShort||h.period)}${h.kind==='press'?' · newspaper figure':''}`:esc(entry?.why||'Not found for this city yet');
  return `<button type="button" class="ntile${m.tone==='good'?' good':''}" data-metric="${m.id}" aria-expanded="${open===m.id}" aria-controls="${boxId(m)}">
   <span class="nname">${esc(m.name)}</span>${big}<span class="nsub">${sub}</span>
@@ -86,7 +86,7 @@ async function detail(m,c){
   ${m.explain?`<p class="nexp">${esc(m.explain)}</p>`:''}
   <div class="nrows">${kinds.map(k=>rowHtml(k,e.rows,m,c)).join('')}</div>
   <div class="ncharts">${charts}</div>
-  ${ids.length?`<h4>Sources</h4><ul class="nsrc">${ids.map(srcLine).join('')}</ul>`:''}
+  ${ids.length?`<h4>Sources</h4><ul class="nsrc">${ids.slice(0,2).map(srcLine).join('')}</ul>${ids.length>2?`<details class="nsrcmore"><summary>Show ${ids.length-2} more ${ids.length===3?"source":"sources"}</summary><ul class="nsrc">${ids.slice(2).map(srcLine).join('')}</ul></details>`:''}`:''}
   ${m.care?`<p class="small ncare">${esc(m.care)}</p>`:''}`;
  // Heights are set here (the page's security policy blocks inline styles), one frame after the bars exist, so CSS can grow them from zero.
  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of box.querySelectorAll('.nbb'))b.style.height=b.dataset.h+'%'}));

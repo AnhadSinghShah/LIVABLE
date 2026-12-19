@@ -32,17 +32,18 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - Does not yet: read article text, translate headlines, tag wards or topics.
 
 ## Added 2026-12-15 (reel prototype)
-- IMPLEMENTED: swipeable reel at web/reel.html with live air and news cards, 3 researched follow-up cards, follow/share/install, "since you last looked".
+- IMPLEMENTED: swipeable reel at frontend/reel.html with live air and news cards, 3 researched follow-up cards, follow/share/install, "since you last looked".
 - MVP NEXT: promises/issues table in the database so follow-up cards are data, not a JS file; English translation for every Hindi headline; daily "what changed" card.
 - FUTURE: ward cards, promise clock linked to tenders, push alerts for followed topics, share images.
 
 ## Added 2026-12-16 (city in numbers)
-- IMPLEMENTED: "City in numbers" section on the home page (web/numbers.js, web/city-numbers.js). Hand-researched figures with sources; live count of matching news headlines; charts only where real figures exist.
+- IMPLEMENTED: "City in numbers" section on the home page (frontend/numbers.js, frontend/city-numbers.js). Hand-researched figures with sources; live count of matching news headlines; charts only where real figures exist.
 - IMPLEMENTED: tab-strip city switcher with swipe.
 - NOT YET: Delhi Police and Bengaluru City Police periodic figures; official district figures for Bhopal and Dehradun; NCRB 2022 and 2023 city figures for rape and theft; official tree-felling permissions. Figures are a static file; they should move into the database (a `statistics` table with source rows) and be refreshed by a job when NCRB or the police publish.
 
 ## Added 2026-12-16 (city archive)
 - IMPLEMENTED: archive of High Court of Madhya Pradesh orders naming a Bhopal public body or organisation, 2011 to 2025 (1,224 records in the live test), from the CC-BY-4.0 open dataset. Weekly reload. Private people never named; sexual-offence orders counted, never listed.
+- IMPLEMENTED: related search when nothing matches every word: any one word (singular or plural), the subject the words point to, similar spelling (search_similar), then all cities; each result says why it is shown.
 - IMPLEMENTED: search understands year, city and filler words in English and Hindi; shows what it understood, archive results, a survivor-protection notice, and an honest "no record found yet" listing what was searched.
 - NOT YET: older news (needs a lawful source: publisher archives with permission, GDELT history, Wikipedia timelines); Bhopal district court cases (the open district dataset has no Bhopal data as of 2026-12-16); topic labels for archive records; Dehradun, Delhi, Mumbai, Bengaluru archives (same dataset covers their High Courts: Uttarakhand, Delhi, Bombay, Karnataka); safe case summaries for sexual-violence cases.
 
@@ -50,6 +51,16 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: automatic verification labels (Officially reported / Independently reported / Unconfirmed) with reasons; story grouping across outlets; owner groups; copy detection; label change log; public `story_details` and `public_corrections`; About, Methodology, Corrections, Privacy pages.
 - NOT YET: a review screen for a person to set Verified / Disputed / No public update found or to split a wrong grouping (today this needs a SQL insert with `applied_by 'user:<name>'`); article-text comparison to detect shared press releases; a contact email for corrections (GitHub issues for now); lawyer review of the policy pages.
 
+## Added 2026-12-17 (city memory)
+- IMPLEMENTED: City memory page (frontend/memory.html) with one hand-researched timeline, Bhopal's Upper Lake: 14 dated entries with event date and report date kept apart, verification labels, sources; an "unresolved" list; six RTI request drafts addressed to named offices.
+- NOT YET: a second source for the 13 entries that rest on one newspaper (the NGT's own orders on greentribunal.gov.in are the obvious next check); the March 2022 buffer notification itself; MPPCB's own water quality data for the lake; timelines for other places or cities; timelines stored in the database and linked to collected stories (today a static file, like city numbers).
+- PROPOSED (ideas from the 2024 prototype, to rebuild only with sources): an evidence panel that sorts a topic's material into fact, contradiction, missing record and question to ask; residents adding RTI replies they received (needs the citizen-submission privacy rules first); a sourced list of public data sources per city.
+- DROPPED from the prototype: keyword-matched "investigate" answers presented as research, a script generator framed to "make people uncomfortable", and any figure without a source.
+
+## Added 2026-12-19 (Near Me)
+- IMPLEMENTED: Near Me page (frontend/nearme.html) with 58 hand-collected government and public-service contacts across five cities, each with source, date checked and label. City, area (Dehradun) and category filters; location used once in the browser to pick the nearest city, never sent or stored. "No verified contact found" where nothing official was found.
+- NOT YET: police stations by area; data in the database with a re-check job; call-verified entries; resident submission form.
+- PROPOSED (not built): private listings, Sponsored labels, verified business badges, aggregate analytics and a business dashboard. Design in docs/near-me.md.
 ## Added 2026-12-16 (water)
 - IMPLEMENTED: "Water in <city>" tiles (stored water; water lost or misused) in web/city-numbers.js, hand-researched with sources, dates and labels; live news counts.
 - PENDING: official daily lake and reservoir readings (CWC, BMC, KSNDMC) and CGWB groundwater; these sites refuse connections from outside India, so they cannot be collected automatically from GitHub Actions. Bhopal Upper Lake, Kolar and Kerwa daily levels; Dehradun water figures.

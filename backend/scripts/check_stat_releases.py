@@ -1,8 +1,8 @@
 """Check whether the publishers behind the website's "City in numbers" figures have
-released anything newer than what web/city-numbers.js holds.
+released anything newer than what frontend/city-numbers.js holds.
 
 It never changes the figures. A person reads each new release and copies the numbers
-by hand (see the rules at the top of web/city-numbers.js). When something new is found,
+by hand (see the rules at the top of frontend/city-numbers.js). When something new is found,
 it prints a line per release and, on GitHub Actions, writes them to $GITHUB_OUTPUT so the
 workflow can open an issue.
 
@@ -16,7 +16,7 @@ import sys
 import urllib.error
 import urllib.request
 
-# What web/city-numbers.js was last updated from. Bump these when you add a release.
+# What frontend/city-numbers.js was last updated from. Bump these when you add a release.
 LATEST_READ = {
     "mumbai_police_pdf": 114,   # Cstat/114.pdf = October 2026
     "ncrb_edition": 2024,       # Crime in India 2024

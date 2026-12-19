@@ -51,7 +51,7 @@ const matches=s=>q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay(s).in
 // Controls are drawn on city change only, so typing in the search box never loses focus.
 function render(){
  const C=D.cities[city],all=[...D.national,...C.services];
- const areas=[...new Set(C.services.map(s=>s.area).filter(Boolean))].sort();
+ const areas=[...new Set(C.services.map(s=>s.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
  if(!areas.includes(area))area='';
  const have=D.cats.filter(c=>all.some(s=>s.cat===c.id));
  if(cat!=='all'&&!have.some(c=>c.id===cat))cat='all';
@@ -95,6 +95,11 @@ function render(){
  </section>`;
  results();
 }
+// Many area offices in one category (Bhopal's 21 zones) fold into one list in the whole-city view, so the city-wide numbers stay on top.
+const group=list=>{const zoned=area||q?[]:list.filter(s=>s.area);
+ if(zoned.length<=12)return `<ul class="nm-list">${list.map(card).join('')}</ul>`;
+ const rest=list.filter(s=>!s.area);
+ return `${rest.length?`<ul class="nm-list">${rest.map(card).join('')}</ul>`:''}<details class="nm-zones"><summary>${zoned.length} area offices. Open the list, or pick your area above.</summary><ul class="nm-list">${zoned.map(card).join('')}</ul></details>`};
 function results(){
  const C=D.cities[city],all=[...D.national,...C.services];
  const shown=all.filter(s=>(!s.area||!area||s.area===area)&&(!q||matches(s)));
@@ -107,7 +112,7 @@ function results(){
  ${secs.length?secs.map(([c,list])=>`
  <section class="nm-sec" aria-labelledby="nm-${c.id}">
   <h2 id="nm-${c.id}">${esc(c.name)} <span class="small">${list.length}</span></h2>
-  <ul class="nm-list">${list.map(card).join('')}</ul>
+  ${group(list)}
  </section>`).join(''):`<div class="nm-c nm-empty"><p class="nm-none">Nothing matches${q?` “${esc(q)}”`:''} in ${esc(C.name)}${area?`, ${esc(area)}`:''}.</p><p class="small">Try another word or category${area?', or the whole city':''}. In an emergency, call <a href="tel:112">112</a>.</p></div>`}
  ${empty.length&&cat==='all'&&!q?`<div class="nm-c nm-empty"><p class="nm-none">Not found yet for ${esc(C.name)}: ${esc(empty.map(c=>c.name).join(', '))}</p><p class="small">LIVABLE has not yet found an official contact for these that it could check. ${empty.some(c=>c.id==='garbage'||c.id==='water')&&all.some(s=>s.cat==='municipal')?'Your municipal corporation, listed above, may handle water or garbage. ':''}Nothing is filled in by guesswork.</p></div>`:''}`;
 }

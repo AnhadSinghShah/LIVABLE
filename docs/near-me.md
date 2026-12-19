@@ -24,7 +24,7 @@ Near Me is a city utility first and a discovery product second. The public-servi
 
 | City | What is there | Known gaps |
 |---|---|---|
-| Bhopal | District helplines, AIIMS, JP District Hospital, BMHRC, Municipal Corporation, MPCZ electricity | Police stations, separate water and garbage contacts |
+| Bhopal | District helplines, AIIMS, JP District Hospital, BMHRC, Municipal Corporation office and helpline (155304), 21 zone offices (zonal officer, sanitation and garbage in-charge, water works and sewage engineer), MPCZ electricity | Police stations (official MP Police sites fail their certificate check), which localities are in each zone, city-wide water utility contact |
 | Dehradun | District helplines, Doon, Coronation, AIIMS Rishikesh (no numbers on the source), Nagar Nigam, Jal Sansthan with 5 area divisions, UPCL with 8 area sub-divisions | Police stations, garbage |
 | Delhi | AIIMS, Safdarjung, MCD call centre, Delhi Jal Board, the three electricity distributors | District helplines, police stations, NDMC and Cantonment, garbage |
 | Mumbai | District helplines, KEM, JJ, GT, St George, BMC disaster helpline, BMC sewerage helpline, BEST electricity | Suburban district, police stations, garbage, Tata Power and Adani contacts |

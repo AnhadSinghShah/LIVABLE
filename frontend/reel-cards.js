@@ -17,7 +17,7 @@ window.LIVABLE_REEL_CARDS=[
 },
 {
  id:'bmc-budget-vs-collection',kind:'record',city:'bhopal',type:'money',
- kicker:'Budget vs reality',title:'With one day left in the year, the city was ₹164 crore short of its revenue target.',
+ kicker:'Budget vs reality',title:'With one day left in the 2025-26 financial year, the city was ₹164 crore short of its revenue target.',
  body:'On 30 March 2026, one day before the year closed, the corporation had collected ₹536 crore of its ₹700 crore own-revenue target. Property tax was the biggest gap: about ₹270 crore of ₹410 crore. A week earlier the mayor proposed a 2026-27 budget of ₹3,938 crore, about 10% more than the year before.',
  facts:[['2026-27 budget proposed','₹3,938.45 crore'],['2025-26 own-revenue target','₹700 crore'],['Collected by 30 Mar 2026','₹536 crore'],['Property tax','≈₹270 cr of ₹410 cr']],
  status:'Own revenue is only part of the budget: grants and loans make up the rest. Final year-end figures not yet found.',

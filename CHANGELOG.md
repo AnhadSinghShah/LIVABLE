@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-22 — Near Me, resident-first: search a problem in your own words
+
+- Why: the founder found Near Me read like a list of government numbers. The useful part, "who handles this and what do I do", sat at the bottom, and search failed on the way people actually ask ("Government hospital kahan hai?" and "Municipal complaint kahan karun?" found nothing because every word had to match).
+- First screen in Bhopal asks "Something not working in Bhopal?" and leads with the search box. Under it are the eight existing problem guides as buttons in everyday words (Paani nahi aa raha, Kachra nahi utha, Bijli chali gayi…). Cities without guides keep the old heading.
+- Search ignores filler words (kahan, hai, nahi, karun, complaint, government…) and understands a few everyday words (aspatal, thana, nagar nigam, naali, kooda). If nothing matches exactly, it shows the closest entries and says so. "zone 5" finds Zone 5 only. When 21 zone offices match a broad word, they fold into one line with a link to the zone finder.
+- A problem result leads with the action: who handles it, a Call button, "Find your zone office", then the label and checked date. Steps, escalation, gaps and sources stay one tap away.
+- City, location and PIN fold into one line ("Showing Bhopal · change city, use location or PIN"). The four categories stay as "Or browse official numbers".
+- Data: no entry, number or source changed. The guide steps now point to "Find my municipal zone" instead of an old section name. Still no claim about which locality is in which zone.
+- Checked in headless Chromium at 320, 390, 1366 and 1440 px: the six example phrases, chips, zone link, city switch, ?q= from the home page, no sideways scrolling, no script errors.
+
 ## 2026-12-21 — Near Me polish: nothing spills out, small motion, fonts cached
 
 - On phones the category chips now wrap onto a second line instead of running off the right edge, and below 380 px the city, location and PIN controls wrap too. Checked at 320 to 1440 px: no element extends past the screen.

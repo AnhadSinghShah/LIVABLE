@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-25 — Near Me: a smaller ask panel, small motion
+
+- Why: the founder found the "What do you need help with?" panel too big.
+- Smaller question (about 22 px instead of 32), a 50 px search box and tighter problem rows. Six problems show; Bhopal's other three sit behind "All 9 problems".
+- Small motion, off when the device asks for reduced motion: the opening panels and an answer fade up, problem rows tint and ease on hover (mouse only), the arrow nudges, Call and emergency rows press in when tapped, and the search box brightens on focus.
+
+## 2026-12-25 — Near Me in LIVABLE's own panels, and answers that point to the right person
+
+- Why: the founder found Near Me read like a directory or search results. He asked for grouped, rounded information panels in the spirit of two reference app designs, but in LIVABLE's own look, and for complaints not to repeat one number blindly.
+- Built from the home page's own panel system (`.pn` ivory, `.pn.dkp` dark, `.pn.rust`, labelled rows, `.pn-f` source footer). No new colours or fonts.
+- First screen, every city: a rust Emergency panel (112 set large, then the city's police, fire and ambulance numbers from its helpline page, with source and date) beside an ivory panel asking "What do you need help with?". Under the search box, each common problem says who handles it ("Bhopal Municipal Corporation, water works", "Delhi Jal Board", "3 official contacts", "No official contact yet").
+- An answer is one ivory panel with labelled rows: Who handles it · What to do · If it is not fixed, then steps and gaps folded, and the label, checked date and every source in the footer.
+- Bhopal: water, sewage and garbage now lead to the right officer in your zone instead of the general help line for everything. You choose your zone (LIVABLE still has no locality-to-zone list): water and sewage → the zone's water works assistant engineer, garbage → the sanitation in-charge (AHO), roads, drains, streetlights and the rest → the zonal officer, as the guides' own steps say. The help line stays as the fallback, with the caveat that BMC does not say which complaints it takes. The chosen zone is kept on this device only.
+- The four categories are four dark panels (two columns on wide screens), each with one plain line on what it covers. Zone and area offices stay in their own finder, now a panel too.
+- The category tabs are gone: the panels are the categories. Search results show only the panels that match. The duplicate "Report a problem" list is gone too: each problem opens its full guide from the ask panel. The pages for search engines and readers without JavaScript still list every guide.
+- Checked in headless Chromium for all six cities at 320, 390, 1366 and 1440 px: typed and tapped journeys, zone choice carried from water to garbage, ?q= from the home page, keyboard order, no sideways scrolling, no script errors.
+
 ## 2026-12-24 — Near Me art direction: typeset lists, hairlines, one filled button
 
 - Why: the founder asked for Near Me to feel editorial, calm and premium, without SaaS habits like rounded cards, rows of pill buttons and extra icons.

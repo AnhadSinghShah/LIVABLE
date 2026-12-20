@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-24 — Near Me art direction: typeset lists, hairlines, one filled button
+
+- Why: the founder asked for Near Me to feel editorial, calm and premium, without SaaS habits like rounded cards, rows of pill buttons and extra icons.
+- The problem buttons are a typeset index: one line per problem with a hairline rule and an arrow, two columns on wide screens.
+- Categories are plain text tabs with an underline for the active one.
+- Entries are no longer boxed. They sit between hairlines in two columns on wide screens, with the phone number set larger.
+- Only "Call" and "Emergency: call 112" stay filled buttons. Directions and websites are underlined text links that name the domain.
+- A problem answer opens with a rule, a small rust kicker (what you asked) and a large headline, then who handles it and the call.
+- Same data, same type and colours, all six cities. Checked at 320, 390, 1366 and 1440 px: no sideways scrolling, no script errors, all journeys still work.
+
 ## 2026-12-23 — Near Me for every city, designed around six kinds of people
 
 - Why: the founder asked that the resident-first Near Me work for every city, not only Bhopal. It should serve a newcomer, a long-time resident, an impatient phone user, someone in their 60s, someone in an emergency and someone planning a move.

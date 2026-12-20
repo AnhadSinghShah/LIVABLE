@@ -1116,3 +1116,31 @@ html:not(.js) .nmh-f{display:none}
 .doc.nm .pn:not(.dkp) a.nm-call{color:var(--iv)}
 .doc.nm .pn.dkp a.nm-call{color:var(--ink)}
 .doc.nm .pn:not(.dkp) .nm-none{color:#a9431c!important}
+/* Near Me ask panel, compact (Dec 2026): smaller question and rows, six problems then "All 9", small purposeful motion */
+.nm-help{gap:10px;padding:clamp(18px,2vw,26px)}
+.nm-qlab{font-size:clamp(19px,1.8vw,22px)}
+.nm-help #nmQ{height:50px;min-height:50px;font-size:16px;padding:0 20px;transition:border-color .2s,box-shadow .25s,background .2s}
+.nm-help #nmQ:focus{background:#fff}
+.nm-pq{min-height:50px;padding:9px 0;gap:1px 12px}
+.nm-pq span.nm-pq-t{font-size:16.5px}
+.nm-pq span.nm-pq-w{font-size:12.5px}
+.nm-pq span.nm-pq-a{font-size:15px}
+.nm-few li:nth-child(n+7){display:none}
+.nm-allp{align-self:flex-start;min-height:40px;padding:0;font-size:14px;color:var(--ink)!important}
+.nm-pq{border-radius:10px;transition:background .2s,padding .2s var(--ease)}
+.nm-pq:hover,.nm-pq:focus-visible{background:rgba(17,17,16,.05)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.nm-pq:hover{padding-left:8px;padding-right:8px}}
+.nm-112 .big{transition:transform .25s var(--ease)}
+@media (prefers-reduced-motion:no-preference){
+ .nm-top>.pn{animation:nmIn .45s var(--ease) both}.nm-top>.pn+.pn{animation-delay:.06s}
+ .nm-ans,.nm-which,.nm-grid>.pn{animation:nmIn .35s var(--ease) both}
+ .nm-grid>.pn:nth-child(2){animation-delay:.04s}.nm-grid>.pn:nth-child(3){animation-delay:.08s}.nm-grid>.pn:nth-child(4){animation-delay:.12s}
+ .nm-112:hover .big{transform:translateY(-2px)}
+ .nm-emr a,.nm-call{transition:transform .15s var(--ease),background .2s}
+ .nm-call:active,.nm-emr a:active{transform:scale(.98)}
+}
+@media (max-width:640px){.nm-pq span.nm-pq-t{font-size:16px}.nm-help #nmQ{height:48px;min-height:48px}}
+.nm-pq{border-radius:0}
+.nm-pq:hover{background:none}
+@media (hover:hover){.nm-pq:hover{background:rgba(17,17,16,.045)}}
+.nm-pq:focus-visible{background:rgba(17,17,16,.06)}

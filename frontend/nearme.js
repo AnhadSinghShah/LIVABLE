@@ -168,7 +168,8 @@ function render(){
   <section class="pn nm-help" aria-labelledby="nmQL">
    <label class="nm-qlab" id="nmQL" for="nmQ">What do you need help with?</label>
    <input id="nmQ" type="search" placeholder="Paani nahi aa raha, hospital, kachra…" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
-   <ul class="nm-pqs" aria-label="Common problems">${probs(C,all)}</ul>
+   <ul class="nm-pqs nm-few" id="nmPqs" aria-label="Common problems">${probs(C,all)}</ul>
+   ${asks(C).length>6?`<button type="button" class="linkb nm-allp" id="nmAllP" aria-controls="nmPqs" aria-expanded="false">All ${asks(C).length} problems</button>`:''}
   </section>
  </div>
  <details class="nm-city"><summary>Showing <b>${esc(C.name)}</b> <span class="small">· change city, use location or PIN</span></summary>
@@ -217,7 +218,7 @@ function results(){
  if(q&&!/zone|\d/i.test(q)){const z=shown.filter(s=>s.area);if(z.length>3){zoneHits=z.length;shown=shown.filter(s=>!s.area)}}
  const n=shown.length;
  // while typing, the problem rows step aside so the answer sits right under the search box
- const pq=box.querySelector('.nm-help .nm-pqs');if(pq)pq.hidden=!!q&&!pick;
+ const pq=box.querySelector('.nm-help .nm-pqs');if(pq)pq.hidden=!!q&&!pick;const ap=document.getElementById('nmAllP');if(ap)ap.hidden=!!q&&!pick;
  document.getElementById('nmWhere').innerHTML=!q||pick?'':`<b>${esc(C.name)}</b> · matching “${esc(q)}” <span class="small">${n} ${n===1?'entry':'entries'}${loose?', closest matches':''}</span>${backBtn(C)}`;
  const which=q&&!g&&!it&&/complain|shikayat|शिकायत|report|problem/i.test(q);
  document.getElementById('nmRes').innerHTML=`${g?guideAns(g,C):it?intentAns(it,C,all):''}
@@ -238,6 +239,7 @@ box.addEventListener('click',e=>{
  else if(b.id==='nmLocGo'){document.getElementById('nmAsk').hidden=true;locate(document.getElementById('nmLoc'))}
  else if(b.id==='nmLocNo'){document.getElementById('nmAsk').hidden=true;document.getElementById('nmLoc').setAttribute('aria-expanded','false');document.getElementById('nmCity').focus()}
  else if(b.id==='nmShare')share();
+ else if(b.id==='nmAllP'){const u=document.getElementById('nmPqs'),open=u.classList.toggle('nm-few')===false;b.setAttribute('aria-expanded',open);b.textContent=open?'Fewer problems':`All ${u.children.length} problems`}
 });
 const keepZone=()=>{try{area?localStorage.setItem('livable-zone-'+city,area):localStorage.removeItem('livable-zone-'+city)}catch(x){}};
 box.addEventListener('change',e=>{if(e.target.id==='nmArea'){area=e.target.value;keepZone();zone()}

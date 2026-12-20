@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 — Near Me: a smaller ask panel, small motion
+
+- Why: the founder found the "What do you need help with?" panel too big.
+- Smaller question (about 22 px instead of 32), a 50 px search box and tighter problem rows. Six problems show; Bhopal's other three sit behind "All 9 problems".
+- Small motion, off when the device asks for reduced motion: the opening panels and an answer fade up, problem rows tint and ease on hover (mouse only), the arrow nudges, Call and emergency rows press in when tapped, and the search box brightens on focus.
+
 ## 2026-12-25 — Near Me in LIVABLE's own panels, and answers that point to the right person
 
 - Why: the founder found Near Me read like a directory or search results. He asked for grouped, rounded information panels in the spirit of two reference app designs, but in LIVABLE's own look, and for complaints not to repeat one number blindly.

@@ -971,3 +971,18 @@ html:not(.js) .nmh-f{display:none}
 .nm-also{margin:0;color:var(--mut)!important}.nm-also a{font-variant-numeric:tabular-nums}
 .nm-zonehits{margin:4px 0 16px;color:var(--iv)}
 @media (max-width:640px){.nm-hit{padding:16px!important}.nm-hit h3{font-size:20px!important}.nm-hit .nm-acts .btn{flex:1 1 auto;justify-content:center}}
+/* Near Me for every city (Dec 2026): emergency before the search, a plain question as the search label, 44 px targets, visible focus */
+.nm-search{flex-direction:column;gap:8px}
+.nm-qlab{font-size:17px;color:var(--iv)}
+.nm-sos,.nm-sos0{margin:0 0 4px}
+.nm-sos0 .small{color:var(--mut);margin-left:8px}
+.nm-sos .btn,.nm-sos0 .btn{min-height:48px;font-size:16px;padding:0 20px;text-decoration:none;color:var(--ink)}
+.nm-sosn{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:16px;color:var(--iv)}
+.nm-sosn b{font-size:18px}
+.nm .chip{min-height:44px}
+.nm-probs .chip{font-size:16px}
+.nm-about{margin:-4px 0 14px!important;color:var(--mut)!important;max-width:60ch}
+.nm a:focus-visible,.nm button:focus-visible,.nm summary:focus-visible,.nm input:focus-visible{outline:2px solid var(--iv);outline-offset:3px}
+.nm-more>summary{min-height:44px}
+.nm-c .nm-src a,.nm-hit .nm-src a{display:inline-block;min-height:28px;line-height:28px}
+.nm-search #nmQ{flex:none}

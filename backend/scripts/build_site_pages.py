@@ -81,8 +81,8 @@ def city_page(template, data, city):
     s = re.sub(r'(<meta property="og:url" content=")[^"]*"', rf'\g<1>{url}"', s)
     s = re.sub(r'(<link rel="canonical" href=")[^"]*"', rf'\g<1>{url}"', s)
     s = s.replace('<body class="docpage">', f'<body class="docpage" data-city="{city}">')
-    s = s.replace('<h1 id="nmTitle">Find what you need nearby</h1>',
-                  f'<h1 id="nmTitle">Find what you need nearby in {esc(c["name"])}</h1>')
+    s = s.replace('<h1 id="nmTitle">Find help near you</h1>',
+                  f'<h1 id="nmTitle">Find help in {esc(c["name"])}</h1>')
     s = s.replace("water and electricity, each with", f"water and electricity in {esc(c['name'])}, each with", 1)
     others = " · ".join(f'<a href="{k}">{esc(v["name"])}</a>' for k, v in data["cities"].items() if k != city)
     s, n = re.subn(r'<div id="nm">.*?</div>',

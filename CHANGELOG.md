@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-23 — Near Me for every city, designed around six kinds of people
+
+- Why: the founder asked that the resident-first Near Me work for every city, not only Bhopal. It should serve a newcomer, a long-time resident, an impatient phone user, someone in their 60s, someone in an emergency and someone planning a move.
+- Emergency comes before the search in every city. The 112 button and the city's own police, fire and ambulance numbers (where its helpline page lists them) are 48 px tall. A static "Emergency: call 112" line is in the HTML, so it shows while the page loads and without JavaScript.
+- Every city gets the problem buttons: Paani nahi aa raha, Kachra nahi utha, Bijli chali gayi, Naali / sewer overflow, Government hospital. Bhopal keeps its written guides. Elsewhere a problem leads to the city's own official entry of that kind, with a Call button, its label, checked date and source, and a plain line saying LIVABLE has no step-by-step guide there yet.
+- Honest edge cases instead of guesses. Delhi has three power companies, so none is picked, and their own note ("your bill names the one that supplies you") is shown. Lucknow and Mumbai have no official water contact here, and Bengaluru no municipal one, so the page says that instead of showing something nearby. Mumbai's sewerage line is not offered as a water contact.
+- Search has a visible label ("What do you need help with?"). Each category has one plain line on what it covers. The Emergency section says when local police station numbers are not listed and points to 112.
+- Accessibility: every chip and button in Near Me is at least 44 px. Visible focus ring on links, buttons, inputs and summaries. Keyboard order runs skip link, menu, 112, search, problem buttons.
+- Same page for all cities: heading "Find help in <city>". Generated city pages updated.
+- Checked in headless Chromium for all six cities at 320 and 390 px, and at 1366 and 1440 px: government hospital, paani nahi aa raha, electricity complaint, kachra, ambulance and nagar nigam typed and tapped; no sideways scrolling; no script errors; Lucknow without JavaScript shows 112 and the full list.
+
+## 2026-12-22 — Near Me, resident-first: search a problem in your own words
+
+- Why: the founder found Near Me read like a list of government numbers. The useful part, "who handles this and what do I do", sat at the bottom, and search failed on the way people actually ask ("Government hospital kahan hai?" and "Municipal complaint kahan karun?" found nothing because every word had to match).
+- First screen in Bhopal asks "Something not working in Bhopal?" and leads with the search box. Under it are the eight existing problem guides as buttons in everyday words (Paani nahi aa raha, Kachra nahi utha, Bijli chali gayi…). Cities without guides keep the old heading.
+- Search ignores filler words (kahan, hai, nahi, karun, complaint, government…) and understands a few everyday words (aspatal, thana, nagar nigam, naali, kooda). If nothing matches exactly, it shows the closest entries and says so. "zone 5" finds Zone 5 only. When 21 zone offices match a broad word, they fold into one line with a link to the zone finder.
+- A problem result leads with the action: who handles it, a Call button, "Find your zone office", then the label and checked date. Steps, escalation, gaps and sources stay one tap away.
+- City, location and PIN fold into one line ("Showing Bhopal · change city, use location or PIN"). The four categories stay as "Or browse official numbers".
+- Data: no entry, number or source changed. The guide steps now point to "Find my municipal zone" instead of an old section name. Still no claim about which locality is in which zone.
+- Checked in headless Chromium at 320, 390, 1366 and 1440 px: the six example phrases, chips, zone link, city switch, ?q= from the home page, no sideways scrolling, no script errors.
+
 ## 2026-12-21 — Near Me polish: nothing spills out, small motion, fonts cached
 
 - On phones the category chips now wrap onto a second line instead of running off the right edge, and below 380 px the city, location and PIN controls wrap too. Checked at 320 to 1440 px: no element extends past the screen.

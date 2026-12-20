@@ -986,3 +986,36 @@ html:not(.js) .nmh-f{display:none}
 .nm-more>summary{min-height:44px}
 .nm-c .nm-src a,.nm-hit .nm-src a{display:inline-block;min-height:28px;line-height:28px}
 .nm-search #nmQ{flex:none}
+/* Near Me art direction (Dec 2026): typeset lists and hairlines instead of pills and boxed cards; only "Call" stays a filled button */
+.nm .nm-ctl{gap:18px}
+.nm-pqs{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--ld)}
+@media (min-width:760px){.nm-pqs{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}}
+.nm-pq{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:58px;padding:12px 0;border:0;border-top:1px solid var(--ld);background:none;color:var(--iv);font:inherit;font-size:20px;letter-spacing:-.01em;text-align:left;cursor:pointer}
+.nm-pq span{color:var(--mut);font-size:18px;transition:transform .2s var(--ease),color .2s}
+.nm-pq:hover span,.nm-pq[aria-pressed=true] span{color:var(--rust2)}
+.nm-pq[aria-pressed=true]{color:var(--iv2)}
+@media (prefers-reduced-motion:no-preference){.nm-pq:hover span{transform:translateX(4px)}}
+.nm-probs .small,.nm-browse{font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)!important}
+.nm .nm-cats{display:flex;flex-wrap:wrap;gap:0 28px;border-bottom:1px solid var(--ld);overflow:visible;margin:0;padding:0;-webkit-mask-image:none;mask-image:none}
+.nm-tab{min-height:48px;padding:0;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);font:inherit;font-size:17px;cursor:pointer;transition:color .2s,border-color .2s}
+.nm-tab:hover{color:var(--iv)}
+.nm-tab[aria-pressed=true]{color:var(--iv);border-bottom-color:var(--iv)}
+.nm-list{gap:0 56px;border-top:1px solid var(--ld)}
+.nm-c,.nm-c:hover{border:0;border-bottom:1px solid var(--ld);border-radius:0;padding:24px 0!important}
+.nm-c h3{font-size:20px}
+.nm-ph a{font-size:24px;letter-spacing:-.01em}
+.nm-acts{align-items:center;gap:10px 24px}
+.nm-lk{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--iv);font-size:15px;text-decoration:underline;text-decoration-color:var(--mut2);text-underline-offset:4px}
+.nm-lk:hover{text-decoration-color:var(--iv)}
+.nm-lk span{color:var(--mut)}
+.nm-hit,.nm-hit:hover{border:0!important;border-top:2px solid var(--iv)!important;border-radius:0;padding:22px 0 26px!important;margin:0 0 8px!important}
+.nm-hit h3{font-size:clamp(28px,4.2vw,40px)!important;line-height:1.08;letter-spacing:-.025em;margin:2px 0 18px!important}
+.nm-say{font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.nm-who{font-size:19px}
+.nm-hits .nm-gl{border:0}
+.nm-hits .nm-gi:last-child{border-bottom:0}
+.nm-empty{border:0!important;border-top:1px solid var(--ld)!important;border-radius:0;padding:24px 0!important}
+.nm-sec{margin-top:56px}
+.nm-sec h2{letter-spacing:-.02em}
+.nm-zonehits{font-size:17px;max-width:62ch}
+@media (max-width:640px){.nm-pq{font-size:18px;min-height:54px}.nm-tab{font-size:16px}.nm .nm-cats{gap:0 20px}.nm-c{padding:20px 0!important}.nm-hit .nm-acts .btn{flex:0 1 auto}.nm-sec{margin-top:44px}}

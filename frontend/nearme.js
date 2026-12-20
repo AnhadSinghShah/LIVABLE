@@ -45,8 +45,8 @@ const card=s=>{const web=safe(s.web),first=s.phones[0];
   ${s.hours?`<p class="small">${esc(s.hours)}</p>`:''}
   <div class="nm-acts">
    ${first?`<a class="btn sm iv" href="tel:${esc(tel(first))}">Call ${esc(first.n)}</a>`:''}
-   ${s.address?`<a class="btn sm" href="${esc(dirUrl(s))}" target="_blank" rel="noopener">Directions</a>`:''}
-   ${web?`<a class="btn sm" href="${esc(web)}" target="_blank" rel="noopener">Website<span class="small"> · ${esc(host(web))}</span></a>`:''}
+   ${s.address?`<a class="nm-lk" href="${esc(dirUrl(s))}" target="_blank" rel="noopener">Directions <span aria-hidden="true">↗</span></a>`:''}
+   ${web?`<a class="nm-lk" href="${esc(web)}" target="_blank" rel="noopener">${esc(host(web))} <span aria-hidden="true">↗</span></a>`:''}
   </div>
   ${srcLine(s.label,s.checked,[s.src])}
   <details class="nm-more"><summary>More</summary>${more.map(x=>`<p class="small">${x}</p>`).join('')}</details>
@@ -76,7 +76,7 @@ const ORDER=['water','garbage','power','sewage','hospital','drainage','roads','s
 // the problem buttons a city gets: its guides, plus the everyday problems no guide covers
 const asks=C=>{const gs=C.guides||[];return ORDER.map(id=>gs.find(g=>g.id===id)||(!gs.some(g=>g.id===id)&&INTENTS.find(i=>i.id===id))).filter(Boolean)
  .concat(gs.filter(g=>!ORDER.includes(g.id)))};
-const probs=C=>asks(C).map(g=>`<button type="button" class="chip" data-g="${esc(g.id)}" aria-pressed="${g.id===pick}">${esc(SAY[g.id]||g.title)}</button>`).join('');
+const probs=C=>asks(C).map(g=>`<button type="button" class="nm-pq" data-g="${esc(g.id)}" aria-pressed="${g.id===pick}">${esc(SAY[g.id]||g.title)}<span aria-hidden="true">→</span></button>`).join('');
 const intentHit=(i,T)=>T.some(vs=>vs.some(v=>v.length>2&&i.words.some(w=>w.includes(v)||v.includes(w)&&w.length>3)));
 // An everyday problem in a city without a guide: the official contact first, the gap stated plainly.
 // One plain line under each category, for people who do not know how the city's services are split.
@@ -89,7 +89,7 @@ const answer=(i,C,list)=>{const s=lead(i,list),p=s&&s.phones[0];
   <h3>${s?esc(s.name):`No official ${esc(i.what)} contact in ${esc(C.name)} yet`}</h3>
   ${!s&&list.length?`<p class="small">LIVABLE has only a ${esc(catName(list[0].cat).toLowerCase())} line that is not for ${esc(i.what)} supply; it is below.</p>`:''}
   ${s?`<p class="nm-who"><span class="small">Official contact, listed under</span>${esc(catName(s.cat))}${s.area?` · ${esc(s.area)}`:''}</p>
-  <div class="nm-acts">${p?`<a class="btn sm iv" href="tel:${esc(tel(p))}">Call ${esc(p.n)}</a>`:''}${safe(s.web)?`<a class="btn sm" href="${esc(safe(s.web))}" target="_blank" rel="noopener">Website<span class="small"> · ${esc(host(safe(s.web)))}</span></a>`:''}</div>
+  <div class="nm-acts">${p?`<a class="btn sm iv" href="tel:${esc(tel(p))}">Call ${esc(p.n)}</a>`:''}${safe(s.web)?`<a class="nm-lk" href="${esc(safe(s.web))}" target="_blank" rel="noopener">${esc(host(safe(s.web)))} <span aria-hidden="true">↗</span></a>`:''}</div>
   ${p?`<p class="small nm-also">${esc(p.label)}${s.phones.slice(1).map(x=>` · also <a href="tel:${esc(tel(x))}">${esc(x.n)}</a> ${esc(x.label)}`).join('')}</p>`:'<p class="nm-none">No verified phone number found</p>'}
   ${srcLine(s.label,s.checked,[s.src])}`:`<p class="small">LIVABLE has not found one on an official page. In an emergency, call <a href="tel:112">112</a>.</p>`}
   <p class="small nm-miss">${i.id==='garbage'&&s&&s.cat!=='garbage'?`LIVABLE has no separate garbage contact for ${esc(C.name)}. `:''}LIVABLE has no step-by-step complaint guide for ${esc(C.name)} yet, so this is the official contact it has${list.length>(s?1:0)?`, with ${list.length-(s?1:0)} more below`:''}.</p>
@@ -102,9 +102,9 @@ const guide=(g,hit)=>{const p=g.phones[0],zoned=/zone/i.test(g.steps.join(' '))&
   <p class="small nm-say">${esc(SAY[g.id]||'')}</p>
   <h3>${esc(g.title)}</h3>
   <p class="nm-who"><span class="small">Who handles it</span> ${esc(g.authority)}</p>
-  <div class="nm-acts">${p?`<a class="btn sm iv" href="tel:${esc(tel(p))}">Call ${esc(p.n)}</a>`:''}${zoned?`<a class="btn sm" href="#zones">Find your zone office</a>`:''}</div>
-  <p class="small nm-src">${lab('officially_reported')} · checked ${day(g.checked)} · ${g.src.length} official ${g.src.length===1?'source':'sources'} below</p>
+  <div class="nm-acts">${p?`<a class="btn sm iv" href="tel:${esc(tel(p))}">Call ${esc(p.n)}</a>`:''}${zoned?`<a class="nm-lk" href="#zones">Find your zone office <span aria-hidden="true">↓</span></a>`:''}</div>
   ${p?`<p class="small nm-also">${esc(p.label)}${g.phones.slice(1).map(x=>` · also <a href="tel:${esc(tel(x))}">${esc(x.n)}</a> ${esc(x.label)}`).join('')}</p>`:''}
+  <p class="small nm-src">${lab('officially_reported')} · checked ${day(g.checked)} · ${g.src.length} official ${g.src.length===1?'source':'sources'} below</p>
   <details class="nm-more"><summary>Steps, if it is not fixed, and sources</summary>`:`<li class="nm-gi" id="g-${esc(g.id)}">
   <h3>${esc(g.title)}</h3>
   <dl class="nm-g3"><div><dt>Who handles it</dt><dd>${esc(g.authority)}</dd></div>
@@ -140,7 +140,7 @@ function render(){
    <label class="nm-qlab" for="nmQ">What do you need help with?</label>
    <input id="nmQ" type="search" placeholder="Paani nahi aa raha, hospital, kachra…" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
   </div>
-  <div class="nm-probs"><p class="small" id="nmPrL">Or tap one</p><div class="chips" role="group" aria-labelledby="nmPrL">${probs(C)}</div></div>
+  <div class="nm-probs"><p class="small" id="nmPrL">Or tap one</p><div class="nm-pqs" role="group" aria-labelledby="nmPrL">${probs(C)}</div></div>
   <details class="nm-city"><summary>Showing <b>${esc(C.name)}</b> <span class="small">· change city, use location or PIN</span></summary>
   <div class="nm-row nm-loc">
    <label class="sr" for="nmCity">City</label><select id="nmCity">${CITIES.map(c=>`<option value="${c}"${c===city?' selected':''}>${esc(D.cities[c].name)}</option>`).join('')}</select>
@@ -153,7 +153,7 @@ function render(){
   </div>
   </details>
   <p class="small" id="nmLocMsg" aria-live="polite">${esc(pinMsg)}</p>
-  <p class="small nm-browse">Or browse official numbers</p><div class="chips nm-cats" role="group" aria-label="Category"><button type="button" class="chip" data-cat="all" aria-pressed="${cat==='all'}">All</button>${have.map(g=>`<button type="button" class="chip" data-cat="${g.id}" aria-pressed="${g.id===cat}">${esc(g.name)}</button>`).join('')}</div>
+  <p class="small nm-browse">Or browse official numbers</p><div class="nm-cats" role="group" aria-label="Category"><button type="button" class="nm-tab" data-cat="all" aria-pressed="${cat==='all'}">All</button>${have.map(g=>`<button type="button" class="nm-tab" data-cat="${g.id}" aria-pressed="${g.id===cat}">${esc(g.name)}</button>`).join('')}</div>
   <p class="nm-where" id="nmWhere" aria-live="polite"></p>
  </div>
  <div id="nmRes"></div>
@@ -210,7 +210,7 @@ function results(){
  document.getElementById('nmWhere').innerHTML=pick?'':`<b>${esc(C.name)}</b>${cat!=='all'?` · ${esc((GROUPS.find(g=>g.id===cat)||{}).name)}`:''}${q?` · matching “${esc(q)}”`:''} <span class="small">${n} ${n===1?'entry':'entries'}${loose?', closest matches':''}</span>`;
  const which=q&&!gh.length&&!it&&/complain|shikayat|शिकायत|report|problem/i.test(q);
  document.getElementById('nmRes').innerHTML=`${gh.length?`<section class="nm-sec nm-guides nm-hits" aria-label="Who handles it"><ul class="nm-gl">${gh.map(g=>guide(g,true)).join('')}</ul></section>`:''}
- ${which?`<div class="nm-probs nm-which"><p>Which problem is it?</p><div class="chips">${probs(C)}</div></div>`:''}
+ ${which?`<div class="nm-probs nm-which"><p>Which problem is it?</p><div class="nm-pqs">${probs(C)}</div></div>`:''}
  ${it&&one?`<section class="nm-sec nm-guides nm-hits" aria-label="Official contact"><ul class="nm-gl">${answer(it,C,il)}</ul></section>`:''}
  ${it&&!one&&il.length?`<p class="nm-zonehits">${esc(C.name)} has ${il.filter(s=>!s.area).length} official ${it.id==='hospital'?'government and public hospitals listed':`contacts for ${esc(it.what)}`}. ${it.id==='hospital'?'Each card has its number, address and source.':il.every(s=>s.note&&s.note===il[0].note)?esc(il[0].note):'If you are not sure which one serves you, each card’s “More” has what the source says.'}</p>`:''}
  ${zoneHits?`<p class="nm-zonehits">${zoneHits} ${/^zone/i.test(all.find(s=>s.area).area)?'zone':'area'} offices also match. <a href="#zones">Find your ${/^zone/i.test(all.find(s=>s.area).area)?'zone':'area'} office</a></p>`:''}
@@ -220,7 +220,7 @@ function results(){
   ${!q&&ABOUT[g.id]?`<p class="small nm-about">${ABOUT[g.id]}</p>`:''}
   ${g.id==='emergency'&&!q&&!all.some(s=>s.cat==='police'&&s.phones.length)?`<p class="small nm-miss">Local police station numbers: not listed yet for ${esc(C.name)}, because LIVABLE has not copied them from an official page. For police, call <a href="tel:112">112</a>.</p>`:''}
   <ul class="nm-list">${list.map(card).join('')}</ul>
- </section>`).join(''):gh.length||which||zoneHits||it?'':`<div class="nm-c nm-empty"><p class="nm-none">Nothing matches${q?` “${esc(q)}”`:''} in ${esc(C.name)}.</p><p class="small">Try one simple word, like paani, kachra, bijli or hospital${cat!=='all'?', or choose “All”':''}, or tap one of these. In an emergency, call <a href="tel:112">112</a>.</p><div class="chips">${probs(C)}</div></div>`}
+ </section>`).join(''):gh.length||which||zoneHits||it?'':`<div class="nm-c nm-empty"><p class="nm-none">Nothing matches${q?` “${esc(q)}”`:''} in ${esc(C.name)}.</p><p class="small">Try one simple word, like paani, kachra, bijli or hospital${cat!=='all'?', or choose “All”':''}, or tap one of these. In an emergency, call <a href="tel:112">112</a>.</p><div class="nm-pqs">${probs(C)}</div></div>`}
  ${back}
  ${empty.length&&cat==='all'&&!q?`<p class="small nm-notyet">Not found yet for ${esc(C.name)}: ${esc(empty.map(g=>g.name).join(', '))}. Nothing is filled in by guesswork.</p>`:''}`;
 }

@@ -25,17 +25,18 @@ const NEEDS=[
  {id:'hospital',group:'health',name:'Government hospital',say:'Government hospital',cats:['hospital'],words:{3:'dog bite|dog bit|dog kaat|dog kata|vaccine|vaccination|teekakaran|टीकाकरण|women hospital|child hospital',2:'hospital|doctor|clinic|maternity|ultrasound|opd|operation|surgery|checkup|xray|malaria|pregnant|rabies',1:'ilaj|इलाज|treatment|bukhar|बुखार|fever|dengue|bimar|बीमार|sick|injury|chot'}},
  {id:'water',group:'utilities',name:'Water supply',say:'Paani nahi aa raha',cats:['water'],not:n=>/sewer/i.test(n)&&!/water|jal/i.test(n),proof:/water|jal\b/i,role:/water works/i,words:{3:'dirty water|smelly water|muddy water|yellow water|black water|water quality|dirty tap|water badbu|water smell|tap empty|water supply',2:'water x|water shortage|water kam|water pressure|water tanker|tanker|water leak|pipe leak|leakage|pipeline|pipe burst|tap x|tap dry|water connection|water bill|jal x|jal board|jal sansthan|जल x',1:'water|tap|pipe|borewell'}},
  {id:'other',group:'municipal',name:'Parks, public toilets, encroachment',say:'Park, toilet, atikraman',cats:['municipal'],role:/zonal officer/i,words:{2:'park|toilet|encroachment|illegal construction'}},
- {id:'municipal',group:'municipal',name:'Municipal corporation',cats:['municipal'],words:{3:'dead animal',2:'monkey|marriage registration|shop licence|shop license|stray|stray dog|cattle|mosquito|fogging|birth certificate|death certificate|property tax|house tax|trade licence|trade license|building permission|tree gir|tree cut|tree fell|tree fallen',1:'municipal|nagar nigam|mayor|नगर निगम'}},
+ {id:'animals',group:'municipal',name:'Stray dogs or cattle',say:'Aawara kutte',cats:['municipal'],words:{3:'stray dog|dog attack|dog terror',2:'stray|cattle|monkey',1:'dog'}},
+ {id:'municipal',group:'municipal',name:'Municipal corporation',cats:['municipal'],words:{4:'dead cattle|dead dog',3:'dead animal',2:'marriage registration|shop licence|shop license|mosquito|fogging|birth certificate|death certificate|property tax|house tax|trade licence|trade license|building permission|tree gir|tree cut|tree fell|tree fallen',1:'municipal|nagar nigam|mayor|नगर निगम'}},
  {id:'emergency',group:'emergency',urgent:true,name:'Emergency',words:{.5:'emergency|urgent|sos|bachao|बचाओ|danger|khatra|आपातकाल'}}];
 // everyday spellings and Hindi words, read as the one word the phrases above use
 const SAME={
- water:'paani pani पानी',power:'bijli bijlee bijali बिजली electricity electric electrical current करंट vidyut विद्युत',light:'lite lights लाइट batti बत्ती',
+ water:'paani pani पानी वाटर',power:'bijli bijlee bijali बिजली electricity electric electrical current करंट पावर vidyut विद्युत',light:'lite lights लाइट batti बत्ती',
  hospital:'aspatal aspataal haspatal अस्पताल हॉस्पिटल dawakhana chikitsalaya चिकित्सालय',doctor:'daktar doctors डॉक्टर',ambulance:'ambulence embulance एम्बुलेंस एंबुलेंस',
- garbage:'kachra kachara kachre kachda कचरा कचरे kooda kuda koora kura कूड़ा trash rubbish waste litter',sanitation:'safai सफाई',sewer:'sewage सीवर सीवेज gutter gatar',drain:'nali naali nala naala नाली नाला',
- road:'sadak sarak सड़क',pothole:'gadda gaddha gaddhe gadde khadda गड्ढा गड्ढे',street:'gali गली',tap:'taps nal नल nalka',pole:'khamba खंभा',dirty:'ganda gandi गंदा गंदी contaminated',
- fire:'aag आग agni damkal दमकल',police:'पुलिस thana थाना',theft:'chori चोरी chor',women:'woman mahila महिला ladies',child:'children bachcha bachche बच्चा बच्चे',snake:'saanp sanp सांप',
+ garbage:'गार्बेज kachra kachara kachre kachda कचरा कचरे kooda kuda koora kura कूड़ा trash rubbish waste litter',sanitation:'safai सफाई',sewer:'sewage सीवर सीवेज gutter gatar',drain:'ड्रेन nali naali nala naala नाली नाला',
+ road:'sadak sarak सड़क रोड',pothole:'gadda gaddha gaddhe gadde khadda गड्ढा गड्ढे',street:'gali गली स्ट्रीट',tap:'taps nal नल nalka',pole:'khamba खंभा',dirty:'ganda gandi गंदा गंदी contaminated',
+ fire:'फायर aag आग agni damkal दमकल',police:'पुलिस thana थाना',theft:'chori चोरी chor',women:'woman mahila महिला ladies',child:'children bachcha bachche बच्चा बच्चे',snake:'saanp sanp सांप',
  rain:'barish baarish बारिश',flood:'flooded flooding',park:'पार्क udyan',toilet:'shauchalay शौचालय washroom urinal',encroachment:'atikraman अतिक्रमण',
- municipal:'nigam निगम palika corporation municipality bmc mcd lmc mcgm bbmp',dog:'dogs kutta kutte kutton कुत्ता कुत्ते',stray:'awara aawara आवारा',mosquito:'machhar machchar मच्छर mosquitoes',cattle:'gaay gay cow cows गाय',tree:'ped पेड़',toot:'tuta tooti tuti टूट टूटी',kaat:'kata काट',
+ municipal:'nigam निगम palika corporation municipality bmc mcd lmc mcgm bbmp',dog:'dogs kutta kutte kutton कुत्ता कुत्ते',stray:'awara aawara आवारा',mosquito:'machhar machchar मच्छर mosquitoes',cattle:'gaay gay cow cows गाय',tree:'ped पेड़',toot:'phata tuta tooti tuti टूट टूटी',kaat:'kata काट',
  x:'no not nahi nhi nahin nai नहीं without gone gayi gai gayee gyi गई गयी chali cut off gul band bandh बंद stopped stop khatam dry unavailable'};
 // words that say nothing about the need; an entry is never looked up by them
 const STOP='go up so if us or an kahan kaha kahaan kidhar hai hain h ho hua hui hue na aa aaya aayi aati aata raha rahi rahe rha rhi gaya gaye gya tha thi kya ka ki ke ko se mein me main mai par pe karun karu kare karein karna kaise kab mera meri mere hamara hamare humara yahan wahan bhi please plz pls where is are was were has have hasnt been be the a an my our your their there this that it i we you am need want find get got give show tell help problem problems issue samasya complaint complaints complain shikayat report number numbers contact call phone list near nearest nearby close closest around how to do does did doing in on of for at with from since and or all day days today yesterday morning evening night last week hours very bahut lag office offices area colony city town house home ghar chahiye chaiye government govt sarkari public free someone anyone nobody who what which when why can could will new best working work coming come going police-station station center centre कहाँ कहां है हैं हो रहा रही रहे गया का की के को से में मेरा मेरी मेरे हमारे पर चाहिए आ शिकायत सरकारी नंबर समस्या घर उठा'.split(' ');
@@ -70,5 +71,14 @@ function find(text,known=()=>false){
  const scored=RULES.map(([n,r],i)=>[n,Math.max(0,...r.filter(([,p])=>p.every(w=>got.has(w))).map(([v])=>v)),i]).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
  const top=scored[0];
  return {need:top?top[0]:null,also:top?scored.slice(1).filter(([n,v])=>(top[1]-v<=.5||v>=2)&&n.id!=='emergency'&&n.id!=='municipal').map(([n])=>n).slice(0,2):[],rest}}
-root.LIVABLE_NEEDS={NEEDS,find,split,byId:id=>NEEDS.find(n=>n.id===id)};
+// How long they have waited, in days, from what was typed ("do din se", "since 3 days", "kal se"). 0 when it does not say.
+const NUM={ek:1,one:1,'एक':1,do:2,two:2,'दो':2,teen:3,tin:3,three:3,'तीन':3,char:4,chaar:4,four:4,'चार':4,paanch:5,panch:5,five:5,'पांच':5,'पाँच':5,che:6,six:6,'छह':6,saat:7,seven:7,'सात':7,'कई':3,kai:3};
+const UNIT=[[/^(din|dino|day|days|दिन|दिनों)$/,1],[/^(hafte|hafta|haftey|week|weeks|हफ्ते|हफ्ता|सप्ताह)$/,7],[/^(mahine|mahina|month|months|महीने|महीना)$/,30]];
+function waited(text){const ws=String(text).normalize('NFC').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u);
+ for(let i=1;i<ws.length;i++){const u=UNIT.find(([r])=>r.test(ws[i])),n=/^\d{1,3}$/.test(ws[i-1])?+ws[i-1]:NUM[ws[i-1]];if(u&&n)return n*u[1]}
+ return /\bkal se\b|since yesterday|कल से/i.test(text)?1:0}
+// Words that mean somebody could be hurt before an office answers: 112 is offered above the usual answer.
+const RISK=/live wire|hanging wire|naked wire|wire (?:fell|fallen|down)|\bta+r\b.{0,12}\b(?:gir|toot|tut|latak)|तार.{0,12}(?:गिर|टूट|लटक)|spark|चिंगारी|chingari|open manhole|manhole (?:open|khula)|khula manhole|khula chamber|मैनहोल|building (?:fell|collapse)|डूब|\bdoob|drown|dog (?:attack|bit)|kutte ne ka+t|कुत्ते ने काट/i;
+const risky=t=>RISK.test(t);
+root.LIVABLE_NEEDS={NEEDS,find,waited,risky,split,byId:id=>NEEDS.find(n=>n.id===id)};
 })(typeof window==='undefined'?globalThis:window);

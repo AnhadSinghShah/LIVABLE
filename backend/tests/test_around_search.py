@@ -45,3 +45,16 @@ def test_every_need_links_to_real_categories_and_every_guide_to_a_need():
         assert n["group"] in {g["id"] for g in DATA["groups"]} and set(n["cats"]) <= cats, n["id"]
     for c in DATA["cities"].values():
         assert {g["id"] for g in c.get("guides", [])} <= set(needs)
+
+
+def test_waiting_time_and_danger_are_read():
+    js = ("require(process.argv[1]);const N=globalThis.LIVABLE_NEEDS;"
+          "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).map(q=>[N.waited(q),N.risky(q)])))")
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    cases = [("paani nahi aa raha 3 din se", 3, False), ("do hafte se kachra nahi utha", 14, False),
+             ("दो दिन से बिजली नहीं", 2, False), ("kal se light nahi", 1, False), ("no water", 0, False), ("zone 5 water", 0, False),
+             ("light ka taar gir gaya", 0, True), ("open manhole", 0, True), ("road toot gayi", 0, False), ("street light band hai", 0, False)]
+    p = subprocess.run(["node", "-e", js, str(ROOT / "frontend/nearme-needs.js")], input=json.dumps([c[0] for c in cases]),
+                       capture_output=True, text=True, check=True, encoding="utf-8")
+    assert json.loads(p.stdout) == [[d, r] for _, d, r in cases]

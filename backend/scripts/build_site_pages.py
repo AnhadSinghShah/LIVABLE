@@ -69,7 +69,7 @@ def city_page(template, data, city):
     have = [g["name"].lower() for g in data["groups"] if any(s["cat"] in g["cats"] for s in c["services"] + data["national"])]
     desc = (f"Official {', '.join(have[:-1])} and {have[-1]} contacts in {c['name']}, copied from government "
             f"and utility websites, each with its source and the date it was checked."
-            f"{' Who handles water, sewage, garbage, road and power problems, and how to report them.' if c.get('guides') else ''} Free, no ads.")
+            f"{' Who handles water, sewage, garbage, road and power problems, and how to report them.' if c.get('guides') else ''} Always free.")
     title = f"Around {c['name']}: who to call for public services · LIVABLE"
     url = f"{SITE}/nearme/{city}"
     s = template
@@ -81,9 +81,7 @@ def city_page(template, data, city):
     s = re.sub(r'(<meta property="og:url" content=")[^"]*"', rf'\g<1>{url}"', s)
     s = re.sub(r'(<link rel="canonical" href=")[^"]*"', rf'\g<1>{url}"', s)
     s = s.replace('<body class="docpage">', f'<body class="docpage" data-city="{city}">')
-    s = s.replace('<h1 id="nmTitle">Find help near you</h1>',
-                  f'<h1 id="nmTitle">Find help in {esc(c["name"])}</h1>')
-    s = s.replace("who handles it, how", f"who handles it in {esc(c['name'])}, how", 1)
+    s = s.replace("One need, one official number.", f"One need, one official number in {esc(c['name'])}.", 1)
     others = " · ".join(f'<a href="{k}">{esc(v["name"])}</a>' for k, v in data["cities"].items() if k != city)
     s, n = re.subn(r'<div id="nm">.*?</div>',
                    lambda _: f'<div id="nm">\n{entries_html(data, city)}\n <p>Other cities: {others}</p>\n</div>', s, count=1, flags=re.S)

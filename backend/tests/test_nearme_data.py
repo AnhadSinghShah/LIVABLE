@@ -55,3 +55,24 @@ def test_guides_are_sourced_and_say_what_is_missing():
 def test_every_category_is_in_exactly_one_group():
     grouped = [c for g in DATA["groups"] for c in g["cats"]]
     assert sorted(grouped) == sorted(c["id"] for c in DATA["cats"])
+
+
+def test_wards_and_next_step_are_sourced_and_never_called_official_guesswork():
+    c = DATA["cities"]["bhopal"]
+    w, zones = c["wards"], {s["area"] for s in c["services"] if s.get("area")}
+    assert sorted(x[0] for x in w["list"]) == list(range(1, 86)) and {f"Zone {x[1]}" for x in w["list"]} == zones
+    assert w["label"] == "independently_reported" and w["src"]["url"].startswith("https://")
+    for c in DATA["cities"].values():
+        if n := c.get("next"):
+            assert n["src"]["url"].startswith("https://") and re.fullmatch(r"\d{4}-\d\d-\d\d", n["checked"]) and n["label"] in LABELS
+        for g in c.get("guides", []):
+            assert g["short"]
+            if t := g.get("takes"):
+                assert t["label"] in LABELS and t["src"]["url"].startswith("https://"), g["id"]
+
+
+def test_the_page_script_holds_no_phone_number_of_its_own():
+    """Every number shown must come from the sourced data. 112 (in the data too) and the zone hint are the only ones in the script."""
+    js = (Path(__file__).resolve().parents[2] / "frontend" / "nearme.js").read_text(encoding="utf-8")
+    dialled = set(re.findall(r'tel:(\d+)', js))
+    assert dialled <= {"112"} and any(p["n"] == "112" for s in DATA["national"] for p in s["phones"])

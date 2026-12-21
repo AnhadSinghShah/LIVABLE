@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-22 — Around: one need, one answer
+
+- Why: the founder asked for Around to stop looking like a directory. The measure is time to the right, safe next step.
+- First screen: "What's wrong?", one search box with a microphone, 112 with 100, 101 and 108, and six problem tiles. Answer: who fixes it, does it cover your area, one number to call, what to do if nobody answers, the source and date, "Did the call work?". Emergencies show only the numbers to call.
+- Removed: the contact list under every answer (now behind "All numbers"), the empty Citizen submissions block, the long "How this list is made" text (moved to Methodology), location, the PIN box, the share button, the area finder on the page, and about 180 lines of unused styles.
+- Added for Bhopal: ward or colony to zone, from the Free Press Journal's 2022 report of the council's list. The page says "Likely", keeps the city-wide number first, and says "Not confirmed" otherwise. No official ward, colony or PIN list was found.
+- Added: CM Helpline hours (7 am to 11 pm) and its 7 to 30 day limits from its own page; RTI drafts in Hindi and English; newspaper evidence of which complaints the corporation's helpline takes; stray dogs as a need of its own; waiting time ("3 din se") and danger words ("taar gir gaya") read from what is typed.
+- Not confirmed, so not shown: how many days before a CM Helpline complaint moves to a more senior officer.
+- Counting: `db/migrations/0022_around_counts.sql` keeps one total per day, city, need, number and kind (call, worked, failed). The site can add one and cannot read it. Emergencies are not counted. It starts when the migration runs after a merge.
+- An empty space marked "Ad" on water, power and sewer answers. No ad is sold. None on emergencies or hospitals.
+- Limits: the counts can be gamed, so they are not shown to visitors. Speech needs a browser that supports it and may use the browser maker's servers. No number was called and nothing was tested on a real phone.
+
 ## 2026-12-22 — City map: 23 more places and three public services
 
 - `frontend/map-places.js` adds positions copied from OpenStreetMap (ODbL, credited on the page) for 23 places no ward is named after, such as MP Nagar, New Market, Habibganj and RGPV, and for AIIMS, Bhopal Memorial Hospital and the corporation's office. They show as dots and squares, not as shaded wards, because the ward shapes are only approximate.

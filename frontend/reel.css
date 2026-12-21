@@ -171,3 +171,5 @@ p{margin:0}
 .c-intro .pcred a{color:inherit}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html:not(.js) .jsl,.js .njs{display:none}
+
+.beta{font-size:10px;line-height:1;opacity:.8;vertical-align:4px}

@@ -10,11 +10,13 @@ Standard library only. Run: python backend/scripts/check_stat_releases.py
 """
 from __future__ import annotations
 
+import datetime
 import os
 import re
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 # What frontend/city-numbers.js was last updated from. Bump these when you add a release.
 LATEST_READ = {
@@ -74,9 +76,17 @@ def gfw() -> tuple[str | None, str | None]:
     return None, None
 
 
+def followups(today: str | None = None) -> tuple[str | None, str | None]:
+    """Still open items whose own `check` day has come (frontend/reel-cards.js)."""
+    text = (Path(__file__).resolve().parents[2] / "frontend/reel-cards.js").read_text(encoding="utf-8")
+    today = today or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).date().isoformat()
+    due = [f"{i} ({d})" for i, d in re.findall(r"id:'([^']+)'(?:(?!\bid:').)*?\bcheck:'(\d{4}-\d\d-\d\d)'", text, re.S) if d <= today]
+    return (f"Still open items to check again in frontend/reel-cards.js: {', '.join(due)}" if due else None), None
+
+
 def main() -> int:
     found, problems = [], []
-    for check in (mumbai, ncrb, gfw):
+    for check in (mumbai, ncrb, gfw, followups):
         new, problem = check()
         if new:
             found.append(new)

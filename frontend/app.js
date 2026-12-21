@@ -7,9 +7,9 @@ const CFG=window.LIVABLE_CONFIG||{};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',bengaluru:'Bengaluru',lucknow:'Lucknow'};
-const EARLY_METRO='Early coverage: fewer sources so far, and no local-language papers yet.';
+const EARLY_METRO='Beta: early coverage, fewer sources so far, and no local-language papers yet.';
 const EARLY={delhi:EARLY_METRO,mumbai:EARLY_METRO,bengaluru:EARLY_METRO,
- lucknow:'New here, added 19 Dec 2026: local news from four papers\u2019 Lucknow desks, official air stations and representatives. City memory and most numbers are not added yet.'};
+ lucknow:'Beta: new here, added 19 Dec 2026: local news from four papers\u2019 Lucknow desks, official air stations and representatives. City memory and most numbers are not added yet.'};
 const MT_CREDIT={'mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const LDESC={verified:'A person at LIVABLE checked it against a primary record plus an independent check. Never given automatically.',officially_reported:'Comes from a government body\'s own publication. Says what the government says, not that it is true.',independently_reported:'Reported separately by at least two outlets with different owners, not copies of one another.',citizen_submitted:'Sent by a resident. Shown only after LIVABLE checks place and date.',unconfirmed:'Reported by one outlet so far, or only by copies of one report. Read as “reported by”, not as fact.',disputed:'Credible sources disagree. Both are shown. Set by a person.',no_public_update_found:'We searched and found nothing said since. Set by a person, with the date of the search.'};
@@ -220,9 +220,14 @@ function drawLatest(n){const box=$('#tdLatest');
   return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(headOf(d))}</a>`:esc(headOf(d))}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}).join('')
   :`<li class="small">No new stories tagged ${esc(CITYN[city])} lately.</li>`}
 // The three cards under the air panel. Each shows only checked records, or says plainly that there are none yet.
+const dayNo=v=>Math.floor((new Date(v.length===10?v+'T00:00:00+05:30':v).getTime()+198e5)/864e5); // calendar day in India
+const inDays=v=>{const n=dayNo(v)-dayNo(new Date().toISOString());return n===0?'today':n===1?'tomorrow':n>1?`in ${n} days`:n===-1?'yesterday':`${-n} days ago`};
+// whose move it is, when the answer is due, and when LIVABLE looks again; a check that was missed says so
+const nextRec=c=>{const x=c.next;if(!x)return'';const late=dayNo(x.check)<dayNo(new Date().toISOString());
+ return `<dl class="facts nxt"><div><dt>Whose move</dt><dd>${esc(x.who)}</dd></div><div><dt>What is due</dt><dd>${esc(x.what)}</dd></div>${x.hearing?`<div><dt>Next hearing</dt><dd>${esc(fmtDate(x.hearing))}, ${inDays(x.hearing)}</dd></div>`:''}<div><dt>Last checked</dt><dd>${esc(fmtDate(c.checked))}, ${inDays(c.checked)}</dd></div><div><dt>Next check</dt><dd${late?' class="late"':''}>${late?`Was due ${esc(fmtDate(x.check))}, not done yet`:`${esc(fmtDate(x.check))}, ${inDays(x.check)}`}</dd></div></dl>`};
 const HANDC=t=>(window.LIVABLE_REEL_CARDS||[]).find(c=>c.kind==='record'&&c.type===t&&c.city===city);
-const srcLine=c=>{const s=(c.sources||[])[0],u=s&&safeUrl(s.url);return `${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`:esc(s?s.name:'')}${s&&s.published?`, ${esc(fmtDate(s.published))}`:''}. Checked by LIVABLE ${esc(fmtDate(c.checked))}.`};
-const cardRec=c=>`<h3>${esc(c.title)}</h3>${c.facts&&c.facts.length?`<dl class="facts">${c.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}${c.status?`<p class="small">${esc(c.status)}</p>`:''}<p class="small cs">${lab(c.label)} ${srcLine(c)}</p>`;
+const srcLine=c=>`${(c.sources||[]).map(s=>{const u=safeUrl(s.url);return `${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`:esc(s.name)}${s.published?`, ${esc(fmtDate(s.published))}`:''}`}).join('; ')}. Checked by LIVABLE ${esc(fmtDate(c.checked))}.`;
+const cardRec=c=>`<h3>${esc(c.title)}</h3>${c.facts&&c.facts.length?`<dl class="facts">${c.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}${nextRec(c)}${c.status?`<p class="small">${esc(c.status)}</p>`:''}<p class="small cs">${lab(c.label)} ${srcLine(c)}</p>`;
 const none=what=>`<p class="empty">LIVABLE has not checked ${what} for ${esc(CITYN[city])} yet.</p><p class="small">It will show here with its source once it has. No estimates in the meantime.</p>`;
 function drawCards(n){
  const m=HANDC('money');$('#cMoney').innerHTML=m?cardRec(m):none('the city budget');
@@ -532,7 +537,7 @@ $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="sm
 const pillTo=(p,a)=>{p.classList.toggle('on',!!a);if(a){p.style.width=a.offsetWidth+'px';p.style.transform=`translateX(${a.offsetLeft}px)`}};
 const navPill=()=>pillTo($('.npill'),$('.nav a.on'));
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $$('.nav a,.morem a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id);navPill()}},{rootMargin:'-45% 0px -50% 0px'});
-for(const id of ['swipe','near','today','reps','air','numbers','news','next','about'])io.observe(document.getElementById(id));
+for(const id of ['swipe','near','today','reps','air','numbers','map','news','next','about'])io.observe(document.getElementById(id));
 $('.nav').addEventListener('pointerover',e=>{const a=e.target.closest('.nav a');if(a&&e.pointerType==='mouse')pillTo($('.nhov'),a)});
 $('.nav').addEventListener('pointerleave',()=>$('.nhov').classList.remove('on'));
 $('.nav').addEventListener('click',e=>{const a=e.target.closest('.nav a');if(!a)return;if(navigator.vibrate)navigator.vibrate(6);if(RMQ.matches)return;
@@ -568,5 +573,6 @@ const prog=$('.hprog');let rq=0;
 const onScroll=()=>{hd.classList.toggle('scrolled',scrollY>8);if(!rq)rq=requestAnimationFrame(()=>{rq=0;const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${m>0?Math.min(1,scrollY/m):0})`})};
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 const phoneQ=matchMedia('(max-width:720px)'),ph=()=>{$('#q').placeholder=phoneQ.matches?'Search: drain, lake, 2019':'Search: drain, upper lake 2019, BDA court case';hq.placeholder=phoneQ.matches?'Search the record':'Search the record: drain, lake, 2019'};ph();phoneQ.addEventListener('change',ph);
+window.LIVABLE_APP={rpc,item,enrich,esc,stn,fmtWhen,failText,namesCity:d=>CITYW[city].test(d.title||''),startSearch,city:()=>city,cityName:c=>CITYN[c]}; // for map.js
 setCity(city);
 })();

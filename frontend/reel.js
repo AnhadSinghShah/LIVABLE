@@ -54,6 +54,7 @@ function cardHtml(c){
   ${c.html||''}
   ${c.body?`<p class="body">${esc(c.body)}</p>`:''}
   ${factsHtml(c.facts)}
+  ${c.next?`<p class="status"><b>Whose move:</b> ${esc(c.next.who)}. ${esc(c.next.what)}.${c.next.hearing?` Next hearing ${esc(fmtDate(c.next.hearing))}.`:''} LIVABLE checks again ${esc(fmtDate(c.next.check))}.</p>`:''}
   ${c.status?`<p class="status">${esc(c.status)}</p>`:''}
   <div class="foot">${sample?'':lab(c.label)}${srcHtml(c.sources)}${c.checked?`<span class="chk">Checked by LIVABLE ${esc(fmtDate(c.checked))}</span>`:''}</div>
   ${sample?'':actions(c)}

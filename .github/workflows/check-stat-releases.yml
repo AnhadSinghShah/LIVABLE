@@ -1,7 +1,7 @@
 name: check-stat-releases
 # Once a day, see whether Mumbai Police, NCRB or Global Forest Watch have published
 # figures newer than the ones on the website's "City in numbers" section.
-# It never edits the figures: it opens (or comments on) an issue so a person can read
+# It also lists Still open items whose next-check day has come. It never edits the figures: it opens (or comments on) an issue so a person can read
 # the new release and update frontend/city-numbers.js by hand.
 on:
   schedule:
@@ -28,7 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPORT: ${{ steps.chk.outputs.report }}
         run: |
-          title="New figures to add to City in numbers"
+          title="Figures or follow-ups to update by hand"
           n=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
-          body=$(printf 'A publisher has released figures newer than the website shows:\n\n%s\n\nRead the release, copy the numbers into frontend/city-numbers.js by hand (rules at the top of that file), then bump LATEST_READ in backend/scripts/check_stat_releases.py.' "$REPORT")
+          body=$(printf 'Something on the website is due for a person to update:\n\n%s\n\nNew release: copy the numbers into frontend/city-numbers.js by hand (rules at the top of that file), then bump LATEST_READ in backend/scripts/check_stat_releases.py. Still open item: look for news, then set checked and next.check in frontend/reel-cards.js.' "$REPORT")
           if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi

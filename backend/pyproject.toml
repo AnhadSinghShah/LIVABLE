@@ -11,9 +11,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+translate = ["ctranslate2>=4", "huggingface_hub", "transformers>=4.40,<5", "sentencepiece"]
 # Install torch first from https://download.pytorch.org/whl/cpu to keep it small.
-translate = ["torch", "transformers>=4.40,<5", "sentencepiece"]
-indictrans = ["IndicTransToolkit"]
+indictrans = ["torch", "transformers>=4.40,<5", "sentencepiece", "IndicTransToolkit"]
 archive = ["pyarrow>=15"]
 
 [project.scripts]

@@ -40,13 +40,13 @@
    <a href="#reps">Representatives</a>
    <a href="#air">Conditions</a>
    <a href="#numbers">Numbers</a>
+   <a href="#map">Map</a>
    <a href="#news">Feed</a>
-   <a href="#next">Coming</a>
    <span class="nhov" aria-hidden="true"></span><span class="npill" aria-hidden="true"></span>
   </nav>
   <nav class="cities" id="cities" aria-label="Choose a city">
    <div class="ctrack">
-    <button type="button" data-city="bhopal">Bhopal</button><button type="button" data-city="dehradun">Dehradun</button><button type="button" data-city="delhi">Delhi</button><button type="button" data-city="mumbai">Mumbai</button><button type="button" data-city="bengaluru">Bengaluru</button><button type="button" data-city="lucknow">Lucknow</button>
+    <button type="button" data-city="bhopal">Bhopal</button><button type="button" data-city="dehradun">Dehradun</button><button type="button" data-city="delhi">Delhi <small class="beta">Beta</small></button><button type="button" data-city="mumbai">Mumbai <small class="beta">Beta</small></button><button type="button" data-city="bengaluru">Bengaluru <small class="beta">Beta</small></button><button type="button" data-city="lucknow">Lucknow <small class="beta">Beta</small></button>
     <span class="cpill" aria-hidden="true"></span>
    </div>
   </nav>
@@ -63,6 +63,7 @@
     <a href="#reps">Representatives</a>
     <a href="#air">Conditions</a>
     <a href="#numbers">Numbers</a>
+    <a href="#map">Map</a>
     <a href="#news">Feed</a>
     <a href="#next">Coming next</a>
     <a href="#about">How it works</a>
@@ -172,6 +173,13 @@
  </div>
 </section>
 
+<section class="sec quiet" id="map" aria-labelledby="h-map">
+ <div class="wrap">
+  <div class="sh"><div><h2 id="h-map">Where it is happening</h2><p>The parts of <span data-cityname>Bhopal</span> that recent headlines name, ward by ward, with the official air stations. Pick a place to read its stories.</p></div></div>
+  <div id="mapBody"><p class="state ld"><span class="jsl">Loading the map…</span><span class="njs">This part needs JavaScript to load.</span></p></div>
+ </div>
+</section>
+
 <section class="sec quiet" id="news" aria-labelledby="h-news">
  <div class="wrap">
   <div class="sh"><div><h2 id="h-news">Everything, with its source</h2><p>Newest first, each linked to the publisher. Search goes back through the archive.</p></div></div>
@@ -212,9 +220,8 @@
 
 <section class="sec quiet" id="next" aria-labelledby="h-next">
  <div class="wrap">
-  <div class="sh"><div><h2 id="h-next">Being built</h2><p>Each part says where it stands: <b>Live</b>, <b>In development</b> or <b>Designed, not live</b>. None of these three works yet, and nothing here is shown with made-up numbers.</p></div></div>
-  <div class="dash3">
-   <article class="pn"><div class="pn-h"><span class="pill">City map</span><span class="soon">Designed, not live</span></div><h3>Where it is happening</h3><p>Every record pinned to its ward or landmark, with the records it connects to.</p></article>
+  <div class="sh"><div><h2 id="h-next">Being built</h2><p>Neither of these two works yet, and nothing here is shown with made-up numbers. The <a href="#map">city map</a> was on this list and is now live for Bhopal.</p></div></div>
+  <div class="dash3 two">
    <article class="pn"><div class="pn-h"><span class="pill">Investigations</span><span class="soon">Designed, not live</span></div><h3>Promises and projects</h3><p>Each project traced through five public steps: announced, money set aside, tender, money spent, work checked.</p></article>
    <article class="pn"><div class="pn-h"><span class="pill">Take part</span><span class="soon">Designed, not live</span></div><h3>Seen something? Tell us.</h3><p>Send a note or a photo. It is shown as “Citizen submitted”, never as fact, until it is checked.</p></article>
   </div>
@@ -227,7 +234,7 @@
   <div class="cols">
    <div><h3>What we collect</h3><p>Local news in English and Hindi from six newspapers and the GDELT news index, official air readings through OpenAQ, and crime, tree-loss and water figures checked by hand. Collection runs every hour. For older years, an archive of Madhya Pradesh High Court orders that name a public body in Bhopal, from an open court dataset. Private people are never named.</p></div>
    <div><h3>How we label</h3><p>Every story carries one of seven labels, never used interchangeably. One outlet alone is “Unconfirmed”; two outlets with different owners make it “Independently reported”. Tap “Why” under a story to see the reason and who else reported it. <a href="methodology.html">How labels work</a></p><details class="lg"><summary>The seven labels</summary><ul class="legend" id="legend"></ul></details></div>
-   <div><h3>What comes next</h3><p>More sources for Delhi, Mumbai and Bengaluru, public tenders, a city map, tracking issues over time, and reports from residents.</p></div>
+   <div><h3>What comes next</h3><p>More sources for Delhi, Mumbai and Bengaluru, public tenders, more places on the city map, tracking issues over time, and reports from residents.</p></div>
   </div>
   <p class="small privacy" id="pic">Hindi headlines are shown as published, with an English machine translation by Meta NLLB-200 under them, marked as one. It can get a meaning wrong, so trust the Hindi. No cookies, no tracking; visits are only counted (<a href="privacy.html">privacy</a>). Every change is dated and listed on the <a href="corrections.html">corrections</a> page. <span class="ast">*</span> <span id="picNote">The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.</span></p>
  </div>
@@ -256,6 +263,8 @@
 <script src="nearme-home.js"></script>
 <script src="hero.js"></script>
 <script src="app.js"></script>
+<script src="map-data.js"></script>
+<script src="map.js"></script>
 <!-- Cloudflare Web Analytics: counts page views without cookies or personal data (see privacy.html) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a6bddce6ccb429bbb5191d8b8ab83b8"}'></script>
 </body>

@@ -18,6 +18,7 @@ document.getElementById('memTitle').textContent=T.title;
 document.title=`${T.title} · City memory · LIVABLE`;
 // A span ("1995/2025") sorts by its end; a month without a day sorts at the month's end.
 const key=e=>{const k=String(e.event_date).split('/').pop();return k.length===7?k+'-99':k},entries=[...T.entries].sort((a,b)=>key(a).localeCompare(key(b)));
+const ago=Math.floor((Date.now()+198e5)/864e5)-Date.parse(D.checked)/864e5; // calendar days in India
 box.innerHTML=`
  <p class="lede">${esc(T.lede)}</p>
  <p class="small mem-scope">${esc(T.scope)} Each entry shows when it happened and, separately, when it was reported. Most rest on one newspaper report, so they are labelled Unconfirmed: read them as “reported by”, not as fact. See <a href="methodology.html">how labels work</a>.</p>
@@ -31,6 +32,7 @@ box.innerHTML=`
   </li>`).join('')}
  </ol>
  <h2>Still unresolved</h2>
+ <p class="small">Last checked by LIVABLE on ${day(D.checked)}, ${ago===0?'today':ago===1?'yesterday':`${ago} days ago`}.</p>
  <ul class="mem-open">${(T.open||[]).map(o=>`<li><p><strong>${esc(o.title)}</strong> ${lab(o.label)}</p><p>${esc(o.body)} <span class="small">See ${refs(o.refs)}.</span></p></li>`).join('')}</ul>
  <h2>Questions you can ask</h2>
  <p>${esc(T.how_to_ask)}</p>

@@ -1162,7 +1162,8 @@ html:not(.js) .nmh-f{display:none}
 .enk{display:inline-block;font-size:11.5px;padding:1px 8px;margin-right:4px;border-radius:999px;background:#1d1c1a;color:#d2cbbe;vertical-align:1px}
 .chg .en{margin:4px 0 0;font-size:14.5px}
 .pn:not(.dkp) .en,.swc .en{color:#3b3833}.pn:not(.dkp) .enk,.swc .enk{background:rgba(17,17,16,.09);color:#3b3833}
-.swc .en{font-size:14px;margin:0}
+.swc .en{font-size:14px;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none}
+.swc .swh{flex:none;-webkit-line-clamp:3}
 /* the hero is half a screen, so the swipe cards start on the first one */
 .hero .hlong{display:none}
 .sec.swp{padding-top:clamp(28px,3vw,44px)}

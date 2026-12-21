@@ -92,3 +92,25 @@ def test_tighten_public_role(anon):
     assert _as_anon(anon, "SELECT count(*) FROM story_details(ARRAY[1]::bigint[])") == [(0,)]
     assert _as_anon(anon, "SELECT count(*) FROM public_corrections()") == [(0,)]
     assert _as_anon(anon, "SELECT count(*) >= 0 FROM archive_coverage('Bhopal')") == [(True,)]
+
+
+def test_around_count_only_adds(anon):
+    """0022: the public key can add one to a count and cannot read, empty or stuff the table."""
+    from livable.migrate import DEFAULT_MIGRATIONS_DIR
+    anon.execute("DROP FUNCTION around_count(text, text, text, text); DROP TABLE around_counts")
+    anon.execute((DEFAULT_MIGRATIONS_DIR / "0022_around_counts.sql").read_text())
+    anon.commit()
+    for _ in range(2):
+        _as_anon(anon, "SELECT around_count('bhopal', 'water', '155304', 'failed')")
+    anon.commit()
+    assert anon.execute("SELECT city, need, number, kind, n FROM around_counts").fetchall() == [("bhopal", "water", "155304", "failed", 2)]
+    for sql in ("SELECT * FROM around_counts", "DELETE FROM around_counts RETURNING 1"):
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            _as_anon(anon, sql)
+    for bad in (("bhopal", "water", "my name", "call"), ("bhopal", "water", "155304", "visited"), ("bhopal", "I typed this", "155304", "call")):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            _as_anon(anon, "SELECT around_count(%s, %s, %s, %s)", bad)
+    anon.execute("INSERT INTO around_counts (city, need, number, kind) SELECT 'bhopal', 'water', (1000 + i)::text, 'call' FROM generate_series(1, 999) i")
+    anon.commit()
+    _as_anon(anon, "SELECT around_count('bhopal', 'water', '999999', 'call')")
+    assert anon.execute("SELECT count(*) FROM around_counts").fetchone() == (1000,)

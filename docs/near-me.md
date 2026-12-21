@@ -10,7 +10,11 @@ what was typed -> need (nearme-needs.js) -> service category -> the city's entry
 - A need says which categories can answer it and what a name or number label must say ("proof") before the page claims the source lists that contact for it. Without proof the page says the source does not say.
 - `covers` holds the area only when the source states it. `checked` plus `recheck_days` marks old contacts.
 - `backend/tests/test_around_search.py` runs the phrases in `backend/tests/fixtures/around_queries.json`. When a real phrase is misread, add it there first, then add the words.
-- Next: official locality lists per Bhopal zone; the missing water and municipal contacts; a cookie-free count of searches that found nothing (needs the founder's approval and a privacy note).
+- One shape for every need, in `plan()` in `nearme.js`: who, coverage, one call, next steps, sources. A new need with a written guide needs only data ("short", "phones", optional "takes" and "covers").
+- Bhopal wards: a match only makes a zone "Likely", and the city-wide number stays the main button. A zone picked by hand puts that zone's officer first.
+- Counts: `around_count()` adds one; read them in the Supabase SQL editor: `select need, number, kind, sum(n) from around_counts where day > current_date - 30 group by 1,2,3 order by 4 desc;`. Use "failed" to decide which numbers to re-check first. Before showing them on the site or to a sponsor, put a rate limit in front.
+- Before the first real ad: a public "How LIVABLE makes money" page, new wording on Privacy ("no ads"), and the contract rules (facts only, no "best", refund if removed).
+- Next: an official ward and colony list per zone from the corporation (an RTI is the honest route); the missing water and municipal contacts elsewhere.
 - Where AI could help later: reading phrases the rules miss, choosing only among these needs and never writing a contact. It needs real missed searches to test against first.
 
 Status: **phase 1 built** (government and public services). **Private listings, revenue products, analytics and the business dashboard are not built.** This document is the design for them, so they can be built later without bending phase 1.
@@ -21,16 +25,11 @@ Near Me is a city utility first and a discovery product second. The public-servi
 
 ## Phase 1: what is live (`frontend/nearme.html`, `nearme.js`, `nearme-data.js`)
 
-- Reached from the three-dot menu ("Near Me: public services") and every page footer.
-- Seven categories: emergency helplines, government hospitals, police, municipal corporation, water and sewage, electricity, garbage and sanitation.
-- City chips (default: the city last chosen on the home page), an optional area filter where area-level offices were collected (Dehradun so far), and category chips.
-- A "Showing: city, area" line with the entry count, and a search box that matches name, area, address, website, source, numbers and category. Only categories with entries get a chip; categories with nothing collected are named together in one "Not found yet" note.
-- Location does not sort by distance: the data has no coordinates per office, and the page says so.
-- "Use my location" only on tap. The browser's coarse position is compared with five rough city centres in the page and then dropped. It is never sent, stored or put in the URL. Manual choice is always available.
+- Reached from the menu, the home page search and every footer. The full list is behind "All numbers in <city>".
+- Location is not used. The city is a choice; for Bhopal the ward or zone is too, kept only in the browser.
 - Each entry (numbers and Call first, then address): name, address (or "Address not listed by the source"), numbers as tap-to-call links exactly as printed, hours (or "Hours not listed by the source"), official website, Directions (a map search for the name and address, only when an address exists), verification label, source link and the date checked.
 - A category with nothing collected says **No verified contact found**. Nothing is filled in.
 - All entries are labelled **Officially reported**: copied from an official page, not yet confirmed by calling. **Verified** is reserved for a second, independent check.
-- A separate "Citizen submissions" block, empty today, for contacts sent by residents, labelled Citizen submitted and never mixed with official entries.
 - Rules for the data are at the top of `nearme-data.js` and enforced by `backend/tests/test_nearme_data.py` (sources must be https and not directory sites; every entry dated and labelled; no sponsored, featured, paid, rank or promoted fields; submissions kept apart).
 
 ### Coverage on 19 December 2026 (58 entries)
@@ -85,7 +84,7 @@ Do not assume traffic becomes revenue. Measure first, before selling anything:
 | Calls and direction taps | Count of `tel:` and map link taps per entry per day |
 | Enquiries | Count submitted, by category |
 
-Implementation sketch: a tiny cookie-free endpoint (Cloudflare Worker or a Supabase RPC with rate limiting) that accepts only those aggregate keys and increments daily counters. No IP stored, no user agent, no session id. This needs the Content-Security-Policy on `nearme.html` widened to that one endpoint and a line on the privacy page, both reviewed when built. Cloudflare Web Analytics already counts page views of `nearme.html`.
+Call taps and "Did the call work?" are built (see the top of this file). The other rows are not.
 
 Decision gate: after 8 to 12 weeks of public-service traffic, look at taps per category and area. Approach businesses only in categories and areas with steady demand, with the numbers in hand.
 

@@ -70,3 +70,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: need-based search in all six cities by word and phrase rules (no AI), urgent answers with 112 first, reasons and coverage taken from the source or stated as missing, contacts marked for a re-check after 90 days.
 - PENDING: localities per Bhopal zone, map positions, water contacts for Lucknow and Mumbai, a municipal contact for Bengaluru, complaint steps outside Bhopal.
 - PROPOSED: a cookie-free count of searches that found nothing.
+
+## Added 2026-12-22 (Bhopal gaps)
+- IMPLEMENTED: Bhopal mayor, commissioner, council president, 85 ward councillors and city MLAs; Kolar dam level (Central Water Commission); NCRB district crime figures 2018 to 2022. All copied by hand with source, date and label.
+- PENDING: a current Upper Lake level; councillors' parties; a ward finder; an automatic weekly dam reading (the Commission's site refuses the project's servers); official Bhopal crime figures after 2022.

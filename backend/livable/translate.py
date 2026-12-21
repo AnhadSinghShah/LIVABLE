@@ -1,15 +1,21 @@
 """English machine translation of Hindi (and other Indian-language) headlines.
 
-Default model: NLLB-200 distilled 600M by Meta (facebook/nllb-200-distilled-600M),
+Default model: NLLB-200 3.3B by Meta, 8-bit build by OpenNMT (OpenNMT/nllb-200-3.3B-ct2-int8),
 CC BY-NC 4.0: free for LIVABLE's non-commercial use, with credit to Meta; it would have
 to be replaced if LIVABLE ever earns money from the translations. Not gated, so it needs
-no account. Live test on a GitHub runner (2026-12-15): place names kept, about 3 s per
-headline on CPU. Rejected: opus-mt-hi-en (dropped place names). Possible upgrade:
-IndicTrans2 (MIT) once someone with a Hugging Face account accepts its terms
-(set HF_TOKEN and TRANSLATE_MODEL=indictrans2).
+no account. Chosen on 2026-12-21 over 60 live headlines on a GitHub runner: clearly
+better than the 600M model used before (which wrote "9310 crore" as "93.1 crore") and
+faster, about 0.8 s per headline. Rejected: MADLAD-400 3B (more fluent, but turned
+"11.33 lakh" into "11.33 million" and "bitten" into "killed"); opus-mt-hi-en (dropped
+place names). It still gets some meanings wrong, which is why the website shows the
+Hindi headline first. Possible upgrade: IndicTrans2 (MIT) once someone with a Hugging
+Face account accepts its terms (set HF_TOKEN and TRANSLATE_MODEL=indictrans2, install
+the 'indictrans' extra).
 
 Each translation is stored in document_translations with method 'mt:<model>', so the
-website always marks it "Machine-translated" and shows the Hindi original with it.
+website always marks it "Machine-translated" under the Hindi original. Headlines from
+the last REDO_DAYS that only have an older machine translation are translated again;
+the older one is kept and the newest is shown.
 Sensitive stories are skipped: they are hidden from the public anyway.
 
 Usage:  livable-translate --limit 300     (needs the 'translate' extra installed)
@@ -27,28 +33,36 @@ from collections.abc import Callable, Sequence
 import psycopg
 
 MODEL = "ai4bharat/indictrans2-indic-en-dist-200M"
-NLLB_MODEL = "facebook/nllb-200-distilled-600M"
+NLLB_MODEL = "OpenNMT/nllb-200-3.3B-ct2-int8"
+NLLB_REVISION = "28d998cc8548ad62f4f98cf8860928c3af99b97b"
+NLLB_TOKENIZER = "facebook/nllb-200-distilled-600M"  # the same vocabulary for every NLLB-200 size
 METHOD = f"mt:{MODEL.split('/', 1)[1]}"
-NLLB_METHOD = f"mt:{NLLB_MODEL.split('/', 1)[1]}"
+NLLB_METHOD = "mt:nllb-200-3.3B"
+REDO_DAYS = 14
 # documents.language -> NLLB source code. Only these languages are translated.
 NLLB_CODES = {"hi": "hin_Deva", "mr": "mar_Deva", "kn": "kan_Knda"}
 
 Translator = Callable[[Sequence[str]], list[str]]
 
 
-def pending(conn: psycopg.Connection, limit: int, languages: Sequence[str] = ("hi",)) -> list[tuple[int, str]]:
+def pending(conn: psycopg.Connection, limit: int, languages: Sequence[str] = ("hi",),
+            method: str = NLLB_METHOD) -> list[tuple[int, str]]:
+    """Headlines with no translation first, then recent ones with only an older machine translation."""
     return conn.execute(
         """
         SELECT d.id, d.title FROM documents d
+          LEFT JOIN LATERAL (SELECT count(*) AS n, bool_or(t.method = %s OR t.method LIKE 'human:%%') AS good
+                               FROM document_translations t
+                              WHERE t.document_id = d.id AND t.target_lang = 'en') tr ON true
          WHERE d.language = ANY(%s)
-           AND NOT EXISTS (SELECT 1 FROM document_translations t
-                            WHERE t.document_id = d.id AND t.target_lang = 'en')
+           AND (tr.n = 0 OR (NOT tr.good AND coalesce(d.published_at, d.source_seen_at, d.collected_at)
+                                             > now() - make_interval(days => %s)))
            AND NOT EXISTS (SELECT 1 FROM labels l
                             WHERE l.document_id = d.id AND l.value LIKE 'sensitive%%')
-         ORDER BY coalesce(d.published_at, d.source_seen_at, d.collected_at) DESC, d.id DESC
+         ORDER BY tr.n = 0 DESC, coalesce(d.published_at, d.source_seen_at, d.collected_at) DESC, d.id DESC
          LIMIT %s
         """,
-        (list(languages), limit),
+        (method, list(languages), REDO_DAYS, limit),
     ).fetchall()
 
 
@@ -85,7 +99,7 @@ def by_parts(translate: Translator) -> Translator:
 def drop_truncated(conn: psycopg.Connection, method: str) -> int:
     """Delete machine translations that end in a dangling separator, so they are redone."""
     cur = conn.execute(
-        """DELETE FROM document_translations
+        r"""DELETE FROM document_translations
             WHERE method = %s AND target_lang = 'en' AND title ~ '[:\-–—|]\s*$'""",
         (method,),
     )
@@ -95,7 +109,7 @@ def drop_truncated(conn: psycopg.Connection, method: str) -> int:
 
 def translate_pending(conn: psycopg.Connection, translate: Translator, method: str,
                       limit: int = 300, batch: int = 16, language: str = "hi") -> int:
-    rows = pending(conn, limit, (language,))
+    rows = pending(conn, limit, (language,), method)
     saved = 0
     for i in range(0, len(rows), batch):
         chunk = rows[i:i + batch]
@@ -134,28 +148,31 @@ class IndicTrans2:
         return self.ip.postprocess_batch(decoded, lang="eng_Latn")
 
 
+def tidy(title: str, en: str) -> str:
+    """Undo the model's stray spaces: "11. 33 lakh", "e - bus", "Indore 's"."""
+    for whole, part in re.findall(r"(\d+)\.(\d+)", title):
+        en = en.replace(f"{whole}. {part}", f"{whole}.{part}")
+    return re.sub(r"(?<=\w) - (?=\w)", "-", en).replace(" 's ", "'s ")
+
+
 class Nllb:
     def __init__(self, model: str = NLLB_MODEL) -> None:
-        import torch
-        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+        import ctranslate2
+        from huggingface_hub import snapshot_download
 
-        self.torch = torch
-        self.model_name = model
-        self.model = AutoModelForSeq2SeqLM.from_pretrained(model).eval()
-        self.toks: dict[str, object] = {}
+        self.model = ctranslate2.Translator(snapshot_download(model, revision=NLLB_REVISION), compute_type="int8")
 
     def for_language(self, language: str) -> Translator:
         from transformers import AutoTokenizer
 
-        tok = self.toks.setdefault(
-            language, AutoTokenizer.from_pretrained(self.model_name, src_lang=NLLB_CODES[language]))
+        tok = AutoTokenizer.from_pretrained(NLLB_TOKENIZER, src_lang=NLLB_CODES[language])
 
         def run(titles: Sequence[str]) -> list[str]:
-            inputs = tok(list(titles), return_tensors="pt", padding=True, truncation=True, max_length=128)
-            with self.torch.inference_mode():
-                out = self.model.generate(**inputs, num_beams=4, max_length=128,
-                                          forced_bos_token_id=tok.convert_tokens_to_ids("eng_Latn"))
-            return tok.batch_decode(out, skip_special_tokens=True)
+            src = [tok.convert_ids_to_tokens(tok.encode(t, truncation=True, max_length=128)) for t in titles]
+            out = self.model.translate_batch(src, target_prefix=[["eng_Latn"]] * len(src), beam_size=4,
+                                             max_decoding_length=128)
+            return [tidy(t, tok.decode(tok.convert_tokens_to_ids(o.hypotheses[0][1:]), skip_special_tokens=True))
+                    for t, o in zip(titles, out, strict=True)]
 
         return by_parts(run)
 
@@ -172,11 +189,12 @@ def main(argv: list[str] | None = None) -> int:
         redo = drop_truncated(conn, NLLB_METHOD)
         if redo:
             print(f"{redo} cut-off translation(s) queued to be redone")
-        if not pending(conn, 1, list(NLLB_CODES)):
+        indic = os.environ.get("TRANSLATE_MODEL") == "indictrans2"
+        if not pending(conn, 1, list(NLLB_CODES), METHOD if indic else NLLB_METHOD):
             print("nothing to translate")
             return 0
         t0 = time.time()
-        if os.environ.get("TRANSLATE_MODEL") == "indictrans2":
+        if indic:
             n = translate_pending(conn, IndicTrans2(), METHOD, args.limit)
         else:
             nllb = Nllb()

@@ -1,6 +1,6 @@
 """Probe: which free, ungated Hindi->English model writes the best headlines on a free GitHub runner?
 
-Compares two larger models than NLLB-200 600M (in use until 2026-12-21), both 8-bit through
+Compares the model in use (NLLB-200 3.3B) with MADLAD-400 3B, both 8-bit through
 CTranslate2 so they fit the runner's memory and disk. Counts translations that lose a number, which
 is the easiest serious mistake to check. IndicTrans2 is left out: it is gated on
 Hugging Face and needs an account (see livable/translate.py).
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import httpx
 
-from livable.translate import by_parts
+from livable.translate import Nllb, by_parts
 
 CONFIG = (Path(__file__).resolve().parents[2] / "frontend" / "config.js").read_text(encoding="utf-8")
 
@@ -39,35 +39,16 @@ def digits(text: str) -> set[str]:
 def show(name: str, load, titles: list[str]) -> None:
     t0 = time.time()
     try:
-        model = load()
+        run = load()
         print(f"\n[{name}] loaded in {time.time() - t0:.0f}s")
-        for how, run in (("whole headline", model), ("part by part", by_parts(model))):
-            t1 = time.time()
-            out = run(titles)
-            lost = [i for i, (src, en) in enumerate(zip(titles, out, strict=True)) if digits(src) - digits(en)]
-            print(f"\n== {name}, {how}: {(time.time() - t1) / len(titles):.1f}s each, {len(lost)} of {len(titles)} lost a number")
-            for i, (src, en) in enumerate(zip(titles, out)):
-                print(f"{'!' if i in lost else ' '} {src}\n    -> {en}")
+        t1 = time.time()
+        out = run(titles)
+        lost = [i for i, (src, en) in enumerate(zip(titles, out, strict=True)) if digits(src) - digits(en)]
+        print(f"\n== {name}: {(time.time() - t1) / len(titles):.1f}s each, {len(lost)} of {len(titles)} lost a number")
+        for i, (src, en) in enumerate(zip(titles, out)):
+            print(f"{'!' if i in lost else ' '} {src}\n    -> {en}")
     except Exception as e:  # one model failing must not hide the others
         print(f"\n[{name}] FAILED: {type(e).__name__}: {str(e)[:300]}")
-
-
-def nllb_ct2(repo: str):
-    import ctranslate2
-    from huggingface_hub import snapshot_download
-    from transformers import AutoTokenizer
-
-    path = snapshot_download(repo)
-    print("revision", Path(path).name)
-    model = ctranslate2.Translator(path, compute_type="int8")
-    tok = AutoTokenizer.from_pretrained("facebook/nllb-200-distilled-600M", src_lang="hin_Deva")
-
-    def run(titles):
-        src = [tok.convert_ids_to_tokens(tok.encode(t)) for t in titles]
-        res = model.translate_batch(src, target_prefix=[["eng_Latn"]] * len(src), beam_size=4, max_decoding_length=128)
-        return [tok.decode(tok.convert_tokens_to_ids(r.hypotheses[0][1:]), skip_special_tokens=True) for r in res]
-
-    return run
 
 
 def madlad_ct2(repo: str):
@@ -75,9 +56,7 @@ def madlad_ct2(repo: str):
     import sentencepiece
     from huggingface_hub import hf_hub_download, snapshot_download
 
-    path = snapshot_download(repo)
-    print("revision", Path(path).name)
-    model = ctranslate2.Translator(path, compute_type="int8")
+    model = ctranslate2.Translator(snapshot_download(repo), compute_type="int8")
     sp = sentencepiece.SentencePieceProcessor(hf_hub_download("google/madlad400-3b-mt", "spiece.model"))
 
     def run(titles):
@@ -90,5 +69,5 @@ def madlad_ct2(repo: str):
 
 if __name__ == "__main__":
     titles = headlines()
-    show("NLLB-200 3.3B", lambda: nllb_ct2("OpenNMT/nllb-200-3.3B-ct2-int8"), titles)
-    show("MADLAD-400 3B", lambda: madlad_ct2("santhosh/madlad400-3b-ct2"), titles)
+    show("in use: NLLB-200 3.3B", lambda: Nllb().for_language("hi"), titles)
+    show("MADLAD-400 3B", lambda: by_parts(madlad_ct2("santhosh/madlad400-3b-ct2")), titles)

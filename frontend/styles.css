@@ -614,11 +614,13 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
  .nav.slide a.tick,.sh .pill.arrive{animation:none}
 }
 
-/* ===== hero: full screen, a moving sky per city (hero.js), opens from a card ===== */
+/* ===== hero: half a screen, a moving sky per city (hero.js), opens from a card ===== */
 .hero{padding:0}
-.hero .frame{height:calc(100vh - 72px);height:calc(100svh - 72px);min-height:460px;max-width:none;margin:0;border-radius:0;
+.hero .frame{height:auto;min-height:max(380px,min(50vh,560px));min-height:max(380px,min(50svh,560px));display:flex;align-items:flex-end;max-width:none;margin:0;border-radius:0;
  background:radial-gradient(120% 80% at 70% 45%,#3b2d2a,#141218 70%);clip-path:inset(0 0 0 0 round 0px);transition:clip-path 1.15s cubic-bezier(.76,0,.24,1)}
-.hero .frame::after{background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.6));pointer-events:none}
+.hero .frame::after{background:linear-gradient(270deg,rgba(8,7,7,.78),rgba(8,7,7,.6) 30%,rgba(8,7,7,0) 52%),linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.6));pointer-events:none}
+.hero .hbot{position:relative;flex:1;min-width:0;padding-top:28px}
+@media(max-width:960px){.hero .frame::after{background:linear-gradient(180deg,rgba(8,7,7,.62),rgba(8,7,7,.62) 60%,rgba(0,0,0,.5))}}
 .hsky{position:absolute;inset:-28px;will-change:transform}
 .hzoom{position:absolute;inset:0;transform-origin:50% 62%;animation:hBreathe 26s ease-in-out infinite alternate;transition:scale 1.6s cubic-bezier(.2,.7,.2,1)}
 @keyframes hBreathe{from{transform:none}to{transform:scale(1.05)}}
@@ -639,10 +641,9 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .hfs .lab{font-size:11.5px;min-height:22px}
 @media(max-width:960px){.hero .hside{order:-1}}
 @media(max-width:720px){
- .hero .frame{height:calc(100vh - 64px);height:calc(100svh - 64px);min-height:500px}
  .js .hero.pre .frame{clip-path:inset(6% 5% round 22px)}
  .hfact{font-size:14px}
- .hero .hlong{display:none}.hero .hside b{margin:0}.hero .hside p{margin-bottom:14px}
+ .hero .hside b{margin:0}.hero .hside p{margin-bottom:14px}
 }
 @media (prefers-reduced-motion:reduce){
  .hero .frame,.hero.pre .frame{clip-path:none;transition:none}
@@ -1155,3 +1156,23 @@ html:not(.js) .nmh-f{display:none}
 .nm-ans p.nm-help{padding:0}
 .nm-where .small{margin-left:0}
 .nm .pn.nm-empty{border-radius:24px;padding:clamp(18px,2vw,26px)!important}
+
+/* Hindi headlines: the publisher's words first, the English under them */
+.en{display:block;margin:0 0 10px;color:#cfc8ba;font-size:16px;line-height:1.4;max-width:62ch}
+.enk{display:inline-block;font-size:11.5px;padding:1px 8px;margin-right:4px;border-radius:999px;background:#1d1c1a;color:#d2cbbe;vertical-align:1px}
+.chg .en{margin:4px 0 0;font-size:14.5px}
+.pn:not(.dkp) .en,.swc .en{color:#3b3833}.pn:not(.dkp) .enk,.swc .enk{background:rgba(17,17,16,.09);color:#3b3833}
+.swc .en{font-size:14px;margin:0}
+/* the hero is half a screen, so the swipe cards start on the first one */
+.hero .hlong{display:none}
+.sec.swp{padding-top:clamp(28px,3vw,44px)}
+@media(max-width:860px){.swp .swdeck{order:-1}}
+/* air bands: the word carries the meaning, the colour only helps */
+.band{display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:500;color:#111110;white-space:nowrap}
+.band.b1{background:#8fcf9b}.band.b2{background:#c3dc8a}.band.b3{background:#f0d264}.band.b4{background:#f0a45c}.band.b5{background:#a9431c;color:#fff}.band.b6{background:#6d1420;color:#fff}
+.airn{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px}
+.airw{margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(17,17,16,.2);font-size:15px;line-height:1.6}
+.airw .small{display:block;color:var(--mut2)}
+.airw b{font-weight:500;font-size:24px;margin-right:6px}
+.hfact a{color:#cfc7b8;font-size:13px}
+.hside .hfact b{display:inline;font-size:inherit;margin:0}

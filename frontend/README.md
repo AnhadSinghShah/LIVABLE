@@ -1,7 +1,7 @@
 # LIVABLE public website (`frontend/`)
 
 A static site with no build step and no server of its own: `index.html`, `styles.css`,
-`app.js`, `sky.js` (painted city skies; `PHOTO`/`PHOTO_CREDIT` can swap in a licensed photograph, none used now), `hero.js` (the moving layer and parallax over the hero; decoration, not data), `config.js` and the self-hosted Inter Tight font.
+`app.js`, `sky.js` (painted city skies; `PHOTO`/`PHOTO_CREDIT` can swap in a licensed photograph, none used now), `hero.js` (half a screen high; the moving layer and parallax over the hero; decoration, not data), `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows
 - **City in numbers** (`numbers.js`, figures in `city-numbers.js`): murders, rapes, kidnappings and abductions,
@@ -14,10 +14,11 @@ A static site with no build step and no server of its own: `index.html`, `styles
   and sources. Collected by hand from sansad.in and the MPLADS dashboard; rules at the top of the data file.
 - **Swipe through today band** (`#swipe`, `drawSwipe` in `app.js`): a preview deck of the city's swipe view built from Pulse's air reading and stories, linking to `reel.html?city=`.
 - **Three-dot menu** in the header: every section and page, the only section menu on phones.
-- **Air**: latest PM2.5 per official station from `latest_air_quality(city)`, and the last
-  24 hours for the main station from `air_quality_series(city, pollutant, hours)`.
+- **Air**: the average of the latest PM2.5 readings (stations within 3 hours of the newest), the highest
+  station, and every station, from `latest_air_quality(city)`, each with India's AQI band as a rough guide; and the last
+  24 hours for the station with the most readings from `air_quality_series(city, pollutant, hours)`.
   The 24-hour average is compared with India's PM2.5 standard (60 µg/m³) only when
-  at least 16 hourly readings exist. A single hourly reading is never judged against it.
+  at least 16 hourly readings exist. Latest readings are never judged against that limit, only given a band marked as rough.
 - **City map** (`#map`, `map.js`, shapes and place names in `map-data.js`): Bhopal wards shaded by how many recent headlines name a
   place there, and air stations. Rules at the top of the data file, checked by `backend/tests/test_map.py`.
 - **Latest news** and **Search**, both from `search_documents` (see `docs/search-api.md`).
@@ -35,7 +36,7 @@ A phone-first swipe feed. See `docs/reel.md`. Hand-researched cards live in `ree
 ## Rules the page follows
 - Publication date only when the publisher states it. Otherwise "Date not given by publisher"
   plus when LIVABLE first saw it. `source_seen_at` is never shown as a publication date.
-- Machine translations are marked. The original Hindi title is always shown too.
+- A Hindi story shows the publisher's Hindi headline first, with the English under it, marked "Machine-translated".
 - Items without a verification label show "Not yet labelled", which is not one of the seven labels.
 - Cities are chosen from a tab strip at the top (swipe the numbers section to change city too).
 - City filter means "tagged": the headline names the city, or the paper filed it under its city desk

@@ -10,11 +10,15 @@ const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',b
 const EARLY_METRO='Beta: early coverage, fewer sources so far, and no local-language papers yet.';
 const EARLY={delhi:EARLY_METRO,mumbai:EARLY_METRO,bengaluru:EARLY_METRO,
  lucknow:'Beta: new here, added 19 Dec 2026: local news from four papers\u2019 Lucknow desks, official air stations and representatives. City memory and most numbers are not added yet.'};
-const MT_CREDIT={'mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
+const MT_CREDIT={'mt:nllb-200-3.3B':'Machine-translated with Meta NLLB-200','mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const LDESC={verified:'A person at LIVABLE checked it against a primary record plus an independent check. Never given automatically.',officially_reported:'Comes from a government body\'s own publication. Says what the government says, not that it is true.',independently_reported:'Reported separately by at least two outlets with different owners, not copies of one another.',citizen_submitted:'Sent by a resident. Shown only after LIVABLE checks place and date.',unconfirmed:'Reported by one outlet so far, or only by copies of one report. Read as “reported by”, not as fact.',disputed:'Credible sources disagree. Both are shown. Set by a person.',no_public_update_found:'We searched and found nothing said since. Set by a person, with the date of the search.'};
 const stn=s=>String(s||'').replace(/,\s*[^,]+?\s+-\s+[A-Z]{2,}$/,''); // "T T Nagar, Bhopal - MPPCB" -> "T T Nagar"
 const SAFE24=60; // India's national standard for PM2.5, 24-hour average, µg/m³
+// India's AQI bands for PM2.5 (CPCB), meant for 24-hour averages; used on the latest readings only as a rough guide
+const BANDS=[[30,'Good','b1'],[60,'Satisfactory','b2'],[90,'Moderate','b3'],[120,'Poor','b4'],[250,'Very poor','b5'],[Infinity,'Severe','b6']];
+const band=v=>BANDS.find(b=>Math.round(v)<=b[0]);
+const bandTag=v=>{const b=band(v);return `<span class="band ${b[2]}">${b[1]}</span>`};
 const PAGE=10;
 // every visit opens on Bhopal unless the link names a city (?city=dehradun, for reels and bio links); a city picked here is still remembered for the swipe view
 const qcity=new URLSearchParams(location.search).get('city');
@@ -56,17 +60,19 @@ const words=q=>(q||'').replace(/["“”]/g,' ').split(/\s+/).filter(w=>w.length
 const hl=(t,q)=>{const w=words(q);return w.length?String(t??'').split(new RegExp('('+w.join('|')+')','gi')).map((p,i)=>i%2?`<mark>${esc(p)}</mark>`:esc(p)).join(''):esc(t)};
 const TOPICS={air_pollution:'Air',water_sanitation:'Water and drains',lakes_rivers:'Lakes and rivers',trees_forests_wildlife:'Trees and wildlife',waste_cleanliness:'Garbage',roads_transport:'Roads and transport',housing_land_construction:'Land and construction',disaster_weather:'Weather and disasters',health:'Health',power_electricity:'Electricity',civic_governance:'City government',crime_safety:'Crime and safety',education:'Education'};
 const topicName=t=>TOPICS[t]||String(t).replace(/_/g,' ');
+// A machine translation can turn a headline's meaning around, so the publisher's own words come first and the English sits under them.
+const inEnglish=d=>d.title_en&&d.language&&d.language!=='en';
+const isMT=d=>!String(d.title_en_method||'').startsWith('human:');
+const enLine=d=>inEnglish(d)?`<span class="en" lang="en"><span class="enk">${isMT(d)?'Machine-translated':'In English'}</span> ${esc(d.title_en)}</span>`:'';
 function item(d,q){
- const url=safeUrl(d.url),translated=d.title_en&&d.language&&d.language!=='en';
- const human=translated&&String(d.title_en_method||'').startsWith('human:');
- const head=translated?d.title_en:d.title;
+ const url=safeUrl(d.url),head=d.title,mt=isMT(d);
  const when=d.published_at?`<time datetime="${esc(d.published_at)}">${esc(fmtDate(d.published_at))}</time>`
   :`<span title="The publisher gave no date. This is when LIVABLE first saw it.">Seen ${esc(fmtDate(d.source_seen_at||d.collected_at))}</span>`;
  const topic=(d.topics||[])[0];
- return `<li class="it" data-id="${esc(d.id)}"><h3 lang="${translated?'en':esc(d.language||'en')}">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
+ return `<li class="it" data-id="${esc(d.id)}"><h3 lang="${esc(d.language||'en')}">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hl(head,q)}</a>`:hl(head,q)}</h3>
+  ${inEnglish(d)?`<p class="en" lang="en"><span class="enk"${mt?` title="${esc(MT_CREDIT[d.title_en_method]||'Machine-translated')}"`:''}>${mt?'Machine-translated':'Translated by LIVABLE'}</span> ${hl(d.title_en,q)}</p>`:''}
   ${d.extract?`<p class="ex">${hl(d.extract,q)}</p>`:''}
-  <div class="meta">${when}<span>${esc(d.publisher||'Publisher not recorded')}</span>${topic?`<span>${esc(topicName(topic))}</span>`:''}${d.event_date?`<span>Happened ${esc(fmtDate(d.event_date))}</span>`:''}${lab(d.verification)}${translated?`<span class="mt" title="${esc(MT_CREDIT[d.title_en_method]||'Machine-translated')}">${human?'Translated by LIVABLE':'Machine-translated'}</span>`:''}${url?`<button type="button" class="linkb shr" data-surl="${esc(url)}" data-stitle="${esc(head)}">Share</button>`:''}</div>
-  ${translated?`<details class="orig"><summary>Original headline</summary><p lang="${esc(d.language)}">${hl(d.title,q)}</p></details>`:''}
+  <div class="meta">${when}<span>${esc(d.publisher||'Publisher not recorded')}</span>${topic?`<span>${esc(topicName(topic))}</span>`:''}${d.event_date?`<span>Happened ${esc(fmtDate(d.event_date))}</span>`:''}${lab(d.verification)}${url?`<button type="button" class="linkb shr" data-surl="${esc(url)}" data-stitle="${esc(head)}">Share</button>`:''}</div>
  </li>`}
 
 /* ---------- why this label, and who else reported it (story_details) ---------- */
@@ -89,29 +95,36 @@ async function enrich(root){
 /* ---------- air ---------- */
 async function loadAir(){
  const c=city,box=$('#airp');box.innerHTML='<p class="state ld">Loading the latest readings…</p>';
+ const day24=rpc('air_quality_series',{city:CITYN[c],pollutant:'pm25',hours:24}).catch(()=>[]); // asked for at the same time, not after
  let rows;
  try{rows=await rpc('latest_air_quality',{city:CITYN[c]})}
  catch(e){if(c!==city)return;T.air={city,fail:true};drawToday();box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
  if(c!==city)return; // the city changed while this was loading
  const pm=(rows||[]).filter(r=>r.pollutant==='pm25'&&r.is_measured!==false&&r.value!=null);
  if(!pm.length){T.air={city,none:true};drawToday();box.innerHTML=`<p class="state">No fine dust reading has been published for ${esc(CITYN[c])} yet.</p>`;return}
- pm.sort((a,b)=>(b.monitoring==='continuous')-(a.monitoring==='continuous')||new Date(b.measured_at)-new Date(a.measured_at));
- const top=pm[0];
- let series=[];try{series=(await rpc('air_quality_series',{city:CITYN[c],pollutant:'pm25',hours:24}))||[]}catch(e){}
+ pm.sort((a,b)=>b.value-a.value);
+ // the headline is the plain average of the stations that reported around the same time; old readings stay in the table only
+ const newest=Math.max(...pm.map(r=>+new Date(r.measured_at))),fresh=pm.filter(r=>newest-new Date(r.measured_at)<=3*36e5);
+ const now=fresh.reduce((a,r)=>a+r.value,0)/fresh.length,worst=fresh[0],when=new Date(newest).toISOString(),stale=hoursAgo(when)>3;
+ const series=(await day24)||[];
  if(c!==city)return;
- series=series.filter(s=>s.station_name===top.station_name&&s.is_measured!==false&&s.value!=null).sort((a,b)=>new Date(a.measured_at)-new Date(b.measured_at));
- const day=series.filter(s=>hoursAgo(s.measured_at)<=24),avg=day.length>=16?day.reduce((a,s)=>a+s.value,0)/day.length:null;
- const stale=hoursAgo(top.measured_at)>3;T.air={city,top,avg,stale};drawToday();
- const verdict=avg!=null?`<span class="verdict${avg>SAFE24?' over':''}">24-hour average ${Math.round(avg)}: ${avg>SAFE24?'above':'within'} the safe limit of ${SAFE24}</span>`
-  :`<p class="small limnote">The safe limit of ${SAFE24} µg/m³ applies to a 24-hour average. There are not enough readings from the last 24 hours to work one out, so this single reading is not judged against it.</p>`;
+ // the chart and the 24-hour check use the station with the most readings
+ const by={};for(const s of series)if(s.is_measured!==false&&s.value!=null&&hoursAgo(s.measured_at)<=24)(by[s.station_name]=by[s.station_name]||[]).push(s);
+ const day=(Object.values(by).sort((a,b)=>b.length-a.length)[0]||[]).sort((a,b)=>new Date(a.measured_at)-new Date(b.measured_at));
+ const avg=day.length>=16?day.reduce((a,s)=>a+s.value,0)/day.length:null;
+ T.air={city,now,n:fresh.length,worst,when,stale};drawToday();
+ const where=fresh.length>1?`average of ${fresh.length} stations`:esc(stn(worst.station_name));
+ const verdict=avg!=null?`<span class="verdict${avg>SAFE24?' over':''}">24-hour average at ${esc(stn(day[0].station_name))} ${Math.round(avg)}: ${avg>SAFE24?'above':'within'} the safe limit of ${SAFE24}</span>`:'';
  box.innerHTML=`<div>
-   <div class="big cnt" data-n="${Math.round(top.value)}">${Math.round(top.value)}</div>
-   <p class="unit">${esc(top.unit||'µg/m³')} fine dust (PM2.5), ${top.averaging==='1h'?'hourly reading':top.averaging==='24h'?'24-hour average':'latest reading'}<br>${esc(stn(top.station_name))}, ${esc(fmtWhen(top.measured_at))}${stale?' · no newer reading yet':''}</p>
+   <div class="airn"><div class="big cnt" data-n="${Math.round(now)}">${Math.round(now)}</div>${bandTag(now)}</div>
+   <p class="unit">${esc(worst.unit||'µg/m³')} fine dust (PM2.5), latest readings, ${where}<br>${esc(fmtWhen(when))}${stale?' · no newer reading yet':''}</p>
+   ${fresh.length>1?`<p class="airw"><span class="small">Highest right now</span><b>${Math.round(worst.value)}</b> ${bandTag(worst.value)}<br>${esc(stn(worst.station_name))}, ${esc(fmtTime(worst.measured_at))}</p>`:''}
    ${verdict}
+   <p class="small limnote">A rough guide, not the official AQI. The bands are India’s, and are meant for a 24-hour average; these are single readings${fresh.length>1?', averaged across stations':''}.${avg==null?' There are not enough readings from the last 24 hours to compare with the safe limit of '+SAFE24+'.':''}</p>
   </div>
-  <div>${series.length>1?chart(series):''}
+  <div>${day.length>1?chart(day):''}
    <table class="stations"><thead><tr><th>Station</th><th>PM2.5</th></tr></thead><tbody>
-   ${pm.map((r,i)=>`<tr${i>=3?' class="hide xs"':''}><td>${esc(stn(r.station_name))}<span class="small">${esc([r.operator,r.monitoring==='continuous'?'continuous monitor':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(' · '))}</span></td><td><b class="cnt" data-n="${Math.round(r.value)}">${Math.round(r.value)}</b> <span class="small">${esc(fmtTime(r.measured_at))}</span></td></tr>`).join('')}
+   ${pm.map((r,i)=>`<tr${i>=3?' class="hide xs"':''}><td>${esc(stn(r.station_name))}<span class="small">${esc([r.operator,r.monitoring==='continuous'?'continuous monitor':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(' · '))}</span></td><td><b class="cnt" data-n="${Math.round(r.value)}">${Math.round(r.value)}</b> <span class="small">${band(r.value)[1]}, ${esc(hoursAgo(r.measured_at)>20?fmtWhen(r.measured_at):fmtTime(r.measured_at))}</span></td></tr>`).join('')}
    </tbody></table>${pm.length>3?`<button type="button" class="linkb allst">All ${pm.length} stations</button>`:''}
   </div>
   <p class="src">Source: ${esc([...new Set(pm.map(r=>r.source_name).filter(Boolean))].join(', ')||'official monitoring stations')} · ${pm.length} ${pm.length===1?'station':'stations'}. Areas without a station are not estimated.</p>`;
@@ -124,7 +137,7 @@ function chart(s){
   <defs><clipPath id="airclip"><rect class="rv" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>
   <line class="lim" x1="0" x2="${W}" y1="${y(SAFE24)}" y2="${y(SAFE24)}"/>
   <g clip-path="url(#airclip)"><polygon class="ar" points="0,${H} ${pts} ${W},${H}"/><polyline class="ln" points="${pts}"/></g></svg>
-  <div class="axis"><span>${esc(fmtWhen(s[0].measured_at))}</span><span>Dashed: safe 24-hour limit, ${SAFE24}</span><span>${esc(fmtTime(s[s.length-1].measured_at))}</span></div>`}
+  <div class="axis"><span>${esc(fmtWhen(s[0].measured_at))}</span><span>${esc(stn(s[0].station_name))}. Dashed: safe 24-hour limit, ${SAFE24}</span><span>${esc(fmtTime(s[s.length-1].measured_at))}</span></div>`}
 
 /* ---------- motion: things count up and draw in when they come into view ---------- */
 const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
@@ -147,6 +160,7 @@ let follows=new Set(store.get('livable-follows',[])); // shared with the swipe v
 const T={air:null,news:null,last:null};
 const ago=v=>{const h=hoursAgo(v);return h<1?'less than an hour ago':h<24?`${Math.round(h)} hour${Math.round(h)===1?'':'s'} ago`:h<48?'yesterday':`${Math.round(h/24)} days ago`};
 const headOf=d=>d.title_en&&d.language!=='en'?d.title_en:d.title;
+const headHtml=d=>`<span lang="${esc(d.language||'en')}">${esc(d.title)}</span>`;
 const readable=d=>(d.language||'en')==='en'||!!d.title_en;
 // The "last visit" stays fixed for this browsing session, so a reload does not wipe out what is new.
 function lastVisit(c){const k='livable-sincebase-'+c;let v=null;try{v=sessionStorage.getItem(k)}catch(e){}
@@ -157,12 +171,13 @@ async function loadToday(){
  try{const rows=await rpc('search_documents',{city:CITYN[c],date_from:isoDaysAgo(Math.ceil(since)),lim:100});if(c!==city)return;
   T.news={rows:rows||[],full:(rows||[]).length>=100}}catch(e){if(c!==city)return;T.news={fail:e}}
  drawToday()}
+const airLine=a=>`<b>${band(a.now)[1]}</b>, roughly: <b>${Math.round(a.now)}</b> µg/m³ fine dust${a.n>1?`, average of ${a.n} stations. Highest: ${Math.round(a.worst.value)} at ${esc(stn(a.worst.station_name))}.`:` at ${esc(stn(a.worst.station_name))}.`}`;
 function drawToday(){
  const L=[],row=(k,html,href,cls='')=>L.push(`<li${cls?` class="${cls}"`:''}><span class="k">${k}</span><p>${html}</p>${href?`<a class="go" href="${href}" aria-label="More: ${esc(k)}">→</a>`:''}</li>`);
  const a=T.air&&T.air.city===city?T.air:null;
  if(!a)row('Air','<span class="small">Loading…</span>');
  else if(a.fail||a.none)row('Air',`<span class="small">${a.none?'No official fine dust reading for '+esc(CITYN[city])+' yet.':'Air readings could not load just now.'}</span>`);
- else row('Air',`<b>${Math.round(a.top.value)}</b> µg/m³ fine dust at ${esc(stn(a.top.station_name))}, ${esc(fmtWhen(a.top.measured_at))}.${a.avg!=null?` ${a.avg>SAFE24?'<b class="over">Above</b>':'Within'} the safe 24-hour limit.`:''}${a.stale?' <span class="small">No newer reading yet.</span>':''}`,'#air');
+ else row('Air',`${airLine(a)} <span class="small">${esc(fmtWhen(a.when))}.</span>${a.stale?' <span class="small">No newer reading yet.</span>':''}`,'#air');
  const n=T.news;
  if(!n)row('News','<span class="small">Loading…</span>');
  else if(n.fail)row('News',`<span class="small">${esc(failText(n.fail,'News stories'))}</span>`);
@@ -176,14 +191,14 @@ function drawToday(){
    row('Since you',nw?`<b>${nw}${n.full?'+':''}</b> new since your last visit, ${esc(ago(T.last))}.`:`Nothing new since your last visit, ${esc(ago(T.last))}.`,nw?'#news':'')}
   else row('Since you','<span class="small">First visit on this device. Next time, this line shows what is new since you last looked.</span>');
   if(follows.size){const mine=n.rows.filter(d=>readable(d)&&(d.topics||[]).some(t=>follows.has(t))).slice(0,3);
-   row('For you',mine.length?`<span class="fy">${mine.map(d=>{const u=safeUrl(d.url);return `<span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(headOf(d))}</a>`:esc(headOf(d))} <span class="small">${esc(topicName((d.topics||[]).find(t=>follows.has(t))))} · ${esc(fmtDate(d.sort_date))}</span></span>`}).join('')}</span>`
+   row('For you',mine.length?`<span class="fy">${mine.map(d=>{const u=safeUrl(d.url);return `<span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)} ${enLine(d)} <span class="small">${esc(topicName((d.topics||[]).find(t=>follows.has(t))))} · ${esc(fmtDate(d.sort_date))}</span></span>`}).join('')}</span>`
     :`<span class="small">Nothing new lately about ${esc([...follows].map(topicName).join(', '))}.</span>`)}
  }
  $('#tdList').innerHTML=L.join('');
  $('#tdUpd').textContent=`Updated ${fmtTime(new Date())}`;
  $('#tdWhen').textContent='The short version, counted from public records. Nothing here is written by a machine.';
  drawLatest(n);drawCards(n);
- drawSwipe(n,a)}
+ drawSwipe(n,a);heroFact(a)}
 // Swipe through today, previewed on the home page: the first cards of the city's swipe view, built from the same
 // air reading and stories as Pulse. Nothing is written for the preview; a card that has no data is left out.
 let swTimer=0,swOn=false;
@@ -193,9 +208,9 @@ function drawSwipe(n,a){const href=`reel.html?city=${city}`;for(const el of $$('
  $('#swP').textContent=`Official air readings${rec?', follow-ups on old promises and money,':' and'} the day’s local stories, one card per screen. Every card names its source and date.`;
  const C=[],box=$('#swCards');
  if(!n){box.innerHTML='<span class="swc ld"></span><span class="swc ld"></span><span class="swc ld"></span>';return}
- if(a&&a.top&&!a.fail&&!a.none)C.push(`<span class="swk">Air · official station</span><span class="swv"><b>${Math.round(a.top.value)}</b> µg/m³</span><span class="swh">Fine dust at ${esc(stn(a.top.station_name))}</span><span class="sws">${esc(fmtWhen(a.top.measured_at))}</span>`);
+ if(a&&a.worst)C.push(`<span class="swk">Air · official ${a.n>1?'stations':'station'}</span><span class="swv"><b>${Math.round(a.now)}</b> µg/m³</span><span class="swh">Fine dust: ${band(a.now)[1].toLowerCase()}, roughly</span><span class="sws">${a.n>1?`Average of ${a.n} stations`:esc(stn(a.worst.station_name))} · ${esc(fmtWhen(a.when))}</span>`);
  if(!n.fail)for(const {d} of dedupe(n.rows.filter(readable)).slice(0,4-C.length))
-  C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${esc(headOf(d))}</span><span class="sws">${esc(d.publisher||'')}</span>`);
+  C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${headHtml(d)}</span>${enLine(d)}<span class="sws">${esc(d.publisher||'')}</span>`);
  if(!C.length)C.push(`<span class="swk">${esc(CITYN[city])}</span><span class="swh">Open the swipe view for what LIVABLE has collected.</span>`);
  box.innerHTML=C.map(h=>`<span class="swc">${h}</span>`).join('');swK();swCycle()}
 const swK=()=>[...$('#swCards').children].forEach((c,i)=>c.style.setProperty('--k',i)); // CSSOM, not a style attribute: the CSP forbids those
@@ -217,7 +232,7 @@ function drawLatest(n){const box=$('#tdLatest');
  const rows=n.rows.filter(readable),named=rows.filter(namesCity);
  const g=dedupe(named.length?named:rows).slice(0,3); // the feed below has the rest
  box.innerHTML=g.length?g.map(({d,more})=>{const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
-  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(headOf(d))}</a>`:esc(headOf(d))}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}).join('')
+  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}).join('')
   :`<li class="small">No new stories tagged ${esc(CITYN[city])} lately.</li>`}
 // The three cards under the air panel. Each shows only checked records, or says plainly that there are none yet.
 const dayNo=v=>Math.floor((new Date(v.length===10?v+'T00:00:00+05:30':v).getTime()+198e5)/864e5); // calendar day in India
@@ -482,20 +497,19 @@ function fitWord(){const h=$('.hword'),box=h.parentElement;h.style.fontSize='100
 // A sky takes ~150-300 ms to paint on a phone. paintSky (sky.js) paints it off the page in a worker and keeps
 // each city's picture, so switching cities never freezes the page.
 const skyMax=()=>innerWidth<=720?520:960;
-// The hero opens full screen from a card once its sky is ready (at most ~0.9 s wait, then it goes on without it).
+// The hero opens from a card once its sky is ready (at most ~0.9 s wait, then it goes on without it).
 // On a city change it closes, swaps city, sky and text out of sight, and opens again. The motion is CSS (.hero.pre).
 const hero=$('#top'),hcv=$('#heroCv'),wait=ms=>new Promise(r=>setTimeout(r,ms));let heroSeq=0;
 LIVABLE_HERO.init($('#top .frame'),$('#hsky'),$('#heroFx'),$('#hbot'));
-// The right-hand line is the city's first "Good to know" figure from city-numbers.js, with its source and label.
-function heroFact(c){const D=window.LIVABLE_CITY_NUMBERS,g=D&&D.cities[c]&&(D.cities[c].good||[])[0],el=$('#hfact');if(!g){el.classList.add('hide');return}
- const s=D.sources[g.src]||{},u=safeUrl(s.url),n=esc(String(s.name||'').split(',')[0]);
- el.innerHTML=`<span class="hfk">Good to know</span>${esc(g.title)}.<span class="hfs"><span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`:n}${s.published&&s.published.length===10?', '+esc(fmtDate(s.published)):''}</span>${lab(g.label)}</span>`;el.classList.remove('hide')}
+// The hero's one useful fact: the air right now, from the same readings as the air section.
+function heroFact(a){const el=$('#hfact');el.classList.toggle('hide',!!a&&!a.worst);if(!a){el.innerHTML='<span class="hfk">Air now</span>Reading the official stations…';return}if(!a.worst)return;
+ el.innerHTML=`<span class="hfk">Air now</span>${airLine(a)} <a href="#air">${esc(fmtWhen(a.when))}${a.stale?', no newer reading yet':''}</a>`}
 function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto');
  if(again){hero.classList.add('pre');hcv.classList.remove('lit')}
  const [w,h]=skySize({width:hcv.offsetWidth,height:hcv.offsetHeight},skyMax());
  const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null),photo=ph?loadPhoto(ph):null;
  Promise.all([Promise.race([photo||pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
-  $('#hcity').textContent=$('#hname').textContent=CITYN[c];heroFact(c);$('#early').textContent=EARLY[c]||'';$('#early').classList.toggle('hide',!EARLY[c]);$('#sid').classList.toggle('hide',c!=='lucknow');fitWord();
+  $('#hcity').textContent=$('#hname').textContent=CITYN[c];$('#early').textContent=EARLY[c]||'';$('#early').classList.toggle('hide',!EARLY[c]);$('#sid').classList.toggle('hide',c!=='lucknow');fitWord();
   img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);picNote(c);
   if(ph){img.classList.remove('lit');img.alt=PHOTO_CREDIT[c].what;img.style.objectPosition=PHOTO_CREDIT[c].pos||'';img.srcset=photoSet(ph);photo.then(()=>{if(my===heroSeq)img.classList.add('lit')})}
   pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');LIVABLE_HERO.skyReady(hcv);

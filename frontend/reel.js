@@ -88,7 +88,7 @@ async function newsCards(skipUrls){
  try{docs=(await rpc('search_documents',{city:CITYN[city],lim:60,date_from:new Date(Date.now()-3*864e5).toISOString().slice(0,10)}))||[]}catch(e){return {cards:[],docs:[],waiting:0}}
  // the reel is for knowing the city, so leave crime and court stories to the news page
  // and skip stories that already have a researched card
- // English first: a story is shown only in English, as published or machine-translated;
+ // a Hindi story shows the paper's own headline with the English translation under it;
  // Hindi stories still waiting for translation are counted, not shown
  const garbled=t=>/(\b\w+\b)(\W+\1\b){3,}/i.test(t||'');
  const english=d=>d.language==='en'||(d.title_en&&!garbled(d.title_en));
@@ -96,11 +96,11 @@ async function newsCards(skipUrls){
  const rank=d=>((d.topics||[]).some(t=>follows.has(t))?2:0)+((d.topics||[]).length?1:0);
  const pick=useful.slice().sort((a,b)=>rank(b)-rank(a)||new Date(b.sort_date)-new Date(a.sort_date)).slice(0,6);
  const cards=pick.map(d=>{
-  const tr=d.language!=='en'&&d.title_en,hi=d.language==='hi';
+  const tr=d.language!=='en'&&d.title_en;
   const when=d.published_at?fmtDate(d.published_at):`date not given, first seen ${fmtDate(d.source_seen_at)}`;
-  return {id:'doc-'+d.id,kind:'live',type:'desk',kicker:tr?`Local desk · ${d.publisher||''} · translated from ${hi?'Hindi':d.language}`:`Local desk · ${d.publisher||''}`,
-   title:(tr?d.title_en:d.title).replace(/^[A-Za-z ]{3,20} News\s+/,''),lang:tr?'en':d.language,
-   sub:tr?`<span class="mt">Machine-translated</span> <span class="orig">${esc(d.title)}</span>`:'',subLang:tr?d.language:'',
+  return {id:'doc-'+d.id,kind:'live',type:'desk',kicker:`Local desk · ${d.publisher||''}`,
+   title:d.title,lang:d.language,
+   sub:tr?`<span class="orig">${esc(d.title_en.replace(/^[A-Za-z ]{3,20} News\s+/,''))}</span> <span class="mt">${String(d.title_en_method||'').startsWith('human:')?'Translated by LIVABLE':'Machine-translated'}</span>`:'',subLang:tr?'en':'',
    label:d.verification,sources:[{name:`${d.publisher||'Publisher'}, ${when}`,url:d.url}],
    topic:(d.topics||[])[0]||null}});
  const waiting=docs.filter(d=>!english(d)&&!skipUrls.has(d.url)).length;
@@ -127,7 +127,7 @@ const introCredit=()=>{const k=PH(city)&&PHOTO_CREDIT[city];return k?`<p class="
 const introHtml=n=>`<section class="card c-intro" id="card-intro">${introPic()}<div class="ci">
   <p class="kick">Know your city · ${esc(CITYN[city])}</p>
   <h2 id="introN">${n==null?'Reading the public record…':`${n} cards. About ${mins(n)} minute${mins(n)>1?'s':''}.`}</h2>
-  <p class="body">${HAND.some(c=>c.city===city&&c.kind==='record')?'Measured air, follow-ups on money and promises, and local stories':'Air from official stations when they report, and local stories'} from the city's papers, all in English. Every card says where it came from and how sure we are.</p>
+  <p class="body">${HAND.some(c=>c.city===city&&c.kind==='record')?'Measured air, follow-ups on money and promises, and local stories':'Air from official stations when they report, and local stories'} from the city's papers, in English or with an English translation. Every card says where it came from and how sure we are.</p>
   <p class="hint" aria-hidden="true">Swipe up ↑</p>${introCredit()}</div></section>`;
 const endHtml=()=>`<section class="card c-end" id="card-end"><div class="ci">
   <p class="kick">You're caught up</p><h2>Come back tomorrow. We'll show you only what changed.</h2>

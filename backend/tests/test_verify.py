@@ -142,6 +142,54 @@ def test_translated_hindi_matches_english(conn):
     assert _story(conn, a) == _story(conn, b)
 
 
+def test_hindi_story_joins_an_english_one_after_it_is_translated(conn):
+    # Live order: collected and grouped first, translated later (the 2026-12-21 cause of missed matches).
+    b = _doc(conn, "https://www.freepressjournal.in/b", "Upper Lake water level drops to lowest in decade", publisher="FPJ")
+    a = _doc(conn, "https://www.patrika.com/a", "अपर लेक का जलस्तर दशक में सबसे कम", language="hi", publisher="Patrika")
+    conn.execute("UPDATE documents SET published_at = now() - interval '1 hour'")
+    run(conn)
+    assert _story(conn, a) != _story(conn, b)
+    conn.execute("INSERT INTO document_translations (document_id, target_lang, title, method) "
+                 "VALUES (%s, 'en', 'Upper Lake water level is the lowest of the decade, supply cut feared', 'mt:test')", (a,))
+    run(conn)
+    assert _story(conn, a) == _story(conn, b)
+    assert _label(conn, a) == _label(conn, b) == "independently_reported"
+    assert conn.execute("SELECT count(*) FROM stories").fetchone()[0] == 1  # the story left empty is gone
+    assert run(conn) == (0, 0)
+
+
+def test_a_grouping_made_by_a_person_is_not_retried(conn):
+    a = _doc(conn, "https://www.freepressjournal.in/a", "Upper Lake water level drops to lowest in decade", publisher="FPJ")
+    conn.execute("UPDATE documents SET published_at = now()")
+    run(conn)
+    conn.execute("UPDATE story_documents SET method = 'user:anhad' WHERE document_id = %s", (a,))
+    before = _story(conn, a)
+    b = _doc(conn, "https://www.hindustantimes.com/b", "Tree felling for metro depot draws protest from residents", publisher="HT")
+    conn.execute("UPDATE documents SET published_at = now(), title = 'Upper Lake water level drops to lowest in decade' WHERE id = %s", (b,))
+    run(conn)
+    assert _story(conn, a) == before == _story(conn, b)  # b joins a; a is never moved
+
+
+def test_two_hindi_headlines_are_compared_in_hindi():
+    def hi(i, title):
+        return Doc(i, f"https://{'ab'[i]}.in/1", title, f"unrelated translation {i}", "hi", T0, "P", False, set())
+
+    assert same_story(hi(0, "कलियासोत बांध के गेट खुले, निचले इलाकों में चेतावनी"),
+                      hi(1, "कलियासोत बांध के दो गेट खुले, निचले इलाकों को चेतावनी जारी"))
+
+
+def test_other_state_and_yesterdays_weather_do_not_match():
+    def en(i, title, hours=0):
+        return Doc(i, f"https://{'ab'[i]}.in/1", title, None, "en", T0 + timedelta(hours=hours), "P", False, set())
+
+    roll = "Voter roll revision deadline extended till December 31 in "
+    assert same_story(en(0, roll + "Delhi"), en(1, roll + "Maharashtra")) is None
+    assert same_story(en(0, roll + "Dehradun"), en(1, roll + "Uttarakhand"))
+    cold = "Cold wave grips Karaundi as minimum temperature drops below normal"
+    assert same_story(en(0, cold), en(1, cold, 30)) is None
+    assert same_story(en(0, cold), en(1, cold, 5))
+
+
 def test_sensitive_items_never_appear_in_details_or_corrections(conn):
     a = _doc(conn, "https://www.freepressjournal.in/a", "Man arrested in rape case, police say", publisher="FPJ")
     b = _doc(conn, "https://www.hindustantimes.com/b", "Police arrest man in rape case", 1, publisher="HT")

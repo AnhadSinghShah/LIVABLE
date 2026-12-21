@@ -12,6 +12,17 @@
 - Beta: Delhi, Mumbai, Bengaluru and Lucknow in the city tabs on the home page and the swipe view.
 - Header: links collided below about 1,300 px wide, before this change too. They are tighter now, and below 1,260 px the three-dot menu takes over. "Coming" moved from the bar to that menu to make room for "Map".
 
+## 2026-12-22 — Half-height hero, better story matching, Hindi first, air readings that mean something
+
+- Why: the founder's "Fix first" list.
+- Hero: half a screen instead of a whole one. It carries one live fact, the air right now, and the swipe cards start on the first screen on phones and laptops. The text side of the picture is darker so it reads over a bright sky. The "Good to know" figure stays in the Numbers section.
+- Story matching: Hindi stories were grouped before they were translated and never looked at again, so they could almost never match an English story. A story standing alone is now tried again on every run for a week. Two Hindi headlines are compared in Hindi. Rare words such as names count for more than common ones (at least four shared words instead of three). Two new guards: headlines naming different states never match, and weather stories only match within a day.
+- Measured on 2,600 live headlines from 14 to 21 December: 156 become Independently reported, against 36 on the live site. Bhopal goes from 9 to 30 of 400. The matches between different owners were read by hand: one plainly wrong pair led to the state guard, and multi-day cold-wave stories to the weather guard. Most stories still have one outlet, so most stay Unconfirmed, which is correct.
+- Hindi: the paper's own headline comes first everywhere, with the English under it, marked "Machine-translated".
+- Translation model: NLLB-200 3.3B (8-bit) replaces the 600M version, after a comparison on 60 live headlines. It is clearly better and faster, but not perfect: it still says Singhar "publicly apologizes" where the headline demands an apology. Headlines from the last 14 days are translated again, 300 per run. MADLAD-400 was more fluent but changed facts, so it was rejected.
+- Air: the headline number is the average of the stations that reported within three hours of the newest reading, with India's AQI word for it (Good to Severe), marked as a rough guide. The highest station always shows beside it. The chart uses the station with the most readings.
+- Limits: the bands are meant for 24-hour averages, and LIVABLE gets only 4 to 7 readings a day per station, short of the 16 needed. GDELT, the index of other outlets, supplied very few of these stories and was refusing requests (HTTP 429) on 21 December.
+
 ## 2026-12-22 — Near Me becomes Around: it reads the need, not the words
 
 - Why: the founder asked for the first step from "where is the nearest service?" to "what do I need, who handles it, what do I do next?", as a small measured improvement rather than a rebuild.

@@ -1,10 +1,14 @@
 """Verification labels and story grouping (rule-based, no AI).
 
 1. Group documents into stories: two headlines are the same story when they share
-   enough distinctive words, were published within 3 days of each other, do not name
-   different cities and do not give different numbers. The rule leans towards NOT
-   grouping: a missed match only leaves a story "Unconfirmed", which is the cautious
-   side; a wrong match would claim corroboration that does not exist.
+   enough distinctive words (a rare word such as a name counts for more than a common
+   one), were published within 3 days of each other (1 day for the weather, which is
+   reported anew every day), do not name different cities or states and do not give
+   different numbers. Two Hindi headlines are compared in Hindi as well as
+   in translation. A story that stands alone is tried again for a week, because a Hindi
+   headline only gets its English translation after it is first grouped. The rule leans
+   towards NOT grouping: a missed match only leaves a story "Unconfirmed", which is the
+   cautious side; a wrong match would claim corroboration that does not exist.
 2. Label every document from its story:
      officially_reported    a government body's own publication is in the story
      independently_reported 2+ outlets with different owners, headlines not copies
@@ -21,7 +25,9 @@ The label describes how a story is sourced, not whether it is true.
 from __future__ import annotations
 
 import json
+import math
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from urllib.parse import urlsplit
@@ -29,13 +35,14 @@ from urllib.parse import urlsplit
 import psycopg
 
 LABEL_RULE = "rule:verification-v1"
-MATCH_RULE = "rule:headline-match-v1"
+MATCH_RULE = "rule:headline-match-v2"
 NEW_RULE = "rule:new-story"
 
 WINDOW = timedelta(days=3)
-MATCH_SCORE = 0.5      # Jaccard similarity of distinctive headline words
-MATCH_MIN_SHARED = 3   # and at least this many distinctive words in common
-COPY_SCORE = 0.85      # near-identical headline: same wire copy or press release
+RETRY = timedelta(days=7)  # a story standing alone is tried again for this long
+MATCH_SCORE = 0.5      # share of the two headlines' distinctive words in common, rare words weighing more
+MATCH_MIN_SHARED = 4   # and at least this many distinctive words in common
+COPY_SCORE = 0.85      # near-identical headline (Jaccard): same wire copy or press release
 COPY_MIN_WORDS = 5
 
 STOP_EN = set("""
@@ -58,6 +65,19 @@ NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 # Hosts that are government publications (a newspaper quoting officials is not one).
 OFFICIAL_SUFFIXES = (".gov.in", ".nic.in", ".gov")
 TWO_PART_TLDS = ("co.in", "org.in", "net.in", "ac.in", "gov.in", "nic.in", "co.uk")
+
+
+# A state and its city count as one place. "MP" alone is left out: it also means a Member of Parliament.
+REGIONS = {name: re.compile(p, re.I) for name, p in {
+    "mp": r"madhya pradesh|bhopal|मध्य ?प्रदेश|मप्र|एमपी|भोपाल",
+    "uttarakhand": r"uttarakhand|dehradun|उत्तराखंड|देहरादून",
+    "delhi": r"\bdelhi|दिल्ली",
+    "maharashtra": r"maharashtra|mumbai|महाराष्ट्र|मुंबई",
+    "karnataka": r"karnataka|bengaluru|bangalore|कर्नाटक|बेंगलुरु",
+    "up": r"uttar pradesh|lucknow|उत्तर प्रदेश|यूपी|लखनऊ",
+}.items()}
+WEATHER = re.compile(r"weather|temperature|cold wave|\bfog|\baqi\b|मौसम|ठंड|कोहरा|कोहरे|शीतलहर|तापमान", re.I)
+WEATHER_WINDOW = timedelta(days=1)
 
 
 def words(title: str) -> set[str]:
@@ -122,32 +142,54 @@ class Doc:
     is_copy: bool = False
     matched: int | None = None
     domain: str = field(init=False)
-    key: str = field(init=False)
-    words: set[str] = field(init=False)
+    words: dict[str, set[str]] = field(init=False)  # by language: the original, and English if translated
     nums: set[str] = field(init=False)
+    regions: set[str] = field(init=False)
+    weather: bool = field(init=False)
 
     def __post_init__(self) -> None:
         self.domain = domain_of(self.url)
-        # Compare English with English (originals or translations); untranslated Hindi
-        # only with untranslated Hindi.
-        text = self.title if self.language == "en" else (self.title_en or self.title)
-        self.key = "en" if (self.language == "en" or self.title_en) else self.language
-        self.words = words(text)
-        self.nums = numbers(text)
+        self.words = {self.language: words(self.title)}
+        if self.language != "en" and self.title_en:
+            self.words["en"] = words(self.title_en)
+        self.nums = numbers(self.title)
+        self.regions = {name for name, p in REGIONS.items() if p.search(self.title)}
+        self.weather = bool(WEATHER.search(self.title))
 
 
-def same_story(a: Doc, b: Doc) -> tuple[float, set[str]] | None:
-    """Return (score, shared words) if a and b look like the same story, else None."""
-    if a.key != b.key or abs(a.when - b.when) > WINDOW:
+class Rarity:
+    """How rare each word is among the headlines being compared, per language."""
+
+    def __init__(self, docs: list[Doc]) -> None:
+        self.df = Counter((lang, w) for d in docs for lang, ws in d.words.items() for w in ws)
+        self.n = Counter(lang for d in docs for lang in d.words)
+
+    def weight(self, lang: str, ws: set[str]) -> float:
+        return sum(math.log(1 + self.n[lang] / max(1, self.df[lang, w])) for w in ws)
+
+
+def same_story(a: Doc, b: Doc, rarity: Rarity | None = None) -> tuple[float, set[str], bool] | None:
+    """Return (score, shared words, near-identical?) if a and b look like the same story, else None."""
+    if abs(a.when - b.when) > (WEATHER_WINDOW if a.weather and b.weather else WINDOW):
+        return None
+    if a.regions and b.regions and not (a.regions & b.regions):
         return None
     if a.cities and b.cities and not (a.cities & b.cities):
         return None
     if a.nums and b.nums and not (a.nums & b.nums):
         return None
-    score, shared = similarity(a.words, b.words)
-    if score >= MATCH_SCORE and len(shared) >= MATCH_MIN_SHARED:
-        return score, shared
-    return None
+    best, copy = None, False
+    for lang in a.words.keys() & b.words.keys():
+        wa, wb = a.words[lang], b.words[lang]
+        jaccard, shared = similarity(wa, wb)
+        if len(shared) < MATCH_MIN_SHARED:
+            continue
+        rarity = rarity or Rarity([a, b])
+        score = 2 * rarity.weight(lang, shared) / (rarity.weight(lang, wa) + rarity.weight(lang, wb))
+        copy |= jaccard >= COPY_SCORE and min(len(wa), len(wb)) >= COPY_MIN_WORDS
+        if score >= MATCH_SCORE and (best is None or score > best[0]):
+            best = (score, shared)
+    return (*best, copy) if best else None
 
 
 def _load(conn: psycopg.Connection, where: str, params: tuple) -> list[Doc]:
@@ -179,43 +221,77 @@ def _load(conn: psycopg.Connection, where: str, params: tuple) -> list[Doc]:
 
 
 def group_stories(conn: psycopg.Connection) -> set[int]:
-    """Put every ungrouped document into a story. Returns the story ids touched.
+    """Put every ungrouped document into a story, and try recent lone ones again.
+    Returns the story ids touched.
 
     Matching runs in memory; the database is written in a few batched statements, so
     the first run over thousands of documents on a remote database stays fast.
     """
     new = _load(conn, "sd.document_id IS NULL", ())
-    if not new:
+    alone = _load(
+        conn,
+        """sd.method = %s AND coalesce(d.published_at, d.source_seen_at, d.collected_at) > now() - %s
+           AND NOT EXISTS (SELECT 1 FROM story_documents x
+                            WHERE x.story_id = sd.story_id AND x.document_id <> d.id)""",
+        (NEW_RULE, RETRY),
+    )
+    todo = new + alone
+    if not todo:
         return set()
-    lo = min(d.when for d in new) - WINDOW
-    hi = max(d.when for d in new) + WINDOW
-    pool = _load(
+    lo = min(d.when for d in todo) - WINDOW
+    hi = max(d.when for d in todo) + WINDOW
+    known = {d.id: d for d in alone}
+    pool = [known.get(d.id, d) for d in _load(
         conn,
         "sd.document_id IS NOT NULL AND coalesce(d.published_at, d.source_seen_at, d.collected_at) BETWEEN %s AND %s",
         (lo, hi),
-    )
-    pool.sort(key=lambda d: d.when)
+    )]
+    rarity = Rarity(pool + new)
+    # Only documents sharing enough words with this one are compared.
+    index: dict[tuple[str, str], list[Doc]] = {}
+
+    def add(doc: Doc) -> None:
+        for lang, ws in doc.words.items():
+            for w in ws:
+                index.setdefault((lang, w), []).append(doc)
+
+    for doc in pool:
+        add(doc)
+    members = Counter(d.story_id for d in pool)
     # New stories get temporary negative ids until they are inserted.
     links: list[tuple[Doc, float | None, str | None]] = []
+    left: set[int] = set()  # stories a lone document moved out of
     next_tmp = -1
-    for doc in new:  # oldest first
-        best: tuple[float, set[str], Doc] | None = None
-        for other in pool:
-            if other.when < doc.when - WINDOW or other.when > doc.when + WINDOW:
-                continue
-            m = same_story(doc, other)
-            if m and (best is None or m[0] > best[0]):
-                best = (m[0], m[1], other)
+    for doc in todo:  # new ones first, each list oldest first
+        if doc.story_id is not None and members[doc.story_id] > 1:
+            continue  # another document has joined it meanwhile
+        near: dict[int, Doc] = {}
+        for lang, ws in doc.words.items():
+            hits = Counter(o.id for w in ws for o in index.get((lang, w), ()))
+            by_id = {o.id: o for w in ws for o in index.get((lang, w), ())}
+            near.update({i: by_id[i] for i, n in hits.items() if n >= MATCH_MIN_SHARED and i != doc.id})
+        best = None
+        for other in near.values():
+            m = same_story(doc, other, rarity)
+            if m and (best is None or m[0] > best[0][0]):
+                best = (m, other)
         if best:
-            score, shared, other = best
+            (score, shared, copy), other = best
+            if doc.story_id is not None:
+                left.add(doc.story_id)
+                members[doc.story_id] -= 1
             doc.story_id, doc.matched = other.story_id, other.id
-            doc.is_copy = score >= COPY_SCORE and len(doc.words) >= COPY_MIN_WORDS and doc.domain != other.domain
+            doc.is_copy = copy and doc.domain != other.domain
             links.append((doc, round(score, 3), "shared words: " + ", ".join(sorted(shared))))
-        else:
+        elif doc.story_id is None:
             doc.story_id = next_tmp
             next_tmp -= 1
             links.append((doc, None, None))
-        pool.append(doc)
+        else:
+            continue
+        members[doc.story_id] += 1
+        if doc.id not in known:
+            add(doc)
 
     n_new = -next_tmp - 1
     real: dict[int, int] = {}
@@ -230,9 +306,19 @@ def group_stories(conn: psycopg.Connection) -> set[int]:
         cur.executemany(
             """INSERT INTO story_documents (document_id, story_id, method, score, evidence,
                                             matched_document_id, is_copy)
-               VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+               VALUES (%s, %s, %s, %s, %s, %s, %s)
+               ON CONFLICT (document_id) DO UPDATE
+                   SET story_id = EXCLUDED.story_id, method = EXCLUDED.method, score = EXCLUDED.score,
+                       evidence = EXCLUDED.evidence, matched_document_id = EXCLUDED.matched_document_id,
+                       is_copy = EXCLUDED.is_copy, added_at = now()""",
             [(d.id, d.story_id, MATCH_RULE if score is not None else NEW_RULE, score, ev,
               d.matched if score is not None else None, d.is_copy) for d, score, ev in links],
+        )
+    if left:
+        conn.execute(
+            """DELETE FROM stories s WHERE s.id = ANY(%s)
+                  AND NOT EXISTS (SELECT 1 FROM story_documents sd WHERE sd.story_id = s.id)""",
+            (sorted(left),),
         )
     conn.commit()
     return {d.story_id for d, _, _ in links}

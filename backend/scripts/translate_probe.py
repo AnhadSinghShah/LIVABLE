@@ -1,98 +1,82 @@
-"""Probe: can a free Hindi->English model run on a free GitHub runner?
+"""Probe: which free, ungated Hindi->English model writes the best headlines on a free GitHub runner?
 
-Tries Helsinki-NLP/opus-mt-hi-en (CC BY 4.0, not gated) first, then IndicTrans2
-(MIT, gated on Hugging Face: needs HF_TOKEN).
+Compares the model in use (NLLB-200 600M) with two larger ones, both 8-bit through
+CTranslate2 so they fit the runner's memory and disk. The headlines are real ones the
+model in use got wrong (seen live 2026-12-21). IndicTrans2 is left out: it is gated on
+Hugging Face and needs an account (see livable/translate.py).
 
-Usage (from backend/, with the 'translate' extra installed):
+Usage (from backend/, after the installs in .github/workflows/translate-probe.yml):
     python scripts/translate_probe.py
-Prints model load time, per-batch time and the translations of a few test headlines.
-Stores nothing.
+Prints load time, time per headline and the translations. Stores nothing.
 """
 
 from __future__ import annotations
 
-import sys
 import time
 
-MODEL = "ai4bharat/indictrans2-indic-en-dist-200M"
+from livable.translate import by_parts
+
 HEADLINES = [
-    "भोपाल मेट्रो निर्माण से बदला ट्रैफिक रूट, घर से निकलने से पहले देखें",
-    "देहरादून में दृष्टि दिव्यांग छात्रों का हंगामा",
+    "एमपी प्रदेश में राज्यपाल पर टिप्पणी से गरमाई सियासत, खंडेलवाल बोले- सिंघार सार्वजनिक रूप से माफी मांगे",
+    "एमपी में उपभोक्ताओं को बिजली का झटका देने की तैयारी, स्मार्ट मीटरिंग के नाम पर वसूले जाएंगे 1001 करोड़",
+    "लाइक-व्यूज के लिए श्मशान में तमाशा... नर्मदापुरम में चिताओं के बीच हॉरर रील बना रहे युवक, बच्चों की सुरक्षा भी दांव पर",
+    "एमपी सिवनी में मूंग खरीदी में 21 लाख का फर्जीवाड़ा, दो समिति प्रबंधकों सहित आठ पर एफआईआर",
+    "एमपी में बड़े पैमाने पर होगी कर्मचारियों की छंटनी, अपर मुख्य सचिव ने 22 इंजीनियरों को हटाया",
+    "एआई ने पकड़ा आदिवासी किसानों के शेडनेट हाउस निर्माण में फर्जीवाड़ा, किसान एग्रोटेक का ठेका निलंबित",
+    "भोपाल में कारतूस तस्करी गैंग का भंडाफोड़, पुणे फैक्ट्री के कारतूसों की सप्लाई; एक परिवार के 5 लोग शामिल",
+    "भोपाल में अस्पताल के वार्ड ब्वॉय को 6 महीने से नहीं मिला वेतन, लकवाग्रस्त कर्मचारी को गोद में लेकर पहुंचे नेता",
+    "NGT का सख्त आदेश: अब पेड़ों के चारों ओर एक मीटर खुली मिट्टी छोड़ना अनिवार्य, तनों तक नहीं बिछेगी कंक्रीट",
     "बड़े तालाब में सीवेज का पानी, नगर निगम ने शुरू की जांच",
-    "उत्तराखंड में सुबह-शाम कोहरे और शीतलहर ने बढ़ाई ठंड",
-    "भोपाल में जन्म-मृत्यु पंजीयन में एक साल बाद तहसीलदार का आदेश जरूरी",
 ]
 
 
-def opus() -> None:
-    from transformers import MarianMTModel, MarianTokenizer
-
-    name = "Helsinki-NLP/opus-mt-hi-en"
+def show(name: str, load) -> None:
     t0 = time.time()
-    tok = MarianTokenizer.from_pretrained(name)
-    model = MarianMTModel.from_pretrained(name)
-    print(f"\n[{name}] loaded in {time.time() - t0:.1f}s")
-    t1 = time.time()
-    out = model.generate(**tok(HEADLINES, return_tensors="pt", padding=True), num_beams=4, max_length=128)
-    result = tok.batch_decode(out, skip_special_tokens=True)
-    dt = time.time() - t1
-    print(f"{len(HEADLINES)} headlines in {dt:.1f}s ({dt / len(HEADLINES):.2f}s each)")
-    for src, en in zip(HEADLINES, result):
-        print(f"  {src}\n    -> {en}")
+    try:
+        run = load()
+        print(f"\n[{name}] loaded in {time.time() - t0:.0f}s")
+        t1 = time.time()
+        out = run(HEADLINES)
+        print(f"{(time.time() - t1) / len(HEADLINES):.1f}s per headline")
+        for src, en in zip(HEADLINES, out, strict=True):
+            print(f"  {src}\n    -> {en}")
+    except Exception as e:  # one model failing must not hide the others
+        print(f"\n[{name}] FAILED: {type(e).__name__}: {str(e)[:300]}")
 
 
-def nllb(name: str) -> None:
-    import torch
-    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+def nllb_ct2(repo: str):
+    import ctranslate2
+    from huggingface_hub import snapshot_download
+    from transformers import AutoTokenizer
 
-    t0 = time.time()
-    tok = AutoTokenizer.from_pretrained(name, src_lang="hin_Deva")
-    model = AutoModelForSeq2SeqLM.from_pretrained(name).eval()
-    print(f"\n[{name}] loaded in {time.time() - t0:.1f}s")
-    t1 = time.time()
-    with torch.inference_mode():
-        out = model.generate(**tok(HEADLINES, return_tensors="pt", padding=True),
-                             forced_bos_token_id=tok.convert_tokens_to_ids("eng_Latn"),
-                             num_beams=4, max_length=128)
-    result = tok.batch_decode(out, skip_special_tokens=True)
-    dt = time.time() - t1
-    print(f"{len(HEADLINES)} headlines in {dt:.1f}s ({dt / len(HEADLINES):.2f}s each)")
-    for src, en in zip(HEADLINES, result):
-        print(f"  {src}\n    -> {en}")
+    model = ctranslate2.Translator(snapshot_download(repo), compute_type="int8")
+    tok = AutoTokenizer.from_pretrained("facebook/nllb-200-distilled-600M", src_lang="hin_Deva")
+
+    def run(titles):
+        src = [tok.convert_ids_to_tokens(tok.encode(t)) for t in titles]
+        res = model.translate_batch(src, target_prefix=[["eng_Latn"]] * len(src), beam_size=4, max_decoding_length=128)
+        return [tok.decode(tok.convert_tokens_to_ids(r.hypotheses[0][1:]), skip_special_tokens=True) for r in res]
+
+    return run
 
 
-def main() -> int:
-    import os
+def madlad_ct2(repo: str):
+    import ctranslate2
+    import sentencepiece
+    from huggingface_hub import hf_hub_download, snapshot_download
 
-    nllb("facebook/nllb-200-distilled-600M")
-    nllb("facebook/nllb-200-distilled-1.3B")
-    if not os.environ.get("HF_TOKEN"):
-        print("\nHF_TOKEN not set: skipping gated IndicTrans2")
-        return 0
-    t0 = time.time()
-    import torch
-    from IndicTransToolkit.processor import IndicProcessor
-    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+    model = ctranslate2.Translator(snapshot_download(repo), compute_type="int8")
+    sp = sentencepiece.SentencePieceProcessor(hf_hub_download("google/madlad400-3b-mt", "spiece.model"))
 
-    tok = AutoTokenizer.from_pretrained(MODEL, trust_remote_code=True)
-    model = AutoModelForSeq2SeqLM.from_pretrained(MODEL, trust_remote_code=True)
-    model.eval()
-    ip = IndicProcessor(inference=True)
-    print(f"loaded in {time.time() - t0:.1f}s, torch {torch.__version__}, threads {torch.get_num_threads()}")
+    def run(titles):
+        src = [sp.encode(f"<2en> {t}", out_type=str) for t in titles]
+        res = model.translate_batch(src, beam_size=4, max_decoding_length=128, repetition_penalty=1.1)
+        return [sp.decode(r.hypotheses[0]) for r in res]
 
-    t1 = time.time()
-    batch = ip.preprocess_batch(HEADLINES, src_lang="hin_Deva", tgt_lang="eng_Latn")
-    inputs = tok(batch, truncation=True, padding="longest", return_tensors="pt")
-    with torch.inference_mode():
-        out = model.generate(**inputs, num_beams=4, max_length=128, use_cache=False)
-    decoded = tok.batch_decode(out, skip_special_tokens=True, clean_up_tokenization_spaces=True)
-    result = ip.postprocess_batch(decoded, lang="eng_Latn")
-    dt = time.time() - t1
-    print(f"{len(HEADLINES)} headlines in {dt:.1f}s ({dt / len(HEADLINES):.2f}s each)")
-    for src, en in zip(HEADLINES, result):
-        print(f"  {src}\n    -> {en}")
-    return 0
+    return run
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    show("in use: NLLB-200 600M", lambda: by_parts(nllb_ct2("OpenNMT/nllb-200-distilled-600M-ct2-int8")))
+    show("NLLB-200 3.3B, whole headline", lambda: nllb_ct2("OpenNMT/nllb-200-3.3B-ct2-int8"))
+    show("MADLAD-400 3B, whole headline", lambda: madlad_ct2("santhosh/madlad400-3b-ct2"))

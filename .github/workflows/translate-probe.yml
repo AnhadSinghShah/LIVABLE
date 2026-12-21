@@ -1,5 +1,5 @@
 name: translate probe
-# Run by hand. Checks that the free Hindi->English model runs on a GitHub runner.
+# Run by hand. Compares free Hindi->English models on a GitHub runner.
 on:
   workflow_dispatch:
 
@@ -17,16 +17,7 @@ jobs:
         working-directory: backend
         run: |
           uv venv --python 3.12
-          uv pip install torch --index-url https://download.pytorch.org/whl/cpu
-          uv pip install -e . "transformers>=4.40,<5" sentencepiece sacremoses IndicTransToolkit
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/huggingface
-          key: hf-models-v1
-      - name: Is the IndicTrans2 Fairseq checkpoint downloadable without an account?
-        run: curl -sIL "https://huggingface.co/datasets/ai4bharat/BPCC/resolve/main/additional/indic-en-dist.tar.gz" | grep -iE "^HTTP|content-length|x-error" || true
+          uv pip install -e . "transformers>=4.40,<5" sentencepiece ctranslate2 huggingface_hub
       - name: Translate test headlines
         working-directory: backend
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: uv run --no-sync python scripts/translate_probe.py

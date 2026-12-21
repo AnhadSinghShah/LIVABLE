@@ -53,12 +53,12 @@
  <h2>How stories are grouped</h2>
  <p>Different outlets often report the same event. LIVABLE groups their headlines into one story when all of these are true:</p>
  <ul>
-  <li>They share at least half of their distinctive words, and at least three of them. Common words and city names do not count.</li>
-  <li>They were published within three days of each other.</li>
-  <li>They do not name different cities, and they do not give different numbers (“three killed” and “five killed” stay apart).</li>
-  <li>They are in the same language, or a Hindi headline has an English machine translation to compare.</li>
+  <li>They share at least half of their distinctive words, and at least four of them. Rare words, such as a person’s name, weigh more than common ones. Common words and city names do not count.</li>
+  <li>They were published within three days of each other, or one day for weather stories, which repeat daily.</li>
+  <li>They do not name different cities or states, and they do not give different numbers (“three killed” and “five killed” stay apart).</li>
+  <li>They are in the same language, or a Hindi headline has an English machine translation to compare. Two Hindi headlines are compared in Hindi too.</li>
  </ul>
- <p>The rule leans towards <b>not</b> grouping. A missed match only leaves a story marked Unconfirmed, which is the careful side. A wrong match would claim a second source that does not exist. The shared words are stored with every match so a person can check it.</p>
+ <p>The rule leans towards <b>not</b> grouping. A missed match only leaves a story marked Unconfirmed, which is the careful side. A wrong match would claim a second source that does not exist. The shared words are stored with every match so a person can check it. A story that stands alone is tried again for a week, because a Hindi headline is first collected and only translated later.</p>
 
  <h2>What counts as independent</h2>
  <ul>
@@ -75,6 +75,7 @@
 
  <h2>Figures</h2>
  <p>Numbers are copied exactly from their source. Police figures count cases registered, not all crimes. A figure printed by one newspaper is marked Unconfirmed until LIVABLE sees the official document or a second independent report. Satellite tree-loss data from Global Forest Watch is an independent research dataset that LIVABLE reads directly. Air readings are measured by official stations; LIVABLE does not estimate air quality where there is no station.</p>
+ <p>The words beside an air reading (Good, Satisfactory, Moderate, Poor, Very poor, Severe) use the PM2.5 ranges of <a href="https://ies.gov.in/arthapedia/concept/national-air-quality-index">India’s Air Quality Index</a>. Those ranges are meant for a 24-hour average with at least 16 hours of data. LIVABLE applies them to the latest readings as a rough guide, so they are not the official AQI. The city figure is the plain average of the stations that reported within three hours of the newest reading. The highest station is always shown with it.</p>
 
  <h2>Sensitive stories</h2>
  <p>Stories about sexual violence are kept out of public listings automatically, to protect survivors. LIVABLE never shows anything that could identify a survivor or a child, as Indian law requires (Section 72, Bharatiya Nyaya Sanhita; Section 23, POCSO Act). The rule leans towards hiding too much rather than too little.</p>

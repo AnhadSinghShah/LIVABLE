@@ -74,3 +74,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-22 (Bhopal gaps)
 - IMPLEMENTED: Bhopal mayor, commissioner, council president, 85 ward councillors and city MLAs; Kolar dam level (Central Water Commission); NCRB district crime figures 2018 to 2022. All copied by hand with source, date and label.
 - PENDING: a current Upper Lake level; councillors' parties; a ward finder; an automatic weekly dam reading (the Commission's site refuses the project's servers); official Bhopal crime figures after 2022.
+
+## Added 2026-12-22 (city map, follow-up dates)
+- IMPLEMENTED: ward map of Bhopal on the home page, from places named in headlines, plus air stations; whose move, last checked and next check on Still open items, with a daily reminder when a check is due; Beta labels.
+- PENDING: positions for places no ward is named after (needs an open gazetteer), coordinates for services, current ward and zone boundaries, maps for other cities, whose move on the Upper Lake items, a final 2025-26 revenue total.

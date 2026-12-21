@@ -9,6 +9,18 @@
 - Fixed on the way: in every "City in numbers" chart the tallest bars were squashed to nearly the same height; bars are now in true proportion. "Officially reported" labels were almost invisible on the dark representatives panels.
 - Limits: no councillor parties, no ward finder; the dam figure is copied by hand and goes stale weekly; NCRB's site has no district table after 2022; the state police's own yearly books (to 2021) and the state water department's level page could not be opened because their security certificates are invalid.
 
+## 2026-12-22 — City map live for Bhopal, follow-ups with dates, 2025-26 money, Beta labels
+
+- Why: the founder asked to ship one "Designed, not live" feature, show whose move open items are, update public money now that 2025-26 has closed, and label thinner cities.
+- City map (`frontend/map.js`, `frontend/map-data.js`): Bhopal's 85 wards, shaded where a headline from the last 30 days names a place, with the official air stations at their published positions. Picking a place lists its stories. No map library, no tiles, no new third party.
+- What the map can place: 43 place names, each carried by a ward's own official name, so no position is guessed. Stories in the database are only tagged to the city, so the map reads places from the headline. On 22 December that placed 12 headlines in 10 places. MP Nagar, Habibganj, the Shahi Qabristan and others have no sourced position yet and stay off it. Only 2 of the 28 Bhopal service entries name a mapped area, and none has coordinates.
+- Ward shapes are DataMeet's (CC BY-SA 2.5 India), taken from an older corporation map with 19 zones; there are 21 now. Zones and officers are not shown. In a check, 66 of 85 ward offices fell inside their own ward's shape, so treat the shapes as approximate.
+- Still open: each item now has whose move it is, what is due, the next hearing if there is one, when LIVABLE last checked and when it checks next. A missed check says "not done yet" on the page, and the daily `check-stat-releases` job lists it in a GitHub issue. The Upper Lake page shows its last-checked date too.
+- The ₹192 crore item is updated from the 18 December hearing: ₹283.05 crore received, ₹203.66 crore spent, report due within two weeks, next hearing 20 January 2027. Two outlets with different owners reported it, so it is Independently reported.
+- Public money: 2025-26 has closed but no final or audited total was found. The card shows the two published counts, which disagree (₹536 crore on 30 March, ₹517 crore reported after year end), and April to May 2026.
+- Beta: Delhi, Mumbai, Bengaluru and Lucknow in the city tabs on the home page and the swipe view.
+- Header: links collided below about 1,300 px wide, before this change too. They are tighter now, and below 1,260 px the three-dot menu takes over. "Coming" moved from the bar to that menu to make room for "Map".
+
 ## 2026-12-22 — Half-height hero, better story matching, Hindi first, air readings that mean something
 
 - Why: the founder's "Fix first" list.

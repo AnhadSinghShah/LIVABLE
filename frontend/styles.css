@@ -425,8 +425,8 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .hd .cities{max-width:none;margin:0;padding:0;flex:none}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--ld);display:grid;place-items:center;color:var(--iv);flex:none}
 .ib:hover{border-color:var(--iv)}
-@media(max-width:1240px){.hd .nav a{padding:0 11px;font-size:14px}}
-@media(max-width:1120px){.hd .nav{display:none}.hd .cities{margin-left:auto}}
+@media(max-width:1440px){.hd .nav a{padding:0 10px;font-size:14px}.hd .ctrack button{padding:8px 11px;font-size:14px}}
+@media(max-width:1260px){.hd .nav{display:none}.hd .cities{margin-left:auto}}
 @media(max-width:720px){
  .hd{display:block;height:auto}
  .hd .bar{height:64px;padding-right:10px}
@@ -1157,6 +1157,29 @@ html:not(.js) .nmh-f{display:none}
 .nm-ans p.nm-help{padding:0}
 .nm-where .small{margin-left:0}
 .nm .pn.nm-empty{border-radius:24px;padding:clamp(18px,2vw,26px)!important}
+
+/* Beta: cities with thinner coverage */
+.beta{font-size:10.5px;line-height:1;opacity:.8;vertical-align:5px;margin-left:-1px}
+/* still open: whose move, last and next check */
+.nxt dd.late{color:#a9431c}
+.dash3.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* city map */
+.mapg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start}
+.mapf{margin:0;gap:12px;position:sticky;top:88px}.mapf p,.mapl>p{margin:0}
+.mapv{width:100%;height:auto;display:block}
+.wd{fill:#23221f;stroke:#0b0b0a;stroke-width:1.5;cursor:pointer;transition:fill .2s}
+.wd:hover{fill:#35332e}
+.wd.l1,.mapk .k1{fill:#7a3c25;background:#7a3c25}.wd.l2,.mapk .k2{fill:#b04f2b;background:#b04f2b}.wd.l3,.mapk .k3{fill:#ee8256;background:#ee8256}
+.wd.on{stroke:var(--iv);stroke-width:4;paint-order:stroke}
+.stn{pointer-events:none}.stn circle{fill:var(--iv);stroke:#0b0b0a;stroke-width:4}
+.stn text{fill:var(--iv);font-size:30px;font-weight:600;text-anchor:middle;stroke:#0b0b0a;stroke-width:6;paint-order:stroke}
+.mapk{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px}.mapk li{display:flex;align-items:center;gap:7px}
+.mapk i{width:14px;height:14px;border-radius:3px}.mapk .ks{background:var(--iv);border-radius:50%}
+.mapl .chips{margin:16px 0 20px}.mapl .chip{min-height:44px}.mapl .chip b{font-weight:600;margin-left:3px}
+.maph{font-size:20px;margin:28px 0 8px}.mapsv{list-style:none;margin:0;padding:0}.mapsv li{padding:10px 0;border-top:1px solid var(--ld)}.mapsv .small{display:block;margin-top:2px}
+.mapn{margin:18px 0 0;max-width:90ch}
+@media(max-width:960px){.mapf{position:static}.mapg,.dash3.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.stn text{font-size:46px}}
 
 /* Hindi headlines: the publisher's words first, the English under them */
 .en{display:block;margin:0 0 10px;color:#cfc8ba;font-size:16px;line-height:1.4;max-width:62ch}

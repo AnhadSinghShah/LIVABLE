@@ -1170,6 +1170,8 @@ html:not(.js) .nmh-f{display:none}
 .wd:hover{fill:#35332e}
 .wd.l1,.mapk .k1{fill:#7a3c25;background:#7a3c25}.wd.l2,.mapk .k2{fill:#b04f2b;background:#b04f2b}.wd.l3,.mapk .k3{fill:#ee8256;background:#ee8256}
 .wd.on{stroke:var(--iv);stroke-width:4;paint-order:stroke}
+.pt{stroke:#0b0b0a;stroke-width:4;cursor:pointer}.pt.l1{fill:#a14e30}.pt.l2{fill:#c9603a}.pt.l3{fill:#ee8256}.pt.on{stroke:var(--iv)}
+.svc{fill:#0b0b0a;stroke:var(--mint);stroke-width:4}.mapk .kp{background:#a14e30;border-radius:50%}.mapk .kv{border:3px solid var(--mint);border-radius:0}
 .stn{pointer-events:none}.stn circle{fill:var(--iv);stroke:#0b0b0a;stroke-width:4}
 .stn text{fill:var(--iv);font-size:30px;font-weight:600;text-anchor:middle;stroke:#0b0b0a;stroke-width:6;paint-order:stroke}
 .mapk{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px}.mapk li{display:flex;align-items:center;gap:7px}
@@ -1178,7 +1180,7 @@ html:not(.js) .nmh-f{display:none}
 .maph{font-size:20px;margin:28px 0 8px}.mapsv{list-style:none;margin:0;padding:0}.mapsv li{padding:10px 0;border-top:1px solid var(--ld)}.mapsv .small{display:block;margin-top:2px}
 .mapn{margin:18px 0 0;max-width:90ch}
 @media(max-width:960px){.mapf{position:static}.mapg,.dash3.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:720px){.stn text{font-size:46px}}
+@media(max-width:720px){.stn text{font-size:46px}.mapl .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(-1*var(--g));margin-right:calc(-1*var(--g));padding:0 var(--g) 4px}.mapl .chip{flex:none}}
 
 /* Hindi headlines: the publisher's words first, the English under them */
 .en{display:block;margin:0 0 10px;color:#cfc8ba;font-size:16px;line-height:1.4;max-width:62ch}

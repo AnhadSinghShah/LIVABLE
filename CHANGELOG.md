@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 — City map: 23 more places and three public services
+
+- `frontend/map-places.js` adds positions copied from OpenStreetMap (ODbL, credited on the page) for 23 places no ward is named after, such as MP Nagar, New Market, Habibganj and RGPV, and for AIIMS, Bhopal Memorial Hospital and the corporation's office. They show as dots and squares, not as shaded wards, because the ward shapes are only approximate.
+- On 22 December the map placed 26 headlines, against 12 before.
+- Not placed: Malviya Nagar, Kamla Nagar, Shahi Qabristan, Riyaz Manzil and JP District Hospital were not found in OpenStreetMap by name. Ratibad lies outside the ward map. Headlines naming AIIMS are not placed, because most are health advice, not events there.
+
 ## 2026-12-22 — City map live for Bhopal, follow-ups with dates, 2025-26 money, Beta labels
 
 - Why: the founder asked to ship one "Designed, not live" feature, show whose move open items are, update public money now that 2025-26 has closed, and label thinner cities.

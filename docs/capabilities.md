@@ -65,3 +65,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: "Water in <city>" tiles (stored water; water lost or misused) in web/city-numbers.js, hand-researched with sources, dates and labels; live news counts.
 - PENDING: official daily lake and reservoir readings (CWC, BMC, KSNDMC) and CGWB groundwater; these sites refuse connections from outside India, so they cannot be collected automatically from GitHub Actions. Bhopal Upper Lake, Kolar and Kerwa daily levels; Dehradun water figures.
 - PROPOSED: a collector run from a machine in India, or a free Indian-hosted relay, if one can be found that respects the sites' terms.
+
+## Added 2026-12-22 (Around, formerly Near Me)
+- IMPLEMENTED: need-based search in all six cities by word and phrase rules (no AI), urgent answers with 112 first, reasons and coverage taken from the source or stated as missing, contacts marked for a re-check after 90 days.
+- PENDING: localities per Bhopal zone, map positions, water contacts for Lucknow and Mumbai, a municipal contact for Bengaluru, complaint steps outside Bhopal.
+- PROPOSED: a cookie-free count of searches that found nothing.

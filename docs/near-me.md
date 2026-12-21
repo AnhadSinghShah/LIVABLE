@@ -1,4 +1,17 @@
-# Near Me
+# Around (called Near Me until December 2026)
+
+## How a search becomes an answer
+
+```
+what was typed -> need (nearme-needs.js) -> service category -> the city's entry -> the number whose label fits
+                                         -> Bhopal guide, and the officer in the chosen zone
+```
+
+- A need says which categories can answer it and what a name or number label must say ("proof") before the page claims the source lists that contact for it. Without proof the page says the source does not say.
+- `covers` holds the area only when the source states it. `checked` plus `recheck_days` marks old contacts.
+- `backend/tests/test_around_search.py` runs the phrases in `backend/tests/fixtures/around_queries.json`. When a real phrase is misread, add it there first, then add the words.
+- Next: official locality lists per Bhopal zone; the missing water and municipal contacts; a cookie-free count of searches that found nothing (needs the founder's approval and a privacy note).
+- Where AI could help later: reading phrases the rules miss, choosing only among these needs and never writing a contact. It needs real missed searches to test against first.
 
 Status: **phase 1 built** (government and public services). **Private listings, revenue products, analytics and the business dashboard are not built.** This document is the design for them, so they can be built later without bending phase 1.
 

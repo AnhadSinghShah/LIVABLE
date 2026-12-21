@@ -19,7 +19,7 @@ A static site with no build step and no server of its own: `index.html`, `styles
   The 24-hour average is compared with India's PM2.5 standard (60 µg/m³) only when
   at least 16 hourly readings exist. A single hourly reading is never judged against it.
 - **Latest news** and **Search**, both from `search_documents` (see `docs/search-api.md`).
-- **Near Me** (`nearme.html`, `nearme.js`, data in `nearme-data.js`): official contacts for public services per city, with source, date checked and label; no paid listings. Rules at the top of the data file, checked by `backend/tests/test_nearme_data.py`. See `docs/near-me.md`. After editing `nearme.html` or the data, run `python backend/scripts/build_site_pages.py` to rebuild the per-city pages (`nearme/<city>.html`) and `sitemap.xml`.
+- **Around**, formerly Near Me (`nearme.html`, `nearme.js`, search rules in `nearme-needs.js`, data in `nearme-data.js`): official contacts for public services per city, with source, date checked and label; no paid listings. Rules at the top of the data file, checked by `backend/tests/test_nearme_data.py`. See `docs/near-me.md`. After editing `nearme.html` or the data, run `python backend/scripts/build_site_pages.py` to rebuild the per-city pages (`nearme/<city>.html`) and `sitemap.xml`.
 - **City memory** (`memory.html`, `memory.js`, data in `memory-data.js`): hand-researched dated timelines with
   sources, what is unresolved, and RTI questions addressed to named offices. One timeline so far: Bhopal's Upper Lake.
   Rules for adding entries are at the top of `memory-data.js` and checked by `backend/tests/test_memory_data.py`.

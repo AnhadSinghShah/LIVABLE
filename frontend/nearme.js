@@ -1,17 +1,17 @@
-/* Near Me: renders official public-service contacts from nearme-data.js. No network requests.
+/* Around (called Near Me until December 2026; file names and addresses keep it): renders official public-service contacts from nearme-data.js. No network requests.
    Location, if the reader asks for it, is read once in the browser to pick the nearest city and then dropped:
    it is never sent anywhere, stored or put in the address bar. */
 'use strict';
 document.documentElement.classList.add('js');
 (()=>{
-const D=window.LIVABLE_NEARME,box=document.getElementById('nm');
+const D=window.LIVABLE_NEARME,N=window.LIVABLE_NEEDS,box=document.getElementById('nm');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const lab=v=>`<span class="lab ${esc(v)}">${esc(LABELS[v]||v)}</span>`;
 const day=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(Date.UTC(+m[1],m[2]-1,+m[3])):esc(v)};
 const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
 const tel=p=>(p.tel||p.n).replace(/[^\d+]/g,'');
-if(!D||!D.cities){box.innerHTML='<p class="state">The directory could not be loaded.</p>';return}
+if(!D||!D.cities||!N){if(box.querySelector('.state'))box.innerHTML='<p class="state">The directory could not be loaded.</p>';return} // a city page keeps its plain list
 const CITIES=Object.keys(D.cities);
 const PAGE=document.body.dataset.city||''; // set on the per-city pages, nearme/<city>.html
 let city=PAGE||(location.hash.slice(1).split('/')[0]),area='',pick='',q=(new URLSearchParams(location.search).get('q')||'').slice(0,80),pinMsg='';
@@ -32,11 +32,13 @@ const groupOf=s=>(GROUPS.find(g=>g.cats.includes(s.cat))||GROUPS[0]).id;
 const dirUrl=s=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+', '+s.address)}`;
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
 // One quiet line per card: label, date checked, source. Notes and gaps sit behind "More".
-const srcLine=(label,checked,srcs)=>`<p class="small nm-src">${lab(label)} · checked ${day(checked)} · ${srcs.map(x=>`<a href="${esc(safe(x.url))}" target="_blank" rel="noopener">${srcs.length>1?esc(x.name):'Source'}</a>`).join(', ')}</p>`;
+// a contact nobody has re-read for this long is marked, so an old number does not pass for a fresh one
+const due=v=>Date.now()-Date.parse(v)>D.recheck_days*864e5?' · due for a re-check':'';
+const srcLine=(label,checked,srcs)=>`<p class="small nm-src">${lab(label)} · checked ${day(checked)}${due(checked)} · ${srcs.map(x=>`<a href="${esc(safe(x.url))}" target="_blank" rel="noopener">${srcs.length>1?esc(x.name):'Source'}</a>`).join(', ')}</p>`;
 // Order inside a card: name, numbers you can tap, actions, where, then the quiet source line.
 const card=s=>{const web=safe(s.web),first=s.phones[0];
- const missing=[!s.address&&'address',!s.hours&&'hours'].filter(Boolean);
- const more=[s.note&&esc(s.note),missing.length&&`Not listed by the source: ${missing.join(' or ')}.`,`Source page: <a href="${esc(safe(s.src.url))}" target="_blank" rel="noopener">${esc(s.src.name)}</a>`].filter(Boolean);
+ const missing=[!s.address&&'address',!s.hours&&'hours',!s.covers&&!s.area&&'area covered'].filter(Boolean);
+ const more=[s.note&&esc(s.note),s.covers&&`Covers: ${esc(s.covers)}`,missing.length&&`Not listed by the source: ${missing.join(', ')}.`,`Source page: <a href="${esc(safe(s.src.url))}" target="_blank" rel="noopener">${esc(s.src.name)}</a>`].filter(Boolean);
  return `<li class="nm-c">
   <h3>${esc(s.name)}</h3>
   ${s.area?`<p class="small nm-area">${esc(s.area)}</p>`:''}
@@ -51,52 +53,41 @@ const card=s=>{const web=safe(s.web),first=s.phones[0];
   ${srcLine(s.label,s.checked,[s.src])}
   <details class="nm-more"><summary>More</summary>${more.map(x=>`<p class="small">${x}</p>`).join('')}</details>
  </li>`};
-// Search reads a problem the way people say it ("Government hospital kahan hai?", "naali overflow ho rahi hai").
-// Filler words are dropped so the problem word decides. Every entry here is a government service, so "government" adds nothing.
-const STOP=new Set('kahan kaha kahaan kidhar hai hain h nahi nahin na aa raha rahi rahe gaya gayi gaye ho hua hui kya ka ki ke ko se mein me main par pe karun karu kare karein karna kaise kab mera meri mere hamara hamare humara yahan wahan bhi please plz pls where is are was the a an my our not no how to do does i in on of for at near me nearby find number contact complaint complain shikayat report government govt sarkari nagar कहाँ कहां है हैं नहीं में का की के को से मेरा मेरी शिकायत सरकारी'.split(' '));
-// everyday words, mapped to the word the entries themselves use (the typed word still counts too)
-const ALIAS={aspatal:'hospital',aspataal:'hospital','अस्पताल':'hospital',hospitals:'hospital',doctor:'hospital',dawakhana:'hospital',thana:'police','थाना':'police','पुलिस':'police',nigam:'municipal','निगम':'municipal',bmc:'municipal',corporation:'municipal',naali:'nali',nala:'nali',naala:'nali',drain:'nali',kooda:'kachra',kuda:'kachra',gaddha:'gadda',bijlee:'bijli',paani:'water',pani:'water'};
-const terms=t=>t.toLowerCase().split(/[\s,.?!।/]+/).filter(w=>w&&!STOP.has(w)).map(w=>[w,ALIAS[w]].filter(Boolean));
-const hay=s=>[s.name,s.area,s.address,s.web,s.src.name,catName(s.cat),(GROUPS.find(g=>g.id===groupOf(s))||{}).name,...s.phones.flatMap(p=>[p.n,p.label])].join(' ').toLowerCase();
-const has=(h,vs)=>vs.some(v=>h.includes(v)||h.replace(/[\s-]/g,'').includes(v.replace(/[\s-]/g,'')));
-// strict: every word somewhere in the entry; loose (only when strict finds nothing): any longer word
-const matches=(s,T,loose)=>loose?T.some(vs=>vs[0].length>3&&has(hay(s),vs)):T.length>0&&T.every(vs=>has(hay(s),vs));
-// The guides as residents would say them. Wording for the buttons only; the guide itself is unchanged.
-const SAY={water:'Paani nahi aa raha',sewage:'Naali / sewer overflow',garbage:'Kachra nahi utha',power:'Bijli chali gayi',drainage:'Paani bhar gaya',roads:'Sadak mein gaddha',streetlight:'Streetlight band hai',other:'Park, toilet, atikraman'};
-// Every city: an everyday problem leads to the city's own official entries of that kind (by the data's category).
-// Where a city also has a written guide (Bhopal), the guide answers instead. Keyword matching, nothing cleverer.
-const INTENTS=[
- {id:'water',cats:['water'],what:'water',not:n=>/sewer/i.test(n)&&!/water|jal/i.test(n),words:['water','paani','pani','पानी','nal','नल','tap','supply','jal','जल','tanker']},
- {id:'garbage',cats:['garbage','municipal'],what:'garbage or municipal',words:['garbage','kachra','kachara','कचरा','kooda','kuda','waste','safai','सफाई','sanitation','dustbin']},
- {id:'power',cats:['electricity'],what:'electricity',words:['electricity','bijli','बिजली','bijlee','power','outage','current','meter','light gayi']},
- {id:'sewage',cats:['water'],what:'water and sewage',words:['sewage','sewer','सीवर','gutter','nali','naali','नाली','nala','overflow','manhole']},
- {id:'hospital',cats:['hospital'],what:'government hospitals',words:['hospital','aspatal','aspataal','अस्पताल','doctor','dawakhana','ilaj','इलाज']}];
-SAY.hospital='Government hospital';SAY.sewage='Naali / sewer overflow';
+// What was typed is read as a need by nearme-needs.js; a need leads to services by category, and a service to its numbers.
+const {NEEDS,find,split,byId}=N;
 const ORDER=['water','garbage','power','sewage','hospital','drainage','roads','streetlight','other'];
-// the problem buttons a city gets: its guides, plus the everyday problems no guide covers
-const asks=C=>{const gs=C.guides||[];return ORDER.map(id=>gs.find(g=>g.id===id)||(!gs.some(g=>g.id===id)&&INTENTS.find(i=>i.id===id))).filter(Boolean)
- .concat(gs.filter(g=>!ORDER.includes(g.id)))};
-// What a problem row says under its name: who handles it (Bhopal's guides) or the city's own official entry of that kind.
-const whoFor=(g,all)=>{if(g.authority)return g.authority;const l=intentList(g,all).filter(s=>!s.area);
- if(g.id==='hospital')return l.length?`${l.length} listed`:'None listed yet';const ok=l.filter(s=>!(g.not&&g.not(s.name)));
- return ok.length===1?ok[0].name:ok.length?`${ok.length} official contacts`:'No official contact yet'};
-const probs=(C,all)=>asks(C).map(g=>`<li><button type="button" class="nm-pq" data-g="${esc(g.id)}" aria-pressed="${g.id===pick}"><span class="nm-pq-t">${esc(SAY[g.id]||g.title)}</span><span class="nm-pq-w">${esc(whoFor(g,all))}</span><span class="nm-pq-a" aria-hidden="true">→</span></button></li>`).join('');
-const intentHit=(i,T)=>T.some(vs=>vs.some(v=>v.length>2&&i.words.some(w=>w.includes(v)||v.includes(w)&&w.length>3)));
+const cityList=C=>[...D.national,...C.services];
+// Which of the city's own entries answer a need. An entry whose name, note or number label says so beats one that is
+// only in the right category. When there is none, "ask" is the municipal corporation, offered as a place to ask, never as the answer.
+const proofPhone=(n,s)=>n.proof&&s.phones.find(p=>n.proof.test(p.label));
+const proven=(n,s)=>!!n.proof&&(!!proofPhone(n,s)||n.proof.test(s.name)||n.proof.test(s.note));
+function serve(n,C){
+ const all=cityList(C).filter(s=>n.cats.includes(s.cat)).sort((a,b)=>n.cats.indexOf(a.cat)-n.cats.indexOf(b.cat));
+ const whole=all.filter(s=>!s.area&&!(n.not&&n.not(s.name))&&!((n.strict||[]).includes(s.cat)&&!proven(n,s))),sure=n.id==='power'?[]:whole.filter(s=>proven(n,s));
+ const list=sure.length?sure:whole,cat=list[0]&&list[0].cat;
+ const ask=list.length?null:C.services.find(s=>s.cat==='municipal'&&!s.area);
+ return {list:list.filter(s=>s.cat===cat),areas:all.filter(s=>s.area),ask}}
+// the problem buttons a city gets, and who handles each
+const asks=()=>ORDER.map(byId);
+const guideOf=(n,C)=>(C.guides||[]).find(g=>g.id===n.id);
+const whoFor=(n,C)=>{const g=guideOf(n,C);if(g)return g.authority;const {list}=serve(n,C);
+ if(n.id==='hospital')return list.length?`${list.length} listed`:'None listed yet';
+ return list.length===1?list[0].name:list.length?`${list.length} official contacts`:'No official contact yet'};
+const probs=C=>asks().map(n=>`<li><button type="button" class="nm-pq" data-g="${esc(n.id)}" aria-pressed="${n.id===pick}"><span class="nm-pq-t">${esc(n.say)}</span><span class="nm-pq-w">${esc(whoFor(n,C))}</span><span class="nm-pq-a" aria-hidden="true">→</span></button></li>`).join('');
 // One plain line under each category, for people who do not know how the city's services are split.
 const ABOUT={emergency:'Police, fire, ambulance and helplines. 112 works everywhere in India.',health:'Government and public hospitals, as official pages list them.',municipal:'The city’s municipal body: it usually looks after garbage, drains, local roads and streetlights.',utilities:'Who supplies water and electricity, and their complaint numbers.'};
-const intentList=(i,all)=>all.filter(s=>i.cats.includes(s.cat)).sort((a,b)=>i.cats.indexOf(a.cat)-i.cats.indexOf(b.cat)||!!a.area-!!b.area);
 const row=(k,v)=>`<div class="nm-r"><dt>${k}</dt><dd>${v}</dd></div>`;
 const callBtn=p=>`<a class="btn sm nm-call" href="tel:${esc(tel(p))}">Call ${esc(p.n)}</a>`;
 const callRow=p=>`<div class="nm-callrow"><p><a class="nm-num" href="tel:${esc(tel(p))}">${esc(p.n)}</a><span class="small">${esc(p.label)}</span></p>${callBtn(p)}</div>`;
-const foot=(label,checked,srcs)=>`<p class="pn-f nm-foot">${lab(label)}<span>Checked ${day(checked)}</span>${srcs.map(x=>`<a href="${esc(safe(x.url))}" target="_blank" rel="noopener">${esc(srcs.length>1?x.name:'Source')}</a>`).join('')}</p>`;
+const alsoRow=p=>`<p class="small">Also <a href="tel:${esc(tel(p))}">${esc(p.n)}</a> ${esc(p.label)}</p>`;
+const foot=(label,checked,srcs)=>`<p class="pn-f nm-foot">${lab(label)}<span>Checked ${day(checked)}${due(checked)}</span>${srcs.map(x=>`<a href="${esc(safe(x.url))}" target="_blank" rel="noopener">${esc(srcs.length>1?x.name:'Source')}</a>`).join('')}</p>`;
 const backBtn=C=>`<button type="button" class="linkb nm-back" id="nmBack">All of ${esc(C.name)}</button>`;
+const head=(n,C,h)=>`<div class="pn-h"><span class="nm-k">${esc((GROUPS.find(g=>g.id===n.group)||{}).name)}</span>${pick?backBtn(C):''}</div>
+  <h2 id="nmAnsH">${esc(h)}</h2>`;
 
-// Which officer in a zone office fits which problem, as Bhopal's guide steps name them
-// (water and sewage: the water works engineer; garbage: the sanitation in-charge; the rest: the zonal officer).
-const ROLE={water:/water works/i,sewage:/water works/i,garbage:/sanitation/i,drainage:/zonal officer/i,roads:/zonal officer/i,streetlight:/zonal officer/i,other:/zonal officer/i};
 // A written guide (Bhopal): who handles it, the right person to call, what if it is not fixed. Steps and gaps fold away.
-function guideAns(g,C){
- const zs=C.services.filter(s=>/^zone\b/i.test(s.area||'')),re=ROLE[g.id];
+function guideAns(n,g,C){
+ const zs=C.services.filter(s=>/^zone\b/i.test(s.area||'')),re=n.role;
  const zoned=re&&zs.length&&/zone/i.test(g.steps.join(' '));
  // the officer's role as the directory prints it, without the name: "Water works and sewage, assistant engineer" -> "assistant engineer for water works and sewage"
  const role=zoned&&((zs[0].phones.find(p=>re.test(p.label))||{}).label||'').replace(/,\s*(श्री|श्रीमती).*$/,'').replace(/^(.+?), (assistant engineer)$/,'$2 for $1').replace(/\b[A-Z](?=[a-z])/g,m=>m.toLowerCase());
@@ -107,35 +98,82 @@ function guideAns(g,C){
    <select id="nmGZ"><option value="">Choose your zone</option>${zs.map(s=>`<option${s.area===area?' selected':''}>${esc(s.area)}</option>`).join('')}</select>
    ${zp?callRow(zp):''}
    ${help?`<p class="small nm-help">${zp?'Or call':'Not sure of your zone? Ask'} ${help}. The corporation’s website does not say which complaints these numbers take.</p>`:''}`
-  :g.phones.length?callRow(g.phones[0])+g.phones.slice(1).map(p=>`<p class="small">Also <a href="tel:${esc(tel(p))}">${esc(p.n)}</a> ${esc(p.label)}</p>`).join(''):'';
- return `<section class="pn nm-ans" aria-labelledby="nmAnsH">
-  <div class="pn-h"><span class="nm-k">${esc(SAY[g.id]||'Problem')}</span>${pick?backBtn(C):''}</div>
-  <h2 id="nmAnsH">${esc(g.title)}</h2>
-  <dl class="nm-rows">${row('Who handles it',esc(g.authority))}${row('What to do',what)}${row('If it is not fixed',esc(g.escalate))}</dl>
+  :g.phones.length?callRow(g.phones[0])+g.phones.slice(1).map(alsoRow).join(''):'';
+ return `<section class="pn nm-ans" data-need="${n.id}" aria-labelledby="nmAnsH">
+  ${head(n,C,g.title)}
+  <dl class="nm-rows">${row('Who handles it',esc(g.authority))}${row('What to do',what)}${row('If it is not fixed',esc(g.escalate))}${row('Area covered',zoned&&role?'One officer per municipal zone. LIVABLE has not found an official list of which localities fall in each zone.':'Not stated by the source page.')}</dl>
   <details class="nm-more"><summary>Steps, and what LIVABLE could not find</summary><ol>${g.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="small nm-miss">Not found yet: ${esc(g.gap)}</p></details>
   ${foot('officially_reported',g.checked,g.src)}
  </section>`}
-// An everyday problem with no written guide: the city's own official entries of that kind, stated gaps, nothing picked for you.
-function intentAns(i,C,all){
- const l=intentList(i,all),whole=l.filter(s=>!s.area),list=whole.filter(s=>!(i.not&&i.not(s.name))),skip=whole.filter(s=>i.not&&i.not(s.name)),areaN=l.filter(s=>s.area).length;
- const kind=/^zone/i.test((l.find(s=>s.area)||{}).area||'')?'zone':'area';
- const head=i.id==='hospital'?`Government hospitals in ${C.name}`:list.length===1?list[0].name:list.length?`${list.length} official ${i.what} contacts in ${C.name}`:`No official ${i.what} contact in ${C.name} yet`;
- const shared=list.length>1&&list.every(s=>s.note&&s.note===list[0].note)?list[0].note:'';
- const ent=s=>{const p=s.phones[0],web=safe(s.web);return `<li class="nm-ent">
-   ${list.length>1||i.id==='hospital'?`<h3>${esc(s.name)}</h3>`:''}
-   ${s.address?`<p class="nm-addr">${esc(s.address)}</p>`:''}
-   ${p?callRow(p)+s.phones.slice(1).map(x=>`<p class="small">Also <a href="tel:${esc(tel(x))}">${esc(x.n)}</a> ${esc(x.label)}</p>`).join(''):'<p class="nm-none">No verified phone number found</p>'}
-   <p class="nm-links">${s.address?`<a class="nm-lk" href="${esc(dirUrl(s))}" target="_blank" rel="noopener">Directions <span aria-hidden="true">↗</span></a>`:''}${web?`<a class="nm-lk" href="${esc(web)}" target="_blank" rel="noopener">${esc(host(web))} <span aria-hidden="true">↗</span></a>`:''}</p>
-   ${foot(s.label,s.checked,[s.src])}</li>`};
- return `<section class="pn nm-ans" aria-labelledby="nmAnsH">
-  <div class="pn-h"><span class="nm-k">${esc(SAY[i.id])}</span>${pick?backBtn(C):''}</div>
-  <h2 id="nmAnsH">${esc(head)}</h2>
-  ${list.length&&i.id!=='hospital'?`<dl class="nm-rows">${row('Listed under',esc(catName(list[0].cat)))}${shared?row('Which one',esc(shared)):''}</dl>`:''}
-  ${list.length?`<ul class="nm-ents">${list.map(ent).join('')}</ul>`:`<p class="nm-do">LIVABLE has not found one on an official page.${skip.length?` It has only ${esc(skip.map(s=>s.name).join(', '))}, which is for sewerage, not supply: see ${esc(catName(skip[0].cat))} below.`:''} In an emergency, call <a href="tel:112">112</a>.</p>`}
-  ${areaN?`<p class="small">${areaN} ${kind} offices too: <a href="#zones">find yours</a>.</p>`:''}
-  ${i.id!=='hospital'?`<p class="small nm-miss">${i.id==='garbage'&&list[0]&&list[0].cat!=='garbage'?`LIVABLE has no separate garbage contact for ${esc(C.name)}. `:''}LIVABLE has no step-by-step complaint guide for ${esc(C.name)} yet.</p>`:''}
+// Someone may be in danger: the call comes first and nothing sits above it.
+function urgentAns(n,C){
+ const n112=D.national.find(s=>s.id==='erss-112'),em=C.services.find(s=>s.cat==='emergency'),ph=(em||{phones:[]}).phones;
+ const own=n.proof?ph.filter(p=>n.proof.test(p.label)):[],line112={...n112.phones[0],label:'Police, fire and ambulance, anywhere in India'};
+ const special=n.id==='women'||n.id==='child'; // a helpline of its own answers these; 112 is for immediate danger
+ const pol=n.id==='police'?C.services.filter(s=>s.cat==='police'):[];
+ const calls=special&&own.length?own.map(callRow).join('')+`<p class="nm-do">In immediate danger, call 112.</p>${callRow(line112)}`:callRow(line112)+own.map(callRow).join('');
+ return `<section class="pn rust nm-ans" data-need="${n.id}" aria-labelledby="nmAnsH">
+  ${head(n,C,n.name)}
+  ${calls}
+  ${n.id==='emergency'?ph.map(alsoRow).join(''):!own.length?`<p class="small">LIVABLE has not found a separate ${esc(n.line.toLowerCase())} number for ${esc(C.name)} on an official page.</p>`:''}
+  ${n.id==='police'?`<p class="small">Local police station numbers are not listed for ${esc(C.name)} yet.${pol.map(s=>` ${esc(s.name)}: <a href="${esc(safe(s.src.url))}" target="_blank" rel="noopener">official numbers on ${esc(host(s.src.url))}</a>.`).join('')}</p>`:''}
+  ${n.id==='ambulance'?`<p><button type="button" class="linkb nm-also" data-g="hospital">See government hospitals in ${esc(C.name)}</button></p>`:''}
+  ${foot(n112.label,own.length||n.id==='emergency'&&em?[n112.checked,em.checked].sort()[0]:n112.checked,[n112.src,...(own.length||n.id==='emergency'&&em?[em.src]:[])])}
  </section>`}
-const guideHit=(g,T)=>{const t=[g.title,...g.words].join(' ').toLowerCase();return T.some(vs=>vs.some(v=>v.length>2&&t.includes(v)))};
+// Why this contact, in the source's own words. When the source does not say, the page says that.
+function why(n,s){const p=proofPhone(n,s)||s.phones.find(x=>/complaint/i.test(x.label));
+ if(p)return `The official page lists ${esc(p.n)} for “${esc(p.label)}”.`;
+ if(n.proof&&n.proof.test(s.name))return 'The office’s official name covers this.';
+ if(n.proof&&n.proof.test(s.note))return esc(s.note);
+ const f=s.phones[0];return `It is the official ${esc(catName(s.cat).toLowerCase())} contact LIVABLE found.${f?` The page lists ${esc(f.n)} as “${esc(f.label)}” and does not say whether it takes this kind of problem.`:''}`}
+const links=s=>{const web=safe(s.web);return s.address||web?`<p class="nm-links">${s.address?`<a class="nm-lk" href="${esc(dirUrl(s))}" target="_blank" rel="noopener">Directions <span aria-hidden="true">↗</span></a>`:''}${web?`<a class="nm-lk" href="${esc(web)}" target="_blank" rel="noopener">${esc(host(web))} <span aria-hidden="true">↗</span></a>`:''}</p>`:''};
+// the numbers to call, the one the source ties to this need first
+const calls=(n,s)=>{const f=proofPhone(n,s)||s.phones[0];return f?callRow(f)+s.phones.filter(p=>p!==f).map(alsoRow).join(''):`<p class="nm-none">No verified phone number found</p>${safe(s.web)?'':'<p class="small">The source page gives only the address.</p>'}`};
+// A need with no written guide: the city's own official entries, why each fits, and the gaps.
+function needAns(n,C,places){
+ const {list,areas,ask}=serve(n,C),hosp=n.id==='hospital',one=!hosp&&list.length===1&&list[0];
+ const near=hosp?list.filter(s=>places.some(w=>split(s.address).includes(w))):[],ents=near.length?near:list;
+ const mine=areas.filter(s=>s.area===area),kind=/^zone/i.test((areas[0]||{}).area||'')?'zone':'area';
+ const shared=list.length>1&&list.every(s=>s.note&&s.note===list[0].note)?list[0].note:'';
+ const miss=`<p class="small nm-miss">LIVABLE has not found an official next step or time limit for ${esc(C.name)} yet.</p>`;
+ // the municipal corporation as a place to ask; a disaster line is not one
+ const askP=ask&&ask.phones.find(p=>!/disaster/i.test(p.label));
+ const rows=one?row('Who handles it',esc(one.name))+row('What to do',calls(n,one)+links(one))+row('Why this contact',why(n,one)+(one.note&&!why(n,one).includes(esc(one.note))?` <span class="small">${esc(one.note)}</span>`:''))+row('Area covered',esc(one.covers||'Not stated by the source page.'))
+  :hosp?row('Life at risk?','Call <a href="tel:112">112</a> first.')+row('Which is nearest',`LIVABLE has no map positions for hospitals, so this list is not sorted by distance. ${ents.some(s=>s.address)?'“Directions” opens a map.':''}`)
+  :list.length?row('Who handles it',`One of these ${list.length}`)+(shared?row('Which one',esc(shared)):'')
+  :row('Who handles it',`Not confirmed. LIVABLE has not found an official contact for this in ${esc(C.name)}.`)+row('What to do',ask?`<p class="nm-do">Ask ${esc(ask.name.replace(/:.*$/,''))} which office handles it.</p>${askP?callRow(askP):ask.phones.length?'<p class="small">The only numbers LIVABLE has for it are disaster lines, so none is shown here.</p>':''}${links(ask)}`:'LIVABLE has no official contact to offer here yet. Nothing is filled in by guesswork.');
+ const src=one||(!list.length&&ask);
+ return `<section class="pn nm-ans" data-need="${n.id}" aria-labelledby="nmAnsH">
+  ${head(n,C,hosp?`Government hospitals in ${C.name}`:n.name)}
+  <dl class="nm-rows">${rows}</dl>
+  ${near.length?`<p class="nm-do">${near.length} of ${list.length} ${near.length===1?'has':'have'} an address that matches what you typed.</p>`:''}
+  ${!one&&ents.length?`<ul class="nm-ents">${ents.map(s=>`<li class="nm-ent"><h3>${esc(s.name)}</h3>
+   ${s.address?`<p class="nm-addr">${esc(s.address)}</p>`:''}${calls(n,s)}
+   ${hosp?s.note?`<p class="small">${esc(s.note)}</p>`:'':`<p class="small">${why(n,s)}</p>`}${links(s)}${foot(s.label,s.checked,[s.src])}</li>`).join('')}</ul>`:''}
+  ${mine.length?`<div><p class="nm-do">Listed under ${esc(area)}</p>${mine.map(s=>`<p class="small">${esc(s.name)}</p>${s.phones[0]?callRow(s.phones[0]):''}`).join('')}<p class="small">The source does not print which localities each office serves.</p></div>`
+   :areas.length&&!hosp?`<p class="small">${areas.length} ${kind} offices too: <a href="#zones">find yours</a>.</p>`:''}
+  ${hosp?'':miss}
+  ${src?foot(src.label,src.checked,[src.src]):''}
+ </section>`}
+
+// Offices looked up by name, number or place: "AIIMS", "JJ hospital", "155304", "BSES".
+const squash=t=>split(t).join('');
+const nameHit=(s,w,n)=>/^\d+$/.test(w)?w.length>2&&s.phones.some(p=>{const d=tel(p).replace(/\D/g,'');return d===w||w.length>5&&d.includes(w)})
+ :w.length>2&&split(s.name).some(t=>t.startsWith(w))||(w.length>2||n)&&[squash(s.name),squash(host(s.web).replace(/\..*$/,''))].some(t=>t.startsWith(w))||w.length>2&&host(s.web).split('.').includes(w);
+const CITYWORDS={bhopal:'bhopal भोपाल',dehradun:'dehradun देहरादून',delhi:'delhi dilli दिल्ली',mumbai:'mumbai bombay मुंबई',bengaluru:'bengaluru bangalore बेंगलुरु',lucknow:'lucknow लखनऊ'};
+const cityIn=ws=>CITIES.find(c=>split(CITYWORDS[c]||D.cities[c].name).some(w=>ws.includes(w)));
+// "zone 5", or an area the source lists offices under ("Patel Road", or just "Patel")
+const areaIn=(t,C)=>{const z=/\b(?:zone|ज़ोन|जोन)\s*(?:no\.?\s*)?(\d{1,2})\b/i.exec(t),ws=split(t),as=[...new Set(C.services.map(s=>s.area).filter(Boolean))];
+ return as.find(a=>z?a.toLowerCase()==='zone '+(+z[1]):!/^zone\b/i.test(a)&&ws.includes(split(a)[0]))||''};
+function lookup(C){
+ const named=areaIn(q,C),drop=named?split(named):[],raw=split(q),c=cityIn(raw),cw=c?split(CITYWORDS[c]||D.cities[c].name):[];
+ const ws=raw.filter(w=>!drop.includes(w)&&!cw.includes(w)),es=cityList(C);
+ const r=find(ws.join(' '),w=>es.some(s=>nameHit(s,w))),n=r.need;
+ const pool=n&&n.cats?es.filter(s=>n.cats.includes(s.cat)):es.filter(s=>!n);
+ let hits=r.rest.length?pool.filter(s=>r.rest.some(w=>nameHit(s,w,n))):[];
+ if(!n&&!hits.length&&r.rest.length)hits=es.filter(s=>r.rest.every(w=>w.length>2&&split(s.address).includes(w)));
+ return {...r,named,other:c&&c!==city?c:'',hits,cityOnly:!!c&&c===city&&!ws.length}}
+
 // The four categories as panels. Whole-city entries only; zone and area offices have their own finder.
 const panels=(C,all,list,full)=>GROUPS.map(g=>{const l=list.filter(s=>groupOf(s)===g.id);if(!full&&!l.length)return '';
  return `<section class="pn dkp nm-grp" aria-labelledby="nm-${g.id}">
@@ -147,13 +185,13 @@ const panels=(C,all,list,full)=>GROUPS.map(g=>{const l=list.filter(s=>groupOf(s)
 
 // Controls are drawn on city change only, so typing in the search box never loses focus.
 function render(){
- const C=D.cities[city],all=[...D.national,...C.services];
+ const C=D.cities[city];
  const areas=[...new Set(C.services.map(s=>s.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
  if(!areas.includes(area)){try{area=localStorage.getItem('livable-zone-'+city)||''}catch(e){area=''}if(!areas.includes(area))area=''}
  const zones=areas.length&&areas.every(a=>/^zone\b/i.test(a));
- document.getElementById('nmSub').innerHTML=`Official numbers for emergencies, government hospitals, the municipal corporation, water and electricity in <b>${esc(C.name)}</b>. Ask the way you would say it, like <i>paani nahi aa raha</i> or <i>bijli chali gayi</i>.`;
+ document.getElementById('nmSub').innerHTML=`Say what is wrong or what you need. Around shows who handles it in <b>${esc(C.name)}</b>, how to reach them, and the official page the number comes from.`;
  const s0=document.getElementById('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading
- document.title=`Near Me: public services in ${C.name} · LIVABLE`;
+ document.title=`Around ${C.name}: who to call for public services · LIVABLE`;
  document.getElementById('nmTitle').textContent=`Find help in ${C.name}`;
  // the city's own Dial 100 / 101 / 108 style numbers, exactly as its helpline entry prints them
  const em=C.services.find(s=>s.cat==='emergency'),quick=(em||{phones:[]}).phones.filter(p=>/police|fire|ambulance/i.test(p.label)).slice(0,3);
@@ -167,9 +205,9 @@ function render(){
   </section>
   <section class="pn nm-help" aria-labelledby="nmQL">
    <label class="nm-qlab" id="nmQL" for="nmQ">What do you need help with?</label>
-   <input id="nmQ" type="search" placeholder="Paani nahi aa raha, hospital, kachra…" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
-   <ul class="nm-pqs nm-few" id="nmPqs" aria-label="Common problems">${probs(C,all)}</ul>
-   ${asks(C).length>6?`<button type="button" class="linkb nm-allp" id="nmAllP" aria-controls="nmPqs" aria-expanded="false">All ${asks(C).length} problems</button>`:''}
+   <input id="nmQ" type="search" placeholder="No water, kachra nahi utha, hospital…" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
+   <ul class="nm-pqs nm-few" id="nmPqs" aria-label="Common problems">${probs(C)}</ul>
+   ${asks().length>6?`<button type="button" class="linkb nm-allp" id="nmAllP" aria-controls="nmPqs" aria-expanded="false">All ${asks().length} problems</button>`:''}
   </section>
  </div>
  <details class="nm-city"><summary>Showing <b>${esc(C.name)}</b> <span class="small">· change city, use location or PIN</span></summary>
@@ -201,39 +239,46 @@ function render(){
   <p class="small">Every entry is copied by hand from a government, municipal, utility or public-hospital website, linked under it. ${lab('officially_reported')} means the official page says so; LIVABLE has not called the number to confirm it, which is what ${lab('verified')} would need. Numbers are shown exactly as printed. Government services are never paid placements and are never ranked by payment: order follows the source. Opening hours are shown only when the source prints them; LIVABLE never says a place is open now. Last full check: ${day(D.checked)}. Found a wrong number? <a href="corrections.html">Tell us</a>.</p>
   <p><button type="button" class="btn sm" id="nmShare">Share this page</button></p>
  </section>`;
- results();zone();
+ heed();results();zone();
 }
 function zone(){const z=document.getElementById('nmZone');if(!z)return;
  z.innerHTML=area?D.cities[city].services.filter(s=>s.area===area).map(card).join(''):''}
+let drawn='';
 function results(){
- const C=D.cities[city],all=[...D.national,...C.services],T=terms(q),guides=C.guides||[];
- // a tapped problem shows its answer alone; typed words show the answer first, then matching entries
- const g=pick?guides.find(x=>x.id===pick):q?guides.find(x=>guideHit(x,T)):null;
- const it=g?null:pick?INTENTS.find(i=>i.id===pick):q?INTENTS.find(i=>!guides.some(x=>x.id===i.id)&&intentHit(i,T)):null;
- let shown=pick||it||g?[]:q?all.filter(s=>matches(s,T)):all.filter(s=>!s.area),loose=false,zoneHits=0;
- const zq=/\bzone\s*(\d{1,2})\b/i.exec(q);
- if(zq&&!pick)shown=all.filter(s=>(s.area||'').toLowerCase()==='zone '+(+zq[1])); // "zone 5" is that zone, not every number with a 5
- if(q&&!pick&&!shown.length&&!g&&!it){shown=all.filter(s=>matches(s,T,true));loose=shown.length>0}
- // 21 zone cards for "municipal" bury the answer: fold them into one line unless a zone or number was asked for
- if(q&&!/zone|\d/i.test(q)){const z=shown.filter(s=>s.area);if(z.length>3){zoneHits=z.length;shown=shown.filter(s=>!s.area)}}
- const n=shown.length;
+ const C=D.cities[city],r=pick?{need:byId(pick),also:[],rest:[],hits:[]}:q?lookup(C):null,n=r&&r.need;
+ const full=!r||r.cityOnly,byName=r&&!full&&(r.hits.length>0||(!!r.named&&!n)),g=n&&!byName&&guideOf(n,C);
+ let shown=full?cityList(C).filter(s=>!s.area):r.named&&!n?C.services.filter(s=>s.area===r.named):r.hits;
+ // 21 zone cards bury the answer: fold them into one line unless a zone was asked for
+ const zoned=byName&&!r.named?shown.filter(s=>s.area):[],fold=zoned.length>3;if(fold)shown=shown.filter(s=>!s.area);
+ const which=r&&!full&&(!n||n.id==='municipal')&&!byName&&(!n&&!r.rest.length||/complain|shikayat|शिकायत|report|problem|समस्या/i.test(q));
+ const answer=!n||byName?'':n.urgent?urgentAns(n,C):g?guideAns(n,g,C):needAns(n,C,r.rest);
  // while typing, the problem rows step aside so the answer sits right under the search box
- const pq=box.querySelector('.nm-help .nm-pqs');if(pq)pq.hidden=!!q&&!pick;const ap=document.getElementById('nmAllP');if(ap)ap.hidden=!!q&&!pick;
- document.getElementById('nmWhere').innerHTML=!q||pick?'':`<b>${esc(C.name)}</b> · matching “${esc(q)}” <span class="small">${n} ${n===1?'entry':'entries'}${loose?', closest matches':''}</span>${backBtn(C)}`;
- const which=q&&!g&&!it&&/complain|shikayat|शिकायत|report|problem/i.test(q);
- document.getElementById('nmRes').innerHTML=`${g?guideAns(g,C):it?intentAns(it,C,all):''}
- ${which?`<section class="pn nm-which"><h2>Which problem is it?</h2><ul class="nm-pqs">${probs(C,all)}</ul></section>`:''}
- ${zoneHits?`<p class="nm-zonehits">${zoneHits} ${/^zone/i.test(all.find(s=>s.area).area)?'zone':'area'} offices also match. <a href="#zones">Find your ${/^zone/i.test(all.find(s=>s.area).area)?'zone':'area'} office</a></p>`:''}
- ${pick||it?'':q?(n?`<div class="nm-grid">${panels(C,all,shown,false)}</div>`:g||which||zoneHits?'':`<section class="pn dkp nm-empty"><h2>Nothing matches “${esc(q)}” in ${esc(C.name)}</h2><p class="small">Try one simple word, like paani, kachra, bijli or hospital, or tap one of these. In an emergency, call <a href="tel:112">112</a>.</p><ul class="nm-pqs">${probs(C,all)}</ul></section>`)
-  :`<h2 class="nm-gh">Official numbers in ${esc(C.name)}</h2><div class="nm-grid">${panels(C,all,shown,true)}</div>`}`;
+ const typed=!!q&&!pick,pq=box.querySelector('.nm-help .nm-pqs');if(pq)pq.hidden=typed;const ap=document.getElementById('nmAllP');if(ap)ap.hidden=typed;
+ const other=r&&r.other?`<a href="${esc(cityUrl(r.other)+'?q='+encodeURIComponent(q))}">Show this for ${esc(D.cities[r.other].name)} instead</a>`:'';
+ const where=!typed?'':`<span>${answer?`Read as <b>${esc(n.name)}</b> in ${esc(C.name)}${r.named?`, ${esc(r.named)}`:''}`:byName?`<b>${esc(C.name)}</b> · ${shown.length} ${shown.length===1?'match':'matches'} for “${esc(q)}”`:`<b>${esc(C.name)}</b>`}</span>${r.also.length&&answer?`<span class="small">Or did you mean ${r.also.map(x=>`<button type="button" class="linkb nm-also" data-g="${x.id}">${esc(x.name)}</button>`).join(' or ')}?</span>`:''}${other}${backBtn(C)}`;
+ const html=`${answer}
+ ${which?`<section class="pn nm-which"><h2>Which problem is it?</h2><ul class="nm-pqs">${probs(C)}</ul></section>`:''}
+ ${fold?`<p class="nm-zonehits">${zoned.length} ${/^zone/i.test(zoned[0].area)?'zone':'area'} offices also match. <a href="#zones">Find your ${/^zone/i.test(zoned[0].area)?'zone':'area'} office</a></p>`:''}
+ ${full?`<h2 class="nm-gh">Official numbers in ${esc(C.name)}</h2><div class="nm-grid">${panels(C,cityList(C),shown,true)}</div>`
+  :shown.length&&byName?`<div class="nm-grid">${panels(C,cityList(C),shown,false)}</div>`
+  :answer||which||fold?'':`<section class="pn dkp nm-empty"><h2>Around has nothing for “${esc(q)}” in ${esc(C.name)}</h2><p class="small">It covers emergencies, government hospitals, municipal services, water and electricity. Try one simple word, like paani, kachra, bijli or hospital, or tap one of these. In an emergency, call <a href="tel:112">112</a>.</p><ul class="nm-pqs">${probs(C)}</ul></section>`}`;
+ const w=document.getElementById('nmWhere');if(w.innerHTML!==where)w.innerHTML=where;
+ // the same answer is not redrawn on every key, so it does not flicker or close what was opened
+ const res=document.getElementById('nmRes');if(html!==drawn||!res.innerHTML){res.innerHTML=html;drawn=html}
 }
+const show=id=>document.getElementById(id).scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'});
+// a zone or area named in the search is used for the answer; only a zone chosen from the list is remembered
+let heeded=false;
+function heed(){let a=q&&!pick?areaIn(q,D.cities[city]):'';
+ if(a)heeded=true;else if(heeded){heeded=false;try{a=localStorage.getItem('livable-zone-'+city)||''}catch(e){}}else return;
+ if(a===area)return;area=a;const z=document.getElementById('nmArea');if(z)z.value=a;zone()}
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 box.addEventListener('click',e=>{
  if(e.target.closest('a[href="#zones"]')){const z=document.getElementById('zones');if(z)z.open=true}
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.g){pick=b.dataset.g;q=SAY[pick]||((D.cities[city].guides||[]).find(x=>x.id===pick)||{}).title||pick;document.getElementById('nmQ').value=q;
+ if(b.dataset.g){pick=b.dataset.g;q=byId(pick).say;document.getElementById('nmQ').value=q;
   for(const c of box.querySelectorAll('[data-g]'))c.setAttribute('aria-pressed',c.dataset.g===pick);
-  results();document.getElementById('nmRes').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'})}
+  heed();results();show('nmRes')}
  else if(b.id==='nmBack'){pick='';q='';document.getElementById('nmQ').value='';for(const c of box.querySelectorAll('[data-g]'))c.setAttribute('aria-pressed','false');results()}
  else if(b.id==='nmLoc'){const a=document.getElementById('nmAsk'),open=a.hidden;a.hidden=!open;b.setAttribute('aria-expanded',open);if(open)document.getElementById('nmLocGo').focus()}
  else if(b.id==='nmLocGo'){document.getElementById('nmAsk').hidden=true;locate(document.getElementById('nmLoc'))}
@@ -243,10 +288,12 @@ box.addEventListener('click',e=>{
 });
 const keepZone=()=>{try{area?localStorage.setItem('livable-zone-'+city,area):localStorage.removeItem('livable-zone-'+city)}catch(x){}};
 box.addEventListener('change',e=>{if(e.target.id==='nmArea'){area=e.target.value;keepZone();zone()}
- else if(e.target.id==='nmGZ'){area=e.target.value;keepZone();const za=document.getElementById('nmArea');if(za)za.value=area;zone();results();document.getElementById('nmGZ').focus()}
+ else if(e.target.id==='nmGZ'){area=e.target.value;heeded=false;keepZone();const za=document.getElementById('nmArea');if(za)za.value=area;zone();results();document.getElementById('nmGZ').focus()}
  else if(e.target.id==='nmCity'){go(e.target.value);pinMsg='';render();document.getElementById('nmCity').focus()}});
-box.addEventListener('input',e=>{if(e.target.id==='nmQ'){q=e.target.value.trim();if(pick){pick='';for(const c of box.querySelectorAll('[data-g]'))c.setAttribute('aria-pressed','false')}results()}
+box.addEventListener('input',e=>{if(e.target.id==='nmQ'){q=e.target.value.trim();if(pick){pick='';for(const c of box.querySelectorAll('[data-g]'))c.setAttribute('aria-pressed','false')}heed();results()}
  else if(e.target.id==='nmPin'){const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length===6)pin(v)}});
+// Enter: put the phone keyboard away and bring the answer up
+box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nmQ'&&q&&!e.isComposing){e.target.blur();show(pick?'nmRes':'nmWhere')}});
 function pin(v){const c=pinCity(v),msg=document.getElementById('nmLocMsg');
  if(!c){msg.textContent=`PIN ${v} is not in the ${CITIES.length} cities LIVABLE covers yet. Pick a city above.`;return}
  const hits=[...D.national,...D.cities[c].services].filter(s=>(s.address||'').includes(v)).length;
@@ -270,7 +317,8 @@ function locate(b){
  },e=>{b.disabled=false;msg.textContent=e&&e.code===1?'Location not shared. Pick your city above, or type your PIN code.':'Your location could not be found. Pick your city above, or type your PIN code.'},{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
 }
 const fallback=box.innerHTML;
-const safeRender=()=>{try{render()}catch(err){box.innerHTML=fallback;console.error('Near Me could not draw the search; showing the plain list.',err)}};
+const safeRender=()=>{try{render()}catch(err){box.innerHTML=fallback;console.error('Around could not draw the search; showing the plain list.',err)}};
 addEventListener('hashchange',()=>{const c=location.hash.slice(1).split('/')[0];if(!PAGE&&D.cities[c]&&c!==city){city=c;area='';safeRender()}});
 safeRender();
+if(q&&document.getElementById('nmWhere'))show('nmWhere'); // arrived with a question from the home page: start at the answer
 })();

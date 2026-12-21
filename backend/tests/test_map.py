@@ -11,6 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 TEXT = (ROOT / "frontend/map-data.js").read_text(encoding="utf-8")
 MAP = json.loads(TEXT.split("globalThis.LIVABLE_MAP=", 1)[1].rstrip().rstrip(";"))
+PTS = json.loads((ROOT / "frontend/map-places.js").read_text(encoding="utf-8").split("globalThis.LIVABLE_MAP_PLACES=", 1)[1].rstrip().rstrip(";"))
 sys.path.insert(0, str(ROOT / "backend/scripts"))
 
 
@@ -33,6 +34,16 @@ def test_every_place_is_named_by_its_wards_official_name():
         assert p["ward"] in odd or any(bare(w) in bare(names[p["ward"]]) for w in p["words"]), p["name"]
 
 
+def test_openstreetmap_positions():
+    from test_nearme_data import DATA
+    x0, y0, x1, y1 = MAP["bounds"]
+    for p in PTS["places"] + PTS["services"]:
+        assert re.fullmatch(r"(node|way|relation)/\d+", p["osm"]) and x0 < p["lon"] < x1 and y0 < p["lat"] < y1, p["name"]
+    ids = [p["id"] for p in MAP["places"] + PTS["places"]]
+    assert len(ids) == len(set(ids))
+    assert {s["name"] for s in PTS["services"]} <= {s["name"] for s in DATA["cities"]["bhopal"]["services"]}
+
+
 def test_headlines_are_read_as_the_right_places():
     if not shutil.which("node"):
         pytest.skip("node is not installed")
@@ -42,10 +53,11 @@ def test_headlines_are_read_as_the_right_places():
         "भोपाल: कोहेफिज़ा में अवैध बेसमेंट निर्माण पर निगम का एक्शन": ["kohefiza"],
         "भोपाल में कोलार डैम का पानी": [],
         "Bhopal Metro Completes One Year": [],
+        "भोपाल में रोशनपुरा चौक से पूर्व PM की प्रतिमा हटाने पर सियासी संग्राम": ["roshanpura"],
         "Bhanpura village near Bhopal": [],
     }
-    js = "require(process.argv[1]);require(process.argv[2]);console.log(JSON.stringify(JSON.parse(process.argv[3]).map(t=>LIVABLE_MAPPER.placesIn(t).map(p=>p.id))))"
-    p = subprocess.run(["node", "-e", js, str(ROOT / "frontend/map-data.js"), str(ROOT / "frontend/map.js"), json.dumps(list(cases))],
+    js = "process.argv.slice(1,4).forEach(f=>require(f));console.log(JSON.stringify(JSON.parse(process.argv[4]).map(t=>LIVABLE_MAPPER.placesIn(t).map(p=>p.id))))"
+    p = subprocess.run(["node", "-e", js, str(ROOT / "frontend/map-data.js"), str(ROOT / "frontend/map-places.js"), str(ROOT / "frontend/map.js"), json.dumps(list(cases))],
                        capture_output=True, text=True, check=True, encoding="utf-8")
     assert [set(x) for x in json.loads(p.stdout)] == [set(v) for v in cases.values()]
 

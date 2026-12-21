@@ -20,7 +20,7 @@ A static site with no build step and no server of its own: `index.html`, `styles
   The 24-hour average is compared with India's PM2.5 standard (60 µg/m³) only when
   at least 16 hourly readings exist. Latest readings are never judged against that limit, only given a band marked as rough.
 - **City map** (`#map`, `map.js`, shapes and place names in `map-data.js`): Bhopal wards shaded by how many recent headlines name a
-  place there, and air stations. Rules at the top of the data file, checked by `backend/tests/test_map.py`.
+  place there, and air stations. Places no ward is named after, and services, are points from OpenStreetMap in `map-places.js`. Rules at the top of each data file, checked by `backend/tests/test_map.py`.
 - **Latest news** and **Search**, both from `search_documents` (see `docs/search-api.md`).
 - **Around**, formerly Near Me (`nearme.html`, `nearme.js`, search rules in `nearme-needs.js`, data in `nearme-data.js`): official contacts for public services per city, with source, date checked and label; no paid listings. Rules at the top of the data file, checked by `backend/tests/test_nearme_data.py`. See `docs/near-me.md`. After editing `nearme.html` or the data, run `python backend/scripts/build_site_pages.py` to rebuild the per-city pages (`nearme/<city>.html`) and `sitemap.xml`.
 - **City memory** (`memory.html`, `memory.js`, data in `memory-data.js`): hand-researched dated timelines with

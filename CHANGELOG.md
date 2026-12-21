@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22 — Bhopal: councillors, MLAs, dam level and official crime figures
+
+- Why: the founder asked for Bhopal's missing civic records and numbers to be filled in.
+- Representatives: the mayor, municipal commissioner, council president and all 85 ward councillors, from the municipal corporation's own site; the MLAs of the six city seats, and Berasia named in the text, from the Vidhan Sabha's member list. The corporation's site contradicts itself on the commissioner (its Commissioner page shows the previous one); the page says so. Contact numbers are linked, not copied.
+- Water: Kolar dam's level and storage on 17 December 2026 from the Central Water Commission's weekly bulletin (Officially reported). Upper Lake still rests on a newspaper reading of 4 September; nothing newer was found. An unsourced sentence saying the lake "has been falling" was removed.
+- Crime: official NCRB district figures for 2018 to 2022 for murder, rape, kidnapping and theft, as yearly charts. For 2022 the bar adds the two police units NCRB split Bhopal into, and says so. The big figure on each tile is now January to November 2026, a newspaper figure citing police records.
+- Fixed on the way: in every "City in numbers" chart the tallest bars were squashed to nearly the same height; bars are now in true proportion. "Officially reported" labels were almost invisible on the dark representatives panels.
+- Limits: no councillor parties, no ward finder; the dam figure is copied by hand and goes stale weekly; NCRB's site has no district table after 2022; the state police's own yearly books (to 2021) and the state water department's level page could not be opened because their security certificates are invalid.
+
 ## 2026-12-22 — City map live for Bhopal, follow-ups with dates, 2025-26 money, Beta labels
 
 - Why: the founder asked to ship one "Designed, not live" feature, show whose move open items are, update public money now that 2025-26 has closed, and label thinner cities.

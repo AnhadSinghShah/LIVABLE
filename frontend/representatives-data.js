@@ -1,6 +1,7 @@
 /* Elected representatives for each city. Collected by hand from official records on 2026-12-17.
    Rules (do not break them):
-   - Only official sources: sansad.in (Parliament) and mplads.mospi.gov.in (MP fund, MoSPI eSAKSHI dashboard).
+   - Only official sources: sansad.in (Parliament), mplads.mospi.gov.in (MP fund, MoSPI eSAKSHI dashboard),
+     state assembly, Election Commission, district and municipal corporation sites.
    - Copy figures exactly as the source shows them, with the date LIVABLE checked. Never estimate or fill gaps.
    - A figure the source does not publish stays null and the page says why.
    - Match an MP to fund records by constituency and tenure, never by name text: names are spelled
@@ -18,6 +19,10 @@ sources:{
  lsMembers:{name:'Digital Sansad, Lok Sabha members (member profile, dashboard and questions)',url:'https://sansad.in/ls/members'},
  mplads:{name:'MPLADS eSAKSHI public dashboard, Ministry of Statistics and Programme Implementation',url:'https://mplads.mospi.gov.in/digigov/dashboard.html'},
  vs:{name:'Madhya Pradesh Vidhan Sabha, proceedings and question lists',url:'https://mpvidhansabha.nic.in/house%20proceedings/hp.htm'},
+ vsMembers:{name:'Madhya Pradesh Vidhan Sabha, constituency-wise list of members of the 16th assembly (PDF, Hindi)',short:'Vidhan Sabha member list',url:'https://mpvidhansabha.nic.in/AllMember16vs.pdf'},
+ bmcMayor:{name:'Bhopal Municipal Corporation, Mayor page',url:'https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html#/mayor'},
+ bmcChairman:{name:'Bhopal Municipal Corporation, Chairman page',url:'https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html#/chairman'},
+ bmcOfficers:{name:'Bhopal Municipal Corporation, list of officers',url:'https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html#/BMCOfficer'},
  eciAc22:{name:'Election Commission of India, results of the 2022 Uttar Pradesh assembly election',url:'https://results.eci.gov.in/ResultAcGenMar2022/ConstituencywiseS24171.htm?ac=171'},
  lmc:{name:'Lucknow Nagar Nigam (Lucknow Municipal Corporation), official website',url:'https://lmc.up.nic.in/'},
  lkoDm:{name:'District Lucknow, official website: Who\'s who',url:'https://lucknow.nic.in/who-is-who/'}
@@ -34,8 +39,45 @@ fundBefore:'The portal has no work-level records before 1 April 2023 (MoSPI\'s n
 cities:{
  bhopal:{
   note:'Bhopal has one Lok Sabha seat. The seat is larger than the city: some of its works are carried out by the Sehore district collector.',
-  mla:{status:'no_public_update_found',text:'LIVABLE has not found an official record of how much each Madhya Pradesh MLA gets or spends from the MLA area fund. Checked: the state planning department site and the Bhopal district site. Some districts, such as Ratlam, publish their lists; Bhopal does not yet.',
+  mla:{status:'officially_reported',checked:'2026-12-22',text:'Six assembly seats cover the city: they are the six the municipal corporation\'s own officer list assigns staff to. A seventh seat in Bhopal district, Berasia (seat 149), is held by Vishnu Khatri (Bharatiya Janata Party). Names and parties are from the assembly\'s member list, which is in Hindi and shows no date; the English spellings are LIVABLE\'s.',
+   seats:[
+    {no:150,seat:'Bhopal Uttar',name:'Atif Arif Aqueel',party:'Indian National Congress',src:'vsMembers'},
+    {no:151,seat:'Narela',name:'Vishvas Kailash Sarang',party:'Bharatiya Janata Party',src:'vsMembers'},
+    {no:152,seat:'Bhopal Dakshin-Paschim',name:'Bhagwandas Sabnani',party:'Bharatiya Janata Party',src:'vsMembers'},
+    {no:153,seat:'Bhopal Madhya',name:'Arif Masood',party:'Indian National Congress',src:'vsMembers'},
+    {no:154,seat:'Govindpura',name:'Krishna Gaur',party:'Bharatiya Janata Party',src:'vsMembers'},
+    {no:155,seat:'Huzur',name:'Rameshwar Sharma',party:'Bharatiya Janata Party',src:'vsMembers'}],
+   fund:'LIVABLE has not found an official record of how much each Madhya Pradesh MLA gets or spends from the MLA area fund. Checked: the state planning department site and the Bhopal district site. Some districts, such as Ratlam, publish their lists; Bhopal does not yet.',
    questions:'The Vidhan Sabha posts every sitting day\'s questions in Hindi. LIVABLE has not counted them per MLA yet.',src:'vs'},
+  local:{body:'Bhopal Municipal Corporation (Nagar Palik Nigam, Bhopal)',status:'officially_reported',checked:'2026-12-22',
+   people:[
+    {role:'Mayor (Mahapaur), elected',name:'Malti Rai',src:'bmcMayor',note:'Bharatiya Janata Party, as her page on the corporation\'s site says.'},
+    {role:'Municipal Commissioner (Nagar Ayukt), state-appointed officer',name:'Ramprakash Ahirwar, IAS',src:'bmcOfficers',note:'First name on the corporation\'s officer list. The site\'s separate Commissioner page still shows the previous commissioner, Sanskriti Jain; newspapers reported the transfer in October 2026.'},
+    {role:'Council president (Chairman), elected by councillors',name:'Kishan Suryavanshi',src:'bmcChairman',note:'Councillor for ward 28.'}],
+   wards:{text:'The corporation lists one councillor (parshad) for each of its 85 wards. The list shows no date and no party. LIVABLE cannot yet tell you which ward you live in: it has no official ward map it can search. Names are spelled as the corporation prints them.',url:'https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html#/Corporator',name:'Corporators list, with a contact number for each ward',
+    // [English, Hindi], in ward order: the first is ward 1
+    list:[['Laxman Rajput','लक्ष्मण राजपूत'],['Kusum Chaturvedi','कुसुम चतुर्वेदी'],['Karishma Meena','करिश्मा मीना'],['Rajesh Hingorani','राजेश हिंगोरानी'],
+     ['Ashok Maran','अशोक मारन'],['Jyoti Yadav','ज्योति यादव'],['Priyanka Mishra','प्रियंका मिश्रा'],['Rehana Sultan','रेहाना सुल्तान'],
+     ['Nahid','नाहिद'],['Saroj','सरोज'],['Anita Kanerji','अनीता कनर्जी'],['Devendra Bhargava','देवेंद्र भार्गव'],
+     ['Manoj Rathore','मनोज राठौर'],['Sheeba Masood Ali','शीबा मसूद अली'],['Shailesh Sahu','शैलेष साहू'],['Mo. Sarvar','मो. सरवर'],
+     ['Sheetal Verma','शीतल वर्मा'],['Raju Kushwaha','राजू कुशवाहा'],['Waseem Uddin','वसीम उद्दीन'],['Pooja Sharma','पूजा शर्मा'],
+     ['Vineeta Soni','विनीता सोनी'],['Samar Huzur','समर हुजुर'],['Laika Bee','लईका बी'],['Shabista Sultan','शबिस्ता सुल्तान'],
+     ['Jagdish Yadav','जगदीश यादव'],['Rajmani Uikey','राजमनी उइके'],['Veenu Saxena','वीनू सक्सेना'],['Kishan Suryavanshi','किशन सूर्यवंशी'],
+     ['Devanshu Kasana','देवांशु कसाना'],['Praveen Saxena','प्रवीण सक्सेना'],['Brijula Sachan','बृजुला सचान'],['Aarti Aneja','आरती अनेजा'],
+     ['R.K. Singh','आर.के. सिंह'],['Pappu Vilas Ghadge','पप्पु विलास घाडगे'],['Shereen Khan','शीरीन खान'],['Geeta Prasad Mali','गीता प्रसाद माली'],
+     ['Vandana','वंदना'],['Gouri Pathak','गौरी पाठक'],['Aanad Kumar Gupta','आनंद कुमार गुप्ता'],['Masarrat','मसर्रत'],
+     ['Rehan Siddiqui','रेहान सिद्दीकी'],['Aziz Uddin','अजीज उद्दीन'],['Naseem Gaffur','नसीम गफ्फूर'],['Vimlesh Singh Thakur','विमलेश सिंह ठाकुर'],
+     ['Shikha Gohal','शिखा गोहल'],['Yogendra Singh','योगेन्द्र सिंह'],['Girja Khatik','गिरजा खटीक'],['Arvind Kumar Verma','अरविंद कुमार वर्मा'],
+     ['Babulal Yadav','बाबूलाल यादव'],['Sushma Babisa','सुषमा बावीसा'],['Snehlata Raghuwanshi','स्नेहलता रघुवंशी'],['Sheela Patidar','शीला पाटीदार'],
+     ['Pratap Vare','प्रताप वारे'],['Jitendra Shukla','जितेंद्र शुक्ला'],['Archana Parmar','अर्चना परमार'],['Neeraj Singh','नीरज सिंह'],
+     ['Surendra Badika','सुरेंद्र बाडीका'],['Rakesh Yadav','राकेश यादव'],['Anita','अनीता'],['B. Shakti Rao','बी. शक्ति राव'],
+     ['Madhu Shivnani','मधु शिवनानी'],['Rajesh Chouksey','राजेश चौकसे'],['Shivlal Makoriya','शिवलाल मकोरिया'],['Chaya Thakur','छाया ठाकुर'],
+     ['Shiromani Sharma','शिरोमणि शर्मा'],['Jitendra Singh','जितेंद्र सिंह'],['Mamta Bai','ममता बाई'],['Urmila Mourya','उर्मिला मौर्य'],
+     ['Suryakant Gupta','सूर्यकांत गुप्ता'],['Ashok Vaani','अशोक वाणी'],['Shradhha Dubey','श्रद्धा दुबे'],['Vikash Patel','विकास पटेल'],
+     ['Raju Rathore','राजू राठौर'],['Shakun Singh','शकुन सिंह'],['Reeta Vishwakarma','रीता विश्वकर्मा'],['Shrikant Rai','श्रीकांत राय'],
+     ['Danish Khan','दानिश खान'],['Mo. Riyaaz','मो. रियाज़'],['Anju Rajput','अंजू राजपूत'],['Sunita Devi Bhadoriya','सुनीता देवी भदौरिया'],
+     ['Babita Dongre','बबीता डोंगरे'],['Jyoti Mishra','ज्यौति मिश्रा'],['Ravindra Yati','रवींद्र यति'],['Shobhna Maran','शोभना मारान'],
+     ['Ruma Rajput','रुमा राजपूत']]}},
   mps:[
    {id:5674,name:'Alok Sharma',seat:'Bhopal',state:'Madhya Pradesh',party:'Bharatiya Janata Party',terms:1,email:'aloksharma.mp@mpls.sansad.in',recordUpdated:'2026-11-17',
     roles:[['Member, Committee on Housing and Urban Affairs','26 Sep 2024 onwards'],['Member, India-Japan Parliamentary Friendship Group','25 Feb 2026 onwards']],

@@ -1,4 +1,4 @@
-"""Build the static pages search engines read: one Near Me page per city and sitemap.xml.
+"""Build the static pages search engines read: one Around page per city (nearme/<city>) and sitemap.xml.
 
 Run after editing frontend/nearme.html, nearme-data.js or the page list below:
     python backend/scripts/build_site_pages.py
@@ -70,7 +70,7 @@ def city_page(template, data, city):
     desc = (f"Official {', '.join(have[:-1])} and {have[-1]} contacts in {c['name']}, copied from government "
             f"and utility websites, each with its source and the date it was checked."
             f"{' Who handles water, sewage, garbage, road and power problems, and how to report them.' if c.get('guides') else ''} Free, no ads.")
-    title = f"Near Me: public services in {c['name']} · LIVABLE"
+    title = f"Around {c['name']}: who to call for public services · LIVABLE"
     url = f"{SITE}/nearme/{city}"
     s = template
     # one level deeper: point relative links and files back up (CSP forbids <base>)
@@ -83,7 +83,7 @@ def city_page(template, data, city):
     s = s.replace('<body class="docpage">', f'<body class="docpage" data-city="{city}">')
     s = s.replace('<h1 id="nmTitle">Find help near you</h1>',
                   f'<h1 id="nmTitle">Find help in {esc(c["name"])}</h1>')
-    s = s.replace("water and electricity, each with", f"water and electricity in {esc(c['name'])}, each with", 1)
+    s = s.replace("who handles it, how", f"who handles it in {esc(c['name'])}, how", 1)
     others = " · ".join(f'<a href="{k}">{esc(v["name"])}</a>' for k, v in data["cities"].items() if k != city)
     s, n = re.subn(r'<div id="nm">.*?</div>',
                    lambda _: f'<div id="nm">\n{entries_html(data, city)}\n <p>Other cities: {others}</p>\n</div>', s, count=1, flags=re.S)

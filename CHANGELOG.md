@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-22 — Near Me becomes Around: it reads the need, not the words
+
+- Why: the founder asked for the first step from "where is the nearest service?" to "what do I need, who handles it, what do I do next?", as a small measured improvement rather than a rebuild.
+- Search: a new file, `frontend/nearme-needs.js`, reads what was typed as one of 16 needs (medical emergency, water supply, waterlogging, streetlight…) using word and phrase rules, Hindi and Hinglish spellings and small-typo tolerance. No AI, no network, nothing stored. The page says how it read the words ("Read as Water supply") and offers a second reading when two fit ("light": electricity or streetlight).
+- Urgent needs get their own answer: Call 112 first, then the city's own ambulance, fire, police, women's or child line. Before, searching "women helpline" in Bhopal led with a "Call 100" police button.
+- Every city's answer now has the same rows: who handles it, what to do, why this contact (in the source page's own words, or a statement that the page does not say), area covered (or "Not stated by the source page"), label, date and source. All nine problems work in all six cities. Where no official contact is held, the municipal corporation is offered as a place to ask, marked not confirmed.
+- Context: "zone 7" or "Patel Road" in the search is used in the answer; naming another city offers that city; an address word ("hospital in Parel") brings matching hospitals forward. Hospitals say plainly that they are not sorted by distance.
+- Data: every entry, number and source is unchanged. Added: `covers` on five entries whose source or existing note states it, and `recheck_days` (90), after which a contact is marked "due for a re-check". The guides' word lists moved into the needs file.
+- Fixed on the way: the problem list now really steps aside while typing; a question typed on the home page opens at its answer; Enter closes the phone keyboard; indented help line and unpadded "nothing found" panel.
+- Name: "Near Me" reads "Around" in menus, titles and footers. Addresses (`/nearme/...`) and file names are unchanged, so links and search listings keep working.
+- Measured: 176 test phrases, all written by LIVABLE, none from real users. The fair number is the 60 written after the search was finished: 36 read correctly on the first run (all cities), against 23 to 27 for the old search. The misses were then added, so all 176 pass now; that shows nothing broke, not that real residents will be understood every time. Eight or nine of ten new urgent phrases failed that first run ("my father collapsed"), which is why 112 stays above the search and in the "nothing found" message.
+- Limits: still no localities per Bhopal zone, no map positions, no official water contact for Lucknow or Mumbai, no municipal contact for Bengaluru, no complaint steps outside Bhopal.
+
 ## 2026-12-25 — Near Me: a smaller ask panel, small motion
 
 - Why: the founder found the "What do you need help with?" panel too big.

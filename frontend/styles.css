@@ -1144,3 +1144,14 @@ html:not(.js) .nmh-f{display:none}
 .nm-pq:hover{background:none}
 @media (hover:hover){.nm-pq:hover{background:rgba(17,17,16,.045)}}
 .nm-pq:focus-visible{background:rgba(17,17,16,.06)}
+/* Around: the "read as" line, an urgent answer on rust, other readings */
+.nm-where b{font-weight:500}
+.nm-also{min-height:44px;padding:0;font:inherit;color:inherit}
+.doc.nm .pn.rust.nm-ans .small,.doc.nm .pn.rust.nm-ans .nm-k,.doc.nm .pn.rust.nm-ans .pn-f,.doc.nm .pn.rust.nm-ans .pn-f span,.doc.nm .pn.rust.nm-ans .pn-f a{color:var(--ink)!important}
+.nm-ans .nm-callrow+.nm-callrow{border-top:1px solid rgba(17,17,16,.16);padding-top:14px}
+.nm #nmWhere,.nm #nmRes{scroll-margin-top:84px}
+.nm .nm-pqs[hidden],.nm .nm-allp[hidden]{display:none}
+.doc.nm .pn.rust.nm-ans button.nm-also{color:var(--ink)!important}
+.nm-ans p.nm-help{padding:0}
+.nm-where .small{margin-left:0}
+.nm .pn.nm-empty{border-radius:24px;padding:clamp(18px,2vw,26px)!important}

@@ -1,0 +1,74 @@
+/* Around: reads what a resident typed as a need ("light nahi aa rahi" -> power) and links it to the services in nearme-data.js.
+   Word and phrase rules, nothing cleverer: no AI, no network, nothing stored. backend/tests/test_around_search.py runs it.
+   Each need:
+   - "group" and "cats": which of the four categories it sits in, and which service categories answer it, first choice first.
+   - "say": the button wording. "name": what the page says it understood.
+   - "proof": what a phone label or office name must say before the page claims the official page lists that contact for this need.
+   - "role": which officer in a Bhopal zone office handles it, as the guide steps name them.
+   - "words": phrases by strength. 3 settles it, 2 is strong, 1 is a hint, .5 only counts when nothing else fits.
+     A phrase matches when all its words are present, in any order. "x" stands for any "no / not / gone / stopped" word.
+   Order matters: on a tie the earlier need answers and the other is offered as "Or did you mean". */
+'use strict';
+(root=>{
+const NEEDS=[
+ {id:'ambulance',group:'emergency',urgent:true,name:'Medical emergency',line:'Ambulance',proof:/ambulance/i,words:{3:'ambulance|heart attack|chest pain|dil daura|unconscious|behosh|बेहोश|bleeding|khoon beh|snake bite|snake bit|saanp kaat|saanp kata|सांप काट|suicide|poison|zeher|accident|electric shock|power laga|cant breathe|saans x|medical emergency|paramedic|labour pain|collapsed|fainted|attack|breathing x|not breathing|chhat gir|drowning|doob'}},
+ {id:'fire',group:'emergency',urgent:true,name:'Fire or gas leak',line:'Fire',proof:/fire/i,words:{3:'fire|gas leak|gas smell|gas badbu|lpg smell|lpg leak|cylinder leak|cylinder blast|smoke|dhuan|धुआं|short circuit'}},
+ {id:'police',group:'emergency',urgent:true,name:'Police',line:'Police',proof:/police/i,words:{3:'police|theft|stolen|robbery|snatching|loot liya|लूट|crime|assault|marpeet|मारपीट|kidnap|missing person|gumshuda|गुमशुदा|fir darj|fir likh|fir lodge|fir file|eve teasing|broke into|burglary|padosi maar',2:'lost|wallet|violence|jhagda|झगड़ा',.5:'fir'}},
+ {id:'women',group:'emergency',urgent:true,name:'Women’s helpline',line:'Women’s helpline',proof:/wom[ae]n/i,words:{3:'women helpline|women safety|women help|harassment|harassing|molest|chedkhani|छेड़खानी|domestic violence|stalking|stalker|husband beats|husband beat|husband hits|pati maar|pati marta',1:'women'}},
+ {id:'child',group:'emergency',urgent:true,name:'Child helpline',line:'Child helpline',proof:/child/i,words:{3:'child helpline|childline|child labour|child labor|bal shram|child missing|child abuse|child help',1:'child'}},
+ {id:'sewage',group:'utilities',name:'Sewage or blocked drain',say:'Naali / sewer overflow',cats:['water'],proof:/sewer|sewage/i,role:/water works/i,words:{3:'sewer water|drain water|drain overflow|toilet overflow',2:'sewer|manhole|septic',1.5:'drain',1:'overflow|chamber|badbu|smell'}},
+ {id:'drainage',group:'municipal',name:'Waterlogging or flooding',say:'Paani bhar gaya',cats:['water','municipal'],proof:/water ?logging|disaster/i,role:/zonal officer/i,strict:['water'],words:{3:'waterlog|water logging|water bhar|water jama|water bhara|water stagnation|water stagnant|water filled|underpass water|jalbharav|जलभराव|flood|baadh|बाढ़',2:'drainage|rain water|water street',1.5:'water road|drain',1:'rain'}},
+ {id:'garbage',group:'municipal',name:'Garbage collection',say:'Kachra nahi utha',cats:['garbage','municipal'],proof:/garbage|sanitation|solid waste/i,role:/sanitation/i,words:{3:'kachragadi',2:'garbage|dustbin',1:'sanitation|sweeper|jhadu|झाड़ू|gandagi|गंदगी'}},
+ {id:'power',group:'utilities',name:'Electricity supply',say:'Bijli chali gayi',cats:['electricity'],proof:/complaint|help ?line|24x7|toll free/i,words:{3:'power cut|load shedding|loadshedding|transformer|live wire|hanging wire|taar toot|taar gir',2:'power|outage|blackout|voltage|light x',1:'light|meter|pole|taar'}},
+ {id:'streetlight',group:'municipal',name:'Streetlight',say:'Streetlight band hai',cats:['municipal'],proof:/street ?light/i,role:/zonal officer/i,words:{3:'streetlight|street light|road light|pole light|gali light|park light|street lamp',2:'andhera|अंधेरा|dark',1:'light|lamp'}},
+ {id:'roads',group:'municipal',name:'Damaged road',say:'Sadak mein gaddha',cats:['municipal'],proof:/\broad/i,role:/zonal officer/i,words:{3:'pothole|broken road|toot road|kharab road|damaged road',2:'footpath|pavement|speed breaker',1:'road'}},
+ {id:'hospital',group:'health',name:'Government hospital',say:'Government hospital',cats:['hospital'],words:{3:'dog bite|dog bit|dog kaat|dog kata|vaccine|vaccination|teekakaran|टीकाकरण|women hospital|child hospital',2:'hospital|doctor|clinic|maternity|ultrasound|opd|operation|surgery|checkup|xray|malaria|pregnant|rabies',1:'ilaj|इलाज|treatment|bukhar|बुखार|fever|dengue|bimar|बीमार|sick|injury|chot'}},
+ {id:'water',group:'utilities',name:'Water supply',say:'Paani nahi aa raha',cats:['water'],not:n=>/sewer/i.test(n)&&!/water|jal/i.test(n),proof:/water|jal\b/i,role:/water works/i,words:{3:'dirty water|smelly water|muddy water|yellow water|black water|water quality|dirty tap|water badbu|water smell|tap empty|water supply',2:'water x|water shortage|water kam|water pressure|water tanker|tanker|water leak|pipe leak|leakage|pipeline|pipe burst|tap x|tap dry|water connection|water bill|jal x|jal board|jal sansthan|जल x',1:'water|tap|pipe|borewell'}},
+ {id:'other',group:'municipal',name:'Parks, public toilets, encroachment',say:'Park, toilet, atikraman',cats:['municipal'],role:/zonal officer/i,words:{2:'park|toilet|encroachment|illegal construction'}},
+ {id:'municipal',group:'municipal',name:'Municipal corporation',cats:['municipal'],words:{3:'dead animal',2:'monkey|marriage registration|shop licence|shop license|stray|stray dog|cattle|mosquito|fogging|birth certificate|death certificate|property tax|house tax|trade licence|trade license|building permission|tree gir|tree cut|tree fell|tree fallen',1:'municipal|nagar nigam|mayor|नगर निगम'}},
+ {id:'emergency',group:'emergency',urgent:true,name:'Emergency',words:{.5:'emergency|urgent|sos|bachao|बचाओ|danger|khatra|आपातकाल'}}];
+// everyday spellings and Hindi words, read as the one word the phrases above use
+const SAME={
+ water:'paani pani पानी',power:'bijli bijlee bijali बिजली electricity electric electrical current करंट vidyut विद्युत',light:'lite lights लाइट batti बत्ती',
+ hospital:'aspatal aspataal haspatal अस्पताल हॉस्पिटल dawakhana chikitsalaya चिकित्सालय',doctor:'daktar doctors डॉक्टर',ambulance:'ambulence embulance एम्बुलेंस एंबुलेंस',
+ garbage:'kachra kachara kachre kachda कचरा कचरे kooda kuda koora kura कूड़ा trash rubbish waste litter',sanitation:'safai सफाई',sewer:'sewage सीवर सीवेज gutter gatar',drain:'nali naali nala naala नाली नाला',
+ road:'sadak sarak सड़क',pothole:'gadda gaddha gaddhe gadde khadda गड्ढा गड्ढे',street:'gali गली',tap:'taps nal नल nalka',pole:'khamba खंभा',dirty:'ganda gandi गंदा गंदी contaminated',
+ fire:'aag आग agni damkal दमकल',police:'पुलिस thana थाना',theft:'chori चोरी chor',women:'woman mahila महिला ladies',child:'children bachcha bachche बच्चा बच्चे',snake:'saanp sanp सांप',
+ rain:'barish baarish बारिश',flood:'flooded flooding',park:'पार्क udyan',toilet:'shauchalay शौचालय washroom urinal',encroachment:'atikraman अतिक्रमण',
+ municipal:'nigam निगम palika corporation municipality bmc mcd lmc mcgm bbmp',dog:'dogs kutta kutte kutton कुत्ता कुत्ते',stray:'awara aawara आवारा',mosquito:'machhar machchar मच्छर mosquitoes',cattle:'gaay gay cow cows गाय',tree:'ped पेड़',toot:'tuta tooti tuti टूट टूटी',kaat:'kata काट',
+ x:'no not nahi nhi nahin nai नहीं without gone gayi gai gayee gyi गई गयी chali cut off gul band bandh बंद stopped stop khatam dry unavailable'};
+// words that say nothing about the need; an entry is never looked up by them
+const STOP='go up so if us or an kahan kaha kahaan kidhar hai hain h ho hua hui hue na aa aaya aayi aati aata raha rahi rahe rha rhi gaya gaye gya tha thi kya ka ki ke ko se mein me main mai par pe karun karu kare karein karna kaise kab mera meri mere hamara hamare humara yahan wahan bhi please plz pls where is are was were has have hasnt been be the a an my our your their there this that it i we you am need want find get got give show tell help problem problems issue samasya complaint complaints complain shikayat report number numbers contact call phone list near nearest nearby close closest around how to do does did doing in on of for at with from since and or all day days today yesterday morning evening night last week hours very bahut lag office offices area colony city town house home ghar chahiye chaiye government govt sarkari public free someone anyone nobody who what which when why can could will new best working work coming come going police-station station center centre कहाँ कहां है हैं हो रहा रही रहे गया का की के को से में मेरा मेरी मेरे हमारे पर चाहिए आ शिकायत सरकारी नंबर समस्या घर उठा'.split(' ');
+// Hinglish has no fixed spelling: "paani", "pani" and "pāni" should be one word
+const norm=w=>w.normalize('NFC').toLowerCase().replace(/[a-zāīū]+/g,s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ee/g,'i').replace(/oo/g,'u').replace(/([a-z])\1+/g,'$1'));
+const split=t=>String(t).normalize('NFC').replace(/['’]/g,'').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).map(norm);
+const CANON=new Map();
+for(const[c,l]of Object.entries(SAME))for(const w of [c,...l.split(' ')])if(w)CANON.set(norm(w),norm(c));
+const RULES=NEEDS.map(n=>[n,Object.entries(n.words).flatMap(([v,s])=>s.split('|').map(p=>[+v,p.split(' ').map(w=>CANON.get(norm(w))||norm(w))]))]);
+const VOCAB=new Set([...CANON.keys(),...RULES.flatMap(([,r])=>r.flatMap(([,p])=>p))]);
+const STOPS=new Set(STOP.map(norm));
+// one slip in a word of five letters or more, two in eight: a wrong, missing, extra or swapped letter
+function slips(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+const LATIN=/^[a-z]+$/;
+// the word the rules use for what was typed, or '' when it is not one of ours
+function read(w,last){
+ if(VOCAB.has(w))return CANON.get(w)||w;
+ if(STOPS.has(w)||/\d/.test(w))return '';
+ let hit='';
+ for(const v of VOCAB){
+  if(v.length>=4&&w.startsWith(v)&&(LATIN.test(w)?/^(s|es|ed|ing|age|al|ging)$/.test(w.slice(v.length)):w.length-v.length<=3))return CANON.get(v)||v;
+  if(last&&w.length>=3&&v.startsWith(w)&&(!hit||v.length<hit.length))hit=v} // still typing: "hosp"
+ if(!hit&&w.length>=5&&LATIN.test(w)){let best=9;for(const v of VOCAB){if(v[0]!==w[0]||v.length<5||!LATIN.test(v))continue;const s=slips(w,v);if(s<=(Math.min(w.length,v.length)>=8?2:1)&&s<best){best=s;hit=v}}}
+ return hit?CANON.get(hit)||hit:''}
+/* text -> {need, also, rest}. need: the best reading or null; also: other needs that fit about as well;
+   rest: words that are neither filler nor part of any need, which may name an office or a place. "known" says which words name one, so they are not "corrected". */
+function find(text,known=()=>false){
+ const ws=split(text),got=new Set(),rest=[];
+ ws.forEach((w,i)=>{const partial=i===ws.length-1&&w.length>=4&&[...VOCAB].some(v=>v.startsWith(w));if(!VOCAB.has(w)&&!STOPS.has(w)&&!partial&&known(w)){rest.push(w);return}const c=read(w,i===ws.length-1);if(c)got.add(c);else if(!STOPS.has(w))rest.push(w)});
+ const scored=RULES.map(([n,r],i)=>[n,Math.max(0,...r.filter(([,p])=>p.every(w=>got.has(w))).map(([v])=>v)),i]).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
+ const top=scored[0];
+ return {need:top?top[0]:null,also:top?scored.slice(1).filter(([n,v])=>(top[1]-v<=.5||v>=2)&&n.id!=='emergency'&&n.id!=='municipal').map(([n])=>n).slice(0,2):[],rest}}
+root.LIVABLE_NEEDS={NEEDS,find,split,byId:id=>NEEDS.find(n=>n.id===id)};
+})(typeof window==='undefined'?globalThis:window);

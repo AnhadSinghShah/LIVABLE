@@ -16,7 +16,7 @@ what was typed -> need (nearme-needs.js) -> service category -> the city's entry
 - Paperwork needs (`desk:true`: food licence, shop licence, property tax) leave out the parts that only fit a fault. The food guide sits at the top level of `nearme-data.js` and answers in every city.
 - Paid spaces: `nearme-ads.js`, rules at its top, checked by `backend/tests/test_nearme_ads.py`. To sell one, add one row. Taps on an ad's phone number are counted with need `ad`.
 - `?need=water` opens an answer; the WhatsApp share uses it. It never carries the sender's ward or words.
-- The home page, `fix/<need>` and `nearme/<city>` are all built from `nearme.html` by `build_site_pages.py`. `fix/<need>` exists so a WhatsApp share shows that answer's own title.
+- `fix/<need>` and `nearme/<city>` are built from `nearme.html` by `build_site_pages.py`. The home page (`index.html`) is written by hand, and the script fills in its contact list; when a script version (`?v=`) changes in `nearme.html`, change it in `index.html` too. `fix/<need>` exists so a WhatsApp share shows that answer's own title.
 - The five investor numbers, for the last 28 days (paste in the Supabase SQL editor). A phone's "first" and "back" can fall in different windows, so the return share is approximate until both have run for two months:
 
 ```sql

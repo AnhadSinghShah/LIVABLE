@@ -32,7 +32,7 @@ def test_city_pages_carry_their_city_and_entries():
 def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
     data, files = build.load_data(), build.build()
     home = files["index.html"]
-    assert "data-home" in home and "What’s wrong?" in home and f"<title>{build.THESIS}" in home
+    assert "data-home" in home and "What’s wrong?" in home and "<title>LIVABLE Bhopal: know your city, fix it with Around</title>" in home
     assert 'href="city#news"' in home and '"@type": "WebSite"' in home and "What’s wrong?" not in (ROOT / "frontend" / "city.html").read_text(encoding="utf-8")
     for g in data["cities"]["bhopal"]["guides"]:
         page = files[f"fix/{g['id']}.html"]
@@ -40,6 +40,23 @@ def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
         assert f'<title>{build.TITLES[g["id"]][0]}: {g["phones"][0]["n"]}' in page and build.esc(g["aka"]) in page
         assert f'<h1 id="nmTitle">{build.esc(g["title"])} in Bhopal</h1>' in page
         assert f'href="fix/{g["id"]}"' in home and f'href="../fix/{g["id"]}"' in files["nearme/bhopal.html"]
+
+
+def test_home_opens_on_bhopal_then_around_then_three_sections():
+    home = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    order = [home.index(x) for x in ('id="h-hero">Bhopal', 'id="nmTitle"', "Today in Bhopal", "How Bhopal is doing", 'id="h-mem"')]
+    assert order == sorted(order) and home.count("<section") == 5
+    assert '<link rel="canonical" href="https://livable.pages.dev/">' in home and '<a class="on" href="./" aria-current="page">Around</a>' in home
+    # the same versions of Around's scripts as every other Around page
+    scripts = r'<script src="(?:\.\./)?(\S+\?v=\d+)" defer'
+    assert re.findall(scripts, home) == re.findall(scripts, (ROOT / "frontend" / "nearme.html").read_text(encoding="utf-8"))
+
+
+def test_home_script_matches_city_memory():
+    # home.js repeats app.js line for line, so the air bands and labels cannot drift apart
+    app = set((ROOT / "frontend" / "app.js").read_text(encoding="utf-8").splitlines())
+    copied = (ROOT / "frontend" / "home.js").read_text(encoding="utf-8").split("// ---- copied from app.js\n")[1].split("// ---- end of copy")[0]
+    assert [x for x in copied.splitlines() if x not in app] == []
 
 
 def test_the_written_list_survives_the_script():

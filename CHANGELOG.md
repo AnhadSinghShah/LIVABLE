@@ -8,6 +8,13 @@
 - Each answer page has its own heading, and a title in the words people search, such as "Bhopal power cut complaint: call 1912 (bijli chali gayi)".
 - Limits: whether Google indexes or ranks the pages can only be seen in Search Console.
 
+## 2026-12-23 — "Did the call work?" counts are hard to fake
+
+- Why: sponsors and the re-check list need numbers one person cannot inflate.
+- Migration 0025: one connection can add at most 3 a day for one number and answer, and 20 a day in all. Extra taps are dropped silently.
+- Privacy: the internet address is never stored, only a scrambled form that changes daily and is deleted by the next day's first count. The Privacy page says so.
+- Limits: many connections together can still fake a count, and many phones behind one shared address are undercounted. Earlier totals were not protected. The published answer rate (migration 0024) is not limited yet.
+
 ## 2026-12-23 — Around becomes the home page; Bhopal first
 
 - Why: seen as an investor would, the site sold a six-city archive and hid its product.

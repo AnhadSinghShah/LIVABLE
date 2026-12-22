@@ -4,7 +4,7 @@
 
 /* hero */
 .hero .frame{min-height:0;height:clamp(300px,46vh,520px);height:clamp(300px,46svh,520px)}
-.hero .hword{font-size:clamp(104px,33vw,250px)}
+.hero .hword{font-size:clamp(104px,min(33vw,22vh),250px)}
 /* side by side from 961px: leave room for the 350px of side text */
 @media(min-width:961px){.hero .hword{font-size:clamp(104px,calc((100vw - 460px)/2.8),250px)}}
 .hero .hside p:last-child{margin-bottom:0}

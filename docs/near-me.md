@@ -16,8 +16,21 @@ what was typed -> need (nearme-needs.js) -> service category -> the city's entry
 - Paperwork needs (`desk:true`: food licence, shop licence, property tax) leave out the parts that only fit a fault. The food guide sits at the top level of `nearme-data.js` and answers in every city.
 - Paid spaces: `nearme-ads.js`, rules at its top, checked by `backend/tests/test_nearme_ads.py`. To sell one, add one row. Taps on an ad's phone number are counted with need `ad`.
 - `?need=water` opens an answer; the WhatsApp share uses it. It never carries the sender's ward or words.
-- Counts: `around_count()` adds one; read them in the Supabase SQL editor: `select need, number, kind, sum(n) from around_counts where day > current_date - 30 group by 1,2,3 order by 4 desc;`. Use "failed" to decide which numbers to re-check first. Before showing them on the site or to a sponsor, put a rate limit in front.
-- Before the first real ad: a public "How LIVABLE makes money" page, a change to "no ads" on Privacy, and the contract rules (facts only, no "best", refund if removed).
+- The home page, `fix/<need>` and `nearme/<city>` are all built from `nearme.html` by `build_site_pages.py`. `fix/<need>` exists so a WhatsApp share shows that answer's own title.
+- The five investor numbers, for the last 28 days (paste in the Supabase SQL editor). A phone's "first" and "back" can fall in different windows, so the return share is approximate until both have run for two months:
+
+```sql
+WITH c AS (SELECT kind, sum(n) n FROM around_counts WHERE city='bhopal' AND need NOT IN ('ad','area') AND day > current_date - 28 GROUP BY 1),
+     u AS (SELECT kind, sum(n) n FROM around_use WHERE city='bhopal' AND day > current_date - 28 GROUP BY 1)
+SELECT (SELECT n FROM c WHERE kind='call') / 4 AS call_taps_per_week,
+       round(100.0 * (SELECT n FROM u WHERE kind='back') / nullif((SELECT n FROM u WHERE kind='first'), 0)) AS came_back_pct,
+       round(100.0 * (SELECT n FROM u WHERE kind='answered') / nullif((SELECT sum(n) FROM u WHERE kind IN ('answered','missed')), 0)) AS answer_rate_pct,
+       round(100.0 * (SELECT n FROM c WHERE kind='worked') / nullif((SELECT sum(n) FROM c WHERE kind IN ('worked','failed')), 0)) AS call_worked_pct;
+```
+
+  The fifth, the "very disappointed" share, needs a survey, which is not built.
+- Counts: `around_count()` adds one; read them in the Supabase SQL editor: `select need, number, kind, sum(n) from around_counts where day > current_date - 30 group by 1,2,3 order by 4 desc;`. Use "failed" to decide which numbers to re-check first. The answer rate is shown on the site from 100 searches, with a note that it can be gamed. Before a sponsor pays by any of these numbers, put a rate limit in front.
+- Before the first real ad: replace the NLLB translation model (its licence bars commercial use), and write the contract rules (facts only, no "best", refund if removed).
 - Next: an official ward and colony list per zone from the corporation (an RTI is the honest route); the missing water and municipal contacts elsewhere.
 - Where AI could help later: reading phrases the rules miss, choosing only among these needs and never writing a contact. It needs real missed searches to test against first.
 

@@ -2,7 +2,13 @@
 
 Each entry: date, decision, why, and what would make us revisit it.
 
-## 2026-12-14 — LIVABLE is non-commercial
+## 2026-12-23 — Around is the product, Bhopal first, and LIVABLE is commercial
+- **Why:** founder decision, after reading the site as an investor would. Replaces "LIVABLE is non-commercial" below.
+- **Effect:** Around is the home page; the old home page is City memory (`city.html`). The other five cities are frozen in Beta: collection keeps running, because a gap in the record cannot be filled later, but no new work goes into them.
+- **Must happen before the first paid ad:** Meta's NLLB-200 (CC BY-NC 4.0) translates the Hindi headlines and may not be used commercially. IndicTrans2 (MIT) is already supported in `translate.py`, for Hindi only: accept its terms on Hugging Face, set `HF_TOKEN` and `TRANSLATE_MODEL=indictrans2`, and compare quality first. Open-Meteo's free tier is also non-commercial; it was never switched on.
+- **Revisit when:** Bhopal has four weeks of real use, or a sponsor pays.
+
+## 2026-12-14 — LIVABLE is non-commercial (replaced 2026-12-23)
 - **Why:** founder decision.
 - **Effect:** Open-Meteo free tier becomes usable. Copyright, DPDP and scraping bans still apply in full; Google News remains unusable (its terms forbid robots regardless of purpose).
 

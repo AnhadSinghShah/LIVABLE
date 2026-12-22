@@ -1,6 +1,6 @@
 # LIVABLE public website (`frontend/`)
 
-A static site with no build step and no server of its own: `index.html`, `styles.css`,
+A static site with no build step and no server of its own: `index.html` (Around for Bhopal, generated from `nearme.html`), `city.html` (City memory, the home page until 23 December 2026), `styles.css`,
 `app.js`, `sky.js` (painted city skies; `PHOTO`/`PHOTO_CREDIT` can swap in a licensed photograph, none used now), `hero.js` (half a screen high; the moving layer and parallax over the hero; decoration, not data), `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows

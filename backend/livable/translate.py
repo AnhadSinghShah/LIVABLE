@@ -1,8 +1,8 @@
 """English machine translation of Hindi (and other Indian-language) headlines.
 
 Default model: NLLB-200 3.3B by Meta, 8-bit build by OpenNMT (OpenNMT/nllb-200-3.3B-ct2-int8),
-CC BY-NC 4.0: free for LIVABLE's non-commercial use, with credit to Meta; it would have
-to be replaced if LIVABLE ever earns money from the translations. Not gated, so it needs
+CC BY-NC 4.0: non-commercial use only, with credit to Meta. LIVABLE plans to sell ad spaces
+(docs/decisions.md, 2026-12-23), so this has to be replaced before the first one is sold. Not gated, so it needs
 no account. Chosen on 2026-12-21 over 60 live headlines on a GitHub runner: clearly
 better than the 600M model used before (which wrote "9310 crore" as "93.1 crore") and
 faster, about 0.8 s per headline. Rejected: MADLAD-400 3B (more fluent, but turned

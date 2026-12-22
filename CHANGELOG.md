@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-23 — Around becomes the home page; Bhopal first
+
+- Why: seen as an investor would, the site sold a six-city archive and hid its product.
+- Home page: "What's wrong?", search, a slim 112 bar and six tiles. The old home page is now City memory at `/city`. Old links to its cities and sections are forwarded.
+- One story in the README, titles and descriptions. "Non-commercial" is gone; About says who builds LIVABLE and how it plans to earn.
+- Dehradun, Delhi, Mumbai, Bengaluru and Lucknow are marked Beta and frozen. Their data still updates.
+- Each Bhopal answer has its own page (`/fix/water`), so a WhatsApp share shows that problem and its number. New share picture for Around.
+- iPhones get a line on adding Around to the home screen, which Safari never offers by itself.
+- Migration 0024: daily totals of answered and missed searches, first answers and return visits. The answer rate shows on the home page from 100 searches in 28 days.
+- Limits: the counts can be gamed. Hindi translation must change model before any paid ad (docs/decisions.md).
+
 ## 2026-12-22 — Around: lighter answers, "What's near me", shop and tax needs, paid spaces
 
 - Why: the founder asked for Around to work for anyone, from a resident to a café owner, to show taxpayers what is near them, and to have room for ads that fit the design.

@@ -809,17 +809,6 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .tdf>summary::before{content:'+ '}.tdf[open]>summary::before{content:'– '}
 .tdf[open]>summary{margin-bottom:10px}
 .pn.cov .hb i{background:rgba(236,230,216,.14)}.pn.cov .hb b{background:var(--rust)}
-/* Near Me band on the home page: a plain list of one official number per category, no cards */
-.nmh-l{list-style:none;margin:0 0 28px;padding:0;border-top:1px solid var(--ld)}
-.nmh-l li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--ld)}
-.nmh-k{color:var(--mut);font-size:14px}
-.nmh-n{color:var(--iv)}
-.nmh-t{color:var(--iv);font-size:20px;font-variant-numeric:tabular-nums;text-decoration:none;border-bottom:1px solid var(--ld);justify-self:end}
-.nmh-t:hover{border-color:var(--iv)}
-.nmh-s{grid-column:2/-1;color:var(--mut)}
-.nmh-s a{color:var(--mut);text-underline-offset:3px}
-@media (max-width:640px){.nmh-l li{grid-template-columns:minmax(0,1fr) auto}.nmh-k{grid-column:1/-1}.nmh-s{grid-column:1/-1}}
-.nmh-s .lab{margin-right:6px}
 .nm-pre li{margin:4px 0}
 /* without scripts, say so instead of an endless "Loading…" (scripts add .js to <html>) */
 html:not(.js) .jsl,.js .njs{display:none}
@@ -828,11 +817,6 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .sec.quiet{padding-top:clamp(64px,7vw,104px)}
 .sec.quiet .sh{margin-bottom:24px}
 .sec.quiet .sh h2{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.04em}
-.nmh-f{display:flex;gap:8px;max-width:560px;margin:0 0 18px}
-.nmh-f input{flex:1;min-width:0;height:46px;border:1px solid var(--ld);border-radius:999px;background:var(--bg2);color:var(--iv);padding:0 18px;font:inherit;font-size:16px}
-.nmh-f input:focus-visible{outline:2px solid var(--rust2);outline-offset:2px}
-.nmh-f .btn{flex:none;height:46px}
-html:not(.js) .nmh-f{display:none}
 /* dark dropdowns: our own arrow with room around it, instead of the browser's arrow pressed against the edge */
 .filters select,.ar select{-webkit-appearance:none;appearance:none;padding-right:44px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a29c90' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:12px 8px;cursor:pointer;transition:border-color .2s}
 .filters select:hover{border-color:var(--mut2)}
@@ -908,6 +892,8 @@ html:not(.js) .nmh-f{display:none}
 .ar-112s{margin-left:auto;background:var(--rust2);border-color:var(--rust2);color:var(--ink);display:none}
 #nmBack{display:none}
 .ar-on #nmBack,.ar-on .ar-112s{display:inline-flex}
+/* the home page is Bhopal: no city menu, and the empty row takes no space */
+[data-home] #nmCity,[data-home] .ar:not(.ar-on) .ar-row{display:none}
 .docpage .ar-on{padding-top:16px}
 .ar-on h1,.ar-on .nm-sub,.ar-on .ar-home{display:none}
 .ar-q{display:flex;align-items:center;gap:4px;background:var(--iv);color:var(--ink);border-radius:999px;padding:6px}
@@ -919,10 +905,10 @@ html:not(.js) .nmh-f{display:none}
 .ar-msg{font-size:14px;color:var(--mut)}.ar-msg:empty{display:none}
 /* first screen */
 .ar-home{display:grid;gap:14px}
-.ar-112{gap:14px;padding:18px 24px 22px}
+.ar-112{gap:12px;padding:14px 24px}
 .ar-112 .ar-n{display:flex;align-items:center;gap:18px;text-decoration:none;color:var(--ink)}
-.ar-112 .ar-n b{font-size:clamp(76px,11vw,120px);font-weight:300;letter-spacing:-.06em;line-height:.9}
-.ar-112 .ar-n span{max-width:16ch;line-height:1.3}
+.ar-112 .ar-n b{font-size:clamp(46px,5vw,64px);font-weight:300;letter-spacing:-.06em;line-height:.9}
+.ar-112 .ar-n span{line-height:1.3}
 .ar-112 p{display:flex;gap:8px;flex-wrap:wrap}
 .ar-112 .btn b{font-weight:600}
 .ar-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -1012,7 +998,7 @@ html:not(.js) .nmh-f{display:none}
 .ar-list .pn{gap:12px;overflow-wrap:anywhere}
 .ar-ph{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ar-list p,.ar-ph span{font-size:15px;color:var(--mut)!important}
-@media (max-width:350px){.ar-grid{grid-template-columns:minmax(0,1fr)}.ar-on .ar-row{flex-wrap:wrap}.ar-big{flex-wrap:wrap;border-radius:28px}.ar-big b{font-size:40px;overflow-wrap:anywhere}.ar-112 p{flex-wrap:wrap!important}}
+@media (max-width:350px){.ar-grid{grid-template-columns:minmax(0,1fr)}.ar-on .ar-row{flex-wrap:wrap}.ar-big{flex-wrap:wrap;border-radius:28px}.ar-big b{font-size:40px;overflow-wrap:anywhere}}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.ar-tiles .pn:hover{transform:translateY(-3px)}}
 @media (min-width:900px){.ar-112{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.ar-tiles .pn{min-height:170px;padding:24px}}
 @media (max-width:640px){
@@ -1026,6 +1012,10 @@ html:not(.js) .nmh-f{display:none}
  .ar-after li,.ar-mine{grid-template-columns:minmax(0,1fr)}.ar-mine>.ar-more{justify-content:flex-start}
  .ar-on .ar-row .btn,.ar-on .ar-row select{font-size:14px;padding-left:14px}.ar-on .ar-row .btn{padding-right:14px}
  .ar-on .ar-q input{height:44px;font-size:17px}.ar-on .ar-q button{width:44px;height:44px}
- .ar-112{padding:14px 18px 18px;gap:12px}.ar-112 p{flex-wrap:nowrap}.ar-112 .btn{flex:1 1 auto;padding:0 10px;gap:5px}
+ .ar-112{padding:12px 18px}.ar-112 p{display:none}
  .ar-big{padding:10px 22px;min-height:96px}
 }
+/* under the first screen: the record behind the answers, and who makes this */
+.ar-mem{margin-top:56px;padding-top:28px;border-top:1px solid var(--ld)}
+.ar-mem p{max-width:64ch;color:var(--mut)}.ar-mem p a{color:var(--iv);text-underline-offset:3px}
+.ar-mem h2{font-size:clamp(28px,3.4vw,40px)}

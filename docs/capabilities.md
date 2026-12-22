@@ -85,3 +85,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: ward map of Bhopal on the home page, from places named in headlines, plus air stations; whose move, last checked and next check on Still open items, with a daily reminder when a check is due; Beta labels.
 - IMPLEMENTED: OpenStreetMap positions for more places and three services.
 - PENDING: positions for the other services and places not found by name, current ward and zone boundaries, maps for other cities, whose move on the Upper Lake items, a final 2025-26 revenue total.
+
+## Added 2026-12-23 (Around first)
+- IMPLEMENTED: Around as the home page, City memory at `/city`, a page and share card per Bhopal answer, About sections on the founder and money.
+- IMPLEMENTED IN CODE, starts after the migration runs: answered and missed searches, first answers and return visits; public answer rate from 100 searches.
+- NOT YET: own domain, a paying sponsor, the "very disappointed" survey, a commercially licensed translation model, a rate limit on counts.

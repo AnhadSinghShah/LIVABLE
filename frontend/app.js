@@ -9,6 +9,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',bengaluru:'Bengaluru',lucknow:'Lucknow'};
 const EARLY_METRO='Beta: early coverage, fewer sources so far, and no local-language papers yet.';
 const EARLY={delhi:EARLY_METRO,mumbai:EARLY_METRO,bengaluru:EARLY_METRO,
+ dehradun:'Beta: LIVABLE is working on Bhopal first.',
  lucknow:'Beta: new here, added 19 Dec 2026: local news from four papers\u2019 Lucknow desks, official air stations and representatives. City memory and most numbers are not added yet.'};
 const MT_CREDIT={'mt:nllb-200-3.3B':'Machine-translated with Meta NLLB-200','mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
@@ -269,7 +270,7 @@ document.addEventListener('click',async e=>{
   toast(follows.has(t)?`Following ${topicName(t)}. New stories about it show up in Today.`:`Stopped following ${topicName(t)}.`);return}
  const s=e.target.closest('[data-surl]');
  if(s){const title=s.dataset.stitle,url=s.dataset.surl;
-  const home=`${location.origin}/?city=${city}`; // the story's link goes to its publisher; this one brings people back to LIVABLE
+  const home=`${location.origin}/city?city=${city}`; // the story's link goes to its publisher; this one brings people back to LIVABLE
   try{if(navigator.share){await navigator.share({title,text:`${title}\n\nMore on ${CITYN[city]}, every story with its source: ${home}`,url});return}
    await navigator.clipboard.writeText(`${title}\n${url}\nMore on ${CITYN[city]}, every story with its source: ${home}`);toast('Link copied.')}catch(err){if(err&&err.name!=='AbortError')toast('Could not share from this browser.')}}});
 
@@ -539,7 +540,7 @@ function setCity(c,dir=0){city=c; // Lucknow shows a personal aside above the fo
  markCity();
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
  if(dir&&!RMQ.matches)for(const el of $$('.pulse,#airp,.dash3'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
- document.title=`LIVABLE · ${CITYN[city]}`;heroGo(!!dir);
+ document.title=`City memory: ${CITYN[city]} · LIVABLE`;heroGo(!!dir);
  if(dir){const u=new URL(location.href);u.searchParams.set('city',city);history.replaceState(null,'',u)} // a copied link keeps the city
  setScope(true);loadToday();loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city){toTop();setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)}});
@@ -556,7 +557,7 @@ $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="sm
 const pillTo=(p,a)=>{p.classList.toggle('on',!!a);if(a){p.style.width=a.offsetWidth+'px';p.style.transform=`translateX(${a.offsetLeft}px)`}};
 const navPill=()=>pillTo($('.npill'),$('.nav a.on'));
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $$('.nav a,.morem a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id);navPill()}},{rootMargin:'-45% 0px -50% 0px'});
-for(const id of ['swipe','near','today','reps','air','numbers','map','news','next','about'])io.observe(document.getElementById(id));
+for(const id of ['swipe','today','reps','air','numbers','map','news','next','about'])io.observe(document.getElementById(id));
 $('.nav').addEventListener('pointerover',e=>{const a=e.target.closest('.nav a');if(a&&e.pointerType==='mouse')pillTo($('.nhov'),a)});
 $('.nav').addEventListener('pointerleave',()=>$('.nhov').classList.remove('on'));
 $('.nav').addEventListener('click',e=>{const a=e.target.closest('.nav a');if(!a)return;if(navigator.vibrate)navigator.vibrate(6);if(RMQ.matches)return;

@@ -1,16 +1,20 @@
 # LIVABLE
 
-**Know your city. Beyond what you're told.**
+**Around: the trusted way to fix any civic problem in Bhopal.**
 
-LIVABLE is a non-commercial civic intelligence platform. It continuously collects
-publicly available information about a city, keeps it with its sources, and connects
-it so residents can see what is happening, what came before and what is unresolved.
+No water, garbage not collected, a power cut, an overflowing drain: say what is wrong in Hindi,
+Hinglish or English, and Around gives the one official number to call, its source, and what to do
+if nobody answers. Live at [livable.pages.dev](https://livable.pages.dev).
 
-Launch cities: **Bhopal** (first) and **Dehradun** (second, from Stage 3).
+- **Around** is the product and the home page.
+- **City memory** is the record behind it: news, air, figures, public money, the ward map and
+  representatives, each item with its source and date.
+- **Bhopal first.** Dehradun, Delhi, Mumbai, Bengaluru and Lucknow are online in Beta and frozen:
+  their data still updates, but no new work goes into them until Bhopal works.
+- **How it makes money:** it earns nothing yet. The plan is clearly marked ad spaces on Around,
+  matched to the problem and never to the person. Official numbers cannot be bought.
 
-> Status: Stage 1 code complete. News collection for Bhopal (Free Press Journal sitemap,
-> GDELT) is built and tested against synthetic fixtures. No source has been switched on
-> yet: each needs one live smoke test first. There is no dashboard yet. See [docs/capabilities.md](docs/capabilities.md).
+What is done, pending and proposed: [docs/capabilities.md](docs/capabilities.md).
 
 ## Principles the code enforces
 

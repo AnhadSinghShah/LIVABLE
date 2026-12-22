@@ -1,8 +1,8 @@
 {
  "name": "Around by LIVABLE",
  "short_name": "Around",
- "description": "What’s wrong? One need, one official number, with its source.",
- "start_url": "/nearme?source=pwa",
+ "description": "Around: the trusted way to fix any civic problem in Bhopal. One need, one official number, with its source.",
+ "start_url": "/?source=pwa",
  "scope": "/",
  "display": "standalone",
  "background_color": "#0b0b0a",

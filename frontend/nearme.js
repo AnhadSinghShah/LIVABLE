@@ -3,6 +3,8 @@
    Sent to LIVABLE's database: only a count, "this number was tapped / worked / did not work". Never the words typed, who tapped, or where they are. */
 'use strict';
 document.documentElement.classList.add('js');
+// The home page was the city record until 23 December 2026. Links to its cities and sections still work.
+if('home' in document.body.dataset&&(/[?&]city=/.test(location.search)||/^#(swipe|today|reps|air|numbers|map|news|next|about|pic)$/.test(location.hash)))location.replace('city.html'+location.search+location.hash);
 (()=>{
 const D=window.LIVABLE_NEARME,N=window.LIVABLE_NEEDS,main=document.getElementById('main'),box=document.getElementById('nm');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -15,10 +17,10 @@ if(!D||!D.cities||!N){if(box.querySelector('.state'))box.innerHTML='<p class="st
 const {find,split,byId,waited,risky}=N;
 const $=id=>document.getElementById(id);
 const CITIES=Object.keys(D.cities);
-const PAGE=document.body.dataset.city||''; // set on the per-city pages, nearme/<city>.html
+const PAGE=document.body.dataset.city||''; // set on the home page, the answer pages (fix/<need>.html) and the city pages (nearme/<city>.html)
 const keep={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
 let city=PAGE||location.hash.slice(1).split('/')[0],q=(new URLSearchParams(location.search).get('q')||'').slice(0,80);
-const BASE=PAGE?'../':'',NEED0=new URLSearchParams(location.search).get('need')||''; // ?need=water: a shared answer opens on the answer
+const BASE=document.body.dataset.base||'',NEED0=new URLSearchParams(location.search).get('need')||document.body.dataset.need||''; // ?need=water: a shared answer opens on the answer
 let pick=(byId(NEED0)||{}).id||'',all=false,mine=false,area='',ward='',named='',one=''; // one: the office picked when several could answer
 if(!D.cities[city])city=keep.get('livable-city');
 if(!D.cities[city])city=CITIES[0];
@@ -29,9 +31,18 @@ const pinCity=v=>(PINS.find(([a,b])=>+v>=a&&+v<=b)||[])[2];
 
 // ---------- counting: a tap, a number, a day. No cookie, no id. Only the live site counts, so previews and tests do not.
 const CFG=window.LIVABLE_CONFIG||{};
-function count(kind,d){if(location.hostname!=='livable.pages.dev'||!CFG.supabaseUrl||!CFG.supabaseAnonKey)return;
- fetch(CFG.supabaseUrl+'/rest/v1/rpc/around_count',{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:CFG.supabaseAnonKey,'Content-Type':'application/json'},
-  body:JSON.stringify({p_city:city,p_need:d.need,p_number:d.n,p_kind:kind})}).catch(()=>{})} // a lost count never gets in the way of a call
+function count(kind,d){if(LIVE)rpc('around_count',{p_city:city,p_need:d.need,p_number:d.n,p_kind:kind}).catch(()=>{})} // a lost count never gets in the way of a call
+
+// How well Around works, as four daily totals per city: searches answered, searches not answered, phones that got a first answer, phones that came back.
+const rpc=(f,b)=>fetch(CFG.supabaseUrl+'/rest/v1/rpc/'+f,{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:CFG.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify(b)});
+const LIVE=location.hostname==='livable.pages.dev'&&!!CFG.supabaseUrl&&!!CFG.supabaseAnonKey;
+const use=k=>{if(LIVE)rpc('around_use_add',{p_city:city,p_kind:k}).catch(()=>{})};
+// A search counts once, when the person stops typing it: "pani", "pani na" and "pani nahi" are one search.
+const counted=new Set();
+function settle(){if(pick||q.length<3||counted.has(q))return;counted.add(q);use(solved?'answered':'missed')}
+// This phone keeps the date of its first answer. An answer on a later day within 30 days counts once as "back". Only the total is sent.
+function visit(){const k='livable-around-first',[d,b]=keep.get(k).split('|'),t=today(),age=d?(Date.parse(t)-Date.parse(d))/864e5:99;
+ if(!d||age>30){keep.set(k,t);use('first')}else if(age>0&&!b){keep.set(k,d+'|b');use('back')}}
 
 // ---------- small pieces
 const GROUPS=D.groups;
@@ -137,7 +148,7 @@ function ad(place){
 
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // a link for a colony group: the city-wide number and this answer, never the sender's ward
-const shareUrl=(n,P,C)=>{const p=P.share||P.call;return 'https://wa.me/?text='+encodeURIComponent(`${n.name}, ${C.name}: ${p?`call ${p.n} (${p.label})`:P.who}. Source and next steps: https://livable.pages.dev/nearme/${city}?need=${n.id}`)};
+const shareUrl=(n,P,C)=>{const p=P.share||P.call;return 'https://wa.me/?text='+encodeURIComponent(`${n.name}, ${C.name}: ${p?`call ${p.n} (${p.label})`:P.who}. Source and next steps: https://livable.pages.dev/${city==='bhopal'&&D.cities.bhopal.guides.some(g=>g.id===n.id)?`fix/${n.id}`:`nearme/${city}?need=${n.id}`}`)};
 function answer(n,C,words,also,days,risk){
  const P=plan(n,C,words),id=n.id,x=C.next;
  const web=P.web&&safe(P.web.url)?P.web.url:'',dir=P.place&&P.place.address?`<a class="btn" href="${esc(dirUrl(P.place))}" target="_blank" rel="noopener">Directions</a>`:'';
@@ -257,16 +268,18 @@ const tiles=()=>`<ul class="ar-tiles">${TILES.map((id,i)=>`<li><button type="but
 // the first screen's own-area panel: asks once, then opens in one tap
 const areaPanel=C=>!C.wards?'':area?`<section class="pn dkp ar-mine"><div>${tag('Your area')}<h3>${esc(areaTitle(C))}</h3></div><p class="ar-more"><button type="button" class="btn iv" id="arMine">What’s near me</button><button type="button" class="btn" id="arForget">Change</button></p></section>`
  :`<section class="pn dkp ar-mine"><div>${tag('Your area')}<h3>What’s near you?</h3><p>Your councillor, zone office, local news and city money.</p></div><div class="ar-ask1">${wardBox('arW0')}</div></section>`;
+// iPhones never offer an install, so the page says how
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?'To keep Around on your phone: tap Share, then Add to Home Screen.':'';
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 function render(){
  const C=D.cities[city],em=C.services.find(s=>s.cat==='emergency'),quick=(em||{phones:[]}).phones.filter(p=>/police|fire|ambulance/i.test(p.label)).slice(0,3);
  area=keep.get('livable-zone-'+city);if(!C.services.some(s=>s.area===area))area='';
  ward=area?keep.get('livable-ward-'+city):'';one='';named='';
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading
- document.title=`Around ${C.name}: who to call for public services · LIVABLE`;
+ if(!PAGE)document.title=`Around ${C.name}: who to call for public services · LIVABLE`;
  main.classList.remove('doc');
  box.innerHTML=`<div class="ar-ask">
-  <div class="ar-row"><button type="button" class="btn" id="nmBack">Back</button><label class="sr" for="nmCity">City</label><select id="nmCity">${CITIES.map(c=>`<option value="${c}"${c===city?' selected':''}>${esc(D.cities[c].name)}</option>`).join('')}</select><a class="btn ar-112s" href="tel:112">Emergency 112</a></div>
+  <div class="ar-row"><button type="button" class="btn" id="nmBack">Back</button><label class="sr" for="nmCity">City</label><select id="nmCity">${CITIES.map(c=>`<option value="${c}"${c===city?' selected':''}>${esc(D.cities[c].name)}${c==='bhopal'?'':' (Beta)'}</option>`).join('')}</select><a class="btn ar-112s" href="tel:112">Emergency 112</a></div>
   <div class="ar-q"><label class="sr" for="nmQ">What’s wrong?</label><input id="nmQ" type="search" placeholder="Paani nahi aaya, no water…" autocomplete="off" enterkeyhint="search" maxlength="80" value="${esc(q)}">${Speech?`<button type="button" id="arMic" aria-label="Speak instead of typing" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>`:''}</div>
   <p class="ar-msg" id="arMsg" aria-live="polite"></p></div>
  <div class="ar-home">
@@ -277,9 +290,9 @@ function render(){
  </div>
  ${C.wards?`<datalist id="arWl">${C.wards.list.map(x=>`<option value="${x[0]} · ${esc(x[2])}">`).join('')}</datalist>`:''}
  <div id="nmRes" class="ar-res"></div>
- <p class="ar-foot"><button type="button" class="linkb" id="arAll">All numbers in ${esc(C.name)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>Add to home screen</button><span>Copied by hand from official pages. Listings are never sold. <a href="${PAGE?'../':''}methodology.html#around">How this list is made</a></span></p>`;
+ <p class="ar-foot"><button type="button" class="linkb" id="arAll">All numbers in ${esc(C.name)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>Add to home screen</button>${IOS?`<span>${IOS}</span>`:''}<span>Copied by hand from official pages. No one can buy a place among the official numbers. <a href="${BASE}methodology.html#around">How this list is made</a></span></p>`;
  results()}
-let drawn='';
+let drawn='',solved=false; // solved: the search on screen ended in an official contact
 function results(){
  const C=D.cities[city],r=pick?{need:byId(pick),also:[],rest:[],hits:[]}:q.length>2?lookup(C):null,n=r&&r.need,on=!!r||all||mine;
  // a zone or ward typed with the problem is used for this answer and not remembered
@@ -292,14 +305,18 @@ function results(){
   (byName?`<p class="ar-read" id="arRead" tabindex="-1">${tag('Found')} <b>${esc(q)}</b></p><ul class="ar-list">${r.hits.map(card).join('')}</ul>`
   :n&&n.urgent?urgent(n,C):n&&!(n.id==='municipal'&&/complain|shikayat|शिकायत|report|problem|समस्या/i.test(q))?answer(n,C,r.rest,r.also,pick?0:waited(q),!pick&&risky(q))
   :`<h2 id="arRead" tabindex="-1">${n||/complain|shikayat|शिकायत|report|problem|समस्या/i.test(q)?'Which problem is it?':pinTo?`What’s wrong in ${esc(D.cities[pinTo].name)}?`:'Not sure what you need'}</h2><p>${n||pinTo?'':'Try one word, like paani, kachra or bijli. '}In danger? <a href="tel:112">Call 112</a>.</p>${tiles()}`);
+ solved=byName||!!n&&(n.urgent||!/>Which problem is it\?</.test(html)&&!/<h2>Not confirmed</.test(html));
+ if(r&&solved)visit();
  // the same answer is not redrawn on every key, so it does not flicker or close what was opened
  if(html!==drawn||!$('nmRes').innerHTML){$('nmRes').innerHTML=html;drawn=html;if(mine)fillArea(C)}}
 // Back on a phone returns to the first screen. The words typed never go in the address.
 const enter=()=>{if(!(history.state&&history.state.on))history.pushState({on:1},'')};
-const home=()=>{pick='';q='';all=mine=false;one='';$('nmQ').value='';results();scrollTo(0,0)};
+const home=()=>{settle();pick='';q='';all=mine=false;one='';$('nmQ').value='';results();scrollTo(0,0)};
 const show=()=>{scrollTo(0,0);const h=$('arRead');if(h)h.focus({preventScroll:true})};
 addEventListener('popstate',e=>{if(!(e.state&&e.state.on))home()});
-function go(c){city=c;mine=false;keep.set('livable-city',c);history.replaceState(history.state,'',PAGE?c:'#'+c);render()}
+function go(c){
+ if(PAGE&&!/\/nearme\//.test(location.pathname)){const r=pick||(q.length>2&&(lookup(D.cities[city]).need||{}).id);location.href=BASE+'nearme/'+c+(r?'?need='+r:'');return} // the home page is always Bhopal
+ city=c;mine=false;keep.set('livable-city',c);history.replaceState(history.state,'',PAGE?c:'#'+c);render()}
 function setZone(z,w){area=z;ward=w?String(w):'';named='';keep.set('livable-zone-'+city,area);keep.set('livable-ward-'+city,ward);$('arArea0').innerHTML=areaPanel(D.cities[city]);results()}
 const openArea=()=>{mine=true;all=false;pick='';q='';$('nmQ').value='';enter();results();show()};
 
@@ -313,17 +330,18 @@ box.addEventListener('click',e=>{
  else if(b.id==='nmBack'){if(history.state&&history.state.on)history.back();else home()}
  else if(b.id==='arMine')openArea();
  else if(b.id==='arForget'){setZone('','');$('arW0').focus()}
- else if(b.id==='arInstall'&&install){install.prompt();install=null;b.hidden=true}
+ else if(b.id==='arInstall'&&install||b.dataset.install&&install){install.prompt();install=null;b.hidden=true}
  else if(b.id==='arAll'){all=true;mine=false;pick='';enter();results();show()}
  else if(b.id==='arMic')listen(b);
  else if('copy' in b.dataset){const t=b.previousElementSibling;(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{t.focus();t.select();b.textContent='Selected. Copy it from the menu.'})}
  else if(b.dataset.w){const s=b.closest('.ar-work'),d=s.dataset;count(b.dataset.w,d);
-  s.innerHTML=b.dataset.w==='worked'?'<h3>Good. Write down the complaint number.</h3><p>Counted, without knowing who you are.</p>'
+  s.innerHTML=b.dataset.w==='worked'?'<h3>Good. Write down the complaint number.</h3><p>Counted, without knowing who you are.</p>'+(install?'<button type="button" class="btn" data-install="1">Keep Around on your home screen</button>':IOS?`<p>${IOS}</p>`:'')
    :`<h3>Sorry. ${d.next?'Try this one.':'Counted.'}</h3>${d.next?callA({n:d.next},d.need):''}<p>Counted, without knowing who you are. LIVABLE checks numbers that people say are dead.</p>`;s.tabIndex=-1;s.focus();
   if(b.dataset.w==='failed'){const n=box.querySelector('.ar-after');if(n)n.open=true}}
 });
 box.addEventListener('change',e=>{const t=e.target;
- if(t.id==='nmGZ')setZone(t.value,'');
+ if(t.id==='nmQ')settle();
+ else if(t.id==='nmGZ')setZone(t.value,'');
  else if(t.id==='nmCity')go(t.value);
  else if(t.id==='arArea')$('arAreaL').innerHTML=D.cities[city].services.filter(s=>t.value&&s.area===t.value).map(card).join('');
  else if(t.classList.contains('ar-w')){const v=t.value.trim(),w=wardIn(v,D.cities[city]),first=t.id==='arW0';
@@ -344,11 +362,15 @@ function listen(b){const msg=$('arMsg'),stop=t=>{rec=null;b.setAttribute('aria-p
  let err='';
  rec.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(' ');$('nmQ').value=t;q=t.trim().slice(0,80);pick='';all=mine=false;if(q.length>2)enter();results()};
  rec.onerror=e=>{err=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone is blocked. Type it instead.':e.error==='no-speech'?'Nothing heard. Try again, or type it.':e.error==='aborted'?'':'Speech did not work here. Type it instead.'};
- rec.onend=()=>{stop(err);if(!err&&q)show()};
+ rec.onend=()=>{stop(err);if(!err&&q){show();settle()}};
  try{rec.start()}catch(x){stop('Speech did not work here. Type it instead.')}}
 
 // Android and desktop Chrome offer an install; the button shows only then. After a visit, sw.js opens Around without a network.
 let install=null;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')settle()});
+// the answer rate, shown only once there are 100 real searches in 28 days
+if(LIVE&&$('arRate'))rpc('around_rate',{p_city:'bhopal'}).then(r=>r.ok?r.json():[]).then(([x])=>{if(!x)return;const e=$('arRate');
+ e.innerHTML=`In the last 28 days Around answered ${+x.answered} of ${+x.searches} searches in Bhopal. <a href="${BASE}methodology.html#rate">How this is counted</a>`;e.hidden=false}).catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e;const b=$('arInstall');if(b)b.hidden=false});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register(BASE+'sw.js').catch(()=>{});
 

@@ -71,7 +71,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: one answer card per need, ward-to-zone for Bhopal ("Likely", from a newspaper), speech input where the browser has it, RTI drafts, an empty space marked "Ad".
 - IMPLEMENTED IN CODE, starts after the migration runs: daily totals of call taps and "Did the call work?" (`around_counts`).
 - IMPLEMENTED: "What's near me" for Bhopal wards; food licence, shop licence and property tax needs; WhatsApp share; labelled paid spaces (none sold).
-- NOT YET: rate limit on counts, a daily re-check list from "No" answers, counting searches that found nothing, ward-level spending, ward to MLA.
+- IMPLEMENTED IN CODE, starts after migration 0025 runs: a daily limit per connection on call and "Did the call work?" counts.
+- NOT YET: a limit on the answer-rate totals, a daily re-check list from "No" answers, counting searches that found nothing, ward-level spending, ward to MLA.
 - PROPOSED: official ward and colony lists, showing residents' results, real sponsors.
 - IMPLEMENTED: need-based search in all six cities by word and phrase rules (no AI), urgent answers with 112 first, reasons and coverage taken from the source or stated as missing, contacts marked for a re-check after 90 days.
 - PENDING: localities per Bhopal zone, map positions, water contacts for Lucknow and Mumbai, a municipal contact for Bengaluru, complaint steps outside Bhopal.

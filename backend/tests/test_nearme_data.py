@@ -92,7 +92,7 @@ def test_no_zone_needed_rests_on_a_number_the_corporation_prints_without_a_zone(
     helpline = next(s for s in c["services"] if s["id"] == "bpl-bmc-helpline")
     assert "home page" in helpline["src"]["name"] and not helpline.get("area")
     zoned = {g["id"]: g["phones"][0]["n"] for g in c["guides"] if re.search("zone", " ".join(g["steps"]), re.I)}
-    assert set(zoned) == {"water", "sewage", "drainage", "garbage", "roads", "streetlight", "other"}
+    assert set(zoned) == {"water", "water_dirty", "sewage", "drainage", "garbage", "roads", "streetlight", "other"}
     assert set(zoned.values()) <= {p["n"] for p in helpline["phones"]}
     js = (Path(__file__).resolve().parents[2] / "frontend" / "nearme.js").read_text(encoding="utf-8")
     assert "P.zoned?['No zone needed',`BMC prints ${esc(P.call.n)} on its home page" in js

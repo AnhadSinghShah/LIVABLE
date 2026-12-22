@@ -14,7 +14,7 @@ const day=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Intl.
 const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
 const tel=p=>(p.tel||p.n).replace(/[^\d+]/g,'');
 if(!D||!D.cities||!N){if(box.querySelector('.state'))box.innerHTML='<p class="state">The directory could not be loaded.</p>';return} // a city page keeps its plain list
-const {find,split,byId,waited,risky}=N;
+const {find,split,byId,waited,risky,notCity}=N;
 const $=id=>document.getElementById(id);
 const CITIES=Object.keys(D.cities);
 const PAGE=document.body.dataset.city||''; // set on the home page, the answer pages (fix/<need>.html) and the city pages (nearme/<city>.html)
@@ -32,7 +32,7 @@ const pinCity=v=>(PINS.find(([a,b])=>+v>=a&&+v<=b)||[])[2];
 
 // ---------- counting: a tap, a number, a day. No cookie, no id. Only the live site counts, so previews and tests do not.
 const CFG=window.LIVABLE_CONFIG||{};
-function count(kind,d){if(LIVE)rpc('around_count',{p_city:city,p_need:d.need,p_number:d.n,p_kind:kind}).catch(()=>{})} // a lost count never gets in the way of a call
+function count(kind,d){if(LIVE)rpc('around_count',{p_city:city,p_need:d.need.replace('_',''),p_number:d.n,p_kind:kind}).catch(()=>{})} // a lost count never gets in the way of a call
 
 // How well Around works, as four daily totals per city: searches answered, searches not answered, phones that got a first answer, phones that came back.
 const rpc=(f,b)=>fetch(CFG.supabaseUrl+'/rest/v1/rpc/'+f,{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:CFG.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify(b)});
@@ -66,7 +66,7 @@ const proven=(n,s)=>!!n.proof&&(!!proofPhone(n,s)||n.proof.test(s.name)||n.proof
 // "ask" is the municipal corporation, offered as a place to ask, never as the answer.
 function serve(n,C){
  const ents=cityList(C).filter(s=>n.cats.includes(s.cat)&&!s.area).sort((a,b)=>n.cats.indexOf(a.cat)-n.cats.indexOf(b.cat));
- const whole=ents.filter(s=>!(n.not&&n.not(s.name))&&!((n.strict||[]).includes(s.cat)&&!proven(n,s))),sure=n.id==='power'?[]:whole.filter(s=>proven(n,s));
+ const whole=ents.filter(s=>!(n.not&&n.not(s.name))&&!((n.strict||[]).includes(s.cat)&&!proven(n,s))),sure=n.cats[0]==='electricity'?[]:whole.filter(s=>proven(n,s));
  let list=sure.length?sure:whole;list=list.filter(s=>s.cat===list[0].cat);
  const help=n.id==='hospital'?[]:list.filter(s=>s.phones.some(p=>/help|complaint|control|call cent/i.test(p.label)));
  if(help.length===1)list=help;
@@ -163,7 +163,7 @@ function answer(n,C,words,also,days,risk){
    ${dir||opts?`<p class="ar-more">${dir}${opts}</p>`:''}
    ${more?`<details class="ar-oth"><summary>Other numbers</summary><ul class="ar-ph">${more}</ul></details>`:''}`;
  return `<p class="ar-read" id="arRead" tabindex="-1">${tag('Understood as')} <b>${esc(n.name)}</b>${days?` <span>waiting ${days} ${days===1?'day':'days'}</span>`:''}${also.map(x=>` <button type="button" class="btn" data-g="${x.id}">Or ${esc(x.name.toLowerCase())}?</button>`).join('')}</p>
- ${risk?`<section class="pn rust ar-risk"><h3>Anyone hurt or in danger?</h3><a class="ar-call" href="tel:112">Call 112 first</a></section>`:''}
+ ${risk?`<section class="pn rust ar-risk"><div><h3>${esc(n.safety?n.safety[0]:'Anyone hurt or in danger?')}</h3>${n.safety?`<p>${esc(n.safety[1])} Someone very ill?</p>`:''}</div><a class="ar-call" href="tel:112">Call 112${n.safety?'':' first'}</a></section>`:''}
  <div class="ar-grid" data-need="${id}">
   <section class="pn lav ar-who">${tag(P.desk?'Who handles it':'Who fixes it')}<h2${P.who.length>30?' class="long"':''}>${esc(P.who)}</h2>${P.whoSub?`<p>${esc(P.whoSub)}</p>`:''}${P.aka?`<p>${esc(P.aka)}</p>`:''}</section>
   ${cover(P,C)}
@@ -173,7 +173,7 @@ function answer(n,C,words,also,days,risk){
  ${P.call?`<section class="pn dkp ar-work" data-need="${id}" data-n="${esc(tel(P.call))}" data-next="${esc((P.others[0]||C.next||{n:''}).n)}"><h3>Did the call work?</h3><p><button type="button" class="btn" data-w="worked">Yes</button> <button type="button" class="btn" data-w="failed">No</button></p></section>`:''}
  <p class="ar-more"><a class="btn" href="${esc(shareUrl(n,P,C))}" target="_blank" rel="noopener">Share on WhatsApp</a></p>
  <details class="ar-know"><summary>${lab(P.label)} <span>Checked ${day(P.checked)}${due(P.checked)} · <u>How we know</u></span></summary>
-  <p>Source: ${P.srcs.map(s=>ext(s.url,s.name)).join(', ')}</p>${P.note?`<p>${P.note}</p>`:''}
+  <p>Source: ${P.srcs.map(s=>ext(s.url,s.name)).join(', ')}</p>${P.note?`<p>${P.note}</p>`:''}${n.safetySrc?`<p>Safety advice: ${ext(n.safetySrc.url,n.safetySrc.name)}.</p>`:''}
   ${x&&!P.hosp&&!(P.desk&&!P.call)?`<p>“After a day” is LIVABLE’s suggestion, not a rule. The hours and the ${esc(x.limit)} limit are from the helpline’s own page: ${ext(x.src.url,x.src.name)}, checked ${day(x.checked)}.</p>`:''}</details>
  ${risk?'':ad(id)}`}
 
@@ -184,8 +184,8 @@ const wardRow=C=>ward&&C.wards?C.wards.list.find(x=>x[0]===+ward):null;
 const wardName=w=>w[2].split(' · ')[0];
 const areaTitle=C=>{const w=wardRow(C);return w?`Ward ${w[0]}, ${wardName(w)}`:area};
 const areaWords=w=>w&&w[3]?[...w[2].split(' · '),...w[3].split('|')].map(s=>s.trim()).filter(Boolean):[];
-// "Kolar dam" is the city's reservoir, not the ward
-const NOT_AREA=/\b(?:dam|river|reservoir)\b|डैम|बांध|नदी/i;
+// "Kolar dam" is the city's reservoir, not the ward. Read after split(), which drops the nasal mark of बांध.
+const NOT_AREA=/\b(?:dam|river|reservoir)\b|डैम|बाध|नदी/i;
 const names=(t,ws)=>{const k=' '+split(t).join(' ')+' ';return ws.some(w=>{const i=k.indexOf(' '+split(w).join(' ')+' ');return i>=0&&!NOT_AREA.test(k.slice(i,i+split(w).join(' ').length+9))})};
 function areaPage(C){
  const w=wardRow(C),z=C.services.find(s=>s.area===area);
@@ -260,7 +260,7 @@ function allNumbers(C){const areas=[...new Set(C.services.map(s=>s.area).filter(
  ${areas.length?`<section>${tag(z?'Zone offices':'Area offices')}<p><label class="sr" for="arArea">${z?'Zone':'Area'}</label><select id="arArea"><option value="">Choose ${z?'a zone':'an area'}</option>${areas.map(a=>`<option>${esc(a)}</option>`).join('')}</select></p><ul class="ar-list" id="arAreaL"></ul></section>`:''}`}
 
 // ---------- the page
-const TILES=['water','garbage','power','sewage','hospital','roads'],MORE=['drainage','streetlight','animals','other'],DESK=['food','licence','tax'];
+const TILES=['water','garbage','power','sewage','hospital','roads'],MORE=['water_dirty','power_bill','drainage','streetlight','animals','other'],DESK=['food','licence','tax'];
 const SAY={water:['Paani nahi aaya','No water'],garbage:['Kachra nahi utha','Garbage'],power:['Bijli chali gayi','Power cut'],sewage:['Naali overflow','Sewer or drain'],hospital:['Hospital chahiye','Hospital'],roads:['Road toot gayi','Pothole']};
 const TONE=['lav','mint','','','lav','mint'];
 // a need with its own page (fix/<need>) is a link, so search engines and "open in new tab" find it; a plain tap still answers here
@@ -297,6 +297,11 @@ function render(){
  <p class="ar-foot"><button type="button" class="linkb" id="arAll">All numbers in ${esc(C.name)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>Add to home screen</button>${IOS?`<span>${IOS}</span>`:''}<span>Copied by hand from official pages. No one can buy a place among the official numbers. <a href="${BASE}methodology#around">How this list is made</a></span></p>
  ${city===PAGE?`<details class="tdf ar-text"><summary>Full list with steps and sources</summary>${fallback}</details>`:''}`; // search engines read the page after this script, so the written list stays
  results()}
+// Nothing matched: say so, and give a next step. "Not the corporation's job" is said only of papers another office issues by law.
+function noMatch(C){const out=notCity(q),x=C.next;
+ return `<h2 id="arRead" tabindex="-1">${out?'That isn’t handled by the city corporation':'LIVABLE couldn’t match that'}</h2>
+ <p>${out?'LIVABLE doesn’t cover this yet.':'It may be something LIVABLE doesn’t cover yet. Try one word, like paani, kachra or bijli.'} In danger? <a href="tel:112">Call 112</a>.</p>
+ ${x&&!out?`<p>A complaint about a state government service? ${esc(x.name)}: <a class="btn" href="tel:${esc(tel(x))}">Call ${esc(x.n)}</a> Open ${esc(x.hours)}. Source: ${ext(x.src.url,x.src.name)}, checked ${day(x.checked)}${due(x.checked)}.</p>`:''}${tiles()}`}
 let drawn='',solved=false; // solved: the search on screen ended in an official contact
 function results(){
  const C=D.cities[city],r=pick?{need:byId(pick),also:[],rest:[],hits:[]}:q.length>2?lookup(C):null,n=r&&r.need,on=!!r||all||mine;
@@ -309,8 +314,9 @@ function results(){
  const html=mine?areaPage(C):all?allNumbers(C):!r?'':
   (other?`<p><button type="button" class="btn iv" data-city="${other}">Show this for ${esc(D.cities[other].name)}</button></p>`:'')+
   (byName?`<p class="ar-read" id="arRead" tabindex="-1">${tag('Found')} <b>${esc(q)}</b></p><ul class="ar-list">${r.hits.map(card).join('')}</ul>`
-  :n&&n.urgent?urgent(n,C):n&&!(n.id==='municipal'&&/complain|shikayat|शिकायत|report|problem|समस्या/i.test(q))?answer(n,C,r.rest,r.also,pick?0:waited(q),!pick&&risky(q))
-  :`<h2 id="arRead" tabindex="-1">${n||/complain|shikayat|शिकायत|report|problem|समस्या/i.test(q)?'Which problem is it?':pinTo?`What’s wrong in ${esc(D.cities[pinTo].name)}?`:'Not sure what you need'}</h2><p>${n||pinTo?'':'Try one word, like paani, kachra or bijli. '}In danger? <a href="tel:112">Call 112</a>.</p>${tiles()}`);
+  :n&&n.urgent?urgent(n,C):n&&!(n.id==='municipal'&&/complain|shikayat|शिकायत|report|problem|समस्या/i.test(q))?answer(n,C,r.rest,r.also,pick?0:waited(q),!!n.risk||!pick&&risky(q))
+  :n||pinTo||/complain|shikayat|शिकायत|report|problem|समस्या/i.test(q)?`<h2 id="arRead" tabindex="-1">${pinTo&&!n?`What’s wrong in ${esc(D.cities[pinTo].name)}?`:'Which problem is it?'}</h2><p>In danger? <a href="tel:112">Call 112</a>.</p>${tiles()}`
+  :noMatch(C));
  solved=byName||!!n&&(n.urgent||!/>Which problem is it\?</.test(html)&&!/<h2>Not confirmed</.test(html));
  if(r&&solved)visit();
  // the same answer is not redrawn on every key, so it does not flicker or close what was opened

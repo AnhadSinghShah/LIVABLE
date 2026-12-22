@@ -2,12 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://livable.pages.dev/</loc></url>
 <url><loc>https://livable.pages.dev/fix/water</loc></url>
+<url><loc>https://livable.pages.dev/fix/water_dirty</loc></url>
 <url><loc>https://livable.pages.dev/fix/sewage</loc></url>
 <url><loc>https://livable.pages.dev/fix/garbage</loc></url>
 <url><loc>https://livable.pages.dev/fix/drainage</loc></url>
 <url><loc>https://livable.pages.dev/fix/roads</loc></url>
 <url><loc>https://livable.pages.dev/fix/streetlight</loc></url>
 <url><loc>https://livable.pages.dev/fix/power</loc></url>
+<url><loc>https://livable.pages.dev/fix/power_bill</loc></url>
 <url><loc>https://livable.pages.dev/fix/other</loc></url>
 <url><loc>https://livable.pages.dev/fix/animals</loc></url>
 <url><loc>https://livable.pages.dev/fix/licence</loc></url>

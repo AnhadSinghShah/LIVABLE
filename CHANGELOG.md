@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-23 — Around reads real Bhopal phrasing better (Part 1 of 10)
+
+- Why: a field test of 35 phrases found misreads, and some searches ended with no next step.
+- Two new answers with their own pages: dirty tap water (`water_dirty`, opens with what to do first, then 112, no ad) and electricity bill or meter (`power_bill`, 1912, says no separate billing number was found).
+- Fixed: "light jaati rehti hai baar baar", dead animals (garbage), noise and loudspeakers (police), fallen trees and "current lag gaya" (112 first). A dead person is read as police, not garbage.
+- Hindi reads the same with or without the nukta and the nasal mark (सड़क/सडक, गंदा/गन्दा).
+- When nothing matches, the page says so and offers the CM Helpline and the six tiles. "That isn't handled by the city corporation" is said only for Aadhaar, passport, PAN, voter ID, driving licence and income tax.
+- Scores before and after: field phrases 28 then 35 of 35; held-out phrases 16 then 24 of 30. The six held-out misses are left in the fixture, not fixed.
+- Removed: "meter" from power cuts, dirty-water words from water supply, dead animals from the general corporation answer, and "jal" plus a no-word, which read "road jal gayi" (burnt) as water. Six older test phrases changed their expected answer because of the split.
+- The counts database accepts only letters, so the two new needs are counted as `powerbill` and `waterdirty`.
+- Limits: all test phrases were written by the people building this, not taken from real searches. LIVABLE has not called any of the numbers.
+
 ## 2026-12-22 — A photograph of the lake at sunset in Bhopal's hero
 
 - Why: the founder supplied the photograph and asked for it in Bhopal's hero at 4K.

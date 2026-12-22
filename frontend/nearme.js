@@ -107,9 +107,10 @@ function plan(n,C,words){
 const wardBox=id=>`<label for="${id}">Ward number or colony</label><input id="${id}" class="ar-w" list="arWl" autocomplete="off" placeholder="31, Kolar, Shahpura…"><p class="ar-zm" aria-live="polite"></p>`;
 const cover=(P,C)=>{
  const src=C.wards&&C.wards.src,w=ward&&C.wards&&C.wards.list.find(x=>x[0]===+ward);
- const [h,t]=P.cover||(P.hosp?['Not confirmed','The official pages do not say which patients each hospital takes. Ring first.']:P.z?w&&P.z.area==='Zone '+w[1]
+ const [h,t]=P.cover||(P.hosp?['Ring first','The official pages do not say which patients each hospital takes.']:P.z?w&&P.z.area==='Zone '+w[1]
   ?[`Likely ${P.z.area}`,`Based on the 2022 council list, so ask first. Ward ${w[0]} is in ${P.z.area} in the list the council passed in 2022. ${LABELS[C.wards.label]}, ${ext(src.url,src.name)}. BMC has not confirmed it, and big colonies cross wards.`]
-  :[P.z.area,'You picked this zone. Its number is from BMC’s own directory.']:['Not confirmed',P.zoned?'BMC has not published which colonies each zone covers.':'The official page does not say which areas it serves.']);
+  :[P.z.area,'You picked this zone. Its number is from BMC’s own directory.']:P.zoned?['No zone needed',`BMC prints ${esc(P.call.n)} on its home page without naming a zone, so you can call without knowing yours. Pick your zone to call its own officer instead. BMC has not published which colonies each zone covers.`]
+  :['Not confirmed','The official page does not say which areas it serves.']);
  if(P.desk&&!P.cover)return '';
  const zones=P.zoned?[...new Set(C.services.map(s=>s.area).filter(a=>/^zone\b/i.test(a||'')))]:[];
  return `<section class="pn mint ar-cover">${tag('Covers your area?')}<h3>${esc(h)}</h3>${t?`<details class="ar-why"><summary>Why?</summary><p>${t}</p></details>`:''}

@@ -84,3 +84,15 @@ def test_every_ward_has_a_councillor_to_show():
     block = reps[reps.index("list:[[", reps.index(" bhopal:{")):]
     names = re.findall(r"\['([^']+)','([^']+)'\]", block[:block.index("]]")+2])
     assert len(names) == len(DATA["cities"]["bhopal"]["wards"]["list"]) == 85
+
+
+def test_no_zone_needed_rests_on_a_number_the_corporation_prints_without_a_zone():
+    """Around says "No zone needed" on zone answers, so their first number must be one on the corporation's own home page."""
+    c = DATA["cities"]["bhopal"]
+    helpline = next(s for s in c["services"] if s["id"] == "bpl-bmc-helpline")
+    assert "home page" in helpline["src"]["name"] and not helpline.get("area")
+    zoned = {g["id"]: g["phones"][0]["n"] for g in c["guides"] if re.search("zone", " ".join(g["steps"]), re.I)}
+    assert set(zoned) == {"water", "sewage", "drainage", "garbage", "roads", "streetlight", "other"}
+    assert set(zoned.values()) <= {p["n"] for p in helpline["phones"]}
+    js = (Path(__file__).resolve().parents[2] / "frontend" / "nearme.js").read_text(encoding="utf-8")
+    assert "P.zoned?['No zone needed',`BMC prints ${esc(P.call.n)} on its home page" in js

@@ -20,12 +20,14 @@ SITE = "https://livable.pages.dev"
 # answer page titles, in the words people type into a search engine; the number is added from the data
 TITLES = {
     "water": ("Bhopal nagar nigam water complaint number", ""),
+    "water_dirty": ("Bhopal dirty water complaint number", "ganda paani"),
     "sewage": ("Bhopal sewage complaint number", "naali, nagar nigam"),
     "garbage": ("Bhopal garbage complaint number", "kachra, nagar nigam"),
     "drainage": ("Bhopal waterlogging complaint number", "paani bhar gaya"),
     "roads": ("Bhopal pothole complaint number", "kharab sadak"),
     "streetlight": ("Bhopal streetlight complaint number", "light band hai"),
     "power": ("Bhopal bijli complaint number", "power cut, MPEB"),
+    "power_bill": ("Bhopal bijli bill complaint number", "MPEB"),
     "other": ("Bhopal park, toilet, encroachment complaint number", ""),
     "animals": ("Bhopal stray dog complaint number", "aawara kutte"),
     "licence": ("Bhopal shop licence help number", "nagar nigam"),

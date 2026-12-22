@@ -16,6 +16,20 @@ from pathlib import Path
 
 THESIS = "Around: the trusted way to fix any civic problem in Bhopal"
 SITE = "https://livable.pages.dev"
+# answer page titles, in the words people type into a search engine; the number is added from the data
+TITLES = {
+    "water": ("Bhopal water complaint", "paani nahi aaya"),
+    "sewage": ("Bhopal sewage complaint", "naali overflow"),
+    "garbage": ("Bhopal garbage complaint", "kachra nahi utha"),
+    "drainage": ("Bhopal waterlogging complaint", "paani bhar gaya"),
+    "roads": ("Bhopal pothole complaint", "road toot gayi"),
+    "streetlight": ("Bhopal streetlight complaint", "light band hai"),
+    "power": ("Bhopal power cut complaint", "bijli chali gayi"),
+    "other": ("Bhopal park, toilet or encroachment complaint", ""),
+    "animals": ("Bhopal stray dog complaint", "aawara kutte"),
+    "licence": ("Bhopal shop licence help", ""),
+    "tax": ("Bhopal property tax help", ""),
+}
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 # public pages, extensionless as Cloudflare Pages serves them
 PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy"]
@@ -34,20 +48,22 @@ def tel(p):
     return re.sub(r"[^\d+]", "", p.get("tel") or p["n"])
 
 
-def guides_html(city, guides):
+def guides_html(city, guides, link=None):
+    """link: path to the fix/ folder; each guide with its own page then links to it"""
     out = [f' <h2>Who handles what in {esc(city)}</h2>\n <ul class="nm-pre">']
     for g in guides:
         phones = ", ".join(f'<a href="tel:{esc(tel(p))}">{esc(p["n"])}</a> ({esc(p["label"])})' for p in g["phones"])
         srcs = ", ".join(f'<a href="{esc(x["url"])}">{esc(x["name"])}</a>' for x in g["src"])
+        title = esc(g["title"]) if link is None or g["id"] not in TITLES else f'<a href="{link}fix/{g["id"]}">{esc(g["title"])}</a>'
         out.append(
-            f'  <li><b>{esc(g["title"])}</b>. Who handles it: {esc(g["authority"])}. {" ".join(esc(x) for x in g["steps"])}'
+            f'  <li><b>{title}</b>. Who handles it: {esc(g["authority"])}. {" ".join(esc(x) for x in g["steps"])}'
             f'{" " + phones + "." if phones else ""} If it is not fixed: {esc(g["escalate"])} Not found yet: {esc(g["gap"])}'
             f' Sources: {srcs}, checked {esc(g["checked"])}.</li>')
     out.append(" </ul>")
     return "\n".join(out)
 
 
-def entries_html(data, city):
+def entries_html(data, city, base="../"):
     c = data["cities"][city]
     services = c["services"] + data["national"]
     out = []
@@ -67,11 +83,11 @@ def entries_html(data, city):
                 f' Source: <a href="{esc(s["src"]["url"])}">{esc(s["src"]["name"])}</a>, checked {esc(s["checked"])}.</li>')
         out.append(" </ul>")
     if guides := c.get("guides", []) + data.get("guides", []):
-        out.append(guides_html(c["name"], guides))
+        out.append(guides_html(c["name"], guides, base if city == "bhopal" else None))
     return "\n".join(out)
 
 
-def page(template, data, city, path, title, desc, body, sub="", need="", canonical=""):
+def page(template, data, city, path, title, desc, body, sub="", need="", canonical="", h1=""):
     """nearme.html as the page at `path` ("" is the home page), with its own title, description, address and list."""
     name = data["cities"][city]["name"]
     url = f"{SITE}/{path}"
@@ -87,6 +103,8 @@ def page(template, data, city, path, title, desc, body, sub="", need="", canonic
     attrs = f' data-city="{city}"' + (f' data-base="{base}"' if base else "") + (f' data-need="{need}"' if need else "") + ("" if path.startswith("nearme/") else " data-home")
     s = s.replace('<body class="docpage">', f'<body class="docpage"{attrs}>')
     s = s.replace("One need, one official number.", f"One need, one official number in {esc(name)}.{sub}", 1)
+    if h1:
+        s = s.replace('<h1 id="nmTitle">What’s wrong?</h1>', f'<h1 id="nmTitle">{esc(h1)}</h1>', 1)
     if city != "bhopal":  # the record it links to is Bhopal's
         s = re.sub(r' <section class="ar-home ar-mem".*?</section>\n', "", s, flags=re.S)
     s, n = re.subn(r'<div id="nm">.*?</div>', lambda _: f'<div id="nm">\n{body}\n</div>', s, count=1, flags=re.S)
@@ -111,17 +129,18 @@ def city_page(template, data, city):
 def home_page(template, data):
     return page(template, data, "bhopal", "", f"{THESIS} · LIVABLE",
                 f"{THESIS}. No water, garbage, power cut, drain, pothole or hospital: say what’s wrong in Hindi, Hinglish or English and "
-                "get the one official number to call, with its source. Free.", entries_html(data, "bhopal"))
+                "get the one official number to call, with its source. Free.", entries_html(data, "bhopal", ""))
 
 
 def fix_page(template, data, g):
     """One Bhopal answer: opens on the answer, and gives WhatsApp a card that names the problem and the number."""
     p = g["phones"][0] if g["phones"] else None
     call = f"call {p['n']}" if p else f"apply to {g['short']}"
-    return page(template, data, "bhopal", f"fix/{g['id']}", f"{g['title']} in Bhopal: {call} · Around",
+    head, say = TITLES[g["id"]]
+    return page(template, data, "bhopal", f"fix/{g['id']}", f"{head}: {call}{f' ({say})' if say else ''} · Around",
                 f"Who handles it: {g['authority']}. {'Call ' + p['n'] + ' (' + p['label'] + '). ' if p else ''}"
                 f"Official source, checked {g['checked']}, and what to do if nobody answers.",
-                guides_html("Bhopal", [g]), need=g["id"])
+                guides_html("Bhopal", [g]), need=g["id"], h1=f"{g['title']} in Bhopal")
 
 
 def sitemap(data):

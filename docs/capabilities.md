@@ -92,3 +92,4 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: the written contact list stays in every Around page after its script runs; problem tiles link to their own Bhopal pages, each with its own heading and search-worded title. Everyday office names, no layout jump on load, and the Upper Lake timeline in the page itself. PENDING: Hindi versions of those pages, and a check in Search Console that Google indexes them.
 - IMPLEMENTED IN CODE, starts after the migration runs: answered and missed searches, first answers and return visits; public answer rate from 100 searches.
 - NOT YET: own domain, a paying sponsor, the "very disappointed" survey, a commercially licensed translation model, a rate limit on counts.
+- IMPLEMENTED: `/bhopal/councillors` (85 wards) and `/bhopal/zones` (21 zone offices) as plain pages for search.

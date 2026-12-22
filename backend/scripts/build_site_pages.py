@@ -1,8 +1,8 @@
 """Build the static pages search engines and WhatsApp read, and sitemap.xml:
-the home page (index.html, Around for Bhopal), one page per Bhopal answer (fix/<need>), one per city (nearme/<city>)
-and the timeline inside memory.html.
+the home page (index.html, Around for Bhopal), one page per Bhopal answer (fix/<need>), one per city (nearme/<city>),
+Bhopal's councillor and zone office lists (bhopal/) and the timeline inside memory.html.
 
-Run after editing frontend/nearme.html, nearme-data.js, memory-data.js or the page list below:
+Run after editing frontend/nearme.html, nearme-data.js, representatives-data.js, memory-data.js, about.html (the shell of the bhopal/ lists) or the page list below:
     python backend/scripts/build_site_pages.py
 backend/tests/test_site_pages.py fails when the committed files are out of date.
 
@@ -40,7 +40,7 @@ FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 LABELS = {"verified": "Verified", "officially_reported": "Officially reported", "independently_reported": "Independently reported",
           "citizen_submitted": "Citizen submitted", "unconfirmed": "Unconfirmed", "disputed": "Disputed", "no_public_update_found": "No public update found"}
 MON = "Jan Feb Mar Apr May Jun Jul Aug Sept Oct Nov Dec".split()
-PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy"]
+PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy", "/bhopal/councillors", "/bhopal/zones"]
 
 
 def load_data():
@@ -95,19 +95,26 @@ def entries_html(data, city, base="../"):
     return "\n".join(out)
 
 
+def up(s):
+    """one level deeper: point relative links and files back up (CSP forbids <base>)"""
+    return re.sub(r'(href|src)="(?!https?:|#|/|\.\./|data:|tel:|mailto:)(?:\./)?([^"]*)"', r'\1="../\2"', s)
+
+
+def head(s, title, desc, url, canonical=""):
+    s = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", s)
+    s = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*"', rf'\g<1>{esc(desc)}"', s)
+    s = re.sub(r'(<meta property="og:title" content=")[^"]*"', rf'\g<1>{esc(title)}"', s)
+    s = re.sub(r'(<meta property="og:url" content=")[^"]*"', rf'\g<1>{url}"', s)
+    return re.sub(r'(<link rel="canonical" href=")[^"]*"', rf'\g<1>{canonical or url}"', s)
+
+
 def page(template, data, city, path, title, desc, body, sub="", need="", canonical="", h1=""):
     """nearme.html as the page at `path` ("" is the home page), with its own title, description, address and list."""
     name = data["cities"][city]["name"]
     url = f"{SITE}/{path}"
     s = template
     base = "../" if "/" in path else ""
-    if base:  # one level deeper: point relative links and files back up (CSP forbids <base>)
-        s = re.sub(r'(href|src)="(?!https?:|#|/|\.\./|data:|tel:|mailto:)(?:\./)?([^"]*)"', r'\1="../\2"', s)
-    s = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", s)
-    s = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*"', rf'\g<1>{esc(desc)}"', s)
-    s = re.sub(r'(<meta property="og:title" content=")[^"]*"', rf'\g<1>{esc(title)}"', s)
-    s = re.sub(r'(<meta property="og:url" content=")[^"]*"', rf'\g<1>{url}"', s)
-    s = re.sub(r'(<link rel="canonical" href=")[^"]*"', rf'\g<1>{canonical or url}"', s)
+    s = head(up(s) if base else s, title, desc, url, canonical)
     attrs = f' data-city="{city}"' + (f' data-base="{base}"' if base else "") + (f' data-need="{need}"' if need else "") + ("" if path.startswith("nearme/") else " data-home")
     s = s.replace('<body class="docpage">', f'<body class="docpage"{attrs}>')
     s = s.replace("One need, one official number.", f"One need, one official number in {esc(name)}.{sub}", 1)
@@ -211,6 +218,70 @@ def memory_page(html_now):
     return s
 
 
+def list_page(path, title, desc, body):
+    """A plain list in the shell of about.html; no script."""
+    s = up((FRONTEND / "about.html").read_text(encoding="utf-8")).replace(' aria-current="page"', "")
+    s, n = re.subn(r'(<main id="main" class="wrap doc">).*?(</main>)', lambda m: f"{m[1]}\n{body}\n{m[2]}", s, count=1, flags=re.S)
+    assert n == 1, "about.html lost its <main>"
+    return head(s, title, desc, f"{SITE}/{path}")
+
+
+def councillors():
+    """[(English, Hindi)] in ward order, the corporation's list page, and the day it was checked."""
+    text = (FRONTEND / "representatives-data.js").read_text(encoding="utf-8")
+    local = re.search(r"\n bhopal:\{.*?\n  local:\{(.*?)\n  mps:\[", text, re.S)[1]
+    wards = local[local.index("wards:{"):]
+    names = re.findall(r"\['([^']+)','([^']+)'\]", wards)
+    assert len(names) == 85
+    return names, re.search(r"url:'([^']+)'", wards)[1], re.search(r"checked:'([^']+)'", local)[1]
+
+
+def bhopal_lists(data):
+    b = data["cities"]["bhopal"]
+    names, url, checked = councillors()
+    w = b["wards"]
+    assert [x[0] for x in w["list"]] == list(range(1, 86))
+    zone_src = f'<a href="{esc(w["src"]["url"])}">{esc(w["src"]["name"])}</a>'
+    zone_note = (f"Which zone a ward is in comes from {zone_src}, about the list the council passed in 2022. {LABELS[w['label']]}, "
+                 f"checked {day(w['checked'])}. The corporation has not confirmed it, so ask first.")
+    rows = "\n".join(
+        f'  <tr id="ward-{n}"><td>{n}. {esc(ward)}</td><td>{esc(names[n - 1][0])}<br><span lang="hi">{esc(names[n - 1][1])}</span></td>'
+        f'<td><a href="zones#zone-{z}">Zone {z}</a></td></tr>' for n, z, ward, _ in w["list"])
+    people = f""" <h1>Bhopal ward councillors: all 85 wards</h1>
+ <p class="lede">Your councillor (parshad, पार्षद) represents your ward in Bhopal nagar nigam (नगर निगम), the municipal corporation.</p>
+ <p>For a phone number, open <a href="{esc(url)}">the corporation’s own list</a>. For water, garbage or a broken road, <a href="../">call the office that fixes it</a> first.</p>
+ <table class="mt-table">
+  <thead><tr><th scope="col">Ward</th><th scope="col">Councillor</th><th scope="col">Likely zone</th></tr></thead>
+  <tbody>
+{rows}
+  </tbody>
+ </table>
+ <h2>Where this comes from</h2>
+ <p>Councillors: <a href="{esc(url)}">Bhopal Municipal Corporation, corporators list</a>. {LABELS["officially_reported"]}, checked {day(checked)}. The list shows no date and no party. Names are spelled as the corporation prints them.</p>
+ <p>{zone_note}</p>"""
+    zones = [s for s in b["services"] if s.get("area")]
+    blocks = []
+    for s in zones:
+        n = int(s["area"].split()[1])
+        phones = "".join(f'<li>{esc(p["label"])}: <a href="tel:{esc(tel(p))}">{esc(p["n"])}</a></li>' for p in s["phones"])
+        wards = ", ".join(f'<a href="councillors#ward-{x[0]}">{x[0]} {esc(x[2])}</a>' for x in w["list"] if x[1] == n)
+        blocks.append(f' <h2 id="zone-{n}">Zone {n}</h2>\n <ul>{phones}</ul>\n <p>Likely wards: {wards}.</p>')
+    src, seen = zones[0]["src"], min(s["checked"] for s in zones)
+    offices = f""" <h1>Bhopal nagar nigam zone office numbers</h1>
+ <p class="lede">All 21 zones of Bhopal Municipal Corporation (नगर निगम): the zonal officer, the garbage in-charge and the water and sewage engineer.</p>
+ <p>Not sure of your zone? Find your ward in <a href="councillors">the ward list</a>, or call the city-wide number, <a href="tel:155304">155304</a>.</p>
+{chr(10).join(blocks)}
+ <h2>Where this comes from</h2>
+ <p>Names and numbers: <a href="{esc(src["url"])}">{esc(src["name"])}</a>. {LABELS[zones[0]["label"]]}, checked {day(seen)}. LIVABLE has not called them.</p>
+ <p>{zone_note}</p>"""
+    return {
+        "bhopal/councillors.html": list_page("bhopal/councillors", "Bhopal ward councillor (parshad) list: all 85 wards · LIVABLE",
+                                             "Who is the parshad of your ward in Bhopal? All 85 nagar nigam councillors by ward number, in English and Hindi, with the source and date.", people),
+        "bhopal/zones.html": list_page("bhopal/zones", "Bhopal nagar nigam zone office numbers: all 21 zones · LIVABLE",
+                                       "Phone numbers for all 21 Bhopal nagar nigam zones: zonal officer, garbage in-charge and water engineer, from the corporation’s own directory.", offices),
+    }
+
+
 def sitemap(data):
     """No lastmod: a date nobody updates is worse than none, and search engines treat it as optional."""
     urls = [SITE + p for p in PAGES]
@@ -226,13 +297,14 @@ def build():
     files = {f"nearme/{k}.html": city_page(template, data, k) for k in data["cities"]}
     files["index.html"] = home_page(template, data)
     files |= {f"fix/{g['id']}.html": fix_page(template, data, g) for g in data["cities"]["bhopal"]["guides"]}
+    files |= bhopal_lists(data)
     files["memory.html"] = memory_page((FRONTEND / "memory.html").read_text(encoding="utf-8"))
     files["sitemap.xml"] = sitemap(data)
     return files
 
 
 if __name__ == "__main__":
-    for d in ("nearme", "fix"):
+    for d in ("nearme", "fix", "bhopal"):
         (FRONTEND / d).mkdir(exist_ok=True)
     for name, text in build().items():
         (FRONTEND / name).write_text(text, encoding="utf-8")

@@ -70,3 +70,13 @@ def test_descriptions_fit_a_search_result():
     for name, text in build.build().items():
         for d in re.findall(r'<meta name="description" content="([^"]*)"', text):
             assert len(d) <= 160, f"{name}: {len(d)}"
+
+
+def test_bhopal_lists_are_complete_and_linked():
+    files = build.build()
+    people, zones = files["bhopal/councillors.html"], files["bhopal/zones.html"]
+    assert [int(n) for n in re.findall(r'<tr id="ward-(\d+)"', people)] == list(range(1, 86))
+    assert [int(n) for n in re.findall(r'<h2 id="zone-(\d+)"', zones)] == list(range(1, 22))
+    assert sorted(int(n) for n in re.findall(r"councillors#ward-(\d+)", zones)) == list(range(1, 86))
+    assert not re.search(r"(?<!\d)[6-9]\d{9}(?!\d)", people), "no councillor's personal number"
+    assert 'href="bhopal/councillors"' in files["index.html"] and 'href="../bhopal/zones"' in files["fix/water.html"]

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 — Bhopal councillor and zone office pages
+
+- Why: people search for their parshad and zone office by name; LIVABLE held both lists but had no page for either.
+- `/bhopal/councillors`: all 85 wards with the councillor in English and Hindi and the likely zone. No phone numbers are copied; it links to the corporation's own list.
+- `/bhopal/zones`: all 21 zones with the three officers' numbers from the corporation's directory, and the likely wards.
+- Both are built by `build_site_pages.py` from data already on the site, need no script, and are linked from every Bhopal Around page.
+- Limits: ward to zone rests on one newspaper report of the 2022 council list, and the pages say so. LIVABLE has not called the numbers.
+
 ## 2026-12-23 — Everyday names, pages that do not jump, and smaller search fixes
 
 - Why: the SEO re-audit found that "nagar nigam", "नगर निगम" and "MPEB" appeared nowhere, and that every answer page moved while loading on a slow phone (layout shift 0.17 to 0.34; Google's "good" limit is 0.1).

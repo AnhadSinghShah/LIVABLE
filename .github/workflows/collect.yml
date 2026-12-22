@@ -1,6 +1,6 @@
 name: collect
 # Automatic collection. Runs every due source, then trims raw snapshot bytes older
-# than 14 days. Does nothing until the DATABASE_URL secret exists.
+# than 5 days. Does nothing until the DATABASE_URL secret exists.
 on:
   schedule:
     # GitHub's free scheduler is best-effort: on 15 Dec 2026 it fired this hourly
@@ -9,6 +9,8 @@ on:
     #    public (unlimited free minutes); in a private repo the job is skipped before
     #    any runner starts, so they cost nothing.
     #  * every source is "due"-based, so a run after a missed hour catches up.
+    # Still only 6 to 11 runs a day, so each run also starts collect-timer.yml, which
+    # starts the next one an hour later. These triggers restart that chain if it breaks.
     - cron: "7 * * * *"
     - cron: "22,37,52 * * * *"
   workflow_dispatch:
@@ -60,19 +62,21 @@ jobs:
         if: steps.cfg.outputs.ready == 'true'
         working-directory: backend
         run: uv run livable-ingest --due
+      # Also after a failed source: stories from the others must not wait untagged,
+      # because the city pages only show tagged stories.
       - name: Tag places mentioned in titles
-        if: steps.cfg.outputs.ready == 'true'
+        if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
         working-directory: backend
         run: uv run livable-ingest --tag
       - name: Trim old raw snapshot bytes
-        if: steps.cfg.outputs.ready == 'true'
+        if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
         working-directory: backend
-        run: uv run livable-ingest --prune-snapshots 14
+        run: uv run livable-ingest --prune-snapshots 5
       # Translation used to wait for its own 6-hourly schedule, which GitHub did not
       # fire. Now it starts right after collection when Hindi headlines are waiting.
       # In a private repo it starts at most every 3 hours, to fit the free minutes.
       - name: Start translation if Hindi headlines are waiting
-        if: steps.cfg.outputs.ready == 'true'
+        if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
         working-directory: backend
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,3 +95,8 @@ jobs:
           fi
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/translate.yml/dispatches" -f ref=main
           echo "translation started"
+      - name: Start the timer for the next hourly run
+        if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/collect-timer.yml/dispatches" -f ref=main

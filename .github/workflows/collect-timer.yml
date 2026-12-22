@@ -1,0 +1,36 @@
+name: collect timer
+# Starts the next collection an hour later. GitHub's own scheduler fired "collect" only
+# 6 to 11 times a day in December 2026, with gaps of over 6 hours.
+# The wait is the "hourly" environment's wait timer (Settings > Environments > hourly >
+# Wait timer: 60). No runner is used while waiting, and it is free for a public repo.
+# collect starts this workflow at the end of every run. At most one timer waits and one
+# queues behind it, so extra scheduled runs never add up to more collections.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: collect-timer
+  cancel-in-progress: false
+
+permissions:
+  actions: write   # to start collect
+
+jobs:
+  next:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: hourly
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Without the wait timer this job starts at once, and collect and this workflow
+          # would start each other non-stop. So stop here unless time really passed.
+          created=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .created_at)
+          waited=$(( ($(date +%s) - $(date -d "$created" +%s)) / 60 ))
+          if [ "$waited" -lt 50 ]; then
+            echo "::warning::Waited only $waited min. Set a 60 minute wait timer on the 'hourly' environment."
+            exit 0
+          fi
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches" -f ref=main
+          echo "collection started after $waited min"

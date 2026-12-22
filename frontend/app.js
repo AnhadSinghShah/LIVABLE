@@ -195,7 +195,9 @@ function drawToday(){
     :`<span class="small">Nothing new lately about ${esc([...follows].map(topicName).join(', '))}.</span>`)}
  }
  $('#tdList').innerHTML=L.join('');
- $('#tdUpd').textContent=`Updated ${fmtTime(new Date())}`;
+ // when LIVABLE last found a story for this city, not when the page was opened
+ const got=n&&!n.fail&&n.rows.length?n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,''):'';
+ $('#tdUpd').textContent=got?`Newest story collected ${fmtWhen(got)}`:'';
  $('#tdWhen').textContent='The short version, counted from public records. Nothing here is written by a machine.';
  drawLatest(n);drawCards(n);
  drawSwipe(n,a);heroFact(a)}
@@ -541,6 +543,9 @@ function setCity(c,dir=0){city=c; // Lucknow shows a personal aside above the fo
  if(dir){const u=new URL(location.href);u.searchParams.set('city',city);history.replaceState(null,'',u)} // a copied link keeps the city
  setScope(true);loadToday();loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city){toTop();setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)}});
+// a page left open (or the installed app) asks again when it is looked at after 15 minutes
+let loadedAt=Date.now();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-loadedAt>9e5){loadedAt=Date.now();loadToday();loadAir();if(!$('#newsMore').matches('[aria-expanded="true"]'))loadNews(false,false)}});
 document.addEventListener('livable:step',e=>{const i=ORDER.indexOf(city)+e.detail.dir;if(i>=0&&i<ORDER.length)setCity(ORDER[i],e.detail.dir)});
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-city]');if(!b||!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=ORDER.indexOf(city)+(e.key==='ArrowRight'?1:-1);if(i>=0&&i<ORDER.length){toTop();setCity(ORDER[i],e.key==='ArrowRight'?1:-1);$(`[data-city="${ORDER[i]}"]`).focus()}});
 document.addEventListener('click',e=>{

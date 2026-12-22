@@ -518,14 +518,15 @@ function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto')
   pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');LIVABLE_HERO.skyReady(hcv);
    if(!again)warmSkies(ORDER.filter(k=>k!==c&&!PHOTO[k]),skyMax(),{width:hcv.offsetWidth,height:hcv.offsetHeight})});
   LIVABLE_HERO.set(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(my===heroSeq)hero.classList.remove('pre')}))})}
-// photographs: 900 or 1600 px wide by screen width; a city's picture is decoded before the hero opens on it
+// photographs: 900, 1600 or 3840 px wide by screen width; a city's picture is decoded before the hero opens on it
 // portrait screens (phones) get a 3:4 crop of the same photograph, sharper than stretching the wide one
 const tallQ=matchMedia('(max-aspect-ratio: 4/5)');
-const photoSet=b=>tallQ.matches?`${b}-tall.webp`:`${b}-900.webp 900w, ${b}-1600.webp 1600w`;
+const photoSet=b=>tallQ.matches?`${b}-tall.webp`:`${b}-900.webp 900w, ${b}-1600.webp 1600w, ${b}-3840.webp 3840w`;
 tallQ.addEventListener&&tallQ.addEventListener('change',()=>heroGo(false));
 function loadPhoto(b){const i=new Image();i.sizes='100vw';i.srcset=photoSet(b);return (i.decode?i.decode():new Promise((ok,no)=>{i.onload=ok;i.onerror=no})).catch(()=>null)}
 function picNote(c){const k=PHOTO_CREDIT[c],el=$('#picNote');if(!el)return;
- el.innerHTML=k?`The picture at the top is a photograph: ${esc(k.what)}, by ${esc(k.by)}, taken ${esc(fmtDate(k.taken))}, from <a href="${esc(k.src)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, <a href="${esc(k.licUrl)}" target="_blank" rel="noopener noreferrer">${esc(k.lic)}</a>, ${esc(k.edit||'resized')}. It is not a live view. The falling snow over Dehradun in winter is decoration, not a weather report.`
+ el.innerHTML=k&&!k.src?`The picture at the top is a photograph supplied by LIVABLE’s founder: ${esc(k.what)}. The photographer and date are not recorded here yet. It was enlarged with AI software (Real-ESRGAN), so its finest detail is estimated, not recorded. It is not a live view.`
+  :k?`The picture at the top is a photograph: ${esc(k.what)}, by ${esc(k.by)}, taken ${esc(fmtDate(k.taken))}, from <a href="${esc(k.src)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, <a href="${esc(k.licUrl)}" target="_blank" rel="noopener noreferrer">${esc(k.lic)}</a>, ${esc(k.edit||'resized')}. It is not a live view. The falling snow over Dehradun in winter is decoration, not a weather report.`
   :`The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.${c==='dehradun'?' The winter snow over Dehradun is decoration, not a weather report.':''}`}
 // picking a city in the header brings its hero back into view
 const toTop=()=>{if(scrollY>0)scrollTo({top:0,behavior:RMQ.matches||scrollY>innerHeight*2?'instant':'smooth'})};

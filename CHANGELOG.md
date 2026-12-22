@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22 — A photograph of the lake at sunset in Bhopal's hero
+
+- Why: the founder supplied the photograph and asked for it in Bhopal's hero at 4K.
+- The file arrived sideways at 736×1307. It is turned upright, enlarged with Real-ESRGAN, trimmed to 16:9 and saved at 3840×2160, 1600×900 and 900×506, plus a 3:4 crop for phones (`frontend/img/city/`). Each screen loads only the size it needs.
+- The shade behind the hero text is a little darker over a photograph, so the air reading stays legible on the bright sky.
+- The note under the page says it is a photograph, enlarged with AI software, and not a live view.
+- Unchanged: the other five cities and the swipe view keep their drawn skies.
+- Limits: the photographer, date and licence are not known yet, and the page says the first two are not recorded. Enlarging adds pixels, not recorded detail.
+
 ## 2026-12-23 — "Covers your area?" no longer casts doubt on 155304
 
 - Why: seven Bhopal answers (water, sewage, drainage, garbage, roads, streetlight, other) said "Not confirmed" right above the 155304 call button. People could read that as "this number may not work for me". What LIVABLE does not know is the caller's zone.

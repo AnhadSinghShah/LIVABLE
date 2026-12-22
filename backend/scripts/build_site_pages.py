@@ -51,9 +51,9 @@ def entries_html(data, city):
                 f'{" " + esc(s["address"]) + "." if s["address"] else ""}'
                 f' Source: <a href="{esc(s["src"]["url"])}">{esc(s["src"]["name"])}</a>, checked {esc(s["checked"])}.</li>')
         out.append(" </ul>")
-    if c.get("guides"):
-        out.append(f' <h2>Report a problem in {esc(c["name"])}</h2>\n <ul class="nm-pre">')
-        for g in c["guides"]:
+    if guides := c.get("guides", []) + data.get("guides", []):
+        out.append(f' <h2>Who handles what in {esc(c["name"])}</h2>\n <ul class="nm-pre">')
+        for g in guides:
             phones = ", ".join(f'<a href="tel:{esc(tel(p))}">{esc(p["n"])}</a> ({esc(p["label"])})' for p in g["phones"])
             srcs = ", ".join(f'<a href="{esc(x["url"])}">{esc(x["name"])}</a>' for x in g["src"])
             out.append(

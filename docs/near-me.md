@@ -11,9 +11,13 @@ what was typed -> need (nearme-needs.js) -> service category -> the city's entry
 - `covers` holds the area only when the source states it. `checked` plus `recheck_days` marks old contacts.
 - `backend/tests/test_around_search.py` runs the phrases in `backend/tests/fixtures/around_queries.json`. When a real phrase is misread, add it there first, then add the words.
 - One shape for every need, in `plan()` in `nearme.js`: who, coverage, one call, next steps, sources. A new need with a written guide needs only data ("short", "phones", optional "takes" and "covers").
-- Bhopal wards: a match only makes a zone "Likely", and the city-wide number stays the main button. A zone picked by hand puts that zone's officer first.
+- One big button. When the zone is known or likely it is that zone's officer (the founder's choice, 22 December); otherwise 155304. Everything else is under "Other numbers", "Nobody answered?", "Why?" and "How we know". A ward match still says "Likely".
+- "What's near me" (Bhopal): `areaPage()` and `fillArea()` in `nearme.js` load `representatives-data.js` and `reel-cards.js` only when opened, and ask `search_documents` for headlines naming the ward. The ward stays in the browser's own storage.
+- Paperwork needs (`desk:true`: food licence, shop licence, property tax) leave out the parts that only fit a fault. The food guide sits at the top level of `nearme-data.js` and answers in every city.
+- Paid spaces: `nearme-ads.js`, rules at its top, checked by `backend/tests/test_nearme_ads.py`. To sell one, add one row. Taps on an ad's phone number are counted with need `ad`.
+- `?need=water` opens an answer; the WhatsApp share uses it. It never carries the sender's ward or words.
 - Counts: `around_count()` adds one; read them in the Supabase SQL editor: `select need, number, kind, sum(n) from around_counts where day > current_date - 30 group by 1,2,3 order by 4 desc;`. Use "failed" to decide which numbers to re-check first. Before showing them on the site or to a sponsor, put a rate limit in front.
-- Before the first real ad: a public "How LIVABLE makes money" page, new wording on Privacy ("no ads"), and the contract rules (facts only, no "best", refund if removed).
+- Before the first real ad: a public "How LIVABLE makes money" page, a change to "no ads" on Privacy, and the contract rules (facts only, no "best", refund if removed).
 - Next: an official ward and colony list per zone from the corporation (an RTI is the honest route); the missing water and municipal contacts elsewhere.
 - Where AI could help later: reading phrases the rules miss, choosing only among these needs and never writing a contact. It needs real missed searches to test against first.
 
@@ -23,14 +27,13 @@ Status: **phase 1 built** (government and public services). **Private listings, 
 
 Near Me is a city utility first and a discovery product second. The public-service directory must stay complete and useful if no business ever pays LIVABLE.
 
-## Phase 1: what is live (`frontend/nearme.html`, `nearme.js`, `nearme-data.js`)
+## What is live
 
-- Reached from the menu, the home page search and every footer. The full list is behind "All numbers in <city>".
-- Location is not used. The city is a choice; for Bhopal the ward or zone is too, kept only in the browser.
-- Each entry (numbers and Call first, then address): name, address (or "Address not listed by the source"), numbers as tap-to-call links exactly as printed, hours (or "Hours not listed by the source"), official website, Directions (a map search for the name and address, only when an address exists), verification label, source link and the date checked.
-- A category with nothing collected says **No verified contact found**. Nothing is filled in.
-- All entries are labelled **Officially reported**: copied from an official page, not yet confirmed by calling. **Verified** is reserved for a second, independent check.
-- Rules for the data are at the top of `nearme-data.js` and enforced by `backend/tests/test_nearme_data.py` (sources must be https and not directory sites; every entry dated and labelled; no sponsored, featured, paid, rank or promoted fields; submissions kept apart).
+First screen: search and mic, 112, six problem tiles, shop and property pills, "More problems", "Your area". Every number is in "All numbers in <city>". Location is never used.
+
+- A category with nothing collected says so. Nothing is filled in.
+- Entries are **Officially reported**: copied from an official page, not confirmed by calling. **Verified** is reserved for a second, independent check.
+- Rules for the data are at the top of `nearme-data.js` and enforced by `backend/tests/test_nearme_data.py`.
 
 ### Coverage on 19 December 2026 (58 entries)
 

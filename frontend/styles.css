@@ -895,7 +895,7 @@ html:not(.js) .nmh-f{display:none}
 .ar h2:focus,.ar .ar-read:focus,.ar .ar-work:focus{outline:none}
 .ar .btn{min-height:44px;font-size:15px;white-space:nowrap}
 .ar .pn .btn{color:inherit;border-color:currentColor}
-.ar .pn .btn.ink{color:var(--iv)}
+.ar .pn .btn.ink{color:var(--iv)}.ar .pn .btn.iv{color:var(--ink)}
 .ar .pn .pill{align-self:flex-start;color:inherit;border-color:currentColor}
 .ar .pn p{color:inherit}
 .ar select{min-height:44px;border:1px solid var(--ld);border-radius:999px;background-color:#151513;color:var(--iv);padding-left:18px;font-size:15px;max-width:100%}
@@ -940,9 +940,9 @@ html:not(.js) .nmh-f{display:none}
 .ar-read b{font-weight:500}.ar-read .btn{font-size:14px;padding:0 14px}.ar-read>span:not(.pill){color:var(--mut)}
 .ar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .ar-do,.ar-after,.ar-cover:has(details[open]){grid-column:1/-1}
-.ar-cover label{display:block;font-size:14px;margin:12px 0 6px}
-.ar-cover input{width:100%;max-width:420px;height:48px;border-radius:999px;border:1px solid var(--ink);background:none;padding:0 18px;color:var(--ink)}
-.ar-cover input::placeholder{color:#4c5a50}
+.ar-cover label,.ar-ask1 label{display:block;font-size:14px;margin:12px 0 6px}
+.ar-w{width:100%;max-width:420px;height:48px;border-radius:999px;border:1px solid currentColor;background:none;padding:0 18px;color:inherit}
+.ar-w::placeholder{color:#4c5a50}.dkp .ar-w::placeholder{color:var(--mut)}
 .ar-cover summary,.ar-rti summary{list-style:none}
 .ar-cover summary::-webkit-details-marker,.ar-rti summary::-webkit-details-marker{display:none}
 .ar-zm{margin-top:8px!important}.ar-zm:empty{display:none}
@@ -959,7 +959,9 @@ html:not(.js) .nmh-f{display:none}
 .ar-opt{display:flex;flex-direction:column;gap:2px;min-height:60px;justify-content:center;text-align:left;border:1px solid var(--mut2);border-radius:18px;background:none;padding:12px 18px;font-size:18px;cursor:pointer}
 .ar-opt span{font-size:14px;color:var(--mut)}
 .ar-opt:hover{border-color:var(--iv)}
-.ar-after ol{list-style:none;margin:0;padding:0;display:grid;gap:26px}
+.ar-after{display:block}.ar .ar-after>summary .pill{align-self:center}
+.ar-after>summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;cursor:pointer;min-height:44px}
+.ar-after ol{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:26px}
 .ar-after li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px 20px;align-items:start}
 .ar-after li>div{display:grid;gap:10px}.ar-after li>.pill{justify-self:start}
 .ar-rtis{display:flex;flex-wrap:wrap;gap:8px}.ar-rti[open]{flex:1 1 100%}
@@ -971,8 +973,29 @@ html:not(.js) .nmh-f{display:none}
 .ar-src a{color:inherit;text-underline-offset:3px}
 .ar-work{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .ar-work .btn{min-width:84px}
-.ar-ad{position:relative;padding-right:84px;color:var(--mut)}
-.ar-adt{position:absolute;top:16px;right:16px;background:var(--rust2);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+/* a paid card has the page's own shape; the first line always says it is an ad and who paid */
+.ar-adk{display:flex;align-items:center;gap:10px;font-size:15px}
+.ar-adt{background:var(--ink);color:var(--iv);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.ar-adspace{border:1px dashed var(--ld);border-radius:var(--r);padding:12px 20px;font-size:14px;color:var(--mut)}
+/* small "why" and "how we know" folds: the answer first, the proof one tap away */
+.ar-why>summary,.ar-oth>summary,.ar-know>summary{cursor:pointer;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px;list-style:none}
+.ar-know>summary{text-decoration:none;color:var(--mut)}
+.ar-why>summary::-webkit-details-marker,.ar-oth>summary::-webkit-details-marker,.ar-know>summary::-webkit-details-marker,.ar-after>summary::-webkit-details-marker,.ar-morep>summary::-webkit-details-marker{display:none}
+.ar-why p,.ar-know p{font-size:15px;line-height:1.5;max-width:70ch}.ar-know p{color:var(--mut);margin:0 0 8px}
+.ar-why a,.ar-know a,.ar-news a,.ar-res .lav a:not(.btn):not(.ar-call){color:inherit;text-underline-offset:3px}
+.ar-why{margin-top:-6px}
+.ar-oth .ar-ph{margin-top:6px}.ar-oth .ar-ph span{color:var(--mut)}
+.ar-facts{margin:0;display:grid;gap:0}.ar-facts div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 0;border-top:1px solid var(--ld)}.ar-facts dt{color:var(--mut)}.ar-facts dd{margin:0}
+.ar-on #nmCity{display:none}
+.ar-pills{align-items:center}.ar-pills>span{color:var(--mut);font-size:15px;margin-right:4px}
+.ar-morep>summary{list-style:none}.ar-morep .ar-pills{margin-top:10px}
+.ar-mine{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:16px 24px}.ar-mine>div:first-child{display:grid;gap:12px;justify-items:start}.ar-mine>.ar-more{justify-content:flex-end}
+.ar-wide{grid-column:1/-1}
+.ar-news{list-style:none;margin:0;padding:0;display:grid}.ar-news li{display:grid;gap:4px;padding:14px 0;border-top:1px solid rgba(128,120,108,.4)}.ar-news li:first-child{border-top:0;padding-top:0}
+.ar-news a[lang],.ar-news b{font-size:19px;font-weight:500;line-height:1.3;letter-spacing:-.01em}
+.ar-by{font-size:14px;opacity:.85}.ar-by a{text-decoration:underline}
+#arCo{display:grid;gap:8px}
+.ar .pn:not(.dkp) .ar-ph span{color:inherit!important}
 .ar-risk{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .ar-risk .ar-call{min-height:56px;font-size:22px}
 /* emergency: nothing but the call */
@@ -998,8 +1021,9 @@ html:not(.js) .nmh-f{display:none}
  .ar-who,.ar-cover{padding:16px;gap:10px;font-size:15px;line-height:1.35}
  .ar .ar-who h2{font-size:28px;letter-spacing:-.035em}.ar .ar-who h2.long,.ar-cover h3{font-size:22px}
  .ar-who:has(h2.long){grid-column:1/-1}.ar-who:has(h2.long)+.ar-cover{grid-column:1/-1}
- .ar .ar-cover summary{font-size:14px;padding:0 14px}
- .ar-after li{grid-template-columns:minmax(0,1fr)}
+ .ar .ar-cover summary.btn{font-size:14px;padding:0 14px}
+ .ar-who:has(+.ar-do),.ar-half{grid-column:1/-1}
+ .ar-after li,.ar-mine{grid-template-columns:minmax(0,1fr)}.ar-mine>.ar-more{justify-content:flex-start}
  .ar-on .ar-row .btn,.ar-on .ar-row select{font-size:14px;padding-left:14px}.ar-on .ar-row .btn{padding-right:14px}
  .ar-on .ar-q input{height:44px;font-size:17px}.ar-on .ar-q button{width:44px;height:44px}
  .ar-112{padding:14px 18px 18px;gap:12px}.ar-112 p{flex-wrap:nowrap}.ar-112 .btn{flex:1 1 auto;padding:0 10px;gap:5px}

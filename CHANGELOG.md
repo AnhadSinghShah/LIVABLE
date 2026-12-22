@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-22 — Around: lighter answers, "What's near me", shop and tax needs, paid spaces
+
+- Why: the founder asked for Around to work for anyone, from a resident to a café owner, to show taxpayers what is near them, and to have room for ads that fit the design.
+- Answer: one big call button (the zone's officer when the zone is known or likely, else 155304). Other numbers, next steps, reasons and sources are one tap away. The city menu shows on the first screen only.
+- New for Bhopal: "What's near me". Pick a ward or colony once and see your councillor, zone officers, headlines from the last 30 days that name the ward, and the city money and promises LIVABLE follows. The browser remembers the ward.
+- New needs: food licence (FSSAI's limits from 1 April 2026, every city), shop or trade licence, property tax.
+- New: a WhatsApp share link for each answer, "Add to home screen" where the browser offers it, and Around opening without a network after a visit.
+- Paid spaces: `nearme-ads.js`, empty. A sold card uses the page's own style and always opens with "Ad" and who paid. India's 2023 dark pattern guidelines list disguised advertisements, so the label cannot be removed. No ads on emergency, hospital, licence or tax answers.
+- Limits: no official page was found for paying Bhopal property tax or applying for a trade licence, so those answers say to ask BMC. No ward-level spending, and no list matching wards to MLAs. Wards named after a person show no headlines. "What's near me" is Bhopal only. Counts can still be faked: do not show them to a sponsor before a rate limit exists. Not tested on a real phone.
+
 ## 2026-12-22 — News collected every hour
 
 - Why: the founder saw stale news. Collection itself worked, but GitHub's scheduler started it only 6 to 11 times a day, with gaps of over 6 hours, and most newspapers were set to 3 hours.

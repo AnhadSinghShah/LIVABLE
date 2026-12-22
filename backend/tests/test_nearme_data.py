@@ -42,7 +42,7 @@ def test_submissions_kept_apart():
 
 
 def test_guides_are_sourced_and_say_what_is_missing():
-    for city, c in DATA["cities"].items():
+    for city, c in [*DATA["cities"].items(), ("everywhere", DATA)]:
         for g in c.get("guides", []):
             assert g["title"] and g["authority"] and g["steps"] and g["gap"], g["id"]
             assert g["src"] and all(x["url"].startswith("https://") for x in g["src"]), g["id"]
@@ -76,3 +76,11 @@ def test_the_page_script_holds_no_phone_number_of_its_own():
     js = (Path(__file__).resolve().parents[2] / "frontend" / "nearme.js").read_text(encoding="utf-8")
     dialled = set(re.findall(r'tel:(\d+)', js))
     assert dialled <= {"112"} and any(p["n"] == "112" for s in DATA["national"] for p in s["phones"])
+
+
+def test_every_ward_has_a_councillor_to_show():
+    """The own-area page reads the councillor by ward number from representatives-data.js."""
+    reps = (Path(__file__).resolve().parents[2] / "frontend" / "representatives-data.js").read_text(encoding="utf-8")
+    block = reps[reps.index("list:[[", reps.index(" bhopal:{")):]
+    names = re.findall(r"\['([^']+)','([^']+)'\]", block[:block.index("]]")+2])
+    assert len(names) == len(DATA["cities"]["bhopal"]["wards"]["list"]) == 85

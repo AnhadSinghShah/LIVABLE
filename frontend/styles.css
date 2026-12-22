@@ -895,7 +895,10 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 /* the home page is Bhopal: no city menu, and the empty row takes no space */
 [data-home] #nmCity,[data-home] .ar:not(.ar-on) .ar-row{display:none}
 .docpage .ar-on{padding-top:16px}
-.ar-on h1,.ar-on .nm-sub,.ar-on .ar-home{display:none}
+.ar-on:not(.ar-own) h1,.ar-on .nm-sub,.ar-on .ar-home{display:none}
+.ar-own h1{font-size:clamp(26px,3.6vw,40px);letter-spacing:-.035em;line-height:1.08}
+.ar-text{margin-top:14px;font-size:15px;color:var(--mut);overflow-wrap:anywhere}
+.ar-text>summary{padding:10px 0;color:var(--iv)}.ar-text h2{font-size:24px;letter-spacing:-.03em;margin:22px 0 8px;color:var(--iv)}
 .ar-q{display:flex;align-items:center;gap:4px;background:var(--iv);color:var(--ink);border-radius:999px;padding:6px}
 .ar-q:focus-within{box-shadow:0 0 0 4px rgba(236,230,217,.22)}
 .ar-q input{flex:1;height:52px;border:0;background:none;padding:0 18px;font-size:19px;letter-spacing:-.01em;outline:none!important;-webkit-appearance:none;appearance:none}
@@ -912,7 +915,7 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .ar-112 p{display:flex;gap:8px;flex-wrap:wrap}
 .ar-112 .btn b{font-weight:600}
 .ar-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.ar-tiles .pn{width:100%;height:100%;min-height:148px;justify-content:space-between;text-align:left;border:0;cursor:pointer;padding:20px;transition:transform .2s var(--ease)}
+.ar-tiles .pn{width:100%;height:100%;text-decoration:none;min-height:148px;justify-content:space-between;text-align:left;border:0;cursor:pointer;padding:20px;transition:transform .2s var(--ease)}
 .ar-tiles b{font-weight:400;font-size:clamp(23px,2.9vw,36px);letter-spacing:-.04em;line-height:1.02}
 .ar-tiles span{font-size:14px}
 .ar-tiles .pn:active{transform:scale(.98)}

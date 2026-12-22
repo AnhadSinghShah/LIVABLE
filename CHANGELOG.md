@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 — Around pages that search engines can read
+
+- Why: the SEO audit found that `nearme.js` replaced the written contact list, so the Bhopal page dropped from about 2,450 words to about 100 for anything that reads it after scripts run, as Google does.
+- The written list now stays on every city, home and answer page, folded under "Full list with steps and sources".
+- Problem tiles and pills with their own Bhopal page are real links (`/fix/water`). A plain tap still answers on the same page.
+- Each answer page has its own heading, and a title in the words people search, such as "Bhopal power cut complaint: call 1912 (bijli chali gayi)".
+- Limits: whether Google indexes or ranks the pages can only be seen in Search Console.
+
 ## 2026-12-23 — Around becomes the home page; Bhopal first
 
 - Why: seen as an investor would, the site sold a six-city archive and hid its product.

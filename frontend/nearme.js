@@ -21,6 +21,7 @@ const PAGE=document.body.dataset.city||''; // set on the home page, the answer p
 const keep={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
 let city=PAGE||location.hash.slice(1).split('/')[0],q=(new URLSearchParams(location.search).get('q')||'').slice(0,80);
 const BASE=document.body.dataset.base||'',NEED0=new URLSearchParams(location.search).get('need')||document.body.dataset.need||''; // ?need=water: a shared answer opens on the answer
+const OWN=document.body.dataset.need||'',H1=$('nmTitle').textContent; // an answer page's own need and heading
 let pick=(byId(NEED0)||{}).id||'',all=false,mine=false,area='',ward='',named='',one=''; // one: the office picked when several could answer
 if(!D.cities[city])city=keep.get('livable-city');
 if(!D.cities[city])city=CITIES[0];
@@ -261,8 +262,10 @@ function allNumbers(C){const areas=[...new Set(C.services.map(s=>s.area).filter(
 const TILES=['water','garbage','power','sewage','hospital','roads'],MORE=['drainage','streetlight','animals','other'],DESK=['food','licence','tax'];
 const SAY={water:['Paani nahi aaya','No water'],garbage:['Kachra nahi utha','Garbage'],power:['Bijli chali gayi','Power cut'],sewage:['Naali overflow','Sewer or drain'],hospital:['Hospital chahiye','Hospital'],roads:['Road toot gayi','Pothole']};
 const TONE=['lav','mint','','','lav','mint'];
-const pills=ids=>ids.map(id=>`<button type="button" class="btn" data-g="${id}">${esc(byId(id).say)}</button>`).join('');
-const tiles=()=>`<ul class="ar-tiles">${TILES.map((id,i)=>`<li><button type="button" class="pn ${TONE[i]}" data-g="${id}"><b>${SAY[id][0]}</b><span>${SAY[id][1]}</span></button></li>`).join('')}</ul>
+// a need with its own page (fix/<need>) is a link, so search engines and "open in new tab" find it; a plain tap still answers here
+const needEl=(id,cls,html)=>(D.cities[city].guides||[]).some(g=>g.id===id)?`<a class="${cls}" href="${BASE}fix/${id}" data-g="${id}">${html}</a>`:`<button type="button" class="${cls}" data-g="${id}">${html}</button>`;
+const pills=ids=>ids.map(id=>needEl(id,'btn',esc(byId(id).say))).join('');
+const tiles=()=>`<ul class="ar-tiles">${TILES.map((id,i)=>`<li>${needEl(id,`pn ${TONE[i]}`,`<b>${SAY[id][0]}</b><span>${SAY[id][1]}</span>`)}</li>`).join('')}</ul>
  <div class="ar-pills" role="group" aria-label="Shop, café or property"><span>Shop, café or property</span>${pills(DESK)}</div>
  <details class="ar-morep"><summary class="btn">More problems</summary><div class="ar-pills">${pills(MORE)}</div></details>`;
 // the first screen's own-area panel: asks once, then opens in one tap
@@ -290,7 +293,8 @@ function render(){
  </div>
  ${C.wards?`<datalist id="arWl">${C.wards.list.map(x=>`<option value="${x[0]} · ${esc(x[2])}">`).join('')}</datalist>`:''}
  <div id="nmRes" class="ar-res"></div>
- <p class="ar-foot"><button type="button" class="linkb" id="arAll">All numbers in ${esc(C.name)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>Add to home screen</button>${IOS?`<span>${IOS}</span>`:''}<span>Copied by hand from official pages. No one can buy a place among the official numbers. <a href="${BASE}methodology.html#around">How this list is made</a></span></p>`;
+ <p class="ar-foot"><button type="button" class="linkb" id="arAll">All numbers in ${esc(C.name)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>Add to home screen</button>${IOS?`<span>${IOS}</span>`:''}<span>Copied by hand from official pages. No one can buy a place among the official numbers. <a href="${BASE}methodology.html#around">How this list is made</a></span></p>
+ ${city===PAGE?`<details class="tdf ar-text"><summary>Full list with steps and sources</summary>${fallback}</details>`:''}`; // search engines read the page after this script, so the written list stays
  results()}
 let drawn='',solved=false; // solved: the search on screen ended in an official contact
 function results(){
@@ -299,6 +303,7 @@ function results(){
  const a=r&&!pick&&(r.area||r.ward&&'Zone '+r.ward[1])||'';
  if(a){area=a;ward=r.area?'':String(r.ward[0]);named=a}else if(named){named='';area=keep.get('livable-zone-'+city);ward=keep.get('livable-ward-'+city)}
  main.classList.toggle('ar-on',on);
+ const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);$('nmTitle').textContent=own?H1:'What’s wrong?';
  const byName=r&&r.hits.length>0,pinTo=r&&/^\d{6}$/.test(q)&&pinCity(q),other=r&&(r.other||pinTo&&pinTo!==city&&pinTo);
  const html=mine?areaPage(C):all?allNumbers(C):!r?'':
   (other?`<p><button type="button" class="btn iv" data-city="${other}">Show this for ${esc(D.cities[other].name)}</button></p>`:'')+
@@ -323,7 +328,8 @@ const openArea=()=>{mine=true;all=false;pick='';q='';$('nmQ').value='';enter();r
 box.addEventListener('click',e=>{
  const link=e.target.closest('a[data-need][href^="tel:"]');
  if(link)count('call',{need:link.dataset.need,n:link.getAttribute('href').slice(4)});
- const b=e.target.closest('button');if(!b)return;
+ const b=e.target.closest('button,a[data-g]');if(!b)return;
+ if(b.href){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault()}
  if(b.dataset.g){pick=b.dataset.g;one='';all=mine=false;q='';$('nmQ').value='';enter();results();show()}
  else if('one' in b.dataset){one=b.dataset.one;results()}
  else if(b.dataset.city)go(b.dataset.city)

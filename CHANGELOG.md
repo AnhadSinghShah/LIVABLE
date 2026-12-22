@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — Around on the home page follows LIVABLE's usual design
+
+- Why: the founder disliked the large lavender background, and the panel covered the foot of the hero.
+- Around now sits on the page's own dark background, directly under the hero without overlapping it. The six tiles have their earlier lavender, mint and ivory colours back.
+- It opens like the site's other lead sections: a rust outline label, a light heading at the same size, and a muted line. The oversized heading, search box and tile text are gone.
+
 ## 2026-12-23 — Bhopal opens the home page again, with Around right under it
 
 - Why: the founder asked for the Bhopal hero back as the first section, with Around as the most promoted block.

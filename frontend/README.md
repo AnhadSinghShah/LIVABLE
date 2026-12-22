@@ -22,8 +22,8 @@ A static site with no build step and no server of its own: `index.html` (Around 
 - **City map** (`#map`, `map.js`, shapes and place names in `map-data.js`): Bhopal wards shaded by how many recent headlines name a
   place there, and air stations. Places no ward is named after, and services, are points from OpenStreetMap in `map-places.js`. Rules at the top of each data file, checked by `backend/tests/test_map.py`.
 - **Latest news** and **Search**, both from `search_documents` (see `docs/search-api.md`).
-- **Around**, formerly Near Me (`nearme.html`, `nearme.js`, search rules in `nearme-needs.js`, data in `nearme-data.js`): official contacts for public services per city, with source, date checked and label; no paid listings. Rules at the top of the data file, checked by `backend/tests/test_nearme_data.py`. See `docs/near-me.md`. After editing `nearme.html` or the data, run `python backend/scripts/build_site_pages.py` to rebuild the per-city pages (`nearme/<city>.html`) and `sitemap.xml`.
-- **City memory** (`memory.html`, `memory.js`, data in `memory-data.js`): hand-researched dated timelines with
+- **Around**, formerly Near Me (`nearme.html`, `nearme.js`, search rules in `nearme-needs.js`, data in `nearme-data.js`): official contacts for public services per city, with source, date checked and label; no paid listings. Rules at the top of the data file, checked by `backend/tests/test_nearme_data.py`. See `docs/near-me.md`. After editing `nearme.html` or the data, run `python backend/scripts/build_site_pages.py` to rebuild the per-city pages (`nearme/<city>.html`) and `sitemap.xml`. Its scripts sit in the head with `blocking="render"`, so the first paint is the finished page.
+- **City memory** (`memory.html`, data in `memory-data.js`, written into the page by `build_site_pages.py`, no script): hand-researched dated timelines with
   sources, what is unresolved, and RTI questions addressed to named offices. One timeline so far: Bhopal's Upper Lake.
   Rules for adding entries are at the top of `memory-data.js` and checked by `backend/tests/test_memory_data.py`.
 - **About**: what is collected now, the seven verification labels, and what comes next.
@@ -55,4 +55,4 @@ Any static host works. For a private GitHub repository, Cloudflare Pages or Netl
 connect the repository, set no build command, and set the output directory to `frontend` (the repository also has a `wrangler.toml` that says so).
 
 ## Test locally
-Serve the folder, for example with `python3 -m http.server -d frontend 8000`, and open http://localhost:8000.
+Links use the addresses Cloudflare serves (`/city`, not `/city.html`), so use a server that does the same: `npx wrangler pages dev frontend`, or `npx serve frontend`.

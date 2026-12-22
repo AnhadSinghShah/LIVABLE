@@ -90,7 +90,7 @@ async function enrich(root){
   li.insertAdjacentHTML('beforeend',`<details class="why"><summary>${sum}</summary>
    <p class="small">${esc(r.verification_reason||'')}${r.labelled_by==='person'?' Checked by a person at LIVABLE.':' Set automatically from how the story is sourced; it says nothing about whether it is true.'}</p>
    ${others.length?`<p class="small">Also reported by:</p><ul class="also">${others.map(o=>`<li><a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.publisher||'Publisher not recorded')}</a>${o.date?` <span class="small">${esc(fmtDate(o.date))}</span>`:''}${o.is_copy?' <span class="small">(near-identical headline, counted with the first)</span>':''}</li>`).join('')}</ul>`:''}
-   ${hist.length?`<p class="small">Label history: ${hist.map(h=>`${esc(fmtDate(h.at))}, ${esc(LABELS[h.from]||h.from||'none')} → ${esc(LABELS[h.to]||h.to)}${h.by==='person'?' (by a person)':''}`).join('; ')}. <a href="corrections.html">All corrections</a></p>`:''}
+   ${hist.length?`<p class="small">Label history: ${hist.map(h=>`${esc(fmtDate(h.at))}, ${esc(LABELS[h.from]||h.from||'none')} → ${esc(LABELS[h.to]||h.to)}${h.by==='person'?' (by a person)':''}`).join('; ')}. <a href="corrections">All corrections</a></p>`:''}
   </details>`)}}
 
 /* ---------- air ---------- */
@@ -205,7 +205,7 @@ function drawToday(){
 // Swipe through today, previewed on the home page: the first cards of the city's swipe view, built from the same
 // air reading and stories as Pulse. Nothing is written for the preview; a card that has no data is left out.
 let swTimer=0,swOn=false;
-function drawSwipe(n,a){const href=`reel.html?city=${city}`;for(const el of $$('#swGo,#swDeck,#heroSwipe'))el.href=href;
+function drawSwipe(n,a){const href=`reel?city=${city}`;for(const el of $$('#swGo,#swDeck,#heroSwipe'))el.href=href;
  $('#swDeck').setAttribute('aria-label',`Open Swipe through today for ${CITYN[city]}`);
  const rec=(window.LIVABLE_REEL_CARDS||[]).some(c=>c.kind==='record'&&c.city===city);
  $('#swP').textContent=`Official air readings${rec?', follow-ups on old promises and money,':' and'} the day’s local stories, one card per screen. Every card names its source and date.`;

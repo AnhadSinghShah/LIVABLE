@@ -1,10 +1,11 @@
 /* LIVABLE sky: a dusk cloudscape over a city skyline, drawn in code.
-   It is an illustration, not a photograph. To use a licensed photograph instead,
+   It is an illustration, not a photograph. To use a photograph instead,
    set its address in PHOTO (and its credit in PHOTO_CREDIT) and the canvas is replaced by the image.
-   The founder chose the drawn skies over photographs on 19 Dec 2026. */
+   The founder chose the drawn skies over photographs on 19 Dec 2026, and a photograph for Bhopal on 22 Dec 2026. */
 'use strict';
-const PHOTO={bhopal:'',dehradun:'',delhi:'',mumbai:'',bengaluru:'',lucknow:''};
-const PHOTO_CREDIT={};
+const PHOTO={bhopal:'img/city/bhopal',dehradun:'',delhi:'',mumbai:'',bengaluru:'',lucknow:''};
+// No src: supplied by the founder, photographer and licence not recorded. The page says so, and the swipe view keeps the drawn sky.
+const PHOTO_CREDIT={bhopal:{pos:'50% 72%',what:'Sunset over a lake with boats and an island'}};
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const rs=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 function fbm(W,H,cells,oct,sd){seed=sd;const out=new Float32Array(W*H);let amp=1,tot=0;

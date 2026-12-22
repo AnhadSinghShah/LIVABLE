@@ -797,9 +797,9 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 /* hero photograph: fades in once decoded; a little more shade at the foot so the text reads over bright skies */
 #heroPhoto{opacity:0;transition:opacity .9s ease,scale 1.4s var(--ease);scale:1.03}
 #heroPhoto.lit{opacity:1;scale:1}
-.hero .frame:has(#heroPhoto.lit)::after{background:linear-gradient(180deg,rgba(0,0,0,.18) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,.28) 55%,rgba(0,0,0,.78))}
+.hero .frame:has(#heroPhoto.lit)::after{background:linear-gradient(270deg,rgba(8,7,7,.72),rgba(8,7,7,.55) 30%,rgba(8,7,7,0) 52%),linear-gradient(180deg,rgba(0,0,0,.18) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,.28) 55%,rgba(0,0,0,.78))}
 @media (prefers-reduced-motion:reduce){#heroPhoto{transition:none;scale:none}}
-@media(max-width:720px){.hero .frame:has(#heroPhoto.lit)::after{background:linear-gradient(180deg,rgba(0,0,0,.2) 0,rgba(0,0,0,.08) 22%,rgba(0,0,0,.42) 48%,rgba(0,0,0,.84))}}
+@media(max-width:960px){.hero .frame:has(#heroPhoto.lit)::after{background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.5) 22%,rgba(0,0,0,.55) 48%,rgba(0,0,0,.84))}}
 
 /* home refinements (Dec 2026): 3 stories until "Show more"; quieter coverage panel; follow chips behind a toggle */
 .list.capped>li.it:nth-child(n+4){display:none}

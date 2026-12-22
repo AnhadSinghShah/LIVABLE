@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Around: the trusted way to fix any civic problem in Bhopal · LIVABLE</title>
-<meta name="description" content="Bhopal complaint numbers for water, garbage, bijli, drains and roads. Say what’s wrong in Hindi or English and get the one official number, with its source.">
+<title>LIVABLE Bhopal: know your city, fix it with Around</title>
+<meta name="description" content="Bhopal’s live air and today’s news, and one official number for water, garbage, bijli, drains or roads. Say what’s wrong in Hindi or English.">
 <!-- link previews (WhatsApp, Instagram, X); absolute addresses because their crawlers need them -->
 <meta property="og:site_name" content="LIVABLE">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_IN">
-<meta property="og:title" content="Around: the trusted way to fix any civic problem in Bhopal · LIVABLE">
-<meta property="og:description" content="Bhopal complaint numbers for water, garbage, bijli, drains and roads. Say what’s wrong in Hindi or English and get the one official number, with its source.">
+<meta property="og:title" content="LIVABLE Bhopal: know your city, fix it with Around">
+<meta property="og:description" content="Bhopal’s live air and today’s news, and one official number for water, garbage, bijli, drains or roads. Say what’s wrong in Hindi or English.">
 <meta property="og:url" content="https://livable.pages.dev/">
-<meta property="og:image" content="https://livable.pages.dev/around.jpg">
+<meta property="og:image" content="https://livable.pages.dev/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Around by LIVABLE: What’s wrong? Six Bhopal problems, each with the official number to call.">
+<meta property="og:image:alt" content="LIVABLE: Know your city. Beyond what you’re told. Drawn dusk skyline over a lake.">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://cloudflareinsights.com https://zmpjzdvcmwggvpdovdzw.supabase.co; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://livable.pages.dev/">
@@ -23,6 +23,7 @@
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="around.webmanifest">
 <link rel="stylesheet" href="styles.css?v=20270102">
+<link rel="stylesheet" href="home.css">
 <!-- blocking="render": the first paint is the finished page, so nothing jumps. Browsers that do not know it paint the written list first, as before. -->
 <script src="config.js?v=20270102" defer blocking="render"></script>
 <script src="nearme-data.js?v=20270104" defer blocking="render"></script>
@@ -36,11 +37,29 @@
 <header class="hd">
  <div class="bar">
   <a class="brand" href="./" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
-  <nav class="nav" aria-label="Main"><a href="./" aria-current="page">Around</a><a href="city">City memory</a><a href="about">About</a><a href="methodology">Methodology</a><a href="corrections">Corrections</a></nav>
+  <nav class="nav" aria-label="Main"><a class="on" href="./" aria-current="page">Around</a><a href="city">City memory</a><a href="about">About</a><a href="methodology">Methodology</a><a href="corrections">Corrections</a></nav>
  </div>
 </header>
-<main id="main" class="wrap doc ar">
- <h1 id="nmTitle">What’s wrong?</h1>
+<main>
+<section class="hero" id="top" aria-labelledby="h-hero">
+ <div class="frame">
+  <div class="hsky" id="hsky"><div class="hzoom">
+   <canvas id="heroCv" aria-hidden="true"></canvas>
+   <canvas id="heroFx" aria-hidden="true"></canvas>
+  </div></div>
+  <div class="hbot" id="hbot">
+   <h1 class="hword" id="h-hero">Bhopal<sup><a href="#picNote" aria-label="About this picture">*</a></sup></h1>
+   <div class="hside">
+    <p><b>Know your city. Beyond what you’re told.</b></p>
+    <p class="hfact" id="hfact"><span class="hfk">Air now</span><span class="jsl">Reading the official stations…</span><span class="njs">This part needs JavaScript to load.</span></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- Around: nearme.js draws the search, 112 and the tiles into #nm. The list inside it is written by build_site_pages.py for search engines and pages without scripts. -->
+<section id="main" class="wrap doc ar" aria-labelledby="nmTitle">
+ <h2 id="nmTitle">What’s wrong?</h2>
  <p class="nm-sub" id="nmSub">Hindi, Hinglish or English. One need, one official number in Bhopal.</p>
  <p id="nmSos0"><a class="btn iv" href="tel:112">Emergency: call 112</a></p>
  <div id="nm">
@@ -106,21 +125,57 @@
   <li><b>Food licence for a café, restaurant or stall</b>. Who handles it: Food Safety and Standards Authority of India. Apply on FSSAI’s own site, foscos.fssai.gov.in. Restaurants with turnover up to ₹1.5 crore a year need registration (₹100). Above ₹1.5 crore and up to ₹50 crore, a State licence (₹5,000). Above ₹50 crore, a Central licence (₹7,500 a year). These limits apply from 1 April 2026. If it is not fixed: LIVABLE has not found an official next step yet. Not found yet: LIVABLE has not found a national helpline printed on the FSSAI pages it read, so none is shown. Sources: <a href="https://www.fssai.gov.in/upload/advisories/2026/03/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf">FSSAI order, 13 Mar 2026</a>, <a href="https://foscos.fssai.gov.in/assets/docs/Revised_2ndApril2026KindofBusinessEligibility.pdf">FSSAI fees by kind of business, Apr 2026</a>, checked 2026-12-22.</li>
  </ul>
 </div>
- <section class="ar-home ar-mem" id="arMem">
-  <h2>City memory</h2>
-  <p>The public record behind the answers, each item with its source and date.</p>
-  <div class="ar-pills"><a class="btn" href="city#news">News</a><a class="btn" href="city#air">Air and public money</a><a class="btn" href="city#numbers">Numbers</a><a class="btn" href="city#map">Ward map</a><a class="btn" href="city#reps">Representatives</a><a class="btn" href="bhopal/councillors">All 85 councillors</a><a class="btn" href="bhopal/zones">Zone office numbers</a><a class="btn" href="memory">Upper Lake</a></div>
-  <p>Built by Anhad, for Bhopal first. Independent, not a government website. <a href="about#money">Who makes this and how it earns</a></p>
-  <p id="arRate" hidden></p>
-  <p>Other cities, in Beta: <a href="nearme/dehradun">Dehradun</a>, <a href="nearme/delhi">Delhi</a>, <a href="nearme/mumbai">Mumbai</a>, <a href="nearme/bengaluru">Bengaluru</a>, <a href="nearme/lucknow">Lucknow</a>.</p>
- </section>
+</section>
+
+<section class="sec swp" aria-labelledby="h-swipe">
+ <div class="wrap swg">
+  <div class="swt">
+   <span class="pill"><span class="swdot" aria-hidden="true"></span>Swipe through today</span>
+   <h2 id="h-swipe">Today in Bhopal, one card at a time</h2>
+   <p id="swP">Official air readings and the day’s local stories, one card per screen. Every card names its source and date.</p>
+   <div class="swa"><a class="btn iv" id="swGo" href="reel">Start swiping<span class="arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a><span class="small swhint"><span class="onph">Swipe up to move on</span><span class="ondk">Scroll or use the arrow keys</span></span></div>
+  </div>
+  <a class="swdeck" id="swDeck" href="reel" aria-label="Open Swipe through today">
+   <span class="swcards" id="swCards" aria-hidden="true"><span class="swc ld"></span><span class="swc ld"></span><span class="swc ld"></span></span>
+   <span class="swcue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9l4-4 4 4"/></svg>Swipe</span>
+  </a>
+ </div>
+</section>
+
+<section class="sec quiet" id="air" aria-labelledby="h-air">
+ <div class="wrap">
+  <div class="sh"><div><span class="pill">Conditions now</span><h2 id="h-air">How Bhopal is doing</h2><p>Air measured by official stations, public money, what the papers are covering, and what is still open.</p></div></div>
+  <div class="pn-h airh"><span class="pill lt">Air quality</span></div>
+  <div class="pn mint airp" id="airp" aria-live="polite"><p class="state ld"><span class="jsl">Loading the latest readings…</span><span class="njs">This part needs JavaScript to load.</span></p></div>
+  <div class="dash3">
+   <article class="pn lav" aria-labelledby="h-money"><div class="pn-h"><span class="pill" id="h-money">Public money</span><span class="small">₹ crore</span></div><div id="cMoney" class="cbody"></div></article>
+   <article class="pn dkp cov" aria-labelledby="h-cov"><div class="pn-h"><span class="pill" id="h-cov">In the papers</span><span class="small">Last 24 hours</span></div><div id="cTopics" class="cbody"></div></article>
+   <article class="pn" aria-labelledby="h-open"><div class="pn-h"><span class="pill" id="h-open">Still open</span><span class="small">Follow-up</span></div><div id="cOpen" class="cbody"></div></article>
+  </div>
+ </div>
+</section>
+
+<section class="sec quiet hmem" id="arMem" aria-labelledby="h-mem">
+ <div class="wrap">
+  <div class="sh"><div><h2 id="h-mem">City memory</h2><p>The public record behind the answers, each item with its source and date.</p></div></div>
+  <div class="ar-pills"><a class="btn" href="city#news">News</a><a class="btn" href="city#air">Air and public money</a><a class="btn" href="city#numbers">Numbers</a><a class="btn" href="city#map">Ward map</a><a class="btn" href="city#reps">Representatives</a><a class="btn" href="bhopal/councillors">All 85 councillors</a><a class="btn" href="bhopal/zones">Zone office numbers</a><a class="btn" href="memory">Upper Lake</a><a class="btn" href="nearme/bhopal">What’s near you</a></div>
+ </div>
+</section>
 </main>
 <footer>
  <div class="wrap fb">
   <a class="brand" href="./">LIVABLE<sup aria-hidden="true">*</sup></a>
   <p><a href="./">Around</a> · <a href="city">City memory</a> · <a href="memory">Upper Lake timeline</a> · <a href="about">About</a> · <a href="methodology">Methodology</a> · <a href="corrections">Corrections</a> · <a href="privacy">Privacy</a></p>
+  <p>Built by Anhad, for Bhopal first. Independent, not a government website. <a href="about#money">Who makes this and how it earns</a></p>
+  <p id="arRate" hidden></p>
+  <p>Other cities, in Beta: <a href="nearme/dehradun">Dehradun</a>, <a href="nearme/delhi">Delhi</a>, <a href="nearme/mumbai">Mumbai</a>, <a href="nearme/bengaluru">Bengaluru</a>, <a href="nearme/lucknow">Lucknow</a>.</p>
+  <p id="picNote">* The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.</p>
  </div>
 </footer>
+<script src="sky.js" defer></script>
+<script src="reel-cards.js" defer></script>
+<script src="hero.js" defer></script>
+<script src="home.js" defer></script>
 <!-- Cloudflare Web Analytics: counts page views without cookies or personal data (see privacy.html) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a6bddce6ccb429bbb5191d8b8ab83b8", "spa": false}'></script>
 </body>

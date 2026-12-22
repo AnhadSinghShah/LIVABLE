@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-23 — Bhopal opens the home page again, with Around right under it
+
+- Why: the founder asked for the Bhopal hero back as the first section, with Around as the most promoted block.
+- The hero is back at under half the screen: the name, the drawn skyline, live air and "Know your city. Beyond what you’re told."
+- Around is one large lavender panel that overlaps the hero: "What’s wrong?", search and mic, 112 and the six tiles. An answer still takes the whole page.
+- Below it: Today in Bhopal, How Bhopal is doing, City memory links. The founder, other-cities and picture notes moved to the footer.
+- Removed from the home page: "What’s near you?" and the shop, café and property pills. Both are on `/nearme/bhopal`; "What’s near you" is linked under City memory.
+- New title, description and share picture (`share.jpg`). The menu now shows on phones, on this page only, with Around highlighted.
+- `index.html` is written by hand again. `home.js` repeats the parts of `app.js` it needs, and a test fails if the two differ.
+- Unchanged: `nearme.js`, `styles.css`, `app.js` and every other page. City memory keeps the lake photograph.
+
 ## 2026-12-23 — Around reads real Bhopal phrasing better (Part 1 of 10)
 
 - Why: a field test of 35 phrases found misreads, and some searches ended with no next step.

@@ -1,5 +1,5 @@
 """Build the static pages search engines and WhatsApp read, and sitemap.xml:
-the home page (index.html, Around for Bhopal), one page per Bhopal answer (fix/<need>), one per city (nearme/<city>),
+the contact list inside the home page (index.html), one page per Bhopal answer (fix/<need>), one per city (nearme/<city>),
 Bhopal's councillor and zone office lists (bhopal/) and the timeline inside memory.html.
 
 Run after editing frontend/nearme.html, nearme-data.js, representatives-data.js, memory-data.js, about.html (the shell of the bhopal/ lists) or the page list below:
@@ -15,7 +15,6 @@ import json
 import re
 from pathlib import Path
 
-THESIS = "Around: the trusted way to fix any civic problem in Bhopal"
 SITE = "https://livable.pages.dev"
 # answer page titles, in the words people type into a search engine; the number is added from the data
 TITLES = {
@@ -33,10 +32,6 @@ TITLES = {
     "licence": ("Bhopal shop licence help number", "nagar nigam"),
     "tax": ("Bhopal property tax help number", "nagar nigam"),
 }
-# tells search engines the site's name
-SITE_LD = {"@context": "https://schema.org", "@type": "WebSite", "name": "LIVABLE", "alternateName": "Around by LIVABLE", "url": f"{SITE}/",
-           "inLanguage": "en-IN", "publisher": {"@type": "Organization", "name": "LIVABLE", "url": f"{SITE}/", "logo": f"{SITE}/icon-512.png",
-                                                "sameAs": ["https://www.instagram.com/livable_co/"]}}
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 # public pages, extensionless as Cloudflare Pages serves them
 LABELS = {"verified": "Verified", "officially_reported": "Officially reported", "independently_reported": "Independently reported",
@@ -111,7 +106,7 @@ def head(s, title, desc, url, canonical=""):
 
 
 def page(template, data, city, path, title, desc, body, sub="", need="", canonical="", h1=""):
-    """nearme.html as the page at `path` ("" is the home page), with its own title, description, address and list."""
+    """nearme.html as the page at `path`, with its own title, description, address and list."""
     name = data["cities"][city]["name"]
     url = f"{SITE}/{path}"
     s = template
@@ -141,11 +136,11 @@ def city_page(template, data, city):
                 sub="" if city == "bhopal" else " Beta: LIVABLE is working on Bhopal first.", canonical=f"{SITE}/" if city == "bhopal" else "", h1=f"Who to call in {c['name']}")
 
 
-def home_page(template, data):
-    s = page(template, data, "bhopal", "", f"{THESIS} · LIVABLE",
-             "Bhopal complaint numbers for water, garbage, bijli, drains and roads. Say what’s wrong in Hindi or English "
-             "and get the one official number, with its source.", entries_html(data, "bhopal", ""))
-    return s.replace("</head>", f'<script type="application/ld+json">{json.dumps(SITE_LD, ensure_ascii=False)}</script>\n</head>', 1)
+def home_page(html_now, data):
+    """index.html is written by hand; only Around's plain list inside it is filled in from the data."""
+    s, n = re.subn(r'<div id="nm">.*?</div>', lambda _: f'<div id="nm">\n{entries_html(data, "bhopal", "")}\n</div>', html_now, count=1, flags=re.S)
+    assert n == 1, "index.html lost its <div id=\"nm\"> placeholder"
+    return s
 
 
 def fix_page(template, data, g):
@@ -297,7 +292,7 @@ def build():
     data = load_data()
     template = (FRONTEND / "nearme.html").read_text(encoding="utf-8")
     files = {f"nearme/{k}.html": city_page(template, data, k) for k in data["cities"]}
-    files["index.html"] = home_page(template, data)
+    files["index.html"] = home_page((FRONTEND / "index.html").read_text(encoding="utf-8"), data)
     files |= {f"fix/{g['id']}.html": fix_page(template, data, g) for g in data["cities"]["bhopal"]["guides"]}
     files |= bhopal_lists(data)
     files["memory.html"] = memory_page((FRONTEND / "memory.html").read_text(encoding="utf-8"))

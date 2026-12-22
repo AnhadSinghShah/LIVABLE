@@ -1,6 +1,6 @@
 name: collect timer
 # Starts the next collection an hour later. GitHub's own scheduler fired "collect" only
-# 7 to 9 times a day in December 2026, with gaps of up to 6 hours.
+# 6 to 11 times a day in December 2026, with gaps of over 6 hours.
 # The wait is the "hourly" environment's wait timer (Settings > Environments > hourly >
 # Wait timer: 60). No runner is used while waiting, and it is free for a public repo.
 # collect starts this workflow at the end of every run. At most one timer waits and one

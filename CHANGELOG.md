@@ -2,7 +2,7 @@
 
 ## 2026-12-22 — News collected every hour
 
-- Why: the founder saw stale news. Collection itself worked, but GitHub's scheduler started it only 7 to 9 times a day, with gaps of up to 6 hours, and most newspapers were set to 3 hours.
+- Why: the founder saw stale news. Collection itself worked, but GitHub's scheduler started it only 6 to 11 times a day, with gaps of over 6 hours, and most newspapers were set to 3 hours.
 - `collect-timer.yml`: every collection now starts a 60-minute timer that starts the next one. **Needs one setting by the owner:** Settings > Environments > New environment `hourly` > Wait timer 60. Without it the timer stops itself and only GitHub's own schedule runs.
 - Six newspaper feeds and Bhopal and Dehradun air: every hour (`0023_hourly_newspapers.sql`). GDELT and the metro air stations stay at 3 hours.
 - Fixed: when one source kept failing, that run skipped place tagging, so the other papers' new stories stayed off the city pages until the next run.

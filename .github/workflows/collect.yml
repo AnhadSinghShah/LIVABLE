@@ -9,7 +9,7 @@ on:
     #    public (unlimited free minutes); in a private repo the job is skipped before
     #    any runner starts, so they cost nothing.
     #  * every source is "due"-based, so a run after a missed hour catches up.
-    # Still only 7 to 9 runs a day, so each run also starts collect-timer.yml, which
+    # Still only 6 to 11 runs a day, so each run also starts collect-timer.yml, which
     # starts the next one an hour later. These triggers restart that chain if it breaks.
     - cron: "7 * * * *"
     - cron: "22,37,52 * * * *"

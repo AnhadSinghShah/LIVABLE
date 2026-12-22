@@ -1,3 +1,5 @@
+import json
+
 import psycopg
 import pytest
 
@@ -114,6 +116,51 @@ def test_around_count_only_adds(anon):
     anon.commit()
     _as_anon(anon, "SELECT around_count('bhopal', 'water', '999999', 'call')")
     assert anon.execute("SELECT count(*) FROM around_counts").fetchone() == (1000,)
+
+
+def test_around_count_limits_each_connection(anon):
+    """0025: one connection counts 3 times per number and kind and 20 times a day; its address is never stored."""
+    from livable.migrate import DEFAULT_MIGRATIONS_DIR
+    anon.execute("DROP FUNCTION around_count(text, text, text, text), around_allow(date, text); DROP TABLE around_counts, around_seen, around_salt")
+    for name in ("0022_around_counts.sql", "0025_around_count_limit.sql"):
+        anon.execute((DEFAULT_MIGRATIONS_DIR / name).read_text())
+    anon.commit()
+
+    def tap(headers, number="155304", kind="failed", times=1):
+        for _ in range(times):
+            anon.execute("SELECT set_config('request.headers', %s, true)", (json.dumps(headers),))
+            _as_anon(anon, "SELECT around_count('bhopal', 'water', %s, %s)", (number, kind))
+            anon.commit()  # also ends the borrowed role
+
+    def total(where="true"):
+        return anon.execute(f"SELECT coalesce(sum(n), 0) FROM around_counts WHERE {where}").fetchone()[0]
+
+    tap({"cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "1.1.1.1"}, times=10)
+    tap({"cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "2.2.2.2"})  # a typed-in address changes nothing
+    assert total() == 3
+    tap({"cf-connecting-ip": "203.0.113.7"}, kind="worked")  # another answer still counts
+    tap({"cf-connecting-ip": "203.0.113.8"})  # so does another connection
+    assert total() == 5
+    for i in range(5):  # one home's IPv6 addresses are one connection
+        tap({"cf-connecting-ip": f"2001:db8:0:1::{i + 1}"}, number="1912")
+    for i in range(5):  # without Cloudflare's header, only the proxy's own entry is believed
+        tap({"x-forwarded-for": f"9.9.9.{i}, 203.0.113.9"}, number="181")
+    tap({}, number="112", times=5)
+    assert (total("number = '1912'"), total("number = '181'"), total("number = '112'")) == (3, 3, 3)
+    for i in range(30):
+        tap({"cf-connecting-ip": "203.0.113.10"}, number=str(5000 + i))
+    assert total("number LIKE '50__'") == 20
+
+    for sql in ("SELECT * FROM around_seen", "SELECT * FROM around_salt", "SELECT around_allow(current_date, 'x')"):
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            _as_anon(anon, sql)
+    assert "203.0.113" not in str(anon.execute("SELECT * FROM around_seen").fetchall())
+    anon.execute("UPDATE around_seen SET day = day - 1; UPDATE around_salt SET day = day - 1")
+    anon.commit()
+    tap({"cf-connecting-ip": "203.0.113.7"})  # a new day: counted again, and yesterday's traces are gone
+    assert total() == 5 + 9 + 20 + 1
+    assert anon.execute("SELECT count(DISTINCT day), count(*) FROM around_seen").fetchone() == (1, 2)
+    assert anon.execute("SELECT count(*) FROM around_salt").fetchone() == (1,)
 
 
 def test_around_use_only_adds_and_hides_small_samples(anon):

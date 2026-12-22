@@ -29,7 +29,8 @@ SELECT (SELECT n FROM c WHERE kind='call') / 4 AS call_taps_per_week,
 ```
 
   The fifth, the "very disappointed" share, needs a survey, which is not built.
-- Counts: `around_count()` adds one; read them in the Supabase SQL editor: `select need, number, kind, sum(n) from around_counts where day > current_date - 30 group by 1,2,3 order by 4 desc;`. Use "failed" to decide which numbers to re-check first. The answer rate is shown on the site from 100 searches, with a note that it can be gamed. Before a sponsor pays by any of these numbers, put a rate limit in front.
+- Counts: `around_count()` adds one; read them in the Supabase SQL editor: `select need, number, kind, sum(n) from around_counts where day > current_date - 30 group by 1,2,3 order by 4 desc;`. Use "failed" to decide which numbers to re-check first. The answer rate is shown on the site from 100 searches, with a note that it can be gamed. Before a sponsor pays by the answer rate, limit it too.
+- `around_count()` is limited (migration 0025): one connection counts 3 times a day per number and kind, 20 a day in all. Totals from before it went live could be faked, so give sponsors only days after that. `around_use_add()`, behind the answer rate, is still not limited.
 - Before the first real ad: replace the NLLB translation model (its licence bars commercial use), and write the contract rules (facts only, no "best", refund if removed).
 - Next: an official ward and colony list per zone from the corporation (an RTI is the honest route); the missing water and municipal contacts elsewhere.
 - Where AI could help later: reading phrases the rules miss, choosing only among these needs and never writing a contact. It needs real missed searches to test against first.

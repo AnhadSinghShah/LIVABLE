@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-23 — Everyday names, pages that do not jump, and smaller search fixes
+
+- Why: the SEO re-audit found that "nagar nigam", "नगर निगम" and "MPEB" appeared nowhere, and that every answer page moved while loading on a slow phone (layout shift 0.17 to 0.34; Google's "good" limit is 0.1).
+- Each Bhopal answer names the office the way people do, under its official name (`aka` in `nearme-data.js`). Titles say "complaint number", such as "Bhopal bijli complaint number: 1912 (power cut, MPEB)".
+- Around's scripts moved to the head with `blocking="render"`: the first paint is the finished page. Layout shift is 0 on every Around page in Chromium at 390 px on a slowed connection. The first paint comes about a quarter of a second later. Browsers without `blocking="render"` behave as before.
+- The Upper Lake timeline is written into `memory.html` by `build_site_pages.py`; `memory.js` is gone. "Last checked" shows the date without "x days ago".
+- City pages are headed "Who to call in Delhi" and so on. Descriptions fit in 160 characters. The home page carries the site's name as structured data again.
+- Links use the addresses the site serves (`/city`), without a redirect. The sitemap no longer lists dates, because they were wrong and are optional.
+- Limits: no Hindi pages yet. Rankings and indexing can only be seen in Search Console.
+
 ## 2026-12-23 — Around pages that search engines can read
 
 - Why: the SEO audit found that `nearme.js` replaced the written contact list, so the Bhopal page dropped from about 2,450 words to about 100 for anything that reads it after scripts run, as Google does.

@@ -4,7 +4,7 @@
 'use strict';
 document.documentElement.classList.add('js');
 // The home page was the city record until 23 December 2026. Links to its cities and sections still work.
-if('home' in document.body.dataset&&(/[?&]city=/.test(location.search)||/^#(swipe|today|reps|air|numbers|map|news|next|about|pic)$/.test(location.hash)))location.replace('city.html'+location.search+location.hash);
+if('home' in document.body.dataset&&(/[?&]city=/.test(location.search)||/^#(swipe|today|reps|air|numbers|map|news|next|about|pic)$/.test(location.hash)))location.replace('/city'+location.search+location.hash);
 (()=>{
 const D=window.LIVABLE_NEARME,N=window.LIVABLE_NEEDS,main=document.getElementById('main'),box=document.getElementById('nm');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -88,7 +88,7 @@ function plan(n,C,words){
   const z=zoned&&zs.find(s=>s.area===area),zp=z&&z.phones.find(p=>n.role.test(p.label));
   // the zone's own officer first; "likely" when the zone was read from the newspaper's ward list. The city-wide number is under "Other numbers".
   const call=zp||g.phones[0],bmc=g.phones.some(p=>/^BMC/.test(p.label));
-  return {title:g.title,who:g.short,whoSub:g.authority,call,callFor:zp?`${job(zp.label)}, ${ward?'likely ':''}${z.area}`:call?call.label:'Apply on the official site.',others:g.phones.filter(p=>p!==call),share:g.phones[0],desk:n.desk,tip:g.tip,facts:g.facts,
+  return {title:g.title,who:g.short,whoSub:g.authority,aka:g.aka,call,callFor:zp?`${job(zp.label)}, ${ward?'likely ':''}${z.area}`:call?call.label:'Apply on the official site.',others:g.phones.filter(p=>p!==call),share:g.phones[0],desk:n.desk,tip:g.tip,facts:g.facts,
    note:`${g.takes?`${esc(g.takes.text)} ${lab(g.takes.label)} ${ext(g.takes.src.url,g.takes.src.name)}`:bmc?'BMC prints this as its “Help” number. It does not say which complaints it takes.':''}`,
    web:g.web?{url:g.web}:g.src.length>1?g.src.find(x=>/home page/i.test(x.name)):null,zoned,z,
    cover:g.covers?[g.covers,esc(g.coversWhy||'')]:null,label:'officially_reported',checked:g.checked,srcs:g.src.filter(x=>!/^CM Helpline/.test(x.name))}}
@@ -164,7 +164,7 @@ function answer(n,C,words,also,days,risk){
  return `<p class="ar-read" id="arRead" tabindex="-1">${tag('Understood as')} <b>${esc(n.name)}</b>${days?` <span>waiting ${days} ${days===1?'day':'days'}</span>`:''}${also.map(x=>` <button type="button" class="btn" data-g="${x.id}">Or ${esc(x.name.toLowerCase())}?</button>`).join('')}</p>
  ${risk?`<section class="pn rust ar-risk"><h3>Anyone hurt or in danger?</h3><a class="ar-call" href="tel:112">Call 112 first</a></section>`:''}
  <div class="ar-grid" data-need="${id}">
-  <section class="pn lav ar-who">${tag(P.desk?'Who handles it':'Who fixes it')}<h2${P.who.length>30?' class="long"':''}>${esc(P.who)}</h2>${P.whoSub?`<p>${esc(P.whoSub)}</p>`:''}</section>
+  <section class="pn lav ar-who">${tag(P.desk?'Who handles it':'Who fixes it')}<h2${P.who.length>30?' class="long"':''}>${esc(P.who)}</h2>${P.whoSub?`<p>${esc(P.whoSub)}</p>`:''}${P.aka?`<p>${esc(P.aka)}</p>`:''}</section>
   ${cover(P,C)}
   <section class="pn dkp ar-do">${tag('Do this now')}${dark}</section>
   ${P.desk&&!P.call?'':after(n,C,{...P,others:P.others||[]},days)}
@@ -293,7 +293,7 @@ function render(){
  </div>
  ${C.wards?`<datalist id="arWl">${C.wards.list.map(x=>`<option value="${x[0]} · ${esc(x[2])}">`).join('')}</datalist>`:''}
  <div id="nmRes" class="ar-res"></div>
- <p class="ar-foot"><button type="button" class="linkb" id="arAll">All numbers in ${esc(C.name)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>Add to home screen</button>${IOS?`<span>${IOS}</span>`:''}<span>Copied by hand from official pages. No one can buy a place among the official numbers. <a href="${BASE}methodology.html#around">How this list is made</a></span></p>
+ <p class="ar-foot"><button type="button" class="linkb" id="arAll">All numbers in ${esc(C.name)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>Add to home screen</button>${IOS?`<span>${IOS}</span>`:''}<span>Copied by hand from official pages. No one can buy a place among the official numbers. <a href="${BASE}methodology#around">How this list is made</a></span></p>
  ${city===PAGE?`<details class="tdf ar-text"><summary>Full list with steps and sources</summary>${fallback}</details>`:''}`; // search engines read the page after this script, so the written list stays
  results()}
 let drawn='',solved=false; // solved: the search on screen ended in an official contact
@@ -303,7 +303,7 @@ function results(){
  const a=r&&!pick&&(r.area||r.ward&&'Zone '+r.ward[1])||'';
  if(a){area=a;ward=r.area?'':String(r.ward[0]);named=a}else if(named){named='';area=keep.get('livable-zone-'+city);ward=keep.get('livable-ward-'+city)}
  main.classList.toggle('ar-on',on);
- const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);$('nmTitle').textContent=own?H1:'What’s wrong?';
+ const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);$('nmTitle').textContent=own?H1:PAGE&&!('home' in document.body.dataset)?`Who to call in ${C.name}`:'What’s wrong?';
  const byName=r&&r.hits.length>0,pinTo=r&&/^\d{6}$/.test(q)&&pinCity(q),other=r&&(r.other||pinTo&&pinTo!==city&&pinTo);
  const html=mine?areaPage(C):all?allNumbers(C):!r?'':
   (other?`<p><button type="button" class="btn iv" data-city="${other}">Show this for ${esc(D.cities[other].name)}</button></p>`:'')+
@@ -376,7 +376,7 @@ let install=null;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')settle()});
 // the answer rate, shown only once there are 100 real searches in 28 days
 if(LIVE&&$('arRate'))rpc('around_rate',{p_city:'bhopal'}).then(r=>r.ok?r.json():[]).then(([x])=>{if(!x)return;const e=$('arRate');
- e.innerHTML=`In the last 28 days Around answered ${+x.answered} of ${+x.searches} searches in Bhopal. <a href="${BASE}methodology.html#rate">How this is counted</a>`;e.hidden=false}).catch(()=>{});
+ e.innerHTML=`In the last 28 days Around answered ${+x.answered} of ${+x.searches} searches in Bhopal. <a href="${BASE}methodology#rate">How this is counted</a>`;e.hidden=false}).catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e;const b=$('arInstall');if(b)b.hidden=false});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register(BASE+'sw.js').catch(()=>{});
 

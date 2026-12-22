@@ -1,11 +1,12 @@
 """Build the static pages search engines and WhatsApp read, and sitemap.xml:
-the home page (index.html, Around for Bhopal), one page per Bhopal answer (fix/<need>) and one per city (nearme/<city>).
+the home page (index.html, Around for Bhopal), one page per Bhopal answer (fix/<need>), one per city (nearme/<city>)
+and the timeline inside memory.html.
 
-Run after editing frontend/nearme.html, nearme-data.js or the page list below:
+Run after editing frontend/nearme.html, nearme-data.js, memory-data.js or the page list below:
     python backend/scripts/build_site_pages.py
 backend/tests/test_site_pages.py fails when the committed files are out of date.
 
-Each page is nearme.html with the city's own title, description, address and
+Each Around page is nearme.html with the city's own title, description, address and
 entries written into the HTML, so a crawler sees them without running JavaScript. nearme.js then
 draws the interactive page over it, exactly as on nearme.html.
 """
@@ -18,20 +19,27 @@ THESIS = "Around: the trusted way to fix any civic problem in Bhopal"
 SITE = "https://livable.pages.dev"
 # answer page titles, in the words people type into a search engine; the number is added from the data
 TITLES = {
-    "water": ("Bhopal water complaint", "paani nahi aaya"),
-    "sewage": ("Bhopal sewage complaint", "naali overflow"),
-    "garbage": ("Bhopal garbage complaint", "kachra nahi utha"),
-    "drainage": ("Bhopal waterlogging complaint", "paani bhar gaya"),
-    "roads": ("Bhopal pothole complaint", "road toot gayi"),
-    "streetlight": ("Bhopal streetlight complaint", "light band hai"),
-    "power": ("Bhopal power cut complaint", "bijli chali gayi"),
-    "other": ("Bhopal park, toilet or encroachment complaint", ""),
-    "animals": ("Bhopal stray dog complaint", "aawara kutte"),
-    "licence": ("Bhopal shop licence help", ""),
-    "tax": ("Bhopal property tax help", ""),
+    "water": ("Bhopal nagar nigam water complaint number", ""),
+    "sewage": ("Bhopal sewage complaint number", "naali, nagar nigam"),
+    "garbage": ("Bhopal garbage complaint number", "kachra, nagar nigam"),
+    "drainage": ("Bhopal waterlogging complaint number", "paani bhar gaya"),
+    "roads": ("Bhopal pothole complaint number", "kharab sadak"),
+    "streetlight": ("Bhopal streetlight complaint number", "light band hai"),
+    "power": ("Bhopal bijli complaint number", "power cut, MPEB"),
+    "other": ("Bhopal park, toilet, encroachment complaint number", ""),
+    "animals": ("Bhopal stray dog complaint number", "aawara kutte"),
+    "licence": ("Bhopal shop licence help number", "nagar nigam"),
+    "tax": ("Bhopal property tax help number", "nagar nigam"),
 }
+# tells search engines the site's name
+SITE_LD = {"@context": "https://schema.org", "@type": "WebSite", "name": "LIVABLE", "alternateName": "Around by LIVABLE", "url": f"{SITE}/",
+           "inLanguage": "en-IN", "publisher": {"@type": "Organization", "name": "LIVABLE", "url": f"{SITE}/", "logo": f"{SITE}/icon-512.png",
+                                                "sameAs": ["https://www.instagram.com/livable_co/"]}}
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 # public pages, extensionless as Cloudflare Pages serves them
+LABELS = {"verified": "Verified", "officially_reported": "Officially reported", "independently_reported": "Independently reported",
+          "citizen_submitted": "Citizen submitted", "unconfirmed": "Unconfirmed", "disputed": "Disputed", "no_public_update_found": "No public update found"}
+MON = "Jan Feb Mar Apr May Jun Jul Aug Sept Oct Nov Dec".split()
 PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy"]
 
 
@@ -56,7 +64,7 @@ def guides_html(city, guides, link=None):
         srcs = ", ".join(f'<a href="{esc(x["url"])}">{esc(x["name"])}</a>' for x in g["src"])
         title = esc(g["title"]) if link is None or g["id"] not in TITLES else f'<a href="{link}fix/{g["id"]}">{esc(g["title"])}</a>'
         out.append(
-            f'  <li><b>{title}</b>. Who handles it: {esc(g["authority"])}. {" ".join(esc(x) for x in g["steps"])}'
+            f'  <li><b>{title}</b>. Who handles it: {esc(g["authority"])}. {esc(g["aka"]) + " " if g.get("aka") else ""}{" ".join(esc(x) for x in g["steps"])}'
             f'{" " + phones + "." if phones else ""} If it is not fixed: {esc(g["escalate"])} Not found yet: {esc(g["gap"])}'
             f' Sources: {srcs}, checked {esc(g["checked"])}.</li>')
     out.append(" </ul>")
@@ -116,39 +124,99 @@ def page(template, data, city, path, title, desc, body, sub="", need="", canonic
 def city_page(template, data, city):
     c = data["cities"][city]
     have = [g["name"].lower() for g in data["groups"] if any(s["cat"] in g["cats"] for s in c["services"] + data["national"])]
-    desc = (f"Official {', '.join(have[:-1])} and {have[-1]} contacts in {c['name']}, copied from government "
-            f"and utility websites, each with its source and the date it was checked."
-            f"{' Who handles water, sewage, garbage, road and power problems, and how to report them.' if c.get('guides') else ''} Always free.")
+    desc = f"Official {', '.join(have[:-1])} and {have[-1]} numbers in {c['name']}, each with its source and the date it was checked. Free."
     others = " · ".join(f'<a href="{k}">{esc(v["name"])}</a>' for k, v in data["cities"].items() if k != city)
     # Bhopal's page repeats the home page, so search engines are pointed there
     return page(template, data, city, f"nearme/{city}", f"Around {c['name']}: who to call for public services · LIVABLE", desc,
                 f"{entries_html(data, city)}\n <p>Other cities: {others}</p>",
-                sub="" if city == "bhopal" else " Beta: LIVABLE is working on Bhopal first.", canonical=f"{SITE}/" if city == "bhopal" else "")
+                sub="" if city == "bhopal" else " Beta: LIVABLE is working on Bhopal first.", canonical=f"{SITE}/" if city == "bhopal" else "", h1=f"Who to call in {c['name']}")
 
 
 def home_page(template, data):
-    return page(template, data, "bhopal", "", f"{THESIS} · LIVABLE",
-                f"{THESIS}. No water, garbage, power cut, drain, pothole or hospital: say what’s wrong in Hindi, Hinglish or English and "
-                "get the one official number to call, with its source. Free.", entries_html(data, "bhopal", ""))
+    s = page(template, data, "bhopal", "", f"{THESIS} · LIVABLE",
+             "Bhopal complaint numbers for water, garbage, bijli, drains and roads. Say what’s wrong in Hindi or English "
+             "and get the one official number, with its source.", entries_html(data, "bhopal", ""))
+    return s.replace("</head>", f'<script type="application/ld+json">{json.dumps(SITE_LD, ensure_ascii=False)}</script>\n</head>', 1)
 
 
 def fix_page(template, data, g):
     """One Bhopal answer: opens on the answer, and gives WhatsApp a card that names the problem and the number."""
-    p = g["phones"][0] if g["phones"] else None
-    call = f"call {p['n']}" if p else f"apply to {g['short']}"
+    p = g["phones"][0]
     head, say = TITLES[g["id"]]
-    return page(template, data, "bhopal", f"fix/{g['id']}", f"{head}: {call}{f' ({say})' if say else ''} · Around",
-                f"Who handles it: {g['authority']}. {'Call ' + p['n'] + ' (' + p['label'] + '). ' if p else ''}"
-                f"Official source, checked {g['checked']}, and what to do if nobody answers.",
+    return page(template, data, "bhopal", f"fix/{g['id']}", f"{head}: {p['n']}{f' ({say})' if say else ''} · Around",
+                f"Call {p['n']} ({p['label']}). Who handles it: {g['short']}. What to do if nobody answers. "
+                f"From an official source, checked {day(g['checked'])}.",
                 guides_html("Bhopal", [g]), need=g["id"], h1=f"{g['title']} in Bhopal")
 
 
+def day(v):
+    y, m, d = v.split("-")
+    return f"{int(d)} {MON[int(m) - 1]} {y}"
+
+
+def memory_page(html_now):
+    """memory.html with the timeline written into it, so it needs no script and nothing moves while it loads."""
+    text = (FRONTEND / "memory-data.js").read_text(encoding="utf-8")
+    d = json.loads(text.rsplit("window.LIVABLE_MEMORY=", 1)[1].rstrip().rstrip(";"))
+    [t] = d["timelines"]  # shortcut: one timeline, one page; give each its own page when a second is researched
+    when = {e["id"]: e["when"] for e in t["entries"]}
+
+    def lab(v):
+        return f'<span class="lab {esc(v)}">{esc(LABELS[v])}</span>'
+
+    def srcs(items):
+        return "".join(f'<li><a href="{esc(s["url"])}" rel="noopener" target="_blank">{esc(s["name"])}</a>, '
+                       f'published {day(s["published"])}, checked {day(s["checked"])}</li>' for s in items)
+
+    def refs(ids):
+        return ", ".join(f'<a href="#e-{esc(x)}">{esc(when[x])}</a>' for x in ids)
+
+    def order(e):  # a span ("1995/2025") sorts by its end; a month without a day sorts at the month's end
+        k = e["event_date"].split("/")[-1]
+        return k + "-99" if len(k) == 7 else k
+
+    estimate = ' <span class="lab none" title="Worked out from satellite pictures, not measured on the ground">Estimate</span>'
+    entries = "\n".join(
+        f'  <li class="mem-e" id="e-{esc(e["id"])}">\n'
+        f'   <p class="mem-when"><strong>{esc(e["when"])}</strong> <span class="small">· reported {day(e["report_date"])}</span> {lab(e["label"])}{estimate if e.get("estimate") else ""}</p>\n'
+        f'   <h3>{esc(e["title"])}</h3>\n   <p>{esc(e["body"])}</p>\n'
+        f'   <details><summary>Sources ({len(e["sources"])})</summary><ul class="small">{srcs(e["sources"])}</ul></details>\n  </li>'
+        for e in sorted(t["entries"], key=order))
+    unresolved = "\n".join(f'  <li><p><strong>{esc(o["title"])}</strong> {lab(o["label"])}</p><p>{esc(o["body"])} <span class="small">See {refs(o["refs"])}.</span></p></li>'
+                           for o in t["open"])
+    questions = "\n".join(f'  <li><p class="small">To: {esc(q["to"])}</p><p>{esc(q["ask"])}</p><p class="small">Background: {refs(q["refs"])}'
+                          f'{" · " + esc(q["care"]) if q.get("care") else ""}</p></li>' for q in t["questions"])
+    body = f"""
+ <p class="lede">{esc(t["lede"])}</p>
+ <p class="small mem-scope">{esc(t["scope"])} Each entry shows when it happened and, separately, when it was reported. Most rest on one newspaper report, so they are labelled Unconfirmed: read them as “reported by”, not as fact. See <a href="methodology">how labels work</a>.</p>
+ <h2>Timeline</h2>
+ <ol class="mem-tl">
+{entries}
+ </ol>
+ <h2>Still unresolved</h2>
+ <p class="small">Last checked by LIVABLE on {day(d["checked"])}.</p>
+ <ul class="mem-open">
+{unresolved}
+ </ul>
+ <h2>Questions you can ask</h2>
+ <p>{esc(t["how_to_ask"])}</p>
+ <ul class="small">{srcs(t["how_to_ask_sources"])}</ul>
+ <ol class="mem-q">
+{questions}
+ </ol>
+ <p class="small">These are drafts, not claims. If you file one and get an answer, LIVABLE would like to add it to this record; see <a href="corrections">Corrections</a> for how to reach us.</p>
+"""
+    s, n = re.subn(r'<div id="mem">.*?</div>', lambda _: f'<div id="mem">{body}</div>', html_now, count=1, flags=re.S)
+    assert n == 1 and f"<h1>{esc(t['title'])}</h1>" in s, "memory.html lost its #mem block, or its heading differs from memory-data.js"
+    return s
+
+
 def sitemap(data):
-    urls = [(SITE + p, None) for p in PAGES]
-    urls[0] = (urls[0][0], data["checked"])
-    urls[1:1] = [(f"{SITE}/fix/{g['id']}", g["checked"]) for g in data["cities"]["bhopal"]["guides"]]
-    urls += [(f"{SITE}/nearme/{k}", data["checked"]) for k in data["cities"] if k != "bhopal"]
-    rows = "".join(f"<url><loc>{u}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>\n" for u, d in urls)
+    """No lastmod: a date nobody updates is worse than none, and search engines treat it as optional."""
+    urls = [SITE + p for p in PAGES]
+    urls[1:1] = [f"{SITE}/fix/{g['id']}" for g in data["cities"]["bhopal"]["guides"]]
+    urls += [f"{SITE}/nearme/{k}" for k in data["cities"] if k != "bhopal"]
+    rows = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
 
 
@@ -158,6 +226,7 @@ def build():
     files = {f"nearme/{k}.html": city_page(template, data, k) for k in data["cities"]}
     files["index.html"] = home_page(template, data)
     files |= {f"fix/{g['id']}.html": fix_page(template, data, g) for g in data["cities"]["bhopal"]["guides"]}
+    files["memory.html"] = memory_page((FRONTEND / "memory.html").read_text(encoding="utf-8"))
     files["sitemap.xml"] = sitemap(data)
     return files
 

@@ -1,5 +1,6 @@
 """The per-city Near Me pages and sitemap.xml are generated; they must match their sources."""
 import importlib.util
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,11 +33,11 @@ def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
     data, files = build.load_data(), build.build()
     home = files["index.html"]
     assert "data-home" in home and "What’s wrong?" in home and f"<title>{build.THESIS}" in home
-    assert "city.html#news" in home and "What’s wrong?" not in (ROOT / "frontend" / "city.html").read_text(encoding="utf-8")
+    assert 'href="city#news"' in home and '"@type": "WebSite"' in home and "What’s wrong?" not in (ROOT / "frontend" / "city.html").read_text(encoding="utf-8")
     for g in data["cities"]["bhopal"]["guides"]:
         page = files[f"fix/{g['id']}.html"]
         assert f'data-need="{g["id"]}"' in page and 'src="../nearme.js' in page and f"https://livable.pages.dev/fix/{g['id']}</loc>" in files["sitemap.xml"]
-        assert not g["phones"] or f'<title>{build.TITLES[g["id"]][0]}: call {g["phones"][0]["n"]}' in page
+        assert f'<title>{build.TITLES[g["id"]][0]}: {g["phones"][0]["n"]}' in page and build.esc(g["aka"]) in page
         assert f'<h1 id="nmTitle">{build.esc(g["title"])} in Bhopal</h1>' in page
         assert f'href="fix/{g["id"]}"' in home and f'href="../fix/{g["id"]}"' in files["nearme/bhopal.html"]
 
@@ -45,3 +46,27 @@ def test_the_written_list_survives_the_script():
     # search engines read the page after nearme.js has drawn over it
     js = (ROOT / "frontend" / "nearme.js").read_text(encoding="utf-8")
     assert "${fallback}</details>" in js and "const fallback=box.innerHTML" in js
+
+
+def test_first_paint_is_the_finished_page():
+    # the scripts sit in the head and hold the first paint; at the end of the body they made the page jump on slow phones
+    page = build.build()["fix/water.html"]
+    head, body = page.split("</head>")
+    assert head.count(' defer blocking="render"></script>') == 5 and "nearme.js" not in body
+
+
+def test_timeline_is_in_the_page_itself():
+    page = build.build()["memory.html"]
+    assert page.count('class="mem-e"') >= 14 and "Loading" not in page and "memory.js" not in page
+
+
+def test_links_use_the_address_the_site_serves():
+    # Cloudflare Pages redirects /city.html to /city
+    for path in [*(ROOT / "frontend").glob("*.html"), *(ROOT / "frontend").glob("*/*.html")]:
+        assert not re.search(r'href="(?!https?:)[^"]*\.html', path.read_text(encoding="utf-8")), path.name
+
+
+def test_descriptions_fit_a_search_result():
+    for name, text in build.build().items():
+        for d in re.findall(r'<meta name="description" content="([^"]*)"', text):
+            assert len(d) <= 160, f"{name}: {len(d)}"

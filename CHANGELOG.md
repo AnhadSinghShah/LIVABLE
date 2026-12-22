@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 — "Covers your area?" no longer casts doubt on 155304
+
+- Why: seven Bhopal answers (water, sewage, drainage, garbage, roads, streetlight, other) said "Not confirmed" right above the 155304 call button. People could read that as "this number may not work for me". What LIVABLE does not know is the caller's zone.
+- With no zone picked, those answers now say "No zone needed", and "Why?" says what the corporation's home page prints. The number comes from the data.
+- Hospital answers in every city say "Ring first" instead of "Not confirmed".
+- Unchanged: "Zone 5" and "Likely Zone 7" after a choice, "Any area" for stray animals, and "Not confirmed" where the source states no area, such as electricity.
+- Limits: the corporation has not published which colonies each zone covers. LIVABLE has not called the number.
+
 ## 2026-12-23 — Bhopal councillor and zone office pages
 
 - Why: people search for their parshad and zone office by name; LIVABLE held both lists but had no page for either.

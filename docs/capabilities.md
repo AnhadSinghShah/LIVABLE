@@ -70,6 +70,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-22 (Around, formerly Near Me)
 - IMPLEMENTED: one answer card per need, ward-to-zone for Bhopal ("Likely", from a newspaper), speech input where the browser has it, RTI drafts, an empty space marked "Ad".
 - IMPLEMENTED IN CODE, starts after the migration runs: daily totals of call taps and "Did the call work?" (`around_counts`).
+- IMPLEMENTED: "What's near me" for Bhopal wards; food licence, shop licence and property tax needs; WhatsApp share; labelled paid spaces (none sold).
+- NOT YET: rate limit on counts, a daily re-check list from "No" answers, counting searches that found nothing, ward-level spending, ward to MLA.
 - PROPOSED: official ward and colony lists, showing residents' results, real sponsors.
 - IMPLEMENTED: need-based search in all six cities by word and phrase rules (no AI), urgent answers with 112 first, reasons and coverage taken from the source or stated as missing, contacts marked for a re-check after 90 days.
 - PENDING: localities per Bhopal zone, map positions, water contacts for Lucknow and Mumbai, a municipal contact for Bengaluru, complaint steps outside Bhopal.
@@ -83,3 +85,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: ward map of Bhopal on the home page, from places named in headlines, plus air stations; whose move, last checked and next check on Still open items, with a daily reminder when a check is due; Beta labels.
 - IMPLEMENTED: OpenStreetMap positions for more places and three services.
 - PENDING: positions for the other services and places not found by name, current ward and zone boundaries, maps for other cities, whose move on the Upper Lake items, a final 2025-26 revenue total.
+
+## Added 2026-12-23 (Around first)
+- IMPLEMENTED: Around as the home page, City memory at `/city`, a page and share card per Bhopal answer, About sections on the founder and money.
+- IMPLEMENTED IN CODE, starts after the migration runs: answered and missed searches, first answers and return visits; public answer rate from 100 searches.
+- NOT YET: own domain, a paying sponsor, the "very disappointed" survey, a commercially licensed translation model, a rate limit on counts.

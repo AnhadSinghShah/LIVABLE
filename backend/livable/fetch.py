@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-USER_AGENT = "LIVABLE-civic-bot/0.1 (non-commercial civic research)"
+USER_AGENT = "LIVABLE-civic-bot/0.1 (civic research)"
 TIMEOUT_SECONDS = 30.0
 
 # Minimum seconds between two requests to the same host. GDELT says one request every

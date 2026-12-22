@@ -114,3 +114,29 @@ def test_around_count_only_adds(anon):
     anon.commit()
     _as_anon(anon, "SELECT around_count('bhopal', 'water', '999999', 'call')")
     assert anon.execute("SELECT count(*) FROM around_counts").fetchone() == (1000,)
+
+
+def test_around_use_only_adds_and_hides_small_samples(anon):
+    """0024: the public key adds to four totals, reads only the answer rate, and only from 100 searches."""
+    from livable.migrate import DEFAULT_MIGRATIONS_DIR
+    anon.execute("DROP FUNCTION around_use_add(text, text); DROP FUNCTION around_rate(text); DROP TABLE around_use")
+    anon.execute((DEFAULT_MIGRATIONS_DIR / "0024_around_use.sql").read_text())
+    anon.commit()
+    for kind in ("answered", "answered", "missed", "first"):
+        _as_anon(anon, "SELECT around_use_add('bhopal', %s)", (kind,))
+    anon.commit()
+    assert _as_anon(anon, "SELECT * FROM around_rate('bhopal')") == []
+    for sql in ("SELECT * FROM around_use", "DELETE FROM around_use RETURNING 1"):
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            _as_anon(anon, sql)
+    for bad in (("bhopal", "I typed this"), ("paris", "answered")):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            _as_anon(anon, "SELECT around_use_add(%s, %s)", bad)
+    anon.execute("UPDATE around_use SET n = 97 WHERE kind = 'answered'")
+    anon.execute("INSERT INTO around_use (day, city, kind, n) VALUES (current_date - 40, 'bhopal', 'missed', 500)")
+    anon.commit()
+    assert _as_anon(anon, "SELECT * FROM around_rate('bhopal')") == []  # 98 searches, and old ones do not count
+    _as_anon(anon, "SELECT around_use_add('bhopal', 'missed')")
+    _as_anon(anon, "SELECT around_use_add('bhopal', 'missed')")
+    anon.commit()
+    assert _as_anon(anon, "SELECT * FROM around_rate('bhopal')") == [(97, 100)]

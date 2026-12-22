@@ -43,7 +43,7 @@ def test_every_need_links_to_real_categories_and_every_guide_to_a_need():
     cats = {c["id"] for c in DATA["cats"]}
     for n in needs.values():
         assert n["group"] in {g["id"] for g in DATA["groups"]} and set(n["cats"]) <= cats, n["id"]
-    for c in DATA["cities"].values():
+    for c in [*DATA["cities"].values(), DATA]:
         assert {g["id"] for g in c.get("guides", [])} <= set(needs)
 
 

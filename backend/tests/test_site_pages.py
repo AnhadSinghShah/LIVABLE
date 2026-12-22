@@ -20,8 +20,20 @@ def test_city_pages_carry_their_city_and_entries():
     files = build.build()
     for city, c in data["cities"].items():
         page = files[f"nearme/{city}.html"]
-        assert f'<link rel="canonical" href="https://livable.pages.dev/nearme/{city}">' in page
+        address = "" if city == "bhopal" else f"nearme/{city}"  # Bhopal's page repeats the home page
+        assert f'<link rel="canonical" href="https://livable.pages.dev/{address}">' in page
         assert f'data-city="{city}"' in page and 'href="../styles.css' in page and 'src="../nearme.js' in page
         for s in c["services"]:
             assert build.esc(s["name"]) in page, s["id"]
-        assert f"https://livable.pages.dev/nearme/{city}</loc>" in files["sitemap.xml"]
+        assert f"https://livable.pages.dev/{address}</loc>" in files["sitemap.xml"]
+
+
+def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
+    data, files = build.load_data(), build.build()
+    home = files["index.html"]
+    assert "data-home" in home and "What’s wrong?" in home and f"<title>{build.THESIS}" in home
+    assert "city.html#news" in home and "What’s wrong?" not in (ROOT / "frontend" / "city.html").read_text(encoding="utf-8")
+    for g in data["cities"]["bhopal"]["guides"]:
+        page = files[f"fix/{g['id']}.html"]
+        assert f'data-need="{g["id"]}"' in page and 'src="../nearme.js' in page and f"https://livable.pages.dev/fix/{g['id']}</loc>" in files["sitemap.xml"]
+        assert not g["phones"] or f'in Bhopal: call {g["phones"][0]["n"]}' in page

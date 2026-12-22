@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 — No purple panel behind Around
+
+- Why: the founder disliked the large lavender background, and the panel covered the foot of the hero.
+- Around now sits on the page's own dark background, directly under the hero without overlapping it. The six tiles have their earlier lavender, mint and ivory colours back.
+
 ## 2026-12-23 — Bhopal opens the home page again, with Around right under it
 
 - Why: the founder asked for the Bhopal hero back as the first section, with Around as the most promoted block.

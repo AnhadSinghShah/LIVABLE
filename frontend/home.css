@@ -1,26 +1,19 @@
-/* LIVABLE home page only (index.html), on top of styles.css: a half-screen Bhopal hero with Around as one big panel rising out of it. */
+/* LIVABLE home page only (index.html), on top of styles.css: a half-screen Bhopal hero with Around right under it. */
 /* the menu stays in reach on every width; styles.css hides it below 1260px */
 @media(max-width:1260px){.hd .nav{display:flex;margin:0 0 0 auto;overflow-x:auto;scrollbar-width:none}.hd .nav a{flex:none}.brand{flex:none;white-space:nowrap}}
 
 /* hero */
 .hero .frame{min-height:0;height:clamp(300px,46vh,520px);height:clamp(300px,46svh,520px)}
-.hero .hbot{padding-bottom:58px}
 .hero .hword{font-size:clamp(104px,33vw,250px)}
 .hero .hside p:last-child{margin-bottom:0}
-@media(max-width:720px){.hero .frame{height:clamp(330px,44vh,400px);height:clamp(330px,44svh,400px)}.hero .hbot{padding-top:14px;padding-bottom:48px;gap:10px}.hero .hword{font-size:min(33vw,17vh);font-size:min(33vw,17svh)}.hero .hside p{margin-bottom:10px}.hfact{padding-top:8px;line-height:1.4}}
+@media(max-width:720px){.hero .frame{height:clamp(310px,42vh,380px);height:clamp(310px,42svh,380px)}.hero .hbot{padding-top:14px;gap:10px}.hero .hword{font-size:min(33vw,17vh);font-size:min(33vw,17svh)}.hero .hside p{margin-bottom:10px}.hfact{padding-top:8px;line-height:1.4}}
 
-/* Around: the first screen is one lavender panel; an answer gets the plain dark page it had before */
+/* Around: straight under the hero on the same dark page, in line with the sections below */
 #nmTitle{font-size:clamp(56px,10.5vw,132px);letter-spacing:-.06em;line-height:.9;margin:0 0 14px}
 .ar-on #nmTitle{display:none}
-#main:not(.ar-on){position:relative;z-index:3;margin-top:-34px;padding:clamp(22px,4vw,52px);border-radius:var(--r);background:var(--lav);color:var(--ink);--mut:#3f394c;--ld:rgba(17,17,16,.35);width:calc(100% - 2*var(--g));max-width:1240px}
-#main:not(.ar-on) :is(.btn,.linkb,.ar-text>summary,h2,li,li a,li b){color:var(--ink)}
-#main:not(.ar-on) :focus-visible{outline-color:var(--ink)}
+#main:not(.ar-on){max-width:var(--w);padding-top:clamp(22px,3vw,40px);padding-bottom:0}
 #main:not(.ar-on) .ar-q input{height:clamp(54px,6vw,72px);font-size:clamp(19px,2vw,26px)}
 #main:not(.ar-on) .ar-tiles b{font-size:clamp(23px,3.2vw,42px)}
-/* lavender tiles would vanish on lavender: ivory and mint, checkered */
-.ar-home .ar-tiles .pn{background:var(--iv)}
-@media(min-width:641px){.ar-home .ar-tiles li:nth-child(even) .pn{background:var(--mint)}}
-@media(max-width:640px){.ar-home .ar-tiles li:nth-child(4n+2) .pn,.ar-home .ar-tiles li:nth-child(4n+3) .pn{background:var(--mint)}}
 /* the home page keeps the search, 112 and the six tiles; the rest of Around's first screen is on /nearme/bhopal, linked under City memory */
 .ar-home>.ar-pills,#arArea0{display:none}
 

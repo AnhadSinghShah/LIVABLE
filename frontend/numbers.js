@@ -82,7 +82,7 @@ async function detail(m,c){
  if(m.group==='water'&&!charts)charts=`<div class="nchart"><p class="small">${esc(e.chartWhy||'Not enough dated figures for a chart yet.')}</p></div>`;
  charts+=compare(m,c);
  const ids=[...new Set([...(e.rows||[]).map(r=>r.src),y?.src,mo?.src,...(e.charts||[]).map(ch=>ch.src)].filter(Boolean))];
- box.innerHTML=`<div class="ndh"><h3>${esc(m.name)} in ${esc(D.cities[c].name)}</h3><button type="button" class="btn sm" data-nclose>Close</button></div>
+ box.innerHTML=`<div class="ndh"><h3 tabindex="-1">${esc(m.name)} in ${esc(D.cities[c].name)}</h3><button type="button" class="btn sm" data-nclose>Close</button></div>
   ${m.explain?`<p class="nexp">${esc(m.explain)}</p>`:''}
   <div class="nrows">${kinds.map(k=>rowHtml(k,e.rows,m,c)).join('')}</div>
   <div class="ncharts">${charts}</div>
@@ -91,6 +91,7 @@ async function detail(m,c){
  // Heights are set here (the page's security policy blocks inline styles), one frame after the bars exist, so CSS can grow them from zero.
  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of box.querySelectorAll('.nbb'))b.style.height=b.dataset.h+'%'}));
  box.classList.remove('hide');
+ box.querySelector('h3').focus({preventScroll:true}); // new content: a screen reader starts at its heading
  const nv=box.querySelector('[data-news]');
  if(nv&&m.newsQuery){const n=await newsCount(m.id,c);if(open!==m.id||city!==c)return;
   nv.innerHTML=n==null?'<span class="small">Could not count news stories just now.</span>'
@@ -108,11 +109,11 @@ function render(c,dir){
  body.classList.remove('in-l','in-r');void body.offsetWidth;if(dir)body.classList.add(dir>0?'in-r':'in-l');
  const main=D.metrics.filter(m=>m.group!=='water'),water=D.metrics.filter(m=>m.group==='water');
  body.innerHTML=`<div class="ngrid">${main.map(m=>tile(m,C.metrics?.[m.id])).join('')}</div>
-  <div class="ndetail pn hide" id="ndetail" aria-live="polite"></div>
+  <div class="ndetail pn hide" id="ndetail"></div>
   ${C.note?`<p class="note">${esc(C.note)}</p>`:''}
   ${water.length?`<h3 class="ngh">Water in ${esc(C.name)}</h3><p class="small nwnote">${esc(D.waterNote||'')}</p>
   <div class="ngrid nwater">${water.map(m=>tile(m,C.metrics?.[m.id])).join('')}</div>
-  <div class="ndetail pn hide" id="ndetail-w" aria-live="polite"></div>`:''}
+  <div class="ndetail pn hide" id="ndetail-w"></div>`:''}
   <h3 class="ngh">Good to know about ${esc(C.name)}</h3>${good(c)}`;
  $('#nCheck').textContent=fmtDay(D.checked)}
 function toggle(id){

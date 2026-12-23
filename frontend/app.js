@@ -213,7 +213,8 @@ function drawSwipe(n,a){const href=`reel?city=${city}`;for(const el of $$('#swGo
  if(!n){box.innerHTML='<span class="swc ld"></span><span class="swc ld"></span><span class="swc ld"></span>';return}
  if(a&&a.worst)C.push(`<span class="swk">Air · official ${a.n>1?'stations':'station'}</span><span class="swv"><b>${Math.round(a.now)}</b> µg/m³</span><span class="swh">Fine dust: ${band(a.now)[1].toLowerCase()}, roughly</span><span class="sws">${a.n>1?`Average of ${a.n} stations`:esc(stn(a.worst.station_name))} · ${esc(fmtWhen(a.when))}</span>`);
  if(!n.fail)for(const {d} of dedupe(n.rows.filter(readable)).slice(0,4-C.length))
-  C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${headHtml(d)}</span>${enLine(d)}<span class="sws">${esc(d.publisher||'')}</span>`);
+  C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${headHtml(d)}</span>${enLine(d)}<span class="sws">${esc(d.publisher||'')} ${lab(d.verification)}</span>`);
+ $('#swList').innerHTML=n.fail?`<li class="state">${esc(failText(n.fail,'News stories'))}</li>`:dedupe(n.rows.filter(readable)).slice(0,10).map(storyRow).join('')||`<li class="state">No new stories tagged ${esc(CITYN[city])} lately.</li>`;
  if(!C.length)C.push(`<span class="swk">${esc(CITYN[city])}</span><span class="swh">Open the swipe view for what LIVABLE has collected.</span>`);
  box.innerHTML=C.map(h=>`<span class="swc">${h}</span>`).join('');swK();swCycle()}
 const swK=()=>[...$('#swCards').children].forEach((c,i)=>c.style.setProperty('--k',i)); // CSSOM, not a style attribute: the CSP forbids those
@@ -222,6 +223,8 @@ function swCycle(){clearInterval(swTimer);if(RMQ.matches||!swOn)return;
  swTimer=setInterval(()=>{const box=$('#swCards'),f=box.firstElementChild;if(!f||box.children.length<2||$('#swDeck').matches(':hover,:focus-visible'))return;
   f.classList.add('out');setTimeout(()=>{f.classList.toggle('out',false);box.append(f);swK()},420)},3400)}
 new IntersectionObserver(es=>{swOn=es[es.length-1].isIntersecting;swOn?swCycle():clearInterval(swTimer)}).observe($('#swDeck'));
+function storyRow({d,more}){const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
+ return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}
 // Latest changes: newest readable stories, one per event. Two papers' headlines about the same thing share most words.
 const sig=d=>new Set(headOf(d).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g)||[]);
 const same=(a,b)=>{let k=0;for(const w of a)if(b.has(w))k++;return k/Math.max(1,Math.min(a.size,b.size))>=.5};
@@ -234,8 +237,7 @@ function drawLatest(n){const box=$('#tdLatest');
  // a city desk also files state and national news; here prefer stories whose headline names the city
  const rows=n.rows.filter(readable),named=rows.filter(namesCity);
  const g=dedupe(named.length?named:rows).slice(0,3); // the feed below has the rest
- box.innerHTML=g.length?g.map(({d,more})=>{const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
-  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}).join('')
+ box.innerHTML=g.length?g.map(storyRow).join('')
   :`<li class="small">No new stories tagged ${esc(CITYN[city])} lately.</li>`}
 // The three cards under the air panel. Each shows only checked records, or says plainly that there are none yet.
 const dayNo=v=>Math.floor((new Date(v.length===10?v+'T00:00:00+05:30':v).getTime()+198e5)/864e5); // calendar day in India
@@ -327,7 +329,7 @@ const NEWS_CAP=3;
 function capNews(open){const list=$('#newsList'),n=list.querySelectorAll('li.it').length,b=$('#newsMore');
  list.classList.toggle('capped',!open);b.classList.toggle('hide',n<=NEWS_CAP);b.setAttribute('aria-expanded',open);
  b.textContent=open?'Show less':`Show ${n-NEWS_CAP} more`}
-$('#newsMore').addEventListener('click',()=>{const open=$('#newsList').classList.contains('capped');capNews(open);if(!open)$('#news').scrollIntoView({block:'start'})});
+$('#newsMore').addEventListener('click',()=>{const open=$('#newsList').classList.contains('capped');capNews(open);if(open){const a=$('#newsList li.it:nth-child('+(NEWS_CAP+1)+') a');if(a)a.focus({preventScroll:true})}if(!open)$('#news').scrollIntoView({block:'start'})});
 
 /* ---------- understanding a search ----------
    People type the way they talk: "2014 rape case Bhopal", "upper lake 2019", "भोपाल नाला".
@@ -557,7 +559,7 @@ $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="sm
 // navbar: a pill slides to the section on screen (pillTo also drives the faint hover pill)
 const pillTo=(p,a)=>{p.classList.toggle('on',!!a);if(a){p.style.width=a.offsetWidth+'px';p.style.transform=`translateX(${a.offsetLeft}px)`}};
 const navPill=()=>pillTo($('.npill'),$('.nav a.on'));
-const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $$('.nav a,.morem a'))a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id);navPill()}},{rootMargin:'-45% 0px -50% 0px'});
+const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $$('.nav a,.morem a')){const cur=a.getAttribute('href')==='#'+en.target.id;a.classList.toggle('on',cur);cur?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}navPill()}},{rootMargin:'-45% 0px -50% 0px'});
 for(const id of ['swipe','today','reps','air','numbers','map','news','next','about'])io.observe(document.getElementById(id));
 $('.nav').addEventListener('pointerover',e=>{const a=e.target.closest('.nav a');if(a&&e.pointerType==='mouse')pillTo($('.nhov'),a)});
 $('.nav').addEventListener('pointerleave',()=>$('.nhov').classList.remove('on'));

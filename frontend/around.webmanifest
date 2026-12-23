@@ -30,5 +30,9 @@
    "type": "image/svg+xml"
   }
  ],
- "id": "/nearme"
+ "id": "/nearme",
+ "shortcuts": [
+  {"name": "LIVABLE voice", "short_name": "Voice", "description": "Opens LIVABLE with Liv reading aloud.", "url": "/?voice=1", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]},
+  {"name": "Around voice", "short_name": "Around voice", "description": "Opens Around with Liv reading aloud.", "url": "/nearme/bhopal?voice=1", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]}
+ ]
 }

@@ -1,0 +1,28 @@
+/* Liv, the voice mode (voice.js), on every page: the header button, the bar at the foot and the outline around what is being read. */
+.vb{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #58544c;background:none;color:#ece6d9;font:inherit;font-size:15px;cursor:pointer}
+.vb:hover{border-color:#ece6d9}
+.vb[aria-pressed=true]{background:#f1bdb4;border-color:#f1bdb4;color:#111110}
+.brand+.vb{margin-left:auto}
+@media(max-width:1260px){.bar:not(:has(.cities)) .vb{margin-left:auto}}
+@media(scripting:none){[data-liv]{display:none!important}}
+/* the same as styles.css, for the swipe page */
+.skip:focus{position:fixed!important;left:12px;top:12px;width:auto;height:auto;clip:auto;z-index:99;background:#ece6d9;color:#111110;padding:10px 16px;border-radius:999px}
+button.skip{border:0;font:inherit}
+.liv{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#ece6d9;color:#111110;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.liv p{margin:0 auto 10px;max-width:760px;font-size:17px;line-height:1.35;min-height:1.35em;max-height:2.7em;overflow:hidden}
+.liv div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:760px;margin:0 auto}
+.liv button{min-height:52px;border-radius:14px;border:1px solid #111110;background:none;color:#111110;font:inherit;font-size:16px;cursor:pointer;padding:0 4px}
+.liv button:disabled{color:#58544c;border-style:dashed;cursor:default}
+.liv button:focus-visible{outline:3px solid #96434f;outline-offset:2px}
+.liv #liv-talk{grid-column:span 2;background:#111110;color:#ece6d9;font-weight:500}
+.liv[data-state=hear] #liv-talk{background:#96434f}
+.liv-on body{padding-bottom:190px}
+.liv-now{outline:3px solid #f1bdb4!important;outline-offset:6px;border-radius:6px}
+.pn:not(.dkp):not(.alert) .liv-now,.pn.liv-now:not(.dkp):not(.alert){outline-color:#96434f!important}
+.swl{grid-column:1/-1;margin-top:18px}
+/* phones: the icon alone where the header is full; its name stays for screen readers */
+.bar .brand{flex:none;white-space:nowrap}
+@media(max-width:1640px){.bar:has(.cities) .vb{padding:0 12px}.bar:has(.cities) .vb span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}} /* six cities leave room for the icon only */
+@media(max-width:1360px){.bar:has(.cities) .nav{display:none}.hd .bar .cities{flex:0 1 auto;margin-left:auto;min-width:0}}
+@media(max-width:720px){.hd .bar .cities{flex:1;margin:0}}
+@media(max-width:720px){.vb{padding:0 12px}.rh .vb span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}

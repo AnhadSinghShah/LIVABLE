@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23 — Liv: a voice mode on every page
+
+- New: a Voice button in every header, first in line for screen readers. Liv reads the page aloud, moves with next, previous and repeat, opens stories and dials the number she just read. Commands work in English, Hinglish and Hindi. Off until turned on; the choice stays in the browser. Phone check: `docs/voice.md`.
+- Liv reads only text on the page, with its source, date and label. Tests compare every piece she speaks with the page in a real browser. No AI service.
+- Reading aloud uses only voices stored on the device. Listening uses the browser's own speech recognition, which on Android and iPhone may send the sound to Google or Apple. She says so first and listens only after a tap on Talk (founder decision).
+- She does not guess your MLA: no official list matches wards to assembly seats.
+- Screen readers: skip links, a list beside the swipe cards, headings in order, focus moves to new content, stronger contrast. Two home screen shortcuts, "LIVABLE voice" and "Around voice".
+- Limits: not tried on a real phone or with TalkBack. Outside Around and Liv, page text and labels are English only. The Hindi has not been checked by a second Hindi reader.
+
 ## 2026-12-24 — Story radar: Telegram only
 
 - Why: founder decision. The radar now only tells the owner what is worth posting.

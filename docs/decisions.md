@@ -2,6 +2,12 @@
 
 Each entry: date, decision, why, and what would make us revisit it.
 
+## 2026-12-24 — livable.today is the address; the old ones redirect at Cloudflare
+- **Why:** founder bought the domain. One address keeps search results and shared links together.
+- **Effect:** `SITE` in `backend/scripts/build_site_pages.py` is the address for built pages. A Cloudflare Bulk Redirect sends `livable.pages.dev` and `www.livable.today` to `https://livable.today` with a 301, keeping path and query.
+- **Rules for the redirect:** "Include subdomains" stays off, or every preview (`<branch>.livable.pages.dev`) would redirect too. `/google4c64752201bab33b` and `/google4c64752201bab33b.html` are left out, because Google does not follow a redirect to another domain when it checks who owns the old address.
+- **Keep:** the redirect for at least a year (Google asks for 180 days at minimum).
+
 ## 2026-12-23 — Blush replaces rust as the brand accent
 - **Why:** founder decision. Colours close to saffron can look political in India; LIVABLE must stay neutral.
 - **Effect:** `--blush` and `--deep` in the CSS; no orange, saffron or strong party colour in the interface, logo or posts. See `design-language.md`.

@@ -42,7 +42,7 @@ function count(kind,d){if(LIVE)rpc('around_count',{p_city:city,p_need:d.need.rep
 
 // How well Around works, as four daily totals per city: searches answered, searches not answered, phones that got a first answer, phones that came back.
 const rpc=(f,b)=>fetch(CFG.supabaseUrl+'/rest/v1/rpc/'+f,{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:CFG.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify(b)});
-const LIVE=location.hostname==='livable.pages.dev'&&!!CFG.supabaseUrl&&!!CFG.supabaseAnonKey;
+const LIVE=location.hostname==='livable.today'&&!!CFG.supabaseUrl&&!!CFG.supabaseAnonKey;
 const use=k=>{if(LIVE)rpc('around_use_add',{p_city:city,p_kind:k}).catch(()=>{})};
 // A search counts once, when the person stops typing it: "pani", "pani na" and "pani nahi" are one search.
 const counted=new Set();
@@ -190,7 +190,7 @@ const shareText=(n,P)=>{const who=(P.callFor||'').replace(/[.।]$/,'').replace(
  P.call?L(`Call ${P.call.n} (${who})`,`कॉल करें: ${P.call.n} (${who})`):P.who,
  P.z?`${L('Zone:','ज़ोन:')} ${place||ward?L('likely ','संभावित '):''}${zoneName(P.z.area)}`:P.zoned?L('Zone: not needed for this number','ज़ोन: इस नंबर के लिए ज़रूरी नहीं'):'',
  P.from||P.srcs[0]?`${L('Source:','स्रोत:')} ${(P.from||P.srcs[0]).url}`:'',
- `${L('Next steps:','आगे के कदम:')} https://livable.pages.dev/${city==='bhopal'&&D.cities.bhopal.guides.some(g=>g.id===n.id)?`fix/${n.id}`:`nearme/${city}?need=${n.id}`}`].filter(Boolean).join('\n')};
+ `${L('Next steps:','आगे के कदम:')} https://livable.today/${city==='bhopal'&&D.cities.bhopal.guides.some(g=>g.id===n.id)?`fix/${n.id}`:`nearme/${city}?need=${n.id}`}`].filter(Boolean).join('\n')};
 // One need, one answer, one tap: danger first, then the one number to call. Everything that explains or proves it is under "How we know".
 function answer(n,C,words,also,days,risk){
  const P=plan(n,C,words),id=n.id,x=C.next,cov=cover(P,C);

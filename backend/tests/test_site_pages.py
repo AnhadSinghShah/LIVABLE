@@ -21,11 +21,11 @@ def test_city_pages_carry_their_city_and_entries():
     files = build.build()
     for city, c in data["cities"].items():
         page = files[f"nearme/{city}.html"]
-        assert f'<link rel="canonical" href="https://livable.pages.dev/nearme/{city}">' in page
+        assert f'<link rel="canonical" href="https://livable.today/nearme/{city}">' in page
         assert f'data-city="{city}"' in page and 'href="../styles.css' in page and 'src="../nearme.js' in page
         for s in c["services"]:
             assert build.esc(s["name"]) in page, s["id"]
-        assert f"https://livable.pages.dev/nearme/{city}</loc>" in files["sitemap.xml"]
+        assert f"https://livable.today/nearme/{city}</loc>" in files["sitemap.xml"]
 
 
 def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
@@ -35,7 +35,7 @@ def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
     assert 'href="city#news"' in home and '"@type": "WebSite"' in home and "What’s wrong?" not in (ROOT / "frontend" / "city.html").read_text(encoding="utf-8")
     for g in data["cities"]["bhopal"]["guides"]:
         page = files[f"fix/{g['id']}.html"]
-        assert f'data-need="{g["id"]}"' in page and 'src="../nearme.js' in page and f"https://livable.pages.dev/fix/{g['id']}</loc>" in files["sitemap.xml"]
+        assert f'data-need="{g["id"]}"' in page and 'src="../nearme.js' in page and f"https://livable.today/fix/{g['id']}</loc>" in files["sitemap.xml"]
         assert f'<title>{build.TITLES[g["id"]][0]}: {g["phones"][0]["n"]}' in page and build.esc(g["aka"]) in page
         assert f'<h1 id="nmTitle">{build.esc(g["title"])} in Bhopal</h1>' in page
         assert f'href="fix/{g["id"]}"' in home and f'href="../fix/{g["id"]}"' in files["nearme/bhopal.html"]
@@ -45,7 +45,7 @@ def test_home_opens_on_bhopal_then_around_then_three_sections():
     home = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     order = [home.index(x) for x in ('id="h-hero">Bhopal', 'id="nmTitle"', "Today in Bhopal", "How Bhopal is doing", 'id="h-mem"')]
     assert order == sorted(order) and home.count("<section") == 5
-    assert '<link rel="canonical" href="https://livable.pages.dev/">' in home and '<a class="on" href="./" aria-current="page">Around</a>' in home
+    assert '<link rel="canonical" href="https://livable.today/">' in home and '<a class="on" href="./" aria-current="page">Around</a>' in home
     # the same versions of Around's scripts as every other Around page
     scripts = r'<script src="(?:\.\./)?(\S+\?v=\d+)" defer'
     assert re.findall(scripts, home) == re.findall(scripts, (ROOT / "frontend" / "nearme.html").read_text(encoding="utf-8"))

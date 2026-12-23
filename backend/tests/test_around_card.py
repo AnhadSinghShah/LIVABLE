@@ -88,7 +88,7 @@ def test_whatsapp_sends_problem_number_zone_and_source_and_no_ward():
     zone6 = next(s for s in DATA["cities"]["bhopal"]["services"] if s.get("area") == "Zone 6")
     number = next(p["n"] for p in zone6["phones"] if p["label"].startswith("Water works"))
     assert shared("show('no water')") == [
-        "Water supply, Bhopal", "Call 155304 (BMC Help)", "Zone: not needed for this number", f"Source: {home}", "Next steps: https://livable.pages.dev/fix/water"]
+        "Water supply, Bhopal", "Call 155304 (BMC Help)", "Zone: not needed for this number", f"Source: {home}", "Next steps: https://livable.today/fix/water"]
     text = shared("show('paani nahi ward 48')")
     assert text[1] == f"Call {number} (Water works and sewage, assistant engineer)" and text[2] == "Zone: likely Zone 6" and text[3] == f"Source: {zone6['src']['url']}"
     assert not re.search(r"ward|48\b", "\n".join(text[:3]), re.I)

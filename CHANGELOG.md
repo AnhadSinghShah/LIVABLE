@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 — LIVABLE moves to livable.today
+
+- The site's own address is now https://livable.today: canonical links, link previews, sitemap, robots.txt, structured data and the address inside Around's shared answer card. The app manifests use relative addresses and needed no change.
+- Around's daily totals are counted on livable.today only, so previews still count nothing.
+- Visits: a new Cloudflare Web Analytics site for livable.today (automatic injection off), because Cloudflare does not accept one site's code on another domain. Counts up to the move stay under livable.pages.dev.
+- Redirects are a Cloudflare Bulk Redirect, not a file here: a Pages `_redirects` file cannot match on the host name. The settings are in `docs/decisions.md`. They are switched on after this change is live.
+- Limits: what a phone keeps for the site (chosen zone, saved settings, a home screen icon) belongs to the old address and does not move.
+
 ## 2026-12-24 — Liv removed
 
 - Founder decision, the same day Ask Liv went live. Gone: the orb and sheet, `/api/ask` and its AI connection, the older voice mode, the home screen shortcuts, and the tests and notes for them.

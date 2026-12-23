@@ -4,7 +4,7 @@
 
 No water, garbage not collected, a power cut, an overflowing drain: say what is wrong in Hindi,
 Hinglish or English, and Around gives the one official number to call, its source, and what to do
-if nobody answers. Live at [livable.pages.dev](https://livable.pages.dev).
+if nobody answers. Live at [livable.today](https://livable.today).
 
 - **Around** is the product and the home page.
 - **City memory** is the record behind it: news, air, figures, public money, the ward map and

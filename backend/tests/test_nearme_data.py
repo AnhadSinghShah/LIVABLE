@@ -1,10 +1,14 @@
 """Rules for the hand-collected public services in frontend/nearme-data.js. No database needed."""
-import json
+import importlib.util
 import re
 from pathlib import Path
 
-TEXT = (Path(__file__).resolve().parents[2] / "frontend" / "nearme-data.js").read_text(encoding="utf-8")
-DATA = json.loads(TEXT.split("\nwindow.LIVABLE_NEARME=", 1)[1].rsplit(";", 1)[0])
+ROOT = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("build_site_pages", ROOT / "backend/scripts/build_site_pages.py")
+build = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(build)
+DATA = build.load_data()  # with Bhopal's answers written out from bhopal/services.json
+SERVICES = build.load_services()
 LABELS = {"verified", "officially_reported", "independently_reported", "citizen_submitted",
           "unconfirmed", "disputed", "no_public_update_found"}
 # directory and listing sites are never a source for a government contact
@@ -50,6 +54,44 @@ def test_guides_are_sourced_and_say_what_is_missing():
             for p in g["phones"]:
                 assert re.search(r"\d{3}", p["n"]) and p["label"], g["id"]
             assert not set(g) & {"sponsored", "featured", "paid", "rank", "promoted"}, g["id"]
+
+
+def test_the_service_list_covers_every_need_and_guesses_nothing():
+    s, codes = SERVICES, [x["code"] for x in SERVICES["services"]]
+    js = (ROOT / "frontend/nearme-needs.js").read_text(encoding="utf-8")
+    reader = re.findall(r"^ \{id:'(\w+)'", js, re.M)
+    needs = {n["id"]: n for n in s["needs"]}
+    assert len(codes) == len(set(codes)) >= 30
+    assert set(reader) == set(needs) == {x["need"] for x in s["services"]} and len(reader) == len(needs)
+    # names live only in the list
+    assert not re.search(r"^ \{id:[^\n]*,(?:name|say|group):'", js, re.M)
+    for x in s["services"]:
+        assert x["name"] and re.search("[\u0900-\u097f]", x["name_hi"]) and x["authority"] in s["authorities"], x["code"]
+        assert x["status"] in {"official", "likely", "unknown"} and x["why"] and x["sources"], x["code"]
+        assert set(x["sources"]) <= set(s["sources"]), x["code"]
+        hosts = [s["sources"][k]["url"].split("/")[2] for k in x["sources"]]
+        if x["status"] == "official":
+            assert any(re.search(r"(gov|nic)\.in$|(^|\.)mpcz\.in$", h) for h in hosts), x["code"]
+        if x["status"] == "unknown":
+            assert x["why"].startswith("Checked "), x["code"]
+    for n in s["needs"]:
+        assert re.search("[\u0900-\u097f]", n["name_hi"]), n["id"]
+    for v in s["sources"].values():
+        assert v["name"] and v["url"].startswith("https://") and re.fullmatch(r"\d{4}-\d\d-\d\d", v["checked"])
+
+
+def test_a_number_a_service_prints_is_in_the_sourced_contacts():
+    known = {re.sub(r"\D", "", p["n"]) for x in services() for p in x["phones"]}
+    for x in SERVICES["services"]:
+        assert x.get("call", "112") in known, x["code"]
+    for a in SERVICES["authorities"].values():
+        assert {p["n"] for p in a.get("phones", [])} <= known, a["name"]
+
+
+def test_authority_names_and_numbers_are_stored_once():
+    assert '"guides"' not in (ROOT / "frontend/nearme-data.js").read_text(encoding="utf-8")
+    raw = (ROOT / "frontend/bhopal/services.json").read_text(encoding="utf-8")
+    assert raw.count('"n": "155304"') == raw.count('"n": "1912"') == 1
 
 
 def test_every_category_is_in_exactly_one_group():

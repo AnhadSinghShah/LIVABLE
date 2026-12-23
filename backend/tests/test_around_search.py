@@ -12,7 +12,7 @@ from test_nearme_data import DATA
 ROOT = Path(__file__).resolve().parents[2]
 CASES = json.loads((ROOT / "backend/tests/fixtures/around_queries.json").read_text(encoding="utf-8"))
 JS = """
-require(process.argv[1]);const N=globalThis.LIVABLE_NEEDS;
+globalThis.window=globalThis;require(process.argv[1].replace('needs','services'));require(process.argv[1]);const N=globalThis.LIVABLE_NEEDS;
 const qs=JSON.parse(require('fs').readFileSync(0,'utf8'));
 console.log(JSON.stringify({needs:N.NEEDS.map(n=>({id:n.id,group:n.group,cats:n.cats||[],say:n.say||''})),
  got:qs.map(q=>{const r=N.find(q);return [r.need?r.need.id:'none',r.also.map(n=>n.id)]})}))
@@ -73,7 +73,7 @@ def test_insects_in_water_and_rain_in_the_house():
 
 
 def test_only_papers_another_office_issues_are_called_not_the_corporations():
-    js = ("require(process.argv[1]);console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).map(globalThis.LIVABLE_NEEDS.notCity)))")
+    js = ("globalThis.window=globalThis;require(process.argv[1].replace('needs','services'));require(process.argv[1]);console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).map(globalThis.LIVABLE_NEEDS.notCity)))")
     if not shutil.which("node"):
         pytest.skip("node is not installed")
     qs = ["aadhar update", "aadhaar card", "passport", "आधार कार्ड", "ration card", "school admission", "asdfgh", "aadha paani"]
@@ -105,7 +105,7 @@ def test_every_need_links_to_real_categories_and_every_guide_to_a_need():
 
 
 def test_waiting_time_and_danger_are_read():
-    js = ("require(process.argv[1]);const N=globalThis.LIVABLE_NEEDS;"
+    js = ("globalThis.window=globalThis;require(process.argv[1].replace('needs','services'));require(process.argv[1]);const N=globalThis.LIVABLE_NEEDS;"
           "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).map(q=>[N.waited(q),N.risky(q)])))")
     if not shutil.which("node"):
         pytest.skip("node is not installed")

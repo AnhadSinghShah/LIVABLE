@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-23 — Around: one service list for Bhopal (Part 2 of 10)
+
+- Why: who handles what was written in several files and could disagree.
+- `frontend/bhopal/services.json` is now the one list: 38 problems in English and Hindi, each with the office responsible, how sure LIVABLE is (official, likely or unknown) and its sources. New page: `/bhopal/services`.
+- `build_site_pages.py` builds the search's names and answers (`nearme-services.js`), the `/fix/` pages and the new page from it. A need missing from the list fails the tests.
+- 29 are official, 6 likely, 3 unknown: dead animals, monkeys and public toilets. For those the page says what was checked.
+- New sources, read on 23 December in a browser in India: the corporation's department pages, officer directory, FAQ and Online Payment page, and the power company's FAQ.
+- Answers that changed: property tax links the corporation's own payment page, streetlights name its electricity branch, and an electricity bill mentions the UPAY app.
+- Removed: the written answers from `nearme-data.js`, where one authority's name and numbers were repeated in each.
+- Limits: most department pages are dated 20 April 2023. The flood control orders could not be read. Hindi names were written by LIVABLE and need a native reader's check. No number has been called.
+
 ## 2026-12-23 — Around: accident warnings, insects in water, rain in the house
 
 - Why: the founder found "khadda hai, accident ho sakta hai" answered with an ambulance.

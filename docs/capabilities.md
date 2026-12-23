@@ -88,7 +88,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - PENDING: positions for the other services and places not found by name, current ward and zone boundaries, maps for other cities, whose move on the Upper Lake items, a final 2025-26 revenue total.
 
 ## Added 2026-12-23 (Around first)
-- IMPLEMENTED: separate answers for dirty tap water and electricity bills, danger advice first, and a next step when nothing matches. PENDING: a full service list with an authority per need, and phrases from real searches.
+- IMPLEMENTED: separate answers for dirty tap water and electricity bills, danger advice first, and a next step when nothing matches. PENDING: phrases from real searches.
+- IMPLEMENTED: one Bhopal service list of 38 problems with authority, sources and certainty, published at `/bhopal/services` and as `services.json`. PENDING: who removes dead animals, handles monkeys and looks after public toilets.
 - IMPLEMENTED: Around as the home page, City memory at `/city`, a page and share card per Bhopal answer, About sections on the founder and money.
 - IMPLEMENTED: the written contact list stays in every Around page after its script runs; problem tiles link to their own Bhopal pages, each with its own heading and search-worded title. Everyday office names, no layout jump on load, and the Upper Lake timeline in the page itself. PENDING: Hindi versions of those pages, and a check in Search Console that Google indexes them.
 - IMPLEMENTED IN CODE, starts after the migration runs: answered and missed searches, first answers and return visits; public answer rate from 100 searches.

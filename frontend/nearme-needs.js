@@ -1,43 +1,43 @@
 /* Around: reads what a resident typed as a need ("light nahi aa rahi" -> power) and links it to the services in nearme-data.js.
    Word and phrase rules, nothing cleverer: no AI, no network, nothing stored. backend/tests/test_around_search.py runs it.
    Each need:
-   - "group" and "cats": which of the four categories it sits in, and which service categories answer it, first choice first.
-   - "say": the button wording. "name": what the page says it understood.
+   - Its name, button wording, category and whether it is urgent, risky or paperwork come from bhopal/services.json, by way of
+     nearme-services.js, which must load first. Here are only the rules for reading it. A need missing from that list stops the page's search.
+   - "cats": which service categories answer it, first choice first.
    - "proof": what a phone label or office name must say before the page claims the official page lists that contact for this need.
    - "role": which officer in a Bhopal zone office handles it, as the guide steps name them.
    - "words": phrases by strength. 3 settles it, 2 is strong, 1 is a hint, .5 only counts when nothing else fits.
      A phrase matches when all its words are present, in any order. "x" stands for any "no / not / gone / stopped" word.
-   - "risk": the problem itself can hurt people, so 112 and "safety" (what to do first) come above the answer.
+   - "safety": what to do first, shown with 112 above the answer when the list marks the need "risk".
    Order matters: on a tie the earlier need answers and the other is offered as "Or did you mean". */
 'use strict';
 (root=>{
 const NEEDS=[
- {id:'ambulance',group:'emergency',urgent:true,name:'Medical emergency',line:'Ambulance',proof:/ambulance/i,words:{3:'ambulance|heart attack|chest pain|dil daura|unconscious|behosh|बेहोश|bleeding|khoon beh|snake bite|snake bit|saanp kaat|saanp kata|सांप काट|suicide|poison|zeher|accident|electric shock|power laga|cant breathe|saans x|medical emergency|paramedic|labour pain|collapsed|fainted|attack|breathing x|not breathing|chhat gir|drowning|doob'}},
- {id:'fire',group:'emergency',urgent:true,name:'Fire or gas leak',line:'Fire',proof:/fire/i,words:{3:'fire|gas leak|gas smell|gas badbu|lpg smell|lpg leak|cylinder leak|cylinder blast|smoke|dhuan|धुआं|short circuit'}},
- {id:'police',group:'emergency',urgent:true,name:'Police',line:'Police',proof:/police/i,words:{3:'police|theft|stolen|robbery|snatching|loot liya|लूट|crime|assault|marpeet|मारपीट|kidnap|missing person|gumshuda|गुमशुदा|fir darj|fir likh|fir lodge|fir file|eve teasing|broke into|burglary|padosi maar|loudspeaker|loud speaker|dj',4:'dead body|dead person|mara hua person',2:'lost|wallet|violence|jhagda|झगड़ा|noise',.5:'fir'}},
- {id:'women',group:'emergency',urgent:true,name:'Women’s helpline',line:'Women’s helpline',proof:/wom[ae]n/i,words:{3:'women helpline|women safety|women help|harassment|harassing|molest|chedkhani|छेड़खानी|domestic violence|stalking|stalker|husband beats|husband beat|husband hits|pati maar|pati marta',1:'women'}},
- {id:'child',group:'emergency',urgent:true,name:'Child helpline',line:'Child helpline',proof:/child/i,words:{3:'child helpline|childline|child labour|child labor|bal shram|child missing|child abuse|child help',1:'child'}},
- {id:'sewage',group:'utilities',name:'Sewage or blocked drain',say:'Naali / sewer overflow',cats:['water'],proof:/sewer|sewage/i,role:/water works/i,words:{3:'dirty water road|sewer water|drain water|drain overflow|toilet overflow',2:'sewer|manhole|septic',1.5:'drain',1:'overflow|chamber|badbu|smell'}},
- {id:'drainage',group:'municipal',name:'Waterlogging or flooding',say:'Paani bhar gaya',cats:['water','municipal'],proof:/water ?logging|disaster/i,role:/zonal officer/i,strict:['water'],words:{3:'waterlog|water logging|water bhar|water jama|water bhara|water stagnation|water stagnant|water filled|underpass water|jalbharav|जलभराव|flood|baadh|बाढ़',3.5:'rain water ghus|rainwater ghus',2:'drainage|rain water|rainwater|water street',1.5:'water road|drain',1:'rain'}},
- {id:'garbage',group:'municipal',name:'Garbage collection',say:'Kachra nahi utha',cats:['garbage','municipal'],proof:/garbage|sanitation|solid waste/i,role:/sanitation/i,words:{4:'dead dog|dead cattle|dead animal',3:'kachragadi|mara hua',2:'garbage|dustbin',1:'sanitation|sweeper|jhadu|झाड़ू|gandagi|गंदगी'}},
- {id:'power',group:'utilities',name:'Electricity supply',say:'Bijli chali gayi',cats:['electricity'],proof:/complaint|help ?line|24x7|toll free/i,words:{3:'power cut|load shedding|loadshedding|transformer|live wire|hanging wire|taar toot|taar gir|light jati|power jati|light baar|power baar|meter jal',2:'power|outage|blackout|voltage|light x',1:'light|pole|taar'}},
- {id:'power_bill',group:'utilities',name:'Electricity bill or meter',say:'Bijli ka bill',cats:['electricity'],proof:/complaint|help ?line|24x7|toll free/i,words:{3:'power bill|light bill|meter reading|meter kharab|meter wrong|power meter',1.5:'bill high|bill wrong',1:'bill|meter'}},
- {id:'streetlight',group:'municipal',name:'Streetlight',say:'Streetlight band hai',cats:['municipal'],proof:/street ?light/i,role:/zonal officer/i,words:{3:'streetlight|street light|road light|pole light|gali light|park light|street lamp',2:'andhera|अंधेरा|dark',1:'light|lamp'}},
- {id:'roads',group:'municipal',name:'Damaged road',say:'Sadak mein gaddha',cats:['municipal'],proof:/\broad/i,role:/zonal officer/i,words:{3:'pothole|broken road|toot road|kharab road|damaged road',2:'footpath|pavement|speed breaker',1:'road'}},
- {id:'hospital',group:'health',name:'Government hospital',say:'Government hospital',cats:['hospital'],words:{3:'dog bite|dog bit|dog kaat|dog kata|vaccine|vaccination|teekakaran|टीकाकरण|women hospital|child hospital',2:'hospital|doctor|clinic|maternity|ultrasound|opd|operation|surgery|checkup|xray|malaria|pregnant|rabies',1:'ilaj|इलाज|treatment|bukhar|बुखार|fever|dengue|bimar|बीमार|sick|injury|chot'}},
- {id:'water_dirty',group:'utilities',risk:true,name:'Dirty tap water',say:'Ganda paani',cats:['water'],not:n=>/sewer/i.test(n)&&!/water|jal/i.test(n),proof:/water|jal\b/i,role:/water works/i,
+ {id:'ambulance',line:'Ambulance',proof:/ambulance/i,words:{3:'ambulance|heart attack|chest pain|dil daura|unconscious|behosh|बेहोश|bleeding|khoon beh|snake bite|snake bit|saanp kaat|saanp kata|सांप काट|suicide|poison|zeher|accident|electric shock|power laga|cant breathe|saans x|medical emergency|paramedic|labour pain|collapsed|fainted|attack|breathing x|not breathing|chhat gir|drowning|doob'}},
+ {id:'fire',line:'Fire',proof:/fire/i,words:{3:'fire|gas leak|gas smell|gas badbu|lpg smell|lpg leak|cylinder leak|cylinder blast|smoke|dhuan|धुआं|short circuit'}},
+ {id:'police',line:'Police',proof:/police/i,words:{3:'police|theft|stolen|robbery|snatching|loot liya|लूट|crime|assault|marpeet|मारपीट|kidnap|missing person|gumshuda|गुमशुदा|fir darj|fir likh|fir lodge|fir file|eve teasing|broke into|burglary|padosi maar|loudspeaker|loud speaker|dj',4:'dead body|dead person|mara hua person',2:'lost|wallet|violence|jhagda|झगड़ा|noise',.5:'fir'}},
+ {id:'women',line:'Women’s helpline',proof:/wom[ae]n/i,words:{3:'women helpline|women safety|women help|harassment|harassing|molest|chedkhani|छेड़खानी|domestic violence|stalking|stalker|husband beats|husband beat|husband hits|pati maar|pati marta',1:'women'}},
+ {id:'child',line:'Child helpline',proof:/child/i,words:{3:'child helpline|childline|child labour|child labor|bal shram|child missing|child abuse|child help',1:'child'}},
+ {id:'sewage',cats:['water'],proof:/sewer|sewage/i,role:/water works/i,words:{3:'dirty water road|sewer water|drain water|drain overflow|toilet overflow',2:'sewer|manhole|septic',1.5:'drain',1:'overflow|chamber|badbu|smell'}},
+ {id:'drainage',cats:['water','municipal'],proof:/water ?logging|disaster/i,role:/zonal officer/i,strict:['water'],words:{3:'waterlog|water logging|water bhar|water jama|water bhara|water stagnation|water stagnant|water filled|underpass water|jalbharav|जलभराव|flood|baadh|बाढ़',3.5:'rain water ghus|rainwater ghus',2:'drainage|rain water|rainwater|water street',1.5:'water road|drain',1:'rain'}},
+ {id:'garbage',cats:['garbage','municipal'],proof:/garbage|sanitation|solid waste/i,role:/sanitation/i,words:{4:'dead dog|dead cattle|dead animal',3:'kachragadi|mara hua',2:'garbage|dustbin',1:'sanitation|sweeper|jhadu|झाड़ू|gandagi|गंदगी'}},
+ {id:'power',cats:['electricity'],proof:/complaint|help ?line|24x7|toll free/i,words:{3:'power cut|load shedding|loadshedding|transformer|live wire|hanging wire|taar toot|taar gir|light jati|power jati|light baar|power baar|meter jal',2:'power|outage|blackout|voltage|light x',1:'light|pole|taar'}},
+ {id:'power_bill',cats:['electricity'],proof:/complaint|help ?line|24x7|toll free/i,words:{3:'power bill|light bill|meter reading|meter kharab|meter wrong|power meter',1.5:'bill high|bill wrong',1:'bill|meter'}},
+ {id:'streetlight',cats:['municipal'],proof:/street ?light/i,role:/zonal officer/i,words:{3:'streetlight|street light|road light|pole light|gali light|park light|street lamp',2:'andhera|अंधेरा|dark',1:'light|lamp'}},
+ {id:'roads',cats:['municipal'],proof:/\broad/i,role:/zonal officer/i,words:{3:'pothole|broken road|toot road|kharab road|damaged road',2:'footpath|pavement|speed breaker',1:'road'}},
+ {id:'hospital',cats:['hospital'],words:{3:'dog bite|dog bit|dog kaat|dog kata|vaccine|vaccination|teekakaran|टीकाकरण|women hospital|child hospital',2:'hospital|doctor|clinic|maternity|ultrasound|opd|operation|surgery|checkup|xray|malaria|pregnant|rabies',1:'ilaj|इलाज|treatment|bukhar|बुखार|fever|dengue|bimar|बीमार|sick|injury|chot'}},
+ {id:'water_dirty',cats:['water'],not:n=>/sewer/i.test(n)&&!/water|jal/i.test(n),proof:/water|jal\b/i,role:/water works/i,
   safety:['Don’t drink it. Boil it or use other water until it’s fixed.','Boiling kills germs, not chemicals or fuel. If it smells of those, use other water.'],
   safetySrc:{name:'CDC, How to Make Water Safe in an Emergency',url:'https://www.cdc.gov/water-emergency/about/index.html'},
   words:{4:'sewer tap|drain tap|sewer drinking|drain drinking',3:'dirty water|smelly water|muddy water|yellow water|black water|water quality|dirty tap|water badbu|water smell|water saaf x|water clean x|water worm|tap worm',.5:'worm'}},
- {id:'water',group:'utilities',name:'Water supply',say:'Paani nahi aa raha',cats:['water'],not:n=>/sewer/i.test(n)&&!/water|jal/i.test(n),proof:/water|jal\b/i,role:/water works/i,words:{4:'water meter',3:'tap empty|water supply',2:'water x|water shortage|water kam|water pressure|water tanker|tanker|water leak|pipe leak|leakage|pipeline|pipe burst|tap x|tap dry|water connection|water bill|jal board|jal sansthan|जल आपूर्ति|जल सप्लाई',1:'water|tap|pipe|borewell'}},
- {id:'other',group:'municipal',name:'Parks, public toilets, encroachment',say:'Park, toilet, atikraman',cats:['municipal'],role:/zonal officer/i,words:{2:'park|toilet|encroachment|illegal construction'}},
- {id:'animals',group:'municipal',name:'Stray dogs or cattle',say:'Aawara kutte',cats:['municipal'],words:{3:'stray dog|dog attack|dog terror',2:'stray|cattle|monkey',1:'dog'}},
- // paperwork, not a fault: "desk" leaves out the coverage and waiting parts of the answer
- {id:'food',group:'municipal',desk:true,name:'Food licence (FSSAI)',say:'Food licence',cats:[],words:{4:'food licence|food registration|food safety licence|cafe licence|restaurant licence',3:'fssai|foscos'}},
- {id:'licence',group:'municipal',desk:true,name:'Shop or trade licence',say:'Shop licence',cats:['municipal'],words:{3:'shop licence|trade licence|business licence|vyapar licence'}},
- {id:'tax',group:'municipal',desk:true,name:'Property tax',say:'Property tax',cats:['municipal'],words:{3:'property tax|house tax|sampatti kar|संपत्ति कर|sampatti tax'}},
- {id:'municipal',group:'municipal',name:'Municipal corporation',cats:['municipal'],words:{2:'marriage registration|mosquito|fogging|birth certificate|death certificate|building permission|tree gir|tree cut|tree fell|tree fallen',1:'municipal|nagar nigam|mayor|नगर निगम'}},
- {id:'emergency',group:'emergency',urgent:true,name:'Emergency',words:{.5:'emergency|urgent|sos|bachao|बचाओ|danger|khatra|आपातकाल'}}];
+ {id:'water',cats:['water'],not:n=>/sewer/i.test(n)&&!/water|jal/i.test(n),proof:/water|jal\b/i,role:/water works/i,words:{4:'water meter',3:'tap empty|water supply',2:'water x|water shortage|water kam|water pressure|water tanker|tanker|water leak|pipe leak|leakage|pipeline|pipe burst|tap x|tap dry|water connection|water bill|jal board|jal sansthan|जल आपूर्ति|जल सप्लाई',1:'water|tap|pipe|borewell'}},
+ {id:'other',cats:['municipal'],role:/zonal officer/i,words:{2:'park|toilet|encroachment|illegal construction'}},
+ {id:'animals',cats:['municipal'],words:{3:'stray dog|dog attack|dog terror',2:'stray|cattle|monkey',1:'dog'}},
+ {id:'food',cats:[],words:{4:'food licence|food registration|food safety licence|cafe licence|restaurant licence',3:'fssai|foscos'}},
+ {id:'licence',cats:['municipal'],words:{3:'shop licence|trade licence|business licence|vyapar licence'}},
+ {id:'tax',cats:['municipal'],words:{3:'property tax|house tax|sampatti kar|संपत्ति कर|sampatti tax'}},
+ {id:'municipal',cats:['municipal'],words:{2:'marriage registration|mosquito|fogging|birth certificate|death certificate|building permission|tree gir|tree cut|tree fell|tree fallen',1:'municipal|nagar nigam|mayor|नगर निगम'}},
+ {id:'emergency',words:{.5:'emergency|urgent|sos|bachao|बचाओ|danger|khatra|आपातकाल'}}];
 // everyday spellings and Hindi words, read as the one word the phrases above use
 const SAME={
  water:'paani pani पानी वाटर',power:'bijli bijlee bijali बिजली electricity electric electrical current करंट पावर vidyut विद्युत',light:'lite lights लाइट batti बत्ती',
@@ -59,6 +59,7 @@ const norm=w=>w.normalize('NFC').toLowerCase().replace(/[\u0901\u0902\u093c]|[�
 const split=t=>String(t).normalize('NFC').replace(/['’]/g,'').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).map(norm);
 const CANON=new Map();
 for(const[c,l]of Object.entries(SAME))for(const w of [c,...l.split(' ')])if(w)CANON.set(norm(w),norm(c));
+for(const n of NEEDS){const x=root.LIVABLE_SERVICES.needs[n.id];if(!x)throw new Error('Not in bhopal/services.json: '+n.id);Object.assign(n,x)}
 const RULES=NEEDS.map(n=>[n,Object.entries(n.words).flatMap(([v,s])=>s.split('|').map(p=>[+v,p.split(' ').map(w=>CANON.get(norm(w))||norm(w))]))]);
 const VOCAB=new Set([...CANON.keys(),...RULES.flatMap(([,r])=>r.flatMap(([,p])=>p))]);
 const STOPS=new Set(STOP.map(norm));

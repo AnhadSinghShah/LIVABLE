@@ -2,7 +2,7 @@
 the contact list inside the home page (index.html), one page per Bhopal answer (fix/<need>), one per city (nearme/<city>),
 Bhopal's councillor and zone office lists (bhopal/) and the timeline inside memory.html.
 
-Run after editing frontend/nearme.html, nearme-data.js, representatives-data.js, memory-data.js, about.html (the shell of the bhopal/ lists) or the page list below:
+Run after editing frontend/nearme.html, bhopal/services.json, nearme-data.js, representatives-data.js, memory-data.js, about.html (the shell of the bhopal/ lists) or the page list below:
     python backend/scripts/build_site_pages.py
 backend/tests/test_site_pages.py fails when the committed files are out of date.
 
@@ -37,12 +37,82 @@ FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 LABELS = {"verified": "Verified", "officially_reported": "Officially reported", "independently_reported": "Independently reported",
           "citizen_submitted": "Citizen submitted", "unconfirmed": "Unconfirmed", "disputed": "Disputed", "no_public_update_found": "No public update found"}
 MON = "Jan Feb Mar Apr May Jun Jul Aug Sept Oct Nov Dec".split()
-PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy", "/bhopal/councillors", "/bhopal/zones"]
+PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy", "/bhopal/services", "/bhopal/councillors", "/bhopal/zones"]
 
 
 def load_data():
     text = (FRONTEND / "nearme-data.js").read_text(encoding="utf-8")
-    return json.loads(text.split("\nwindow.LIVABLE_NEARME=", 1)[1].rsplit(";", 1)[0])
+    data = json.loads(text.split("\nwindow.LIVABLE_NEARME=", 1)[1].rsplit(";", 1)[0])
+    answers = write_answers(load_services())
+    data["cities"]["bhopal"]["guides"] = [g for g in answers if not g.get("everywhere")]
+    data["guides"] = [g for g in answers if g.get("everywhere")]
+    return data
+
+
+def load_services():
+    return json.loads((FRONTEND / "bhopal/services.json").read_text(encoding="utf-8"))
+
+
+def write_answers(s):
+    """Each need's answer written out in full: the authority's name, numbers and sources are stored once in services.json."""
+    out = []
+    for n in s["needs"]:
+        if not (a := n.get("answer")):
+            continue
+        who = s["authorities"][a["authority"]]
+        zone = [f"Call your zone’s {a['officer']}: open “Find my zone” and pick your zone."] if a.get("officer") else []
+        first = a.get("first") or [("Or c" + who["step"][1:]) if zone else who["step"]]
+        g = {"id": n["id"], "title": a["title"], "short": a.get("short", who["short"]),
+             "authority": a.get("who") or who["name"] + (f", {a['branch']}" if a.get("branch") else ""),
+             "aka": who.get("aka"), "zoned": bool(zone), "steps": zone + first + a.get("steps", []), "phones": who["phones"],
+             "escalate": a.get("next", s["next"]), "src": [s["sources"][k] for k in a["sources"]]}
+        g["checked"] = min(x["checked"] for x in g["src"])
+        if t := a.get("takes"):
+            g["takes"] = {"text": t["text"], "label": t["label"], "src": s["sources"][t["source"]]}
+        g |= {k: a[k] for k in ("tip", "facts", "web", "covers", "coversWhy", "gap", "everywhere") if k in a}
+        out.append({k: v for k, v in g.items() if v or k == "phones"})
+    return out
+
+
+def services_js(s):
+    """What the page loads: names for the search, and the answers without the parts only the written pages show."""
+    needs = {n["id"]: {k: v for k, v in n.items() if k not in ("id", "answer", "name_hi")} for n in s["needs"]}
+    short = [{k: v for k, v in g.items() if k not in ("steps", "gap", "escalate")} for g in write_answers(s)]
+    for g in short:
+        g["src"] = [{"name": x["name"], "url": x["url"]} for x in g["src"]]
+    return ("/* Built from bhopal/services.json by backend/scripts/build_site_pages.py. Do not edit. */\n"
+            f"window.LIVABLE_SERVICES={json.dumps({'needs': needs, 'guides': short}, ensure_ascii=False, separators=(',', ':'))};\n")
+
+
+STATUS = {"official": "An official page says so", "likely": "Likely", "unknown": "Not known yet"}
+
+
+def services_page(s, data):
+    pages = {g["id"] for g in data["cities"]["bhopal"]["guides"]}
+    rows = []
+    for x in s["services"]:
+        who = s["authorities"][x["authority"]]
+        call = x.get("call") or next((p["n"] for p in who.get("phones", [])), "")
+        name = f'<a href="../fix/{x["need"]}">{esc(x["name"])}</a>' if x["need"] in pages else esc(x["name"])
+        link = f'<br><a href="tel:{call}">{call}</a>' if call else ""
+        ask = "Ask " if x["status"] == "unknown" else ""
+        srcs = ", ".join(f'<a href="{esc(s["sources"][k]["url"])}">{esc(s["sources"][k]["name"])}</a>, checked {day(s["sources"][k]["checked"])}' for k in x["sources"])
+        rows.append(f'  <tr id="{x["code"].lower()}"><td>{name}<br><span lang="hi">{esc(x["name_hi"])}</span></td>'
+                    f'<td>{ask}{esc(who["short"])}{", " + esc(x["branch"]) if x.get("branch") else ""}{link}</td>'
+                    f'<td><b>{STATUS[x["status"]]}.</b> {esc(x["why"])}<details><summary>Sources</summary>{srcs}</details></td></tr>')
+    count = {k: sum(x["status"] == k for x in s["services"]) for k in STATUS}
+    body = f""" <h1>Who fixes what in Bhopal</h1>
+ <p class="lede">{len(s["services"])} everyday problems, the office responsible for each, and how sure LIVABLE is.</p>
+ <p>In danger? <a href="tel:112">Call 112</a> first. An official page confirms {count["official"]} of these, {count["likely"]} are likely, and for {count["unknown"]} LIVABLE has not found who is responsible.</p>
+ <table class="mt-table">
+  <thead><tr><th scope="col">Problem</th><th scope="col">Who to call</th><th scope="col">How we know</th></tr></thead>
+  <tbody>
+{chr(10).join(rows)}
+  </tbody>
+ </table>
+ <p>“An official page says so” is about who is responsible. It does not mean LIVABLE has called the number. The same list as data: <a href="services.json">services.json</a>.</p>"""
+    return list_page("bhopal/services", "Who fixes what in Bhopal: nagar nigam, bijli and more · LIVABLE",
+                     "Which office handles water, garbage, bijli, roads, trees, certificates and other problems in Bhopal, with the number to call and the source.", body)
 
 
 def esc(s):
@@ -295,6 +365,9 @@ def build():
     files["index.html"] = home_page((FRONTEND / "index.html").read_text(encoding="utf-8"), data)
     files |= {f"fix/{g['id']}.html": fix_page(template, data, g) for g in data["cities"]["bhopal"]["guides"]}
     files |= bhopal_lists(data)
+    services = load_services()
+    files["nearme-services.js"] = services_js(services)
+    files["bhopal/services.html"] = services_page(services, data)
     files["memory.html"] = memory_page((FRONTEND / "memory.html").read_text(encoding="utf-8"))
     files["sitemap.xml"] = sitemap(data)
     return files

@@ -6,7 +6,7 @@ document.documentElement.classList.add('js');
 // The home page was the city record until 23 December 2026. Links to its cities and sections still work.
 if('home' in document.body.dataset&&(/[?&]city=/.test(location.search)||/^#(swipe|today|reps|air|numbers|map|news|next|about|pic)$/.test(location.hash)))location.replace('/city'+location.search+location.hash);
 (()=>{
-const D=window.LIVABLE_NEARME,N=window.LIVABLE_NEEDS,main=document.getElementById('main'),box=document.getElementById('nm');
+const D=window.LIVABLE_NEARME,S=window.LIVABLE_SERVICES,N=window.LIVABLE_NEEDS,main=document.getElementById('main'),box=document.getElementById('nm');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const lab=v=>`<span class="lab ${esc(v)}">${esc(LABELS[v]||v)}</span>`;
@@ -14,6 +14,7 @@ const day=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Intl.
 const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
 const tel=p=>(p.tel||p.n).replace(/[^\d+]/g,'');
 if(!D||!D.cities||!N){if(box.querySelector('.state'))box.innerHTML='<p class="state">The directory could not be loaded.</p>';return} // a city page keeps its plain list
+D.cities.bhopal.guides=S.guides.filter(g=>!g.everywhere);D.guides=S.guides.filter(g=>g.everywhere);
 const {find,split,byId,waited,risky,notCity}=N;
 const $=id=>document.getElementById(id);
 const CITIES=Object.keys(D.cities);
@@ -84,14 +85,14 @@ function why(n,s){const p=proofPhone(n,s)||s.phones.find(x=>/complaint/i.test(x.
 function plan(n,C,words){
  const g=[...(C.guides||[]),...(D.guides||[])].find(x=>x.id===n.id);
  if(g){
-  const zs=C.services.filter(s=>/^zone\b/i.test(s.area||'')),zoned=n.role&&zs.length&&/zone/i.test(g.steps.join(' '));
+  const zs=C.services.filter(s=>/^zone\b/i.test(s.area||'')),zoned=n.role&&zs.length&&g.zoned;
   const z=zoned&&zs.find(s=>s.area===area),zp=z&&z.phones.find(p=>n.role.test(p.label));
   // the zone's own officer first; "likely" when the zone was read from the newspaper's ward list. The city-wide number is under "Other numbers".
   const call=zp||g.phones[0],bmc=g.phones.some(p=>/^BMC/.test(p.label));
   return {title:g.title,who:g.short,whoSub:g.authority,aka:g.aka,call,callFor:zp?`${job(zp.label)}, ${ward?'likely ':''}${z.area}`:call?call.label:'Apply on the official site.',others:g.phones.filter(p=>p!==call),share:g.phones[0],desk:n.desk,tip:g.tip,facts:g.facts,
    note:`${g.takes?`${esc(g.takes.text)} ${lab(g.takes.label)} ${ext(g.takes.src.url,g.takes.src.name)}`:bmc?'BMC prints this as its “Help” number. It does not say which complaints it takes.':''}`,
    web:g.web?{url:g.web}:g.src.length>1?g.src.find(x=>/home page/i.test(x.name)):null,zoned,z,
-   cover:g.covers?[g.covers,esc(g.coversWhy||'')]:null,label:'officially_reported',checked:g.checked,srcs:g.src.filter(x=>!/^CM Helpline/.test(x.name))}}
+   cover:g.covers?[g.covers,esc(g.coversWhy||'')]:null,label:'officially_reported',checked:g.checked,srcs:g.src}}
  const {list,ask}=serve(n,C),hosp=n.id==='hospital';
  const ents=list;
  const s=ents.length===1?ents[0]:ents.find(x=>x.id===one)||(hosp&&!one?ents.find(x=>words.some(w=>split(x.name+' '+x.address).includes(w))):null);

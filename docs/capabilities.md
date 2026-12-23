@@ -72,6 +72,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED IN CODE, starts after the migration runs: daily totals of call taps and "Did the call work?" (`around_counts`).
 - IMPLEMENTED: "What's near me" for Bhopal wards; food licence, shop licence and property tax needs; WhatsApp share; labelled paid spaces (none sold).
 - IMPLEMENTED IN CODE, starts after migration 0025 runs: a daily limit per connection on call and "Did the call work?" counts.
+- IMPLEMENTED: Bhopal ward number, colony (50 biggest mapped, plus Kolar Road) or PIN code to a likely zone, remembered in the browser. PENDING: colonies with no outline on OpenStreetMap, and ward boundaries newer than the 2022 list.
 - NOT YET: a limit on the answer-rate totals, a daily re-check list from "No" answers, counting searches that found nothing, ward-level spending, ward to MLA.
 - PROPOSED: official ward and colony lists, showing residents' results, real sponsors.
 - IMPLEMENTED: need-based search in all six cities by word and phrase rules (no AI), urgent answers with 112 first, reasons and coverage taken from the source or stated as missing, contacts marked for a re-check after 90 days.
@@ -80,7 +81,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 
 ## Added 2026-12-22 (Bhopal gaps)
 - IMPLEMENTED: Bhopal mayor, commissioner, council president, 85 ward councillors and city MLAs; Kolar dam level (Central Water Commission); NCRB district crime figures 2018 to 2022. All copied by hand with source, date and label.
-- PENDING: a current Upper Lake level; councillors' parties; a ward finder; an automatic weekly dam reading (the Commission's site refuses the project's servers); official Bhopal crime figures after 2022.
+- PENDING: a current Upper Lake level; councillors' parties; an automatic weekly dam reading (the Commission's site refuses the project's servers); official Bhopal crime figures after 2022.
 
 ## Added 2026-12-22 (city map, follow-up dates)
 - IMPLEMENTED: ward map of Bhopal on the home page, from places named in headlines, plus air stations; whose move, last checked and next check on Still open items, with a daily reminder when a check is due; Beta labels.

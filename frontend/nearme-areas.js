@@ -1,0 +1,62 @@
+/* Which wards a Bhopal colony or PIN code falls in. Written by backend/scripts/bhopal_areas.py; do not edit by hand.
+   Colonies: the 50 biggest named residential outlines found on OpenStreetMap by name search, © OpenStreetMap contributors, Open Database Licence 1.0
+   (https://www.openstreetmap.org/copyright); this file is offered under the same licence. Each row: name, spellings, wards, OpenStreetMap object,
+   and 1 when part of it is outside the city's wards.
+   PIN codes: All India Pincode Boundary, Department of Posts, data.gov.in, Government Open Data License - India. Each row: wards, and 1 when
+   part of the PIN is outside the city's wards.
+   Wards: Bhopal_wards.geojson by DataMeet (CC BY-SA 2.5 IN), older than the 2022 ward-to-zone list in nearme-data.js.
+   A ward is listed when it holds at least 5% of the colony or PIN (or, for a PIN, when the PIN covers 5% of the ward). More than one ward
+   means "crosses wards: ask first". A colony that is not here is "not confirmed": never add one without an outline. */
+'use strict';
+window.LIVABLE_AREAS={"bhopal":{"wardmap":{"name":"an older copy of BMC’s ward map (DataMeet)","url":"https://github.com/datameet/Municipal_Spatial_Data/tree/master/Bhopal"},"colonies":{"src":{"name":"OpenStreetMap","url":"https://www.openstreetmap.org/copyright"},"checked":"2026-12-23","list":[
+["BHEL Township","bhel | भेल | भेल टाउनशिप",[56,57,58,59,63],"way/419815994"],
+["Karond","करोंद",[75,77,78,79],"way/493217748"],
+["Neelbad","nilbad | नीलबड़",[26],"way/492550670",1],
+["Arera Colony","अरेरा कॉलोनी | अरेरा कालोनी",[45,48,49],"way/488508964"],
+["Patel Nagar","पटेल नगर",[62],"way/513228343"],
+["Gopal Nagar","गोपाल नगर",[61,62],"way/513228756"],
+["Bawadiya Kalan","bawadia kalan | bawariya kalan | bawaria kalan | बावड़िया कलां | बावड़ियाकलां",[52],"way/488439752"],
+["Gulmohar Colony","gulmohar | गुलमोहर | गुलमोहर कॉलोनी",[50,52],"way/488438902"],
+["Katara Hills","कटारा हिल्स",[56,85],"way/499101291",1],
+["Nehru Nagar","नेहरू नगर",[26,29],"way/488527840"],
+["Char Imli","chaar imli | चार इमली",[46,47],"way/488513067"],
+["Shivaji Nagar","shivaji ngr | शिवाजी नगर",[31,43,45,46],"way/488535551"],
+["Anand Nagar","आनंद नगर",[62,63,64],"way/513227278"],
+["Amrawad Khurd","amravad khurd | अमरावद खुर्द",[56,60],"way/512976749",1],
+["Chuna Bhatti","chunabhatti | चूना भट्टी | चूनाभट्टी",[29,30],"way/487973463"],
+["TT Nagar","t t nagar | t.t. nagar | north tt nagar | south tt nagar | टीटी नगर",[24,25,26,32],"way/488549157"],
+["Rohit Nagar","रोहित नगर",[52,83],"way/488434009"],
+["Murli Nagar","मुरली नगर",[78,79],"way/493227408"],
+["Shakti Nagar","शक्ति नगर",[56,57],"way/498577250"],
+["Minal Residency","minal | मीनाल रेसीडेंसी | मीनाल",[65],"way/499559705"],
+["Tulsi Nagar","तुलसी नगर",[31],"way/488534630"],
+["Saket Nagar","साकेत नगर",[54,57],"way/498578726"],
+["Bharat Nagar","भारत नगर",[48,50],"way/488446092"],
+["Parthsarthy Enclave","parthsarthi enclave | पार्थसारथी एनक्लेव",[53,55],"way/499099323"],
+["MP Nagar","m.p. nagar | m p nagar | maharana pratap nagar | एमपी नगर | एम.पी. नगर | महाराणा प्रताप नगर",[43,81,83],"way/488540428"],
+["Semra","सेमरा",[37,38,74],"way/493018769"],
+["Teela Jamalpura","tila jamalpura | टीला जमालपुरा",[9,13,14,15],"way/493211049"],
+["Aradhana Nagar","आराधना नगर",[28],"way/488519024"],
+["BHEL Sangam Colony","bhel sangam | भेल संगम कॉलोनी",[53],"way/499096468"],
+["Kotra Sultanabad","kotra | कोटरा सुल्तानाबाद | कोटरा",[27,28],"way/488520795"],
+["Trilanga","त्रिलंगा",[51],"way/488436751"],
+["Arvind Vihar","अरविंद विहार",[55],"way/499100301"],
+["Janki Nagar","जानकी नगर",[29,30],"way/488514866"],
+["Raghunath Nagar","रघुनाथ नगर",[52],"way/488432796"],
+["Aish Bagh","aishbagh | ऐशबाग",[39,40,41],"way/492994656"],
+["Ram Nagar Colony","राम नगर कॉलोनी",[10,11],"way/492971024"],
+["Sonagiri","sona giri | सोनागिरी | सोनागिरि",[63,64,67],"way/513225772"],
+["Navjivan Colony","नवजीवन कॉलोनी",[18,76],"way/493207302"],
+["Vardhaman Colony","vardhman colony | वर्धमान कॉलोनी",[60],"way/512975754"],
+["Manak Vihar","माणक विहार | मानक विहार",[62],"way/513228053"],
+["Danish Nagar","दानिश नगर",[53],"way/499105090"],
+["Neel Sagar Colony","नील सागर कॉलोनी",[26],"way/492551879"],
+["Gautam Nagar","गौतम नगर",[58],"way/488542113"],
+["Raj Deo Colony","rajdeo colony | राजदेव कॉलोनी",[16,17],"way/493210153"],
+["Shahpura Sector A and B","shahpura sector a | shahpura sector b | शाहपुरा सेक्टर ए | शाहपुरा सेक्टर बी",[51],"way/112445860"],
+["NRI Colony","एनआरआई कॉलोनी",[7],"way/492951413"],
+["Nishat Colony","निशात कॉलोनी",[31,33],"way/492986541"],
+["Mandakini Colony","मंदाकिनी कॉलोनी",[82],"way/487461607"],
+["Kasturba Nagar","कस्तूरबा नगर",[58],"way/488542631"],
+["Bijli Colony","बिजली कॉलोनी",[70],"way/493012363"],
+["Kolar Road","kolar | kolar rd | कोलार | कोलार रोड",[30,80,81,82,83,84],"pin/462042"]]},"pins":{"src":{"name":"Department of Posts, PIN code boundaries","url":"https://www.data.gov.in/catalog/all-india-pincode-boundary-geo-json"},"checked":"2026-12-23","list":{"462001":[[3,4,5,6,7,8,9,10,11,13,14,15,16,17,18,19,20,21,22,23,24,26,34,35,36,40,41,73,76],1],"462002":[[24,26,34]],"462003":[[24,25,26,27,28,29,30,31,32,33,34,46,47]],"462004":[[31,33,43]],"462008":[[34,35,42,43]],"462010":[[18,36,37,38,39,40,41,65,69,72,73,74,76],1],"462011":[[33,43,45,46,58]],"462016":[[30,45,46,47,48,49,50,51]],"462020":[[54,55,57]],"462022":[[56,57,59,60,61,62,63,64,66,67],1],"462023":[[38,41,43,44,57,58,59,65,66,69,70,71]],"462024":[[54,56,57,58,59]],"462026":[[52,53,54]],"462027":[[43]],"462028":[[62,64,68],1],"462030":[[2,3,4,5,6,75],1],"462031":[[2,3],1],"462033":[[1]],"462036":[[1,3,75],1],"462037":[[72,73,76]],"462038":[[1,72,75,76,77,78,79],1],"462039":[[30,48,50,51,52,82,83]],"462040":[[81,84],1],"462041":[[65,66,68,74],1],"462042":[[30,80,81,82,83,84],1],"462043":[[53,54,55,56,60,85],1],"462044":[[26,29,80,81],1],"462045":[[85],1],"462047":[[52,53,55,56,83,84,85],1],"462066":[[3]],"462099":[[9]],"462100":[[12,13,16]]}}}};

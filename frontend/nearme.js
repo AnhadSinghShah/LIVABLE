@@ -6,7 +6,7 @@ document.documentElement.classList.add('js');
 // The home page was the city record until 23 December 2026. Links to its cities and sections still work.
 if('home' in document.body.dataset&&(/[?&]city=/.test(location.search)||/^#(swipe|today|reps|air|numbers|map|news|next|about|pic)$/.test(location.hash)))location.replace('/city'+location.search+location.hash);
 (()=>{
-const D=window.LIVABLE_NEARME,S=window.LIVABLE_SERVICES,N=window.LIVABLE_NEEDS,main=document.getElementById('main'),box=document.getElementById('nm');
+const D=window.LIVABLE_NEARME,S=window.LIVABLE_SERVICES,N=window.LIVABLE_NEEDS,AREAS=window.LIVABLE_AREAS||{},main=document.getElementById('main'),box=document.getElementById('nm');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const lab=v=>`<span class="lab ${esc(v)}">${esc(LABELS[v]||v)}</span>`;
@@ -23,10 +23,10 @@ const keep={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},
 let city=PAGE||location.hash.slice(1).split('/')[0],q=(new URLSearchParams(location.search).get('q')||'').slice(0,80);
 const BASE=document.body.dataset.base||'',NEED0=new URLSearchParams(location.search).get('need')||document.body.dataset.need||''; // ?need=water: a shared answer opens on the answer
 const OWN=document.body.dataset.need||'',H1=$('nmTitle').textContent; // an answer page's own need and heading
-let pick=(byId(NEED0)||{}).id||'',all=false,mine=false,area='',ward='',named='',one=''; // one: the office picked when several could answer
+let pick=(byId(NEED0)||{}).id||'',all=false,mine=false,area='',ward='',place=null,typed=false,one=''; // one: the office picked when several could answer
 if(!D.cities[city])city=keep.get('livable-city');
 if(!D.cities[city])city=CITIES[0];
-// PIN code to city, by the India Post ranges each city's own PINs fall in. Never to a zone: PIN areas cross zones.
+// PIN code to city, by the India Post ranges each city's own PINs fall in. The zone, where one is known, comes from nearme-areas.js.
 // shortcut: whole-city ranges only (no village-level PINs outside them); add ranges when a city's coverage grows.
 const PINS=[[462000,463999,'bhopal'],[248000,248999,'dehradun'],[110000,110099,'delhi'],[400001,400104,'mumbai'],[560000,560300,'bengaluru'],[226000,226999,'lucknow']];
 const pinCity=v=>(PINS.find(([a,b])=>+v>=a&&+v<=b)||[])[2];
@@ -87,9 +87,9 @@ function plan(n,C,words){
  if(g){
   const zs=C.services.filter(s=>/^zone\b/i.test(s.area||'')),zoned=n.role&&zs.length&&g.zoned;
   const z=zoned&&zs.find(s=>s.area===area),zp=z&&z.phones.find(p=>n.role.test(p.label));
-  // the zone's own officer first; "likely" when the zone was read from the newspaper's ward list. The city-wide number is under "Other numbers".
+  // the zone's own officer first; "likely" unless the resident picked the zone. The city-wide number is under "Other numbers".
   const call=zp||g.phones[0],bmc=g.phones.some(p=>/^BMC/.test(p.label));
-  return {title:g.title,who:g.short,whoSub:g.authority,aka:g.aka,call,callFor:zp?`${job(zp.label)}, ${ward?'likely ':''}${z.area}`:call?call.label:'Apply on the official site.',others:g.phones.filter(p=>p!==call),share:g.phones[0],desk:n.desk,tip:g.tip,facts:g.facts,
+  return {title:g.title,who:g.short,whoSub:g.authority,aka:g.aka,call,callFor:zp?`${job(zp.label)}, ${place||ward?'likely ':''}${z.area}`:call?call.label:'Apply on the official site.',others:g.phones.filter(p=>p!==call),share:g.phones[0],desk:n.desk,tip:g.tip,facts:g.facts,
    note:`${g.takes?`${esc(g.takes.text)} ${lab(g.takes.label)} ${ext(g.takes.src.url,g.takes.src.name)}`:bmc?'BMC prints this as its “Help” number. It does not say which complaints it takes.':''}`,
    web:g.web?{url:g.web}:g.src.length>1?g.src.find(x=>/home page/i.test(x.name)):null,zoned,z,
    cover:g.covers?[g.covers,esc(g.coversWhy||'')]:null,label:'officially_reported',checked:g.checked,srcs:g.src}}
@@ -104,18 +104,31 @@ function plan(n,C,words){
  return {title:n.name,who:s.name,whoSub:'',call,callFor:call&&call.label,noCall:'The official page prints no phone number.',others:s.phones.filter(p=>p!==call),
   note:why(n,s),tip:hosp||proven(n,s)||s.phones.some(p=>/complaint/i.test(p.label))?'':'The official page does not say this number takes this problem. Ask first.',web:{url:s.web},place:s,hosp,ents,cover:s.covers?['As published',s.covers]:null,label:s.label,checked:s.checked,srcs:[s.src]}}
 
-// one box for a ward number or a colony, used on the first screen and in an answer; the choices are listed once, at the foot of the page
-const wardBox=id=>`<label for="${id}">Ward number or colony</label><input id="${id}" class="ar-w" list="arWl" autocomplete="off" placeholder="31, Kolar, Shahpura…"><p class="ar-zm" aria-live="polite"></p>`;
+// one box for a ward, colony or PIN, used on the first screen and in an answer; the choices are listed once, at the foot of the page
+const wardBox=id=>`<label for="${id}">Ward, colony or PIN code</label><input id="${id}" class="ar-w" list="arWl" autocomplete="off" maxlength="60" placeholder="31, Tulsi Nagar, 462003…"><p class="ar-zm" aria-live="polite"></p>`;
+const zlist=zs=>zs.length>1?`zones ${zs.slice(0,-1).join(', ')} and ${zs[zs.length-1]}`:`zone ${zs[0]}`;
+const wlist=ws=>ws.length>1?`wards ${ws.slice(0,-1).join(', ')} and ${ws[ws.length-1]}`:`ward ${ws[0]}`;
+// where the ward or wards came from, then where the zone came from
+function whyArea(C){
+ const L=C.wards,A=AREAS[city],p=place||{label:'',wards:[+ward],why:'ward'},on=A&&` on ${ext(A.wardmap.url,A.wardmap.name)}`;
+ return ({colony:()=>p.osm&&p.osm.startsWith('pin/')?`${esc(p.label)} is the ${ext(A.pins.src.url,'post office area')} for PIN ${p.osm.slice(4)}, laid${on}. It touches ${wlist(p.wards)}.`
+   :`${ext('https://www.openstreetmap.org/'+(p.osm||''),'OpenStreetMap’s outline')} of ${esc(p.label)}, laid${on}, falls in ${wlist(p.wards)}.${p.out?' Part of it is outside the city’s wards.':''}`,
+  pin:()=>`${ext(A.pins.src.url,A.pins.src.name)}, laid${on}. ${esc(p.label)} touches ${wlist(p.wards)}.${p.out?' Part of it is outside the city’s wards.':''}`,
+  name:()=>`Ward ${p.wards[0]} is named after ${esc(p.label)}. The area may be wider than the ward.`,ward:()=>''}[p.why])()
+  +` The council’s 2022 list puts ${p.wards.length>1?'them':`ward ${p.wards[0]}`} in ${zlist([...new Set(p.wards.map(n=>L.list.find(w=>w[0]===n)[1]))].sort((a,b)=>a-b))}. ${LABELS[L.label]}, ${ext(L.src.url,L.src.name)}, checked ${day(L.checked)}. BMC has not confirmed it, so ask first.`}
+// a colony or PIN that crosses wards: the resident picks, the page never does
+const pickWard=C=>!place||place.wards.length<2?'':place.wards.length>8?`<p>${esc(place.label)} touches ${place.wards.length} wards. Type your colony or ward number instead.</p>`
+ :`<p>Know your ward? Pick it.</p><p class="ar-more">${place.wards.map(n=>`<button type="button" class="btn" data-ward="${n}">Ward ${n}</button>`).join('')}</p>`;
+const cross=p=>p.zones.length<2?`Part of ${p.label} is outside the city’s wards: ask first`:`${p.label} crosses ${p.zones.length>4?p.zones.length+' zones':zlist(p.zones)}: ask first`;
 const cover=(P,C)=>{
- const src=C.wards&&C.wards.src,w=ward&&C.wards&&C.wards.list.find(x=>x[0]===+ward);
- const [h,t]=P.cover||(P.hosp?['Ring first','The official pages do not say which patients each hospital takes.']:P.z?w&&P.z.area==='Zone '+w[1]
-  ?[`Likely ${P.z.area}`,`Based on the 2022 council list, so ask first. Ward ${w[0]} is in ${P.z.area} in the list the council passed in 2022. ${LABELS[C.wards.label]}, ${ext(src.url,src.name)}. BMC has not confirmed it, and big colonies cross wards.`]
-  :[P.z.area,'You picked this zone. Its number is from BMC’s own directory.']:P.zoned?['No zone needed',`BMC prints ${esc(P.call.n)} on its home page without naming a zone, so you can call without knowing yours. Pick your zone to call its own officer instead. BMC has not published which colonies each zone covers.`]
+ const [h,t]=P.cover||(P.hosp?['Ring first','The official pages do not say which patients each hospital takes.']:P.z?place||ward
+  ?[`Likely ${P.z.area}`+(place&&place.wards.length>1?`. ${place.label} crosses wards: ask first`:''),whyArea(C)]
+  :[P.z.area,'You picked this zone. Its number is from BMC’s own directory.']:P.zoned&&place?[cross(place),`${whyArea(C)} ${esc(P.call.n)} needs no zone.`]:P.zoned?['No zone needed',`BMC prints ${esc(P.call.n)} on its home page without naming a zone, so you can call without knowing yours. Pick your zone to call its own officer instead. BMC has not published which colonies each zone covers.`]
   :['Not confirmed','The official page does not say which areas it serves.']);
  if(P.desk&&!P.cover)return '';
  const zones=P.zoned?[...new Set(C.services.map(s=>s.area).filter(a=>/^zone\b/i.test(a||'')))]:[];
  return `<section class="pn mint ar-cover">${tag('Covers your area?')}<h3>${esc(h)}</h3>${t?`<details class="ar-why"><summary>Why?</summary><p>${t}</p></details>`:''}
-  ${P.zoned?`<details class="ar-z"><summary class="btn">${P.z?'Change area':'Find my zone'}</summary>
+  ${P.zoned?`${pickWard(C)}<details class="ar-z"><summary class="btn">${P.z||place?'Change area':'Find my zone'}</summary>
    ${C.wards?`${wardBox('arW')}`:''}
    <label for="nmGZ">Or pick your zone</label><select id="nmGZ"><option value="">Zone</option>${zones.map(a=>`<option${a===area?' selected':''}>${esc(a)}</option>`).join('')}</select></details>`:''}
  </section>`};
@@ -183,7 +196,7 @@ const load={};
 const script=(f,k)=>load[f]||(load[f]=new Promise((ok,no)=>{if(window[k])return ok(window[k]);const s=document.createElement('script');s.src=BASE+f;s.onload=()=>ok(window[k]);s.onerror=()=>{delete load[f];s.remove();no(new Error(f))};document.head.append(s)}));
 const wardRow=C=>ward&&C.wards?C.wards.list.find(x=>x[0]===+ward):null;
 const wardName=w=>w[2].split(' · ')[0];
-const areaTitle=C=>{const w=wardRow(C);return w?`Ward ${w[0]}, ${wardName(w)}`:area};
+const areaTitle=C=>{const w=wardRow(C);return place&&place.label?place.label:w?`Ward ${w[0]}, ${wardName(w)}`:area};
 const areaWords=w=>w&&w[3]?[...w[2].split(' · '),...w[3].split('|')].map(s=>s.trim()).filter(Boolean):[];
 // "Kolar dam" is the city's reservoir, not the ward. Read after split(), which drops the nasal mark of बांध.
 const NOT_AREA=/\b(?:dam|river|reservoir)\b|डैम|बाध|नदी/i;
@@ -192,9 +205,9 @@ function areaPage(C){
  const w=wardRow(C),z=C.services.find(s=>s.area===area);
  return `<h2 id="arRead" tabindex="-1">${esc(areaTitle(C))}</h2>
  <div class="ar-grid">
-  <section class="pn lav ar-half">${tag('Your councillor')}<div id="arCo">${w?'<p>Loading…</p>':'<p>Pick your ward, not only your zone, to see your councillor.</p>'}</div></section>
-  <section class="pn mint ar-half">${tag(`${w?'Likely ':''}${area}`)}<ul class="ar-ph">${z.phones.map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}" data-need="area">Call</a> <span>${esc(p.label)}</span></li>`).join('')}</ul>
-   <details class="ar-why"><summary>How we know</summary><p>${lab(z.label)} ${ext(z.src.url,z.src.name)}, checked ${day(z.checked)}.${w?` Ward to zone: ${LABELS[C.wards.label]}, ${ext(C.wards.src.url,C.wards.src.name)}. BMC has not confirmed it.`:''}</p></details></section>
+  <section class="pn lav ar-half">${tag('Your councillor')}<div id="arCo">${w?'<p>Loading…</p>':pickWard(C)||'<p>Pick your ward, not only your zone, to see your councillor.</p>'}</div></section>
+  <section class="pn mint ar-half">${tag(`${w||place?'Likely ':''}${area}`)}<ul class="ar-ph">${z.phones.map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}" data-need="area">Call</a> <span>${esc(p.label)}</span></li>`).join('')}</ul>
+   <details class="ar-why"><summary>How we know</summary><p>${lab(z.label)} ${ext(z.src.url,z.src.name)}, checked ${day(z.checked)}.${w||place?' '+whyArea(C):''}</p></details></section>
   <section class="pn dkp ar-wide">${tag('In the news, last 30 days')}<div id="arNews" aria-live="polite"><p>Loading…</p></div></section>
   <section class="pn ar-wide">${tag(`Your city’s money and promises`)}<div id="arOwe"><p>Loading…</p></div></section>
  </div>
@@ -205,7 +218,7 @@ async function fillArea(C){
  const w=wardRow(C),at=city+area+ward,still=()=>mine&&at===city+area+ward,put=(id,h)=>{const e=$(id);if(still()&&e)e.innerHTML=h};
  const fail='<p>Could not load this just now.</p>';
  if(w)script('representatives-data.js','LIVABLE_REPS').then(R=>{const L=R.cities[city].local.wards,c=L.list[w[0]-1];
-  put('arCo',`<h3>${esc(c[0])}</h3><p lang="hi">${esc(c[1])}</p><p>Councillor for ward ${w[0]}. <a href="${esc(safe(L.url))}" target="_blank" rel="noopener">Contact number on BMC’s list</a></p><details class="ar-why"><summary>How we know</summary><p>${lab('officially_reported')} BMC’s councillor list, checked ${day(R.checked)}. The list shows no date.</p></details>`)}).catch(()=>put('arCo',fail));
+  put('arCo',`<h3>${esc(c[0])}</h3><p lang="hi">${esc(c[1])}</p><p>Councillor for ward ${w[0]}${place?', likely yours':''}. <a href="${esc(safe(L.url))}" target="_blank" rel="noopener">Contact number on BMC’s list</a></p><details class="ar-why"><summary>How we know</summary><p>${lab('officially_reported')} BMC’s councillor list, checked ${day(R.checked)}. The list shows no date.</p></details>`)}).catch(()=>put('arCo',fail));
  script('reel-cards.js','LIVABLE_REEL_CARDS').then(R=>{const cs=R.filter(c=>c.kind==='record'&&c.city===city);
   put('arOwe',cs.length?`<ul class="ar-news">${cs.map(c=>`<li><b>${esc(c.title)}</b>${c.next?`<p>Whose move: ${esc(c.next.who)}. ${esc(c.next.what)}.</p>`:''}<p class="ar-by">${lab(c.label)} ${c.sources.map(s=>`${ext(s.url,s.name)}, ${day(s.published)}`).join('; ')}. Checked ${day(c.checked)}.</p></li>`).join('')}</ul>`:'<p>Nothing recorded yet.</p>')}).catch(()=>put('arOwe',fail));
  const ws=areaWords(w);
@@ -240,18 +253,14 @@ const CITYWORDS={bhopal:'bhopal भोपाल',dehradun:'dehradun देहर
 const cityIn=ws=>CITIES.find(c=>split(CITYWORDS[c]||D.cities[c].name).some(w=>ws.includes(w)));
 const areaIn=(t,C)=>{const z=/\b(?:zone|ज़ोन|जोन)\s*(?:no\.?\s*)?(\d{1,2})\b/i.exec(t),ws=split(t),as=[...new Set(C.services.map(s=>s.area).filter(Boolean))];
  return as.find(a=>z?a.toLowerCase()==='zone '+(+z[1]):!/^zone\b/i.test(a)&&ws.includes(split(a)[0]))||''};
-// a ward by its number or by a colony its official name carries
-function wardIn(t,C){if(!C.wards)return null;const s=String(t).trim(),m=/^(?:ward|वार्ड)?\s*(?:no\.?\s*)?(\d{1,2})(?:\s*·.*)?$/i.exec(s)||/\bward\s*(?:no\.?\s*)?(\d{1,2})\b/i.exec(s);
- if(m)return C.wards.list.find(x=>x[0]===+m[1])||null;
- const k=' '+split(s).join(' ')+' ';return k.trim().length<3?null:C.wards.list.find(x=>[...x[2].split(' · '),...x[3].split('|')].some(w=>{const v=split(w).join(' ');return v.length>2&&k.includes(' '+v+' ')}))||null}
 function lookup(C){
- const a=areaIn(q,C),wd=wardIn(/^\D*$|ward/i.test(q)?q:'',C),drop=a?split(a):[],raw=split(q),c=cityIn(raw),cw=c?split(CITYWORDS[c]||D.cities[c].name):[];
+ const a=areaIn(q,C),at=/^\D*$|ward|वार्ड|\d{6}/i.test(q)?N.place(q,C,AREAS[city]):null,drop=a?split(a):[],raw=split(q),c=cityIn(raw),cw=c?split(CITYWORDS[c]||D.cities[c].name):[];
  const ws=raw.filter(w=>!drop.includes(w)&&!cw.includes(w)),es=cityList(C),r=find(ws.join(' '),w=>es.some(s=>nameHit(s,w))),n=r.need;
  const pool=n&&n.cats?es.filter(s=>n.cats.includes(s.cat)):es.filter(()=>!n);
  let hits=r.rest.length?pool.filter(s=>r.rest.some(w=>nameHit(s,w,n))):[];
  if(!n&&!hits.length&&r.rest.length)hits=es.filter(s=>r.rest.every(w=>w.length>2&&split(s.address).includes(w)));
  if(!n&&a)hits=C.services.filter(s=>s.area===a);
- return {...r,area:a,ward:wd,other:c&&c!==city?c:'',hits:a||hits.some(s=>!s.area)?hits.filter(s=>a?true:!s.area):hits.slice(0,3)}}
+ return {...r,area:a,at,other:c&&c!==city?c:'',hits:a||hits.some(s=>!s.area)?hits.filter(s=>a?true:!s.area):hits.slice(0,3)}}
 const card=s=>`<li class="pn dkp"><h3>${esc(s.name)}</h3>${s.address?`<p>${esc(s.address)}</p>`:''}
  ${s.phones.length?`<ul class="ar-ph">${s.phones.map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}">${esc(p.n)}</a> <span>${esc(p.label)}</span></li>`).join('')}</ul>`:'<p>No verified contact found.</p>'}
  ${s.note&&!/^zone/i.test(s.area||'')?`<p>${esc(s.note)}</p>`:''}${s.covers?`<p>Covers: ${esc(s.covers)}</p>`:''}${srcLine(s.label,s.checked,[s.src])}</li>`;
@@ -271,15 +280,18 @@ const tiles=()=>`<ul class="ar-tiles">${TILES.map((id,i)=>`<li>${needEl(id,`pn $
  <div class="ar-pills" role="group" aria-label="Shop, café or property"><span>Shop, café or property</span>${pills(DESK)}</div>
  <details class="ar-morep"><summary class="btn">More problems</summary><div class="ar-pills">${pills(MORE)}</div></details>`;
 // the first screen's own-area panel: asks once, then opens in one tap
-const areaPanel=C=>!C.wards?'':area?`<section class="pn dkp ar-mine"><div>${tag('Your area')}<h3>${esc(areaTitle(C))}</h3></div><p class="ar-more"><button type="button" class="btn iv" id="arMine">What’s near me</button><button type="button" class="btn" id="arForget">Change</button></p></section>`
+const areaPanel=C=>!C.wards?'':area||place?`<section class="pn dkp ar-mine"><div>${tag('Your area')}<h3>${esc(areaTitle(C))}</h3>${area?'':`<p>${esc(cross(place))}.</p>${pickWard(C)}`}</div><p class="ar-more">${area?'<button type="button" class="btn iv" id="arMine">What’s near me</button>':''}<button type="button" class="btn" id="arForget">Change area</button></p></section>`
  :`<section class="pn dkp ar-mine"><div>${tag('Your area')}<h3>What’s near you?</h3><p>Your councillor, zone office, local news and city money.</p></div><div class="ar-ask1">${wardBox('arW0')}</div></section>`;
 // iPhones never offer an install, so the page says how
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?'To keep Around on your phone: tap Share, then Add to Home Screen.':'';
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+// the area this phone remembers. A colony or PIN is kept as typed and worked out again, so a corrected list corrects it.
+function recall(){const C=D.cities[city];place=N.place(keep.get('livable-place-'+city),C,AREAS[city]);
+ area=place?place.zone:keep.get('livable-zone-'+city);if(!C.services.some(s=>s.area===area))area='';
+ ward=place?place.wards.length===1?String(place.wards[0]):'':area?keep.get('livable-ward-'+city):''}
 function render(){
  const C=D.cities[city],em=C.services.find(s=>s.cat==='emergency'),quick=(em||{phones:[]}).phones.filter(p=>/police|fire|ambulance/i.test(p.label)).slice(0,3);
- area=keep.get('livable-zone-'+city);if(!C.services.some(s=>s.area===area))area='';
- ward=area?keep.get('livable-ward-'+city):'';one='';named='';
+ recall();one='';typed=false;
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading
  if(!PAGE)document.title=`Around ${C.name}: who to call for public services · LIVABLE`;
  main.classList.remove('doc');
@@ -293,7 +305,7 @@ function render(){
   <div id="arArea0">${areaPanel(C)}</div>
   ${ad('home')}
  </div>
- ${C.wards?`<datalist id="arWl">${C.wards.list.map(x=>`<option value="${x[0]} · ${esc(x[2])}">`).join('')}</datalist>`:''}
+ ${C.wards?`<datalist id="arWl">${C.wards.list.map(x=>`<option value="${x[0]} · ${esc(x[2])}">`).join('')}${((AREAS[city]||{}).colonies||{list:[]}).list.map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist>`:''}
  <div id="nmRes" class="ar-res"></div>
  <p class="ar-foot"><button type="button" class="linkb" id="arAll">All numbers in ${esc(C.name)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>Add to home screen</button>${IOS?`<span>${IOS}</span>`:''}<span>Copied by hand from official pages. No one can buy a place among the official numbers. <a href="${BASE}methodology#around">How this list is made</a></span></p>
  ${city===PAGE?`<details class="tdf ar-text"><summary>Full list with steps and sources</summary>${fallback}</details>`:''}`; // search engines read the page after this script, so the written list stays
@@ -306,9 +318,8 @@ function noMatch(C){const out=notCity(q),x=C.next;
 let drawn='',solved=false; // solved: the search on screen ended in an official contact
 function results(){
  const C=D.cities[city],r=pick?{need:byId(pick),also:[],rest:[],hits:[]}:q.length>2?lookup(C):null,n=r&&r.need,on=!!r||all||mine;
- // a zone or ward typed with the problem is used for this answer and not remembered
- const a=r&&!pick&&(r.area||r.ward&&'Zone '+r.ward[1])||'';
- if(a){area=a;ward=r.area?'':String(r.ward[0]);named=a}else if(named){named='';area=keep.get('livable-zone-'+city);ward=keep.get('livable-ward-'+city)}
+ // a zone, ward, colony or PIN typed with the problem is used for this answer and not remembered
+ if(r&&!pick&&(r.area||r.at)){place=r.area||!r.at.label?null:r.at;area=r.area||r.at.zone;ward=!r.area&&r.at.wards.length===1?String(r.at.wards[0]):'';typed=true}else if(typed){typed=false;recall()}
  main.classList.toggle('ar-on',on);
  const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);$('nmTitle').textContent=own?H1:PAGE&&!('home' in document.body.dataset)?`Who to call in ${C.name}`:'What’s wrong?';
  const byName=r&&r.hits.length>0,pinTo=r&&/^\d{6}$/.test(q)&&pinCity(q),other=r&&(r.other||pinTo&&pinTo!==city&&pinTo);
@@ -330,7 +341,10 @@ addEventListener('popstate',e=>{if(!(e.state&&e.state.on))home()});
 function go(c){
  if(PAGE&&!/\/nearme\//.test(location.pathname)){const r=pick||(q.length>2&&(lookup(D.cities[city]).need||{}).id);location.href=BASE+'nearme/'+c+(r?'?need='+r:'');return} // the home page is always Bhopal
  city=c;mine=false;keep.set('livable-city',c);history.replaceState(history.state,'',PAGE?c:'#'+c);render()}
-function setZone(z,w){area=z;ward=w?String(w):'';named='';keep.set('livable-zone-'+city,area);keep.set('livable-ward-'+city,ward);$('arArea0').innerHTML=areaPanel(D.cities[city]);results()}
+// kept in this browser only. at: what N.place() found, or null when the zone was picked from the list or the area is being changed
+function setArea(z,at){typed=false;
+ keep.set('livable-place-'+city,at?at.label.replace(/^PIN /,''):'');keep.set('livable-zone-'+city,at?at.zone:z);keep.set('livable-ward-'+city,at&&!at.label?String(at.wards[0]):'');
+ recall();$('arArea0').innerHTML=areaPanel(D.cities[city]);results()}
 const openArea=()=>{mine=true;all=false;pick='';q='';$('nmQ').value='';enter();results();show()};
 
 box.addEventListener('click',e=>{
@@ -339,11 +353,12 @@ box.addEventListener('click',e=>{
  const b=e.target.closest('button,a[data-g]');if(!b)return;
  if(b.href){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault()}
  if(b.dataset.g){pick=b.dataset.g;one='';all=mine=false;q='';$('nmQ').value='';enter();results();show()}
+ else if(b.dataset.ward)setArea('',N.place(b.dataset.ward,D.cities[city]));
  else if('one' in b.dataset){one=b.dataset.one;results()}
  else if(b.dataset.city)go(b.dataset.city)
  else if(b.id==='nmBack'){if(history.state&&history.state.on)history.back();else home()}
  else if(b.id==='arMine')openArea();
- else if(b.id==='arForget'){setZone('','');$('arW0').focus()}
+ else if(b.id==='arForget'){setArea('');$('arW0').focus()}
  else if(b.id==='arInstall'&&install||b.dataset.install&&install){install.prompt();install=null;b.hidden=true}
  else if(b.id==='arAll'){all=true;mine=false;pick='';enter();results();show()}
  else if(b.id==='arMic')listen(b);
@@ -355,12 +370,12 @@ box.addEventListener('click',e=>{
 });
 box.addEventListener('change',e=>{const t=e.target;
  if(t.id==='nmQ')settle();
- else if(t.id==='nmGZ')setZone(t.value,'');
+ else if(t.id==='nmGZ')setArea(t.value);
  else if(t.id==='nmCity')go(t.value);
  else if(t.id==='arArea')$('arAreaL').innerHTML=D.cities[city].services.filter(s=>t.value&&s.area===t.value).map(card).join('');
- else if(t.classList.contains('ar-w')){const v=t.value.trim(),w=wardIn(v,D.cities[city]),first=t.id==='arW0';
-  if(w){setZone('Zone '+w[1],w[0]);if(first)openArea()}
-  else if(v)t.nextElementSibling.textContent=/^\d{6}$/.test(v)?'PIN codes cross zones, and there is no official PIN list. Try your ward number.':'Not found. Try your ward number, or call 155304 and ask your zone.'}});
+ else if(t.classList.contains('ar-w')){const v=t.value.trim(),at=N.place(v,D.cities[city],AREAS[city]),first=t.id==='arW0';
+  if(at){setArea('',at);if(first&&at.zone)openArea()}
+  else if(v)t.nextElementSibling.textContent='Not confirmed. LIVABLE has no source for that place yet. Try your ward number, or call 155304 and ask your zone.'}});
 box.addEventListener('input',e=>{const t=e.target;
  if(t.id==='nmQ'){q=t.value.trim();pick='';all=mine=false;one='';if(q.length>2)enter();results()}
  else if(t.classList.contains('ar-w')&&/ · /.test(t.value))t.dispatchEvent(new Event('change',{bubbles:true}))}); // picked from the list

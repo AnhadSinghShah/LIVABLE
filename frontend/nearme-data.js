@@ -18,7 +18,7 @@
    - "next" (optional, per city): where to go when nobody answers, with hours and time limits only as its own page prints them.
    - "wards" (optional, per city): [ward number, zone number, name, spellings]. Bhopal's ward-to-zone list is a newspaper's report of the
      council's 2022 decision, not a BMC page, so the page says "Likely zone 7", never "Yes". Ward names: map-data.js (DataMeet, CC BY-SA 2.5 IN).
-     No PIN code list exists here: PIN areas cross zones and no official list was found.
+     Which wards a colony or PIN code falls in: nearme-areas.js.
    - Citizen submissions go in "submitted", labelled "citizen_submitted", never mixed with official entries.
    - "centre" is a rough city centre used only to suggest the nearest city when someone taps "Use my location".
      It is not a claim about any service. */

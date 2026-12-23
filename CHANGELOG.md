@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-23 — Around: ward, colony or PIN code to a zone (Part 3 of 10)
+
+- Why: residents know their colony or PIN code, not their zone.
+- Around now reads a ward number, one of 50 colonies, Kolar Road, or any of 32 Bhopal PIN codes, in the area box or inside the search itself. New file `nearme-areas.js`, written by `backend/scripts/bhopal_areas.py`.
+- When a place touches wards in more than one zone, the page says "crosses zones: ask first", keeps the city-wide number as the call button and lets the resident pick a ward. When all its wards are in one zone it says "Likely".
+- The area is remembered in the browser as typed. "Change" is now "Change area".
+- Removed: the claim that a ward named after a colony is that colony. "Arera Colony" used to say "Likely Zone 6" though it also lies in Zone 10; the same was wrong for Gulmohar, Kolar, Katara Hills and Semra. Also removed: the message that no official PIN code list exists.
+- Sources: OpenStreetMap outlines, the Department of Posts' PIN code boundaries, DataMeet's copy of the corporation's ward map, and the newspaper's 2022 ward-to-zone list already in use.
+- Limits: the ward map is older than the 2022 list and the corporation has confirmed none of this. The 50 colonies are the biggest found by searching OpenStreetMap by name, so a big colony it has not outlined is missing and shows as "Not confirmed".
+
 ## 2026-12-23 — Around: one service list for Bhopal (Part 2 of 10)
 
 - Why: who handles what was written in several files and could disagree.

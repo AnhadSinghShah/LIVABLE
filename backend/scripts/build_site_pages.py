@@ -66,17 +66,20 @@ def write_answers(s):
              "authority": a.get("who") or who["name"] + (f", {a['branch']}" if a.get("branch") else ""),
              "aka": who.get("aka"), "zoned": bool(zone), "steps": zone + first + a.get("steps", []), "phones": who["phones"],
              "escalate": a.get("next", s["next"]), "src": [s["sources"][k] for k in a["sources"]]}
+        # the office a letter goes to, and the Hindi twins of what the answer card shows
+        g |= {"office": who["name"] + (f", {a['branch']}" if a.get("branch") else ""), "office_hi": who["name_hi"], "authority_hi": a.get("who_hi", who["name_hi"]),
+              "short_hi": a.get("short_hi", who.get("short_hi")), "aka_hi": who.get("aka_hi")}
         g["checked"] = min(x["checked"] for x in g["src"])
         if t := a.get("takes"):
-            g["takes"] = {"text": t["text"], "label": t["label"], "src": s["sources"][t["source"]]}
-        g |= {k: a[k] for k in ("tip", "facts", "web", "covers", "coversWhy", "gap", "everywhere") if k in a}
+            g["takes"] = {"text": t["text"], "text_hi": t["text_hi"], "label": t["label"], "src": s["sources"][t["source"]]}
+        g |= {k: a[k] for k in ("tip", "tip_hi", "facts", "facts_hi", "web", "covers", "covers_hi", "coversWhy", "coversWhy_hi", "gap", "everywhere") if k in a}
         out.append({k: v for k, v in g.items() if v or k == "phones"})
     return out
 
 
 def services_js(s):
     """What the page loads: names for the search, and the answers without the parts only the written pages show."""
-    needs = {n["id"]: {k: v for k, v in n.items() if k not in ("id", "answer", "name_hi")} for n in s["needs"]}
+    needs = {n["id"]: {k: v for k, v in n.items() if k not in ("id", "answer")} for n in s["needs"]}
     short = [{k: v for k, v in g.items() if k not in ("steps", "gap", "escalate")} for g in write_answers(s)]
     for g in short:
         g["src"] = [{"name": x["name"], "url": x["url"]} for x in g["src"]]

@@ -91,7 +91,7 @@ BEFORE;require(S+'/nearme.js');
 const card=()=>{const h=els.nmRes.innerHTML;return {area:/ar-cover">.*?<h3>(.*?)<\\/h3>/s.exec(h)[1],call:/class="ar-call[^"]*" href="tel:(\\d+)"/.exec(h)[1],wards:[...h.matchAll(/data-ward="(\\d+)"/g)].map(m=>m[1])}};
 const type=t=>{on.input({target:{id:'nmQ',value:t}});return card()};
 const tap=w=>{const b={dataset:{ward:w}};on.click({target:{closest:s=>s.startsWith('button')?b:null}});return card()};
-console.log(JSON.stringify(STEPS));process.exit()
+require('fs').writeSync(1,JSON.stringify(STEPS));process.exit()
 """
 
 

@@ -893,8 +893,9 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .ar-112s{margin-left:auto;background:var(--blush);border-color:var(--blush);color:var(--ink);display:none}
 #nmBack{display:none}
 .ar-on #nmBack,.ar-on .ar-112s{display:inline-flex}
-/* the home page is Bhopal: no city menu, and the empty row takes no space */
-[data-home] #nmCity,[data-home] .ar:not(.ar-on) .ar-row{display:none}
+/* the home page is Bhopal: no city menu, so the language switch sits beside the heading and takes no space of its own */
+[data-home] #nmCity{display:none}
+[data-home] .ar:not(.ar-on){position:relative}[data-home] .ar:not(.ar-on) .ar-row{position:absolute;top:clamp(20px,3vw,44px);right:var(--g,20px)}
 .docpage .ar-on{padding-top:16px}
 .ar-on:not(.ar-own) h1,.ar-on .nm-sub,.ar-on .ar-home{display:none}
 .ar-own h1{font-size:clamp(26px,3.6vw,40px);letter-spacing:-.035em;line-height:1.08}
@@ -929,7 +930,7 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .ar-read{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:17px;color:var(--iv)}
 .ar-read b{font-weight:500}.ar-read .btn{font-size:14px;padding:0 14px}.ar-read>span:not(.pill){color:var(--mut)}
 .ar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.ar-do,.ar-after,.ar-cover:has(details[open]){grid-column:1/-1}
+.ar-do,.ar-after,.ar-cover:has(details[open]),.ar-who:not(:has(+.ar-cover)){grid-column:1/-1}
 .ar-cover label,.ar-ask1 label{display:block;font-size:14px;margin:12px 0 6px}
 .ar-w{width:100%;max-width:420px;height:48px;border-radius:999px;border:1px solid currentColor;background:none;padding:0 18px;color:inherit}
 .ar-w::placeholder{color:#4c5a50}.dkp .ar-w::placeholder{color:var(--mut)}
@@ -978,6 +979,8 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .ar-oth .ar-ph{margin-top:6px}.ar-oth .ar-ph span{color:var(--mut)}
 .ar-facts{margin:0;display:grid;gap:0}.ar-facts div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 0;border-top:1px solid var(--ld)}.ar-facts dt{color:var(--mut)}.ar-facts dd{margin:0}
 .ar-on #nmCity{display:none}
+/* tight Latin spacing makes Hindi vowel signs touch */
+.ar :is([lang=hi],[lang=hi] :is(h2,h3,b,.ar-call,input)):not(p){letter-spacing:0!important}
 .ar-pills{align-items:center}.ar-pills>span{color:var(--mut);font-size:15px;margin-right:4px}
 .ar-morep>summary{list-style:none}.ar-morep .ar-pills{margin-top:10px}
 .ar-mine{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:16px 24px}.ar-mine>div:first-child{display:grid;gap:12px;justify-items:start}.ar-mine>.ar-more{justify-content:flex-end}
@@ -1003,17 +1006,15 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .ar-list .pn{gap:12px;overflow-wrap:anywhere}
 .ar-ph{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ar-list p,.ar-ph span{font-size:15px;color:var(--mut)!important}
-@media (max-width:350px){.ar-grid{grid-template-columns:minmax(0,1fr)}.ar-on .ar-row{flex-wrap:wrap}.ar-big{flex-wrap:wrap;border-radius:28px}.ar-big b{font-size:40px;overflow-wrap:anywhere}}
+@media (max-width:350px){.ar-on .ar-row{flex-wrap:wrap}.ar-big{flex-wrap:wrap;border-radius:28px}.ar-big b{font-size:40px;overflow-wrap:anywhere}}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.ar-tiles .pn:hover{transform:translateY(-3px)}}
 @media (min-width:900px){.ar-112{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.ar-tiles .pn{min-height:170px;padding:24px}}
 @media (max-width:640px){
- .ar-grid,.ar-home,.ar-res{gap:10px}
+ .ar-grid,.ar-home,.ar-res{gap:10px}.ar-grid{grid-template-columns:minmax(0,1fr)}
  .ar-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ar-tiles .pn{min-height:118px;padding:16px}
  .ar-who,.ar-cover{padding:16px;gap:10px;font-size:15px;line-height:1.35}
  .ar .ar-who h2{font-size:28px;letter-spacing:-.035em}.ar .ar-who h2.long,.ar-cover h3{font-size:22px}
- .ar-who:has(h2.long){grid-column:1/-1}.ar-who:has(h2.long)+.ar-cover{grid-column:1/-1}
  .ar .ar-cover summary.btn{font-size:14px;padding:0 14px}
- .ar-who:has(+.ar-do),.ar-half{grid-column:1/-1}
  .ar-after li,.ar-mine{grid-template-columns:minmax(0,1fr)}.ar-mine>.ar-more{justify-content:flex-start}
  .ar-on .ar-row .btn,.ar-on .ar-row select{font-size:14px;padding-left:14px}.ar-on .ar-row .btn{padding-right:14px}
  .ar-on .ar-q input{height:44px;font-size:17px}.ar-on .ar-q button{width:44px;height:44px}

@@ -1,0 +1,95 @@
+"""Around's answer card: one call first, danger before everything, no ad beside it, Hindi on every label, a clean WhatsApp text."""
+import html
+import json
+import re
+from urllib.parse import unquote
+
+from test_around_areas import browse
+from test_nearme_data import DATA, build
+
+NEEDS = [n["id"] for n in build.load_services()["needs"]]
+# a paid ad in every place that can be sold, so "no ad" below means it was held back and not that there was none
+ADS = ("window.LIVABLE_ADS=['home','area','water','power','sewage'].map(place=>({city:'bhopal',place,by:'Shop',title:'t',text:'t',url:'https://x.test',from:'2020-01-01',to:'2099-01-01'}))")
+SHOW = "const show=t=>{on.input({target:{id:'nmQ',value:t}});return els.nmRes.innerHTML},press=d=>{const b={dataset:{},...d};on.click({target:{closest:s=>s.startsWith('button')?b:null}});return els.nmRes.innerHTML}"
+HINDI = "store['livable-lang']='hi'"
+
+
+def see(steps, before=""):
+    return browse(f"(()=>{{{SHOW};return {steps}}})()", before)
+
+
+def closed(page):
+    """What is on the card before anything is opened."""
+    while (new := re.sub(r"<details(?:(?!<details).)*?<summary[^>]*>((?:(?!</summary>).)*)</summary>(?:(?!<details).)*?</details>", r"\1", page, flags=re.S)) != page:
+        page = new
+    return page
+
+
+def test_one_call_comes_first_and_the_rest_are_closed():
+    for page in see("['no water','paani nahi ward 48','kachra nahi utha'].map(show)"):
+        face = closed(page)
+        assert re.findall(r'class="([^" ]+)[^"]*" href="tel:', face) == ["ar-call"]
+        assert face.index("ar-call") < face.index("ar-who") < face.index("ar-cover")
+        assert "Other numbers" in face and 'id="nmCity"' not in page
+
+
+def test_statistics_and_sources_are_only_under_how_we_know():
+    for g in DATA["cities"]["bhopal"]["guides"]:
+        page = see(f"press({{dataset:{{g:'{g['id']}'}}}})")
+        assert "Source:" not in closed(page) and "Why?" not in page
+        if t := g.get("takes"):
+            assert t["text"] not in html.unescape(closed(page)) and t["text"] in html.unescape(page.split('class="ar-know"')[1])
+
+
+def test_danger_comes_before_everything_and_never_with_an_ad():
+    risky = ["ganda paani", "bijli ka taar toot gaya", "khula manhole", "transformer spark"]
+    urgent = ["aag lag gayi", "ambulance", "police", "women helpline", "child helpline", "emergency"]
+    pages = see(f"{json.dumps(risky + urgent)}.map(show)", ADS)
+    for q, page in zip(risky + urgent, pages):
+        assert "ar-ad" not in page, q
+        assert re.match(r'\s*<section class="pn alert ar-(risk|sos)"', page), q
+        assert re.search(r'href="tel:(\d+)"', page)[1] == ("1090" if "women" in q else "1098" if "child" in q else "112"), q
+    assert "ar-ad" in see("show('no water')", ADS)  # the same page does carry one when nobody is in danger
+
+
+ENGLISH_OK = set("BMC MPCZ MPEB LIVABLE RTI PWD UPAY FSSAI AHO WhatsApp English AIIMS PIN Help".split())
+
+
+def words(page):
+    """Latin words a Hindi reader would see, leaving out what is printed that way: linked page names, hospital names and the English letter."""
+    page = re.sub(r"<textarea.*?</textarea>|<a [^>]*target=.*?</a>|<button[^>]*class=\"ar-opt\".*?</button>", " ", page, flags=re.S)
+    page = re.sub(r"[\w.]+\.gov\.in", " ", page)  # an address is an address
+    spoken = " ".join(re.findall(r'(?:aria-label|placeholder)="([^"]*)"', page))
+    return set(re.findall(r"[A-Za-z]{2,}", html.unescape(re.sub(r"<[^>]*>", " ", page) + " " + spoken))) - ENGLISH_OK
+
+
+def test_hindi_changes_every_label_on_every_card():
+    for area in ("", ";store['livable-ward-bhopal']='48';store['livable-zone-bhopal']='Zone 6'"):
+        pages = see(f"{json.dumps(NEEDS)}.map(g=>press({{dataset:{{g}}}}))", HINDI + area)
+        for need, page in zip(NEEDS, pages):
+            assert words(page) == set(), need
+    for q in ("zzqq", "passport", "complaint", "bijli ka taar toot gaya", "paani nahi 3 din se"):
+        assert words(see(f"show('{q}')", HINDI)) == set(), q
+    assert words(see("(press({dataset:{g:'other'}}),els.nm.innerHTML)", HINDI + ";document.body.dataset.city='x'").split('<datalist')[0]) <= {"Beta"}
+
+
+def test_the_language_is_kept_in_the_browser_and_switches_back():
+    en, hi, kept, back, gone = see("[show('no water'),press({id:'arLang'}),store['livable-lang'],press({id:'arLang'}),store['livable-lang']||'']")
+    assert "Call 155304" in en and "155304 पर कॉल करें" in hi and "Call 155304" not in hi
+    assert kept == "hi" and back == en and gone == ""
+
+
+def shared(steps, before=""):
+    return unquote(re.search(r'href="https://wa\.me/\?text=([^"]*)"', see(steps, before))[1]).split("\n")
+
+
+def test_whatsapp_sends_problem_number_zone_and_source_and_no_ward():
+    home = next(s for s in DATA["cities"]["bhopal"]["services"] if s["id"] == "bpl-bmc-helpline")["src"]["url"]
+    zone6 = next(s for s in DATA["cities"]["bhopal"]["services"] if s.get("area") == "Zone 6")
+    number = next(p["n"] for p in zone6["phones"] if p["label"].startswith("Water works"))
+    assert shared("show('no water')") == [
+        "Water supply, Bhopal", "Call 155304 (BMC Help)", "Zone: not needed for this number", f"Source: {home}", "Next steps: https://livable.pages.dev/fix/water"]
+    text = shared("show('paani nahi ward 48')")
+    assert text[1] == f"Call {number} (Water works and sewage, assistant engineer)" and text[2] == "Zone: likely Zone 6" and text[3] == f"Source: {zone6['src']['url']}"
+    assert not re.search(r"ward|48\b", "\n".join(text[:3]), re.I)
+    assert shared("show('no water')", HINDI)[:2] == ["पानी की सप्लाई, भोपाल", "कॉल करें: 155304 (BMC हेल्प)"]

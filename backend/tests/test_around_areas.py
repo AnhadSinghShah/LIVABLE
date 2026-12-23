@@ -86,20 +86,27 @@ const set=(k,v)=>Object.defineProperty(globalThis,k,{value:v,configurable:true,w
 set('window',globalThis);set('document',{documentElement:el(),body:{dataset:{home:'',city:'bhopal',base:''}},addEventListener(){},getElementById:i=>els[i]||(els[i]=el())});
 set('location',{search:'',hash:'',hostname:'test',protocol:'http:',pathname:'/'});set('history',{state:null,pushState(){},replaceState(){}});
 set('localStorage',{getItem:k=>store[k]||null,setItem(k,v){store[k]=v},removeItem(k){delete store[k]}});set('navigator',{userAgent:''});set('scrollTo',()=>{});set('addEventListener',()=>{});
-for(const f of ['nearme-data','nearme-services','nearme-areas','nearme-needs','nearme-ads','nearme'])require(S+'/'+f+'.js');
+for(const f of ['nearme-data','nearme-services','nearme-areas','nearme-needs','nearme-ads'])require(S+'/'+f+'.js');
+BEFORE;require(S+'/nearme.js');
 const card=()=>{const h=els.nmRes.innerHTML;return {area:/ar-cover">.*?<h3>(.*?)<\\/h3>/s.exec(h)[1],call:/class="ar-call[^"]*" href="tel:(\\d+)"/.exec(h)[1],wards:[...h.matchAll(/data-ward="(\\d+)"/g)].map(m=>m[1])}};
 const type=t=>{on.input({target:{id:'nmQ',value:t}});return card()};
 const tap=w=>{const b={dataset:{ward:w}};on.click({target:{closest:s=>s.startsWith('button')?b:null}});return card()};
-console.log(JSON.stringify([type('paani nahi arera colony'),tap('48'),tap('49'),type('paani nahi tulsi nagar'),type('kachra nahi utha')]));process.exit()
+console.log(JSON.stringify(STEPS));process.exit()
 """
 
 
-def test_a_tapped_ward_changes_the_card_though_the_search_still_names_the_colony():
+def browse(steps, before=""):
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    p = subprocess.run(["node", "-e", PAGE, str(SITE)], capture_output=True, text=True, encoding="utf-8")
+    p = subprocess.run(["node", "-e", PAGE.replace("BEFORE", before).replace("STEPS", steps), str(SITE)],
+                       capture_output=True, text=True, encoding="utf-8")
     assert p.returncode == 0, p.stderr
-    before, w48, w49, other, later = json.loads(p.stdout)
+    return json.loads(p.stdout)
+
+
+def test_a_tapped_ward_changes_the_card_though_the_search_still_names_the_colony():
+    before, w48, w49, other, later = browse(
+        "[type('paani nahi arera colony'),tap('48'),tap('49'),type('paani nahi tulsi nagar'),type('kachra nahi utha')]")
     water = {s["area"]: next(x["n"] for x in s["phones"] if x["label"].startswith("Water works"))
              for s in DATA["cities"]["bhopal"]["services"] if s.get("area")}
     assert "crosses zones" in before["area"] and before["call"] == "155304" and before["wards"] == ["45", "48", "49"]

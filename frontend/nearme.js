@@ -51,7 +51,12 @@ const GROUPS=D.groups;
 const dirUrl=s=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+', '+s.address)}`;
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
 // a contact nobody has re-read for this long is marked, so an old number does not pass for a fresh one
-const due=v=>Date.now()-Date.parse(v)>D.recheck_days*864e5?', due for a re-check':'';
+const old=v=>Date.now()-Date.parse(v)>D.recheck_days*864e5,due=v=>old(v)?', due for a re-check':'';
+// LIVABLE's own call to a number ("calls" in nearme-data.js). A number is due when its page or its call is old, or when nobody answered; it then sits below fresher ones.
+const callOf=p=>(D.cities[city].calls||{})[tel(p)];
+const stale=(p,at)=>{const c=callOf(p);return old(at)||!!c&&(old(c.called)||!c.answered)};
+const fresh=(ps,at)=>[...ps].sort((a,b)=>stale(a,at)-stale(b,at)),freshCards=l=>[...l].sort((a,b)=>old(a.checked)-old(b.checked));
+const callNote=(p,at)=>{const c=callOf(p),t=[c?`Last called by LIVABLE: ${day(c.called)}. ${c.answered?'Someone answered.':'Nobody answered.'}${c.called_note?' '+esc(c.called_note):''}`:'',stale(p,at)?'Due for a re-check.':''].filter(Boolean).join(' ');return t?`<small class="ar-called">${t}</small>`:''};
 const ext=(u,t)=>safe(u)?`<a href="${esc(safe(u))}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
 const srcLine=(label,checked,srcs)=>`<p class="ar-src">${lab(label)}<span>Checked ${day(checked)}${due(checked)}</span><span>Source: ${srcs.map(x=>ext(x.url,x.name)).join(', ')}</span></p>`;
 const tag=t=>`<span class="pill">${esc(t)}</span>`;
@@ -71,7 +76,7 @@ function serve(n,C){
  let list=sure.length?sure:whole;list=list.filter(s=>s.cat===list[0].cat);
  const help=n.id==='hospital'?[]:list.filter(s=>s.phones.some(p=>/help|complaint|control|call cent/i.test(p.label)));
  if(help.length===1)list=help;
- return {list,ask:list.length?null:C.services.find(s=>s.cat==='municipal'&&!s.area)}}
+ return {list:freshCards(list),ask:list.length?null:C.services.find(s=>s.cat==='municipal'&&!s.area)}}
 // Why this contact, in the source's own words. When the source does not say, the page says that.
 function why(n,s){const p=proofPhone(n,s)||s.phones.find(x=>/complaint/i.test(x.label)),f=s.phones[0];
  if(p)return `The official page lists ${esc(p.n)} for “${esc(p.label)}”.`;
@@ -87,21 +92,22 @@ function plan(n,C,words){
  if(g){
   const zs=C.services.filter(s=>/^zone\b/i.test(s.area||'')),zoned=n.role&&zs.length&&g.zoned;
   const z=zoned&&zs.find(s=>s.area===area),zp=z&&z.phones.find(p=>n.role.test(p.label));
-  // the zone's own officer first; "likely" unless the resident picked the zone. The city-wide number is under "Other numbers".
-  const call=zp||g.phones[0],bmc=g.phones.some(p=>/^BMC/.test(p.label));
-  return {title:g.title,who:g.short,whoSub:g.authority,aka:g.aka,call,callFor:zp?`${job(zp.label)}, ${place||ward?'likely ':''}${z.area}`:call?call.label:'Apply on the official site.',others:g.phones.filter(p=>p!==call),share:g.phones[0],desk:n.desk,tip:g.tip,facts:g.facts,
+  // the zone's own officer first, unless that number is due for a re-check and another is not; "likely" unless the resident picked the zone. The city-wide number is under "Other numbers".
+  const all=[...(zp?[{p:zp,at:z.checked}]:[]),...g.phones.map(p=>({p,at:g.checked}))].sort((a,b)=>stale(a.p,a.at)-stale(b.p,b.at)),call=all.length?all[0].p:undefined;
+  const zl=zp&&`${job(zp.label)}, ${place||ward?'likely ':''}${z.area}`,bmc=g.phones.some(p=>/^BMC/.test(p.label));
+  return {title:g.title,who:g.short,whoSub:g.authority,aka:g.aka,call,callAt:all.length?all[0].at:'',callFor:!call?'Apply on the official site.':call===zp?zl:call.label,others:all.slice(1).map(({p,at})=>({...p,label:p===zp?zl:p.label,at})),share:g.phones[0],desk:n.desk,tip:g.tip,facts:g.facts,
    note:`${g.takes?`${esc(g.takes.text)} ${lab(g.takes.label)} ${ext(g.takes.src.url,g.takes.src.name)}`:bmc?'BMC prints this as its “Help” number. It does not say which complaints it takes.':''}`,
    web:g.web?{url:g.web}:g.src.length>1?g.src.find(x=>/home page/i.test(x.name)):null,zoned,z,
    cover:g.covers?[g.covers,esc(g.coversWhy||'')]:null,label:'officially_reported',checked:g.checked,srcs:g.src}}
  const {list,ask}=serve(n,C),hosp=n.id==='hospital';
  const ents=list;
  const s=ents.length===1?ents[0]:ents.find(x=>x.id===one)||(hosp&&!one?ents.find(x=>words.some(w=>split(x.name+' '+x.address).includes(w))):null);
- if(!ents.length){const p=ask&&ask.phones.find(x=>!/disaster/i.test(x.label)); // a disaster line is not a place to ask
+ if(!ents.length){const p=ask&&fresh(ask.phones.filter(x=>!/disaster/i.test(x.label)),ask.checked)[0]; // a disaster line is not a place to ask
   return {title:n.name,who:'Not confirmed',whoSub:`LIVABLE has not found an official contact for this in ${C.name}.`,call:p,callFor:p?`${ask.name.replace(/:.*$/,'')}, ${p.label}. Ask which office handles it.`:'',
    noCall:ask?`Ask ${ask.name.replace(/:.*$/,'')} which office handles it. ${ask.phones.length?'The only numbers LIVABLE has for it are disaster lines, so none is shown.':'Its page prints no number.'}`:'LIVABLE has no official number to offer here yet.',others:[],web:ask&&{url:ask.web},place:ask,label:ask?ask.label:'no_public_update_found',checked:ask?ask.checked:D.checked,srcs:ask?[ask.src]:[]}}
  if(!s)return {title:n.name,who:hosp?'A government hospital':'One of these',whoSub:hosp?'Government and public hospitals only.':ents[0].note&&ents.every(x=>x.note===ents[0].note)?ents[0].note:'',choose:ents,hosp,label:ents[0].label,checked:ents.map(x=>x.checked).sort()[0],srcs:ents.map(x=>x.src).filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i)};
- const call=proofPhone(n,s)||s.phones[0];
- return {title:n.name,who:s.name,whoSub:'',call,callFor:call&&call.label,noCall:'The official page prints no phone number.',others:s.phones.filter(p=>p!==call),
+ const fit=n.proof?s.phones.filter(p=>n.proof.test(p.label)):[],call=fresh(fit.length?fit:s.phones,s.checked)[0];
+ return {title:n.name,who:s.name,whoSub:'',call,callFor:call&&call.label,noCall:'The official page prints no phone number.',others:fresh(s.phones.filter(p=>p!==call),s.checked).map(p=>({...p,at:s.checked})),
   note:why(n,s),tip:hosp||proven(n,s)||s.phones.some(p=>/complaint/i.test(p.label))?'':'The official page does not say this number takes this problem. Ask first.',web:{url:s.web},place:s,hosp,ents,cover:s.covers?['As published',s.covers]:null,label:s.label,checked:s.checked,srcs:[s.src]}}
 
 // one box for a ward, colony or PIN, used on the first screen and in an answer; the choices are listed once, at the foot of the page
@@ -143,7 +149,7 @@ function after(n,C,P,days){
  if(o.length)out.push(step('No answer','Try the other number',`<p>${o.slice(0,2).map(p=>callA(p,n.id,'sm')).join(' ')}</p>`));
  if(P.hosp)out.push(step('Life at risk','Call 112 or go straight there','<p>Do not wait for a hospital phone.</p>'));
  else{
-  if(x)out.push(step(days?`You have waited ${days} ${days===1?'day':'days'}`:'After a day',`Register it with the ${esc(x.name)}`,`<p>${callA({n:x.n},n.id,'sm')} <a class="btn" href="${esc(safe(x.web))}" target="_blank" rel="noopener">Do it online</a></p><p>Open ${esc(x.hours)}. Keep the complaint number.</p>`));
+  if(x)out.push(step(days?`You have waited ${days} ${days===1?'day':'days'}`:'After a day',`Register it with the ${esc(x.name)}`,`<p>${callA({n:x.n},n.id,'sm')} <a class="btn" href="${esc(safe(x.web))}" target="_blank" rel="noopener">Do it online</a></p><p>Open ${esc(x.hours)}. Keep the complaint number. ${callNote({n:x.n},x.checked)}</p>`));
   else out.push(step('Not fixed','No official next step found yet',`<p>LIVABLE has not found one for ${esc(C.name)}. Note the date and any complaint number.</p>`));
   // private power companies may not answer RTI requests, and a letter needs one office to go to
   if(!P.choose&&!/BSES|Tata/i.test(P.who)){const w=P.title,off=P.whoSub&&P.who!=='Not confirmed'&&!P.place?P.whoSub:P.place?P.place.name:'[OFFICE]';
@@ -169,9 +175,9 @@ function answer(n,C,words,also,days,risk){
  const P=plan(n,C,words),id=n.id,x=C.next;
  const web=P.web&&safe(P.web.url)?P.web.url:'',dir=P.place&&P.place.address?`<a class="btn" href="${esc(dirUrl(P.place))}" target="_blank" rel="noopener">Directions</a>`:'';
  const opts=P.ents&&P.ents.length>1?'<button type="button" class="btn" data-one="-">Other options</button>':'';
- const more=(P.others||[]).map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}" data-need="${id}">${esc(p.n)}</a> <span>${esc(p.label)}</span></li>`).join('')+(web&&P.call?`<li><a class="btn" href="${esc(web)}" target="_blank" rel="noopener">${esc(host(web))}</a> <span>Official website</span></li>`:'');
+ const more=(P.others||[]).map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}" data-need="${id}">${esc(p.n)}</a> <span>${esc(p.label)}</span> ${callNote(p,p.at)}</li>`).join('')+(web&&P.call?`<li><a class="btn" href="${esc(web)}" target="_blank" rel="noopener">${esc(host(web))}</a> <span>Official website</span></li>`:'');
  const dark=P.choose?`<h3>${P.hosp?'Which one?':'Which one is yours?'}</h3><div class="ar-opts">${P.choose.map(s=>`<button type="button" class="ar-opt" data-one="${esc(s.id)}">${esc(s.name)}${s.address?`<span>${esc(s.address)}</span>`:''}</button>`).join('')}</div>`
-  :`<p class="ar-for">${esc(P.call?cap(P.callFor):P.noCall||P.callFor)}</p>${P.call?callA(P.call,id):web?`<a class="ar-call" href="${esc(web)}" target="_blank" rel="noopener">${esc(host(web))}</a>`:''}
+  :`<p class="ar-for">${esc(P.call?cap(P.callFor):P.noCall||P.callFor)}</p>${P.call?callA(P.call,id)+callNote(P.call,P.callAt||P.checked):web?`<a class="ar-call" href="${esc(web)}" target="_blank" rel="noopener">${esc(host(web))}</a>`:''}
    ${P.facts?`<dl class="ar-facts">${P.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
    ${P.tip?`<p class="ar-note">${esc(P.tip)}</p>`:''}
    ${dir||opts?`<p class="ar-more">${dir}${opts}</p>`:''}
@@ -206,8 +212,8 @@ function areaPage(C){
  return `<h2 id="arRead" tabindex="-1">${esc(areaTitle(C))}</h2>
  <div class="ar-grid">
   <section class="pn lav ar-half">${tag('Your councillor')}<div id="arCo">${w?'<p>Loading…</p>':pickWard(C)||'<p>Pick your ward, not only your zone, to see your councillor.</p>'}</div></section>
-  <section class="pn mint ar-half">${tag(`${w||place?'Likely ':''}${area}`)}<ul class="ar-ph">${z.phones.map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}" data-need="area">Call</a> <span>${esc(p.label)}</span></li>`).join('')}</ul>
-   <details class="ar-why"><summary>How we know</summary><p>${lab(z.label)} ${ext(z.src.url,z.src.name)}, checked ${day(z.checked)}.${w||place?' '+whyArea(C):''}</p></details></section>
+  <section class="pn mint ar-half">${tag(`${w||place?'Likely ':''}${area}`)}<ul class="ar-ph">${fresh(z.phones,z.checked).map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}" data-need="area">Call</a> <span>${esc(p.label)}</span> ${callNote(p)}</li>`).join('')}</ul>
+   <details class="ar-why"><summary>How we know</summary><p>${lab(z.label)} ${ext(z.src.url,z.src.name)}, checked ${day(z.checked)}${due(z.checked)}.${w||place?' '+whyArea(C):''}</p></details></section>
   <section class="pn dkp ar-wide">${tag('In the news, last 30 days')}<div id="arNews" aria-live="polite"><p>Loading…</p></div></section>
   <section class="pn ar-wide">${tag(`Your city’s money and promises`)}<div id="arOwe"><p>Loading…</p></div></section>
  </div>
@@ -238,9 +244,9 @@ function urgent(n,C){
  const n112=D.national.find(s=>s.id==='erss-112'),em=C.services.find(s=>s.cat==='emergency'),ph=(em||{phones:[]}).phones;
  const own=n.proof?ph.filter(p=>n.proof.test(p.label)):n.id==='emergency'?ph.filter(p=>/police|fire|ambulance/i.test(p.label)):[];
  const special=(n.id==='women'||n.id==='child')&&own.length; // a helpline of its own answers these; 112 is for immediate danger
- const l112={n:'112',label:'Police, fire and ambulance. Anywhere in India.'},rows=special?[...own,{...l112,label:'In immediate danger'}]:[l112,...own];
+ const l112={n:'112',label:'Police, fire and ambulance. Anywhere in India.'},own1=fresh(own,(em||{}).checked),rows=special?[...own1,{...l112,label:'In immediate danger'}]:[l112,...own1];
  return `<section class="pn rust ar-sos" data-need="${n.id}"><h2 id="arRead" tabindex="-1">${esc(n.name)}</h2>
-  ${rows.map(p=>`<a class="ar-big" href="tel:${esc(tel(p))}" aria-label="Call ${esc(p.n)}, ${esc(p.label)}"><b>${esc(p.n)}</b><span>${esc(p.label)}</span></a>`).join('')}
+  ${rows.map(p=>`<a class="ar-big" href="tel:${esc(tel(p))}" aria-label="Call ${esc(p.n)}, ${esc(p.label)}"><b>${esc(p.n)}</b><span>${esc(p.label)}</span></a>${callNote(p)}`).join('')}
   ${n.line&&!own.length?`<p>LIVABLE has not found a separate ${esc(n.line.toLowerCase())} number for ${esc(C.name)} on an official page.</p>`:''}
   ${n.id==='ambulance'?`<button type="button" class="btn ink" data-g="hospital">Government hospitals</button>`:''}
   <p class="ar-src"><span>${esc(LABELS[n112.label])}. Checked ${day(own.length?[n112.checked,em.checked].sort()[0]:n112.checked)}${due(own.length?[n112.checked,em.checked].sort()[0]:n112.checked)}.</span><span>Source: ${[n112.src,...(own.length?[em.src]:[])].map(x=>ext(x.url,x.name)).join(', ')}</span></p></section>`}
@@ -262,11 +268,11 @@ function lookup(C){
  if(!n&&a)hits=C.services.filter(s=>s.area===a);
  return {...r,area:a,at,other:c&&c!==city?c:'',hits:a||hits.some(s=>!s.area)?hits.filter(s=>a?true:!s.area):hits.slice(0,3)}}
 const card=s=>`<li class="pn dkp"><h3>${esc(s.name)}</h3>${s.address?`<p>${esc(s.address)}</p>`:''}
- ${s.phones.length?`<ul class="ar-ph">${s.phones.map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}">${esc(p.n)}</a> <span>${esc(p.label)}</span></li>`).join('')}</ul>`:'<p>No verified contact found.</p>'}
+ ${s.phones.length?`<ul class="ar-ph">${fresh(s.phones,s.checked).map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}">${esc(p.n)}</a> <span>${esc(p.label)}</span> ${callNote(p)}</li>`).join('')}</ul>`:'<p>No verified contact found.</p>'}
  ${s.note&&!/^zone/i.test(s.area||'')?`<p>${esc(s.note)}</p>`:''}${s.covers?`<p>Covers: ${esc(s.covers)}</p>`:''}${srcLine(s.label,s.checked,[s.src])}</li>`;
 // Everything, only for someone who asks for it.
 function allNumbers(C){const areas=[...new Set(C.services.map(s=>s.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),z=/^zone/i.test(areas[0]||'');
- return `<h2 id="arRead" tabindex="-1">All numbers in ${esc(C.name)}</h2>${GROUPS.map(g=>{const l=cityList(C).filter(s=>g.cats.includes(s.cat)&&!s.area);return `<section>${tag(g.name)}${l.length?`<ul class="ar-list">${l.map(card).join('')}</ul>`:`<p>Not found yet for ${esc(C.name)}. Nothing is filled in by guesswork.</p>`}</section>`}).join('')}
+ return `<h2 id="arRead" tabindex="-1">All numbers in ${esc(C.name)}</h2>${GROUPS.map(g=>{const l=freshCards(cityList(C).filter(s=>g.cats.includes(s.cat)&&!s.area));return `<section>${tag(g.name)}${l.length?`<ul class="ar-list">${l.map(card).join('')}</ul>`:`<p>Not found yet for ${esc(C.name)}. Nothing is filled in by guesswork.</p>`}</section>`}).join('')}
  ${areas.length?`<section>${tag(z?'Zone offices':'Area offices')}<p><label class="sr" for="arArea">${z?'Zone':'Area'}</label><select id="arArea"><option value="">Choose ${z?'a zone':'an area'}</option>${areas.map(a=>`<option>${esc(a)}</option>`).join('')}</select></p><ul class="ar-list" id="arAreaL"></ul></section>`:''}`}
 
 // ---------- the page
@@ -326,7 +332,7 @@ function results(){
  const byName=r&&r.hits.length>0,pinTo=r&&/^\d{6}$/.test(q)&&pinCity(q),other=r&&(r.other||pinTo&&pinTo!==city&&pinTo);
  const html=mine?areaPage(C):all?allNumbers(C):!r?'':
   (other?`<p><button type="button" class="btn iv" data-city="${other}">Show this for ${esc(D.cities[other].name)}</button></p>`:'')+
-  (byName?`<p class="ar-read" id="arRead" tabindex="-1">${tag('Found')} <b>${esc(q)}</b></p><ul class="ar-list">${r.hits.map(card).join('')}</ul>`
+  (byName?`<p class="ar-read" id="arRead" tabindex="-1">${tag('Found')} <b>${esc(q)}</b></p><ul class="ar-list">${freshCards(r.hits).map(card).join('')}</ul>`
   :n&&n.urgent?urgent(n,C):n&&!(n.id==='municipal'&&/complain|shikayat|शिकायत|report|problem|समस्या/i.test(q))?answer(n,C,r.rest,r.also,pick?0:waited(q),!!n.risk||!pick&&risky(q))
   :n||pinTo||/complain|shikayat|शिकायत|report|problem|समस्या/i.test(q)?`<h2 id="arRead" tabindex="-1">${pinTo&&!n?`What’s wrong in ${esc(D.cities[pinTo].name)}?`:'Which problem is it?'}</h2><p>In danger? <a href="tel:112">Call 112</a>.</p>${tiles()}`
   :noMatch(C));

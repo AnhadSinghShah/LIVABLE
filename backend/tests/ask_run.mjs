@@ -2,7 +2,10 @@
    The pretend AI cites the record the test names if it was handed over, so what is tested is LIVABLE's own part: which records are found,
    what is sent, and what survives the check. How well the real model answers is a different test: ASK_URL=https://... node ask_run.mjs live */
 import fs from 'node:fs';
-import { onRequestPost } from '../../functions/api/ask.js';
+import { register } from 'node:module';
+// Node wants JSON imports marked; Cloudflare's bundler does not know the mark
+register('data:text/javascript,' + encodeURIComponent(`export async function load(u, c, next) { return next(u, u.endsWith('.json') ? { ...c, importAttributes: { type: 'json' } } : c) }`));
+const { onRequestPost } = await import('../../functions/api/ask.js');
 const QS = JSON.parse(fs.readFileSync(new URL('./fixtures/ask_questions.json', import.meta.url)));
 const A = globalThis.LIVABLE_ASK, ago = h => new Date(Date.now() - h * 36e5).toISOString();
 const NEWS = [{ id: 1, url: 'https://news.test/1', title: 'SYNTHETIC Bhopal metro line opens', language: 'en', title_en: null, extract: 'SYNTHETIC 14 stations.', published_at: ago(3), sort_date: ago(3), publisher: 'Test Paper', verification: 'unconfirmed' }];

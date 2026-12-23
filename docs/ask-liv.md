@@ -7,6 +7,7 @@ Liv answers questions about Bhopal from LIVABLE's own records, by voice or text,
 | Orb button, sheet, speech | `frontend/liv.js`, `frontend/liv.css` |
 | Records, search, answers without AI, the check on every AI answer | `frontend/liv-records.js` (runs in the page and in the Worker) |
 | `POST /api/ask` | `functions/api/ask.js` (Cloudflare Pages Function) |
+| The official Claude SDK as one file (Cloudflare installs no packages here; `package.json` says how to update it) | `functions/_lib/anthropic.js` |
 | 30 AI answers a day per connection | `db/migrations/0028_ask_limit.sql` |
 | Tests | `backend/tests/test_ask.py`, 30 questions in `backend/tests/fixtures/ask_questions.json` |
 

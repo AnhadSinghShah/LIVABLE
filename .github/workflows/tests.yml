@@ -23,8 +23,6 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
         run: npm install --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
-      - name: Install the packages of functions/ (Ask Liv)
-        run: npm ci
       - name: Run tests
         working-directory: backend
         env:

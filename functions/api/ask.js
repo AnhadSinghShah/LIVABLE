@@ -4,7 +4,7 @@
    3. Its reply is checked: unknown record ids are dropped, and so is any sentence with a number the cited records do not have.
    Nothing here writes a question, an answer or an address anywhere: no database row, no log line. The one thing kept is a scrambled
    daily count per connection (migration 0028). Secret: ANTHROPIC_API_KEY. Optional: ASK_MODEL. */
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic from '../_lib/anthropic.js'; // the official @anthropic-ai/sdk as one file, see package.json
 import '../_lib/data.js';
 
 const A = globalThis.LIVABLE_ASK, DB = globalThis.LIVABLE_CONFIG;

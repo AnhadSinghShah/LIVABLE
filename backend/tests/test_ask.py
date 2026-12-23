@@ -28,7 +28,7 @@ def need(ok, why):
 
 @pytest.fixture(scope="module")
 def w():
-    need(shutil.which("node") and (ROOT / "node_modules/@anthropic-ai/sdk").exists(), "run npm ci in the repository root")
+    need(shutil.which("node"), "node is not installed")
     r = node(HERE / "ask_run.mjs")
     assert r.returncode == 0, r.stderr[-2000:]
     return json.loads(r.stdout)
@@ -117,7 +117,7 @@ def test_only_the_question_and_records_are_sent(w):
 
 
 def test_nothing_is_stored_or_logged():
-    code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "functions").rglob("*.js"))
+    code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "functions").rglob("*.js") if p.name != "anthropic.js")
     assert not re.search(r"console\.|waitUntil|\bcaches\b|env\.(?!ANTHROPIC_API_KEY|ASK_MODEL)", code)
     assert set(re.findall(r"rpc\('(\w+)'", code)) == {"ask_allow", "latest_air_quality", "search_documents"}
     page = (SITE / "liv.js").read_text(encoding="utf-8")

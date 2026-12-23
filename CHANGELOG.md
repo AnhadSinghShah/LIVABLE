@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-23 — Around: one need, one answer, one tap, in English or Hindi (Part 5 of 10)
+
+- The answer card opens with one call button. On a 390 by 600 px screen the "No water" button now ends at 436 px; it used to end at 700. Every other number is closed under "Other numbers".
+- Risky answers open with what to do and 112, above everything else, and carry no ad. Tests check this for ten risky and emergency searches with an ad placed in every space that can be sold.
+- Every section on the card is at most two lines at 320 and 390 px. The office's full name, newspaper figures, reasons and sources are under one "How we know".
+- A Hindi switch changes every label Around draws, on the card and the other Around screens. The choice stays in the browser. Names of official pages, hospitals, colonies and wards stay as their source prints them. The Hindi was written by LIVABLE and has not been checked by a second Hindi reader.
+- The WhatsApp text now has the problem, the number on the card, the zone, the page the number is printed on, and the answer's link. It never has the ward or colony.
+- The Hindi RTI draft now names the problem and the office in Hindi. The road and "other" drafts are addressed to the Municipal Corporation, not to "Usually the municipal corporation".
+- Deleted: the "Why?" box, the "Try the other number" step (the same numbers are under "Other numbers"), repeated source lines, and longer versions of four tips.
+
 ## 2026-12-23 — Brand accent: both rusts replaced by blush
 
 - Why: founder decision. Colours close to saffron can look political in India, and LIVABLE must not look like any party.

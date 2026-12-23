@@ -55,7 +55,7 @@ function draw(stations,err,capped){
   </figure>
   <div class="mapl">
    ${err?`<p class="state">${esc(A.failText(err,'News stories'))}</p>`:hits.length?`<p><b>${n}${capped?'+':''}</b> ${n===1?'headline':'headlines'} in the last ${DAYS} days ${n===1?'names':'name'} a place on this map.</p>
-   <div class="chips" role="group" aria-label="Places named in headlines">${hits.map(h=>`<button type="button" class="chip" data-place="${esc(h.p.id)}">${esc(h.p.name)} <b>${h.docs.length}</b></button>`).join('')}</div>
+   <div class="chips" role="group" aria-label="Places named in headlines">${hits.map(h=>`<button type="button" class="chip" data-place="${esc(h.p.id)}">${esc(h.p.name)} <b>${h.docs.length}</b><span class="sr"> ${h.docs.length===1?'headline':'headlines'}</span></button>`).join('')}</div>
    <div id="mapStories" aria-live="polite"></div>`:`<p class="state">No headline in the last ${DAYS} days names a place on this map.</p>`}
    ${svc.length?`<h3 class="maph">Public services on the map</h3><ul class="mapsv">${svc.map(({s,o})=>`<li>${esc(s.name)}<span class="small"><a href="${esc(s.src.url)}" target="_blank" rel="noopener noreferrer">Contact source</a> · <a href="https://www.openstreetmap.org/${esc(o.osm)}" target="_blank" rel="noopener noreferrer">Position</a></span></li>`).join('')}</ul>`:''}
   </div></div>

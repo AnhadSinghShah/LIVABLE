@@ -22,13 +22,20 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="voice.css">
 </head>
 <body class="docpage">
+<nav aria-label="Skip">
+<button type="button" class="sr skip" data-liv>Voice: turn on Liv, who reads this page aloud</button>
 <a class="sr skip" href="#main">Skip to content</a>
+<a class="sr skip" href="./">Go to Around</a>
+<a class="sr skip" href="city#news">Go to news</a>
+</nav>
 <header class="hd">
  <div class="bar">
   <a class="brand" href="./" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
   <nav class="nav" aria-label="Main"><a href="./">Around</a><a href="city">City memory</a><a href="about">About</a><a href="methodology">Methodology</a><a href="corrections">Corrections</a></nav>
+  <button type="button" class="vb" data-liv aria-label="Voice: turn on Liv, who reads this page aloud"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 6v4M5 4v8M8 2v12M11 5v6M14 7v2"/></svg><span>Voice</span></button>
  </div>
 </header>
 <main id="main" class="wrap doc">
@@ -42,7 +49,8 @@
   <li><b>Your browser only.</b> Your chosen city, the language you pick in Around, the zone, ward, colony or PIN code you give Around as your area, and in the reel the topics you follow and when you last looked, are kept in your own browser (local storage). LIVABLE does not store them. When you open “What’s near me”, your browser asks LIVABLE’s database for headlines naming that ward, the same as any search. Clearing your browser data removes them. “Share on WhatsApp” writes a message with the problem, the number and, if you gave your area, the zone, never your ward or colony. Nothing is sent until you send it.</li>
   <li><b>Around counts.</b> When you tap Call, or answer “Did the call work?”, LIVABLE adds one to a daily count: the city, the kind of problem (or “ad” or “area”), the number, and called, worked or did not work. Not who you are, what you typed, your ward or the time. Emergency calls are not counted. So that nobody can fake these counts, LIVABLE’s database keeps, for the day, a scrambled form of your internet address beside the numbers you tapped. The address itself is not stored, the scrambling changes every day, and it is deleted the next day, by a nightly job or by that day’s first count.</li>
   <li><b>Is Around working?</b> LIVABLE also keeps four daily totals per city: searches it could answer, searches it could not, phones that got a first answer, and phones that came back within 30 days. To know the last two, your browser keeps the date of your first answer. The date never leaves your phone, and what you typed is never sent.</li>
-  <li><b>Around speech.</b> If you tap the microphone, your browser turns the sound into text, and may send the sound to its maker to do so (Google for Chrome, Apple for Safari). LIVABLE never receives the sound. Typing works the same.</li>
+  <li><b>Liv, the voice mode.</b> Off until you turn it on. Liv reads this site's own text aloud with a voice stored on your phone, so what is read to you is not sent anywhere. Your browser remembers that Liv is on, her reading speed, and that you have used Talk. Nothing you say is stored.</li>
+  <li><b>Speech.</b> If you tap the microphone in Around, or Talk in Liv, your browser turns the sound into text, and may send the sound to its maker to do so (Google for Chrome, Apple for Safari). Liv says this aloud before you first use Talk, and listens only after you tap it. LIVABLE never receives the sound. If Liv takes your words as a problem or a search, they are then handled like typed ones. Typing and Liv's buttons work without a microphone.</li>
   <li><b>Hosting.</b> The website is served by Cloudflare Pages and the data by Supabase. Like any web host, they may keep standard server logs (such as IP addresses) for security. LIVABLE does not read or use them.</li>
  </ul>
  <h2>People in the news</h2>
@@ -64,6 +72,7 @@
  </div>
 </footer>
 
+<script src="voice.js" defer></script>
 <!-- Cloudflare Web Analytics: counts page views without cookies or personal data (see privacy.html) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a6bddce6ccb429bbb5191d8b8ab83b8"}'></script>
 </body>

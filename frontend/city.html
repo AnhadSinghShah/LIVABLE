@@ -26,9 +26,15 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="voice.css">
 </head>
 <body>
+<nav aria-label="Skip">
+<button type="button" class="sr skip" data-liv>Voice: turn on Liv, who reads this page aloud</button>
 <a class="sr skip" href="#main">Skip to content</a>
+<a class="sr skip" href="./">Go to Around</a>
+<a class="sr skip" href="#news">Skip to news</a>
+</nav>
 
 <header class="hd">
  <div class="bar">
@@ -48,7 +54,7 @@
     <span class="cpill" aria-hidden="true"></span>
    </div>
   </nav>
-  <form class="hs" id="hs" role="search">
+  <form class="hs" id="hs" role="search" aria-label="Search the city’s memory">
    <div class="hsf"><label class="sr" for="hq">Search the city’s memory</label><input id="hq" type="search" placeholder="Search the record: drain, lake, 2019" autocomplete="off" enterkeyhint="search" tabindex="-1"><kbd class="hsk" aria-hidden="true">/</kbd></div>
    <button type="button" class="ib" id="hsb" aria-expanded="false" aria-controls="hq" aria-label="Search the city’s memory"><svg class="i-s" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l4 4"/></svg><svg class="i-x" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   </form>
@@ -72,6 +78,7 @@
     <a class="sub" href="corrections">Corrections</a>
    </nav>
   </div>
+  <button type="button" class="vb" data-liv aria-label="Voice: turn on Liv, who reads this page aloud"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 6v4M5 4v8M8 2v12M11 5v6M14 7v2"/></svg><span>Voice</span></button>
  </div>
  <span class="hprog" aria-hidden="true"></span>
 </header>
@@ -109,6 +116,7 @@
    <span class="swcards" id="swCards" aria-hidden="true"><span class="swc ld"></span><span class="swc ld"></span><span class="swc ld"></span></span>
    <span class="swcue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9l4-4 4 4"/></svg>Swipe</span>
   </a>
+  <details class="tdf swl"><summary>Read today’s stories as a list</summary><ol class="chg" id="swList"><li class="state ld"><span class="jsl">Loading…</span><span class="njs">This part needs JavaScript to load.</span></li></ol></details>
  </div>
 </section>
 
@@ -172,7 +180,7 @@
 <section class="sec quiet" id="news" aria-labelledby="h-news">
  <div class="wrap">
   <div class="sh"><div><h2 id="h-news">Everything, with its source</h2><p>Newest first, each linked to the publisher. Search goes back through the archive.</p></div></div>
-  <form class="sbar" id="sform" role="search">
+  <form class="sbar" id="sform" role="search" aria-label="Search the news">
    <label class="sr" for="q">Search the news</label><input id="q" type="search" placeholder="Search: drain, upper lake 2019, BDA court case" autocomplete="off">
    <button type="button" class="linkb hide" id="qclear">Clear</button>
    <button type="button" class="btn" id="ftoggle" aria-expanded="false" aria-controls="filters">Filters</button>
@@ -253,6 +261,7 @@
 <script src="map-data.js"></script>
 <script src="map-places.js"></script>
 <script src="map.js"></script>
+<script src="voice.js" defer></script>
 <!-- Cloudflare Web Analytics: counts page views without cookies or personal data (see privacy.html) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a6bddce6ccb429bbb5191d8b8ab83b8"}'></script>
 </body>

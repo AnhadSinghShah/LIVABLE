@@ -102,3 +102,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-23, Telegram-only since 2026-12-24 (private story radar)
 - IMPLEMENTED: 3-source check, score out of 10, safety blocks, one Telegram message per story, updates as replies. For the owner only; see docs/radar.md.
 - PENDING: a first message sent for a real story; a live check of the photo search.
+
+## Added 2026-12-23 (Liv, voice mode)
+- IMPLEMENTED: read aloud and spoken commands on every page in English, Hinglish and Hindi; buttons for the same actions; screen-reader fixes; home screen shortcuts. Tested in Chrome with a simulated voice and microphone.
+- PENDING: the phone check in docs/voice.md, a Hindi proofread, Hindi labels outside Around, an official ward to MLA list.

@@ -22,8 +22,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="around.webmanifest">
-<link rel="stylesheet" href="styles.css?v=20270111">
+<link rel="stylesheet" href="styles.css?v=20270112">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="voice.css">
 <!-- blocking="render": the first paint is the finished page, so nothing jumps. Browsers that do not know it paint the written list first, as before. -->
 <script src="config.js?v=20270102" defer blocking="render"></script>
 <script src="nearme-data.js?v=20270111" defer blocking="render"></script>
@@ -31,15 +32,20 @@
 <script src="nearme-areas.js?v=20270111" defer blocking="render"></script>
 <script src="nearme-needs.js?v=20270111" defer blocking="render"></script>
 <script src="nearme-ads.js?v=20270102" defer blocking="render"></script>
-<script src="nearme.js?v=20270111" defer blocking="render"></script>
+<script src="nearme.js?v=20270112" defer blocking="render"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "LIVABLE", "alternateName": "Around by LIVABLE", "url": "https://livable.pages.dev/", "inLanguage": "en-IN", "publisher": {"@type": "Organization", "name": "LIVABLE", "url": "https://livable.pages.dev/", "logo": "https://livable.pages.dev/icon-512.png", "sameAs": ["https://www.instagram.com/livable_co/"]}}</script>
 </head>
 <body class="docpage" data-city="bhopal" data-home>
-<a class="sr skip" href="#main">Skip to content</a>
+<nav aria-label="Skip">
+<button type="button" class="sr skip" data-liv>Voice: turn on Liv, who reads this page aloud</button>
+<a class="sr skip" href="#main">Skip to Around</a>
+<a class="sr skip" href="#todaynews">Skip to news</a>
+</nav>
 <header class="hd">
  <div class="bar">
   <a class="brand" href="./" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
   <nav class="nav" aria-label="Main"><a class="on" href="./" aria-current="page">Around</a><a href="city">City memory</a><a href="about">About</a><a href="methodology">Methodology</a><a href="corrections">Corrections</a></nav>
+  <button type="button" class="vb" data-liv aria-label="Voice: turn on Liv, who reads this page aloud"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 6v4M5 4v8M8 2v12M11 5v6M14 7v2"/></svg><span>Voice</span></button>
  </div>
 </header>
 <main>
@@ -130,7 +136,7 @@
 </div>
 </section>
 
-<section class="sec swp" aria-labelledby="h-swipe">
+<section class="sec swp" id="todaynews" aria-labelledby="h-swipe">
  <div class="wrap swg">
   <div class="swt">
    <span class="pill"><span class="swdot" aria-hidden="true"></span>Swipe through today</span>
@@ -142,6 +148,7 @@
    <span class="swcards" id="swCards" aria-hidden="true"><span class="swc ld"></span><span class="swc ld"></span><span class="swc ld"></span></span>
    <span class="swcue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9l4-4 4 4"/></svg>Swipe</span>
   </a>
+  <details class="tdf swl"><summary>Read today’s stories as a list</summary><ol class="chg" id="swList"><li class="state ld"><span class="jsl">Loading…</span><span class="njs">This part needs JavaScript to load.</span></li></ol></details>
  </div>
 </section>
 
@@ -179,6 +186,7 @@
 <script src="reel-cards.js" defer></script>
 <script src="hero.js" defer></script>
 <script src="home.js" defer></script>
+<script src="voice.js" defer></script>
 <!-- Cloudflare Web Analytics: counts page views without cookies or personal data (see privacy.html) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a6bddce6ccb429bbb5191d8b8ab83b8", "spa": false}'></script>
 </body>

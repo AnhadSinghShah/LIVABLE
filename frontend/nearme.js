@@ -206,7 +206,7 @@ function answer(n,C,words,also,days,risk){
  const how=[...(P.how||[]),P.note,cov?covers(P,C)[1]:'',n.safetySrc&&risk?`${L('Safety advice:','सुरक्षा सलाह:')} ${ext(n.safetySrc.url,n.safetySrc.name)}.`:'',
   x&&!P.hosp&&!(P.desk&&!P.call)?L(`“After a day” is LIVABLE’s suggestion, not a rule. The hours and the ${esc(x.limit)} limit are from the helpline’s own page: ${ext(x.src.url,x.src.name)}, checked ${day(x.checked)}.`,`“एक दिन बाद” LIVABLE का सुझाव है, नियम नहीं। समय और ${esc(x.limit_hi)} की सीमा हेल्पलाइन के अपने पेज से हैं: ${ext(x.src.url,x.src.name)}, जांचा: ${day(x.checked)}।`):'',
   !P.hosp&&!P.choose&&!(P.desk&&!P.call)?`${L('RTI reply in 30 days:','30 दिन में RTI का जवाब:')} ${ext(RTI_SRC.url,RTI_SRC.name)}.`:''].filter(Boolean);
- return `${risk?`<section class="pn alert ar-risk"><div><h3>${esc(n.safety?T(n,'safety')[0]:L('Anyone hurt or in danger? Call 112 first.','कोई घायल है या खतरा है? पहले 112 पर कॉल करें।'))}</h3>${n.safety?`<p>${esc(T(n,'safety')[1])}</p>`:''}</div><a class="ar-call" href="tel:112">${n.safety?L('Very ill? Call 112','तबीयत ज़्यादा खराब? 112'):callTo('112')}</a></section>`:''}
+ return `${risk?`<section class="pn alert ar-risk"><div><h3 aria-level="2">${esc(n.safety?T(n,'safety')[0]:L('Anyone hurt or in danger? Call 112 first.','कोई घायल है या खतरा है? पहले 112 पर कॉल करें।'))}</h3>${n.safety?`<p>${esc(T(n,'safety')[1])}</p>`:''}</div><a class="ar-call" href="tel:112">${n.safety?L('Very ill? Call 112','तबीयत ज़्यादा खराब? 112'):callTo('112')}</a></section>`:''}
  <p class="ar-read" id="arRead" tabindex="-1">${tag(L('Understood as','हमने समझा'))} <b>${esc(T(n,'name'))}</b>${days?` <span>${waitedFor(days)}</span>`:''}${also.map(x=>` <button type="button" class="btn" data-g="${x.id}">${L(`Or ${esc(x.name.toLowerCase())}?`,`या ${esc(T(x,'name'))}?`)}</button>`).join('')}</p>
  <div class="ar-grid" data-need="${id}">
   <section class="pn dkp ar-do">${tag(L('Do this now','अभी यह करें'))}${dark}</section>
@@ -313,8 +313,8 @@ const tiles=()=>`<ul class="ar-tiles">${TILES.map((id,i)=>`<li>${needEl(id,`pn $
  <div class="ar-pills" role="group" aria-label="${DESKS()}"><span>${DESKS()}</span>${pills(DESK)}</div>
  <details class="ar-morep"><summary class="btn">${L('More problems','और समस्याएं')}</summary><div class="ar-pills">${pills(MORE)}</div></details>`;
 // the first screen's own-area panel: asks once, then opens in one tap
-const areaPanel=C=>!C.wards?'':area||place?`<section class="pn dkp ar-mine"><div>${tag(L('Your area','आपका इलाका'))}<h3>${esc(areaTitle(C))}</h3>${area?'':`<p>${esc(cross(place))}.</p>${pickWard(C)}`}</div><p class="ar-more">${area?`<button type="button" class="btn iv" id="arMine">${L('What’s near me','मेरे आसपास')}</button>`:''}<button type="button" class="btn" id="arForget">${L('Change area','इलाका बदलें')}</button></p></section>`
- :`<section class="pn dkp ar-mine"><div>${tag(L('Your area','आपका इलाका'))}<h3>${L('What’s near you?','आपके आसपास क्या है?')}</h3><p>${L('Your councillor, zone office, local news and city money.','आपके पार्षद, ज़ोन दफ्तर, खबरें और शहर का पैसा।')}</p></div><div class="ar-ask1">${wardBox('arW0')}</div></section>`;
+const areaPanel=C=>!C.wards?'':area||place?`<section class="pn dkp ar-mine"><div>${tag(L('Your area','आपका इलाका'))}<h3 aria-level="2">${esc(areaTitle(C))}</h3>${area?'':`<p>${esc(cross(place))}.</p>${pickWard(C)}`}</div><p class="ar-more">${area?`<button type="button" class="btn iv" id="arMine">${L('What’s near me','मेरे आसपास')}</button>`:''}<button type="button" class="btn" id="arForget">${L('Change area','इलाका बदलें')}</button></p></section>`
+ :`<section class="pn dkp ar-mine"><div>${tag(L('Your area','आपका इलाका'))}<h3 aria-level="2">${L('What’s near you?','आपके आसपास क्या है?')}</h3><p>${L('Your councillor, zone office, local news and city money.','आपके पार्षद, ज़ोन दफ्तर, खबरें और शहर का पैसा।')}</p></div><div class="ar-ask1">${wardBox('arW0')}</div></section>`;
 // iPhones never offer an install, so the page says how
 const IOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?L('To keep Around on your phone: tap Share, then Add to Home Screen.','Around को फ़ोन पर रखने के लिए: Share दबाएं, फिर Add to Home Screen।'):'';
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -334,7 +334,7 @@ function render(){
   <div class="ar-q"><label class="sr" for="nmQ">${L('What’s wrong?','क्या समस्या है?')}</label><input id="nmQ" type="search" placeholder="${L('Paani nahi aaya, no water…','पानी नहीं आया…')}" autocomplete="off" enterkeyhint="search" maxlength="80" value="${esc(q)}">${Speech?`<button type="button" id="arMic" aria-label="${L('Speak instead of typing','लिखने की जगह बोलें')}" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>`:''}</div>
   <p class="ar-msg" id="arMsg" aria-live="polite"></p></div>
  <div class="ar-home">
-  <section class="pn alert ar-112" aria-label="${L('Emergency','इमरजेंसी')}"><a class="ar-n" href="tel:112" aria-label="${callTo('112')}"><b>112</b><span>${L('Emergency. Police, fire, ambulance.','इमरजेंसी। पुलिस, फायर ब्रिगेड, एम्बुलेंस।')}</span></a>${quick.length?`<p>${quick.map(p=>`<a class="btn" href="tel:${esc(tel(p))}">${esc(phLabel(p).replace(/\s*\(.*\)/,''))} <b>${esc(p.n)}</b></a>`).join('')}</p>`:''}</section>
+  <section class="pn alert ar-112" aria-label="${L('Emergency','इमरजेंसी')}"><a class="ar-n" href="tel:112" aria-label="${callTo('112')}. 112 ${L('Emergency. Police, fire, ambulance.','इमरजेंसी। पुलिस, फायर ब्रिगेड, एम्बुलेंस।')}"><b>112</b><span>${L('Emergency. Police, fire, ambulance.','इमरजेंसी। पुलिस, फायर ब्रिगेड, एम्बुलेंस।')}</span></a>${quick.length?`<p>${quick.map(p=>`<a class="btn" href="tel:${esc(tel(p))}">${esc(phLabel(p).replace(/\s*\(.*\)/,''))} <b>${esc(p.n)}</b></a>`).join('')}</p>`:''}</section>
   ${tiles()}
   <div id="arArea0">${areaPanel(C)}</div>
   ${ad('home')}
@@ -347,7 +347,7 @@ function render(){
 // Nothing matched: say so, and give a next step. "Not the corporation's job" is said only of papers another office issues by law.
 const DANGER=()=>`${L('In danger?','खतरा है?')} <a href="tel:112">${callTo('112')}</a>${L('.','।')}`;
 function noMatch(C){const out=notCity(q),x=C.next;
- return `<h2 id="arRead" tabindex="-1">${out?L('That isn’t handled by the city corporation','यह काम नगर निगम का नहीं है'):L('LIVABLE couldn’t match that','LIVABLE यह समझ नहीं पाया')}</h2>
+ return `<h2 id="arRead" tabindex="-1" data-none>${out?L('That isn’t handled by the city corporation','यह काम नगर निगम का नहीं है'):L('LIVABLE couldn’t match that','LIVABLE यह समझ नहीं पाया')}</h2>
  <p>${out?L('LIVABLE doesn’t cover this yet.','LIVABLE में यह अभी नहीं है।'):L('It may be something LIVABLE doesn’t cover yet. Try one word, like paani, kachra or bijli.','हो सकता है यह LIVABLE में अभी न हो। एक शब्द लिखें, जैसे पानी, कचरा या बिजली।')} ${DANGER()}</p>
  ${x&&!out?`<p>${L(`A complaint about a state government service? ${esc(x.name)}:`,'राज्य सरकार की किसी सेवा की शिकायत है? सीएम हेल्पलाइन:')} <a class="btn" href="tel:${esc(tel(x))}">${callTo(x.n)}</a> ${L(`Open ${esc(x.hours)}.`,`${esc(x.hours_hi)}।`)} ${L('Source:','स्रोत:')} ${ext(x.src.url,x.src.name)}, ${L('checked','जांचा:')} ${day(x.checked)}${due(x.checked)}.</p>`:''}${tiles()}`}
 let drawn='',solved=false; // solved: the search on screen ended in an official contact

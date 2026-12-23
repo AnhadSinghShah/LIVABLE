@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23 — Around: accident warnings, insects in water, rain in the house
+
+- Why: the founder found "khadda hai, accident ho sakta hai" answered with an ambulance.
+- A warning ("accident ho sakta hai", "could cause an accident") no longer means ambulance. The rest of the words choose the answer, and 112 still comes first. "accident ho gaya" is still an ambulance.
+- "एक्सीडेंट", "दुर्घटना" and "हादसा" are now understood; before, "एक्सीडेंट हो गया" matched nothing.
+- Keede, kide, worms and insects in water open the dirty water answer. Rain water entering the house is waterlogging, also for "barsaat" and when the water is dirty.
+- Held-out score: 28 of 33. Four of those were fixed on request; the 29 phrases not tuned against still score 24.
+- Limits: on their own, "keede" and "worms" are read as insects in water, which may be wrong.
+
 ## 2026-12-23 — Around on the home page follows LIVABLE's usual design
 
 - Why: the founder disliked the large lavender background, and the panel covered the foot of the hero.

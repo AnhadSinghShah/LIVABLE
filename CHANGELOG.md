@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23 — Brand accent: both rusts replaced by blush
+
+- Why: founder decision. Colours close to saffron can look political in India, and LIVABLE must not look like any party.
+- Rust `#C4532A` is now deep blush `#96434F` (on ivory) and bright rust `#E37147` is now blush `#F1BDB4` (on black), on every page, in the reel, the app icons and both share images. Night, ivory, stone, mint and lavender are unchanged. The rules are in `docs/design-language.md`.
+- The emergency panel is deep blush with ivory text, and its call buttons are ivory.
+- Not changed: the orange and red steps of the rough air quality bands, and the sunset colours in photographs and drawn skies.
+
 ## 2026-12-23 — Around: calls on record, old numbers marked, a nightly re-check list (Part 4 of 10)
 
 - LIVABLE's own calls now have a place: `calls` in `nearme-data.js`, one row per number. The page then says "Last called by LIVABLE", with the date and whether anyone answered. No call is on record yet, so nothing shows today.

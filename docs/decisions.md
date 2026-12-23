@@ -2,6 +2,11 @@
 
 Each entry: date, decision, why, and what would make us revisit it.
 
+## 2026-12-23 — Blush replaces rust as the brand accent
+- **Why:** founder decision. Colours close to saffron can look political in India; LIVABLE must stay neutral.
+- **Effect:** `--blush` and `--deep` in the CSS; no orange, saffron or strong party colour in the interface, logo or posts. See `design-language.md`.
+- **Revisit when:** a party adopts a similar pink as its colour in a city LIVABLE covers.
+
 ## 2026-12-23 — Around is the product, Bhopal first, and LIVABLE is commercial
 - **Why:** founder decision, after reading the site as an investor would. Replaces "LIVABLE is non-commercial" below.
 - **Effect:** Around is the home page; the old home page is City memory (`city.html`). The other five cities are frozen in Beta: collection keeps running, because a gap in the record cannot be filled later, but no new work goes into them.

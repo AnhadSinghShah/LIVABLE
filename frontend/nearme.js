@@ -183,7 +183,7 @@ function answer(n,C,words,also,days,risk){
    ${dir||opts?`<p class="ar-more">${dir}${opts}</p>`:''}
    ${more?`<details class="ar-oth"><summary>Other numbers</summary><ul class="ar-ph">${more}</ul></details>`:''}`;
  return `<p class="ar-read" id="arRead" tabindex="-1">${tag('Understood as')} <b>${esc(n.name)}</b>${days?` <span>waiting ${days} ${days===1?'day':'days'}</span>`:''}${also.map(x=>` <button type="button" class="btn" data-g="${x.id}">Or ${esc(x.name.toLowerCase())}?</button>`).join('')}</p>
- ${risk?`<section class="pn rust ar-risk"><div><h3>${esc(n.safety?n.safety[0]:'Anyone hurt or in danger?')}</h3>${n.safety?`<p>${esc(n.safety[1])} Someone very ill?</p>`:''}</div><a class="ar-call" href="tel:112">Call 112${n.safety?'':' first'}</a></section>`:''}
+ ${risk?`<section class="pn alert ar-risk"><div><h3>${esc(n.safety?n.safety[0]:'Anyone hurt or in danger?')}</h3>${n.safety?`<p>${esc(n.safety[1])} Someone very ill?</p>`:''}</div><a class="ar-call" href="tel:112">Call 112${n.safety?'':' first'}</a></section>`:''}
  <div class="ar-grid" data-need="${id}">
   <section class="pn lav ar-who">${tag(P.desk?'Who handles it':'Who fixes it')}<h2${P.who.length>30?' class="long"':''}>${esc(P.who)}</h2>${P.whoSub?`<p>${esc(P.whoSub)}</p>`:''}${P.aka?`<p>${esc(P.aka)}</p>`:''}</section>
   ${cover(P,C)}
@@ -245,7 +245,7 @@ function urgent(n,C){
  const own=n.proof?ph.filter(p=>n.proof.test(p.label)):n.id==='emergency'?ph.filter(p=>/police|fire|ambulance/i.test(p.label)):[];
  const special=(n.id==='women'||n.id==='child')&&own.length; // a helpline of its own answers these; 112 is for immediate danger
  const l112={n:'112',label:'Police, fire and ambulance. Anywhere in India.'},own1=fresh(own,(em||{}).checked),rows=special?[...own1,{...l112,label:'In immediate danger'}]:[l112,...own1];
- return `<section class="pn rust ar-sos" data-need="${n.id}"><h2 id="arRead" tabindex="-1">${esc(n.name)}</h2>
+ return `<section class="pn alert ar-sos" data-need="${n.id}"><h2 id="arRead" tabindex="-1">${esc(n.name)}</h2>
   ${rows.map(p=>`<a class="ar-big" href="tel:${esc(tel(p))}" aria-label="Call ${esc(p.n)}, ${esc(p.label)}"><b>${esc(p.n)}</b><span>${esc(p.label)}</span></a>${callNote(p)}`).join('')}
   ${n.line&&!own.length?`<p>LIVABLE has not found a separate ${esc(n.line.toLowerCase())} number for ${esc(C.name)} on an official page.</p>`:''}
   ${n.id==='ambulance'?`<button type="button" class="btn ink" data-g="hospital">Government hospitals</button>`:''}
@@ -306,7 +306,7 @@ function render(){
   <div class="ar-q"><label class="sr" for="nmQ">What’s wrong?</label><input id="nmQ" type="search" placeholder="Paani nahi aaya, no water…" autocomplete="off" enterkeyhint="search" maxlength="80" value="${esc(q)}">${Speech?`<button type="button" id="arMic" aria-label="Speak instead of typing" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>`:''}</div>
   <p class="ar-msg" id="arMsg" aria-live="polite"></p></div>
  <div class="ar-home">
-  <section class="pn rust ar-112" aria-label="Emergency"><a class="ar-n" href="tel:112" aria-label="Call 112, emergency"><b>112</b><span>Emergency. Police, fire, ambulance.</span></a>${quick.length?`<p>${quick.map(p=>`<a class="btn" href="tel:${esc(tel(p))}">${esc(p.label.replace(/\s*\(.*\)/,''))} <b>${esc(p.n)}</b></a>`).join('')}</p>`:''}</section>
+  <section class="pn alert ar-112" aria-label="Emergency"><a class="ar-n" href="tel:112" aria-label="Call 112, emergency"><b>112</b><span>Emergency. Police, fire, ambulance.</span></a>${quick.length?`<p>${quick.map(p=>`<a class="btn" href="tel:${esc(tel(p))}">${esc(p.label.replace(/\s*\(.*\)/,''))} <b>${esc(p.n)}</b></a>`).join('')}</p>`:''}</section>
   ${tiles()}
   <div id="arArea0">${areaPanel(C)}</div>
   ${ad('home')}

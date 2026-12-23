@@ -29,8 +29,8 @@ const FAKE=o=>{
   await c.addInitScript(k=>{for(const [a,v] of Object.entries(k))if(localStorage.getItem('t-'+a)===null){localStorage.setItem('t-'+a,1);localStorage.setItem(a,v)}},o.store||{});
   await c.route(u=>u.hostname!=='localhost',r=>{const u=new URL(r.request().url()),f=u.pathname.split('/').pop();out.hosts.push(u.host+' '+f+' '+u.search+(r.request().postData()||''));RPC[f]?r.fulfill({json:RPC[f],headers:{'access-control-allow-origin':'*'}}):r.fulfill({body:'',contentType:'text/html'})});
   const p=await c.newPage();p.on('pageerror',e=>out.errors.push(url+': '+e.message));await p.goto(base+url);return p};
- // waits until Liv has stopped talking and is listening (or waiting for a tap)
- const calm=async p=>{let last=-1,same=0;for(let i=0;i<120&&same<4;i++){await p.waitForTimeout(90);const n=await p.evaluate(()=>window.tts?tts.length+(document.querySelector('#livDock')?.dataset.state==='speak'?.5:0):-1).catch(()=>-1);same=n===last&&n>=0&&n%1===0?same+1:0;last=n}};
+ // waits until the page a command led to has loaded, and Liv has stopped talking and is listening (or waiting for a tap)
+ const calm=async p=>{let last=-1,same=0;for(let i=0;i<300&&same<4;i++){await p.waitForTimeout(90);const n=await p.evaluate(()=>window.tts&&window.LIVABLE_LIV&&!sessionStorage.getItem('liv-next')?tts.length+(document.querySelector('#livDock')?.dataset.state==='speak'?.5:0):-1).catch(()=>-1);same=n===last&&n>=0&&n%1===0?same+1:0;last=n}};
  const hearing=async(p,t,wait=true)=>{// after a call or "stop" the microphone is off until Talk is tapped
   if(!await p.waitForFunction(()=>window.rec,null,{timeout:1200}).catch(()=>0))await p.click('#liv-talk');await p.waitForFunction(()=>window.rec,null,{timeout:5000}).catch(()=>{throw new Error('Liv was not listening before: '+t+' on '+p.url())});await p.evaluate(()=>{tts.length=0;LIVABLE_LIV.log.length=0});const u=p.url();await p.evaluate(x=>mic(...x),[].concat(t));if(wait){await p.waitForTimeout(120);await calm(p)}
   return {url:p.url().replace(base,''),moved:p.url()!==u,...await heard(p)}};

@@ -21,12 +21,11 @@ def test_city_pages_carry_their_city_and_entries():
     files = build.build()
     for city, c in data["cities"].items():
         page = files[f"nearme/{city}.html"]
-        address = "" if city == "bhopal" else f"nearme/{city}"  # Bhopal's page repeats the home page
-        assert f'<link rel="canonical" href="https://livable.pages.dev/{address}">' in page
+        assert f'<link rel="canonical" href="https://livable.pages.dev/nearme/{city}">' in page
         assert f'data-city="{city}"' in page and 'href="../styles.css' in page and 'src="../nearme.js' in page
         for s in c["services"]:
             assert build.esc(s["name"]) in page, s["id"]
-        assert f"https://livable.pages.dev/{address}</loc>" in files["sitemap.xml"]
+        assert f"https://livable.pages.dev/nearme/{city}</loc>" in files["sitemap.xml"]
 
 
 def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
@@ -84,9 +83,16 @@ def test_links_use_the_address_the_site_serves():
 
 
 def test_descriptions_fit_a_search_result():
-    for name, text in build.build().items():
-        for d in re.findall(r'<meta name="description" content="([^"]*)"', text):
-            assert len(d) <= 160, f"{name}: {len(d)}"
+    for path in [*(ROOT / "frontend").glob("*.html"), *(ROOT / "frontend").glob("*/*.html")]:
+        for d in re.findall(r'<meta name="description" content="([^"]*)"', path.read_text(encoding="utf-8")):
+            assert len(d) <= 160, f"{path.name}: {len(d)}"
+
+
+def test_home_does_not_repeat_the_bhopal_list():
+    files = build.build()
+    hospital = next(s["name"] for s in build.load_data()["cities"]["bhopal"]["services"] if s["cat"] == "hospital")
+    assert build.esc(hospital) in files["nearme/bhopal.html"] and build.esc(hospital) not in files["index.html"]
+    assert 'href="nearme/bhopal">All official numbers' in files["index.html"]
 
 
 def test_bhopal_lists_are_complete_and_linked():

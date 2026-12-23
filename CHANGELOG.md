@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 — Search: Bhopal's number list has its own place in search again
+
+- Why: a fresh search audit after Around, Blush and Liv. Since the home page became a Bhopal page of its own, `/nearme/bhopal` still told search engines "show the home page instead", and it was missing from the sitemap. All other cities' lists were in it.
+- `/nearme/bhopal` now stands for itself and is in the sitemap. The home page's written list keeps emergency numbers and who handles what, and links there for hospitals, offices and zones.
+- City pages are titled "Bhopal helpline numbers: who to call", in the words people search. Answer page titles drop "· Around", so more of the everyday words fit.
+- Descriptions of `/city` and `nearme.html` were too long for a search result. A test now checks every page, not only the built ones.
+- Text no longer jumps when LIVABLE's typeface arrives on a slow phone: until then the phone's own font is drawn at the same width. Layout shift on About went from 0.115 to 0.
+- Limits: measured in Chromium on a simulated slow phone only. On Privacy the shift was 0.038 before and 0.096 after, just inside Google's limit of 0.1. Hindi has no web address of its own, so search engines cannot show it.
+
 ## 2026-12-23 — Liv: a voice mode on every page
 
 - New: a Voice button in every header, first in line for screen readers. Liv reads the page aloud, moves with next, previous and repeat, opens stories and dials the number she just read. Commands work in English, Hinglish and Hindi. Off until turned on; the choice stays in the browser. Phone check: `docs/voice.md`.

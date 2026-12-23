@@ -1,0 +1,47 @@
+name: recheck-numbers
+# Every night, list the Around numbers that more people said failed than worked in the last 14 days, and keep the list in one open issue
+# called "Around numbers to call". The issue is rewritten each night and closed when the list is empty, so it is never a stream of comments.
+# Does nothing until the DATABASE_URL secret exists.
+on:
+  schedule:
+    - cron: "50 18 * * *"   # 00:20 India time, so the finished day is counted; GitHub may run it late
+  workflow_dispatch:
+
+concurrency:
+  group: recheck-numbers
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "DATABASE_URL secret not set yet; skipping."; else echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@v5
+        if: steps.cfg.outputs.ready == 'true'
+      - name: Write the re-check file
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        run: uv venv && uv pip install -e . && uv run python scripts/recheck_numbers.py ../recheck.md
+      - name: Keep the list in one issue
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Around numbers to call"
+          n=$(gh issue list --state open --author "app/github-actions" --limit 100 --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+          if [ -s recheck.md ]; then
+            if [ -n "$n" ]; then gh issue edit "$n" --body-file recheck.md; else gh issue create --title "$title" --body-file recheck.md; fi
+          elif [ -n "$n" ]; then gh issue close "$n" --comment "Nothing left to re-check."
+          fi

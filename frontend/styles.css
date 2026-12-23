@@ -940,6 +940,7 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .ar-call.sm{display:inline-flex;min-height:44px;font-size:17px;padding:0 20px;letter-spacing:-.01em}
 .pn:not(.dkp) .ar-call{background:var(--ink);color:var(--iv)!important}
 .ar-for{font-size:19px}.ar-off{margin-top:6px!important}
+.ar-called{display:block;margin-top:6px;font-size:14px;line-height:1.5}
 .ar-more{display:flex;flex-wrap:wrap;gap:8px}.ar-more:empty{display:none}
 .ar-note{font-size:14.5px;line-height:1.5;color:var(--mut)!important;max-width:70ch}
 .ar .lab{margin:0 2px}

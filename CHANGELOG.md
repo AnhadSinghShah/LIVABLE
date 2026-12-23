@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23 — Around: calls on record, old numbers marked, a nightly re-check list (Part 4 of 10)
+
+- LIVABLE's own calls now have a place: `calls` in `nearme-data.js`, one row per number. The page then says "Last called by LIVABLE", with the date and whether anyone answered. No call is on record yet, so nothing shows today.
+- A number is "due for a re-check" when its page or its call is older than 90 days, or nobody answered. It moves below fresher numbers, and stops being the main call button when a fresher one exists. 112 always stays first.
+- "Verified" is refused by the tests unless every number of that contact has an answered call on record.
+- `recheck-numbers.yml` runs every night and keeps one GitHub issue, "Around numbers to call", listing numbers that more people said failed than worked in the last 14 days. The repository is public, so the list has no counts and no officer's name.
+- The limit on counts was already there (20 a day per connection, 23 December). Its scrambled addresses are now deleted every night, not only when the next day's first count arrives.
+- Removed: the sentence on the zone page saying LIVABLE has not called the numbers, which would have become wrong with the first call.
+
 ## 2026-12-23 — Around: a tapped ward changes the answer at once
 
 - Bug, found by the founder: after a search such as "paani nahi arera colony", tapping "Ward 48" changed nothing, because the colony in the search text won over the tap.

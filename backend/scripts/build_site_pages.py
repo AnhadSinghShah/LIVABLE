@@ -123,11 +123,21 @@ def tel(p):
     return re.sub(r"[^\d+]", "", p.get("tel") or p["n"])
 
 
-def guides_html(city, guides, link=None):
+def called(p, calls):
+    """When LIVABLE last called this number ("calls" in nearme-data.js), or nothing."""
+    c = calls.get(tel(p))
+    return f', last called by LIVABLE {day(c["called"])}, {"answered" if c["answered"] else "nobody answered"}' if c else ""
+
+
+def phone_html(p, calls):
+    return f'<a href="tel:{esc(tel(p))}">{esc(p["n"])}</a> ({esc(p["label"])}{called(p, calls)})'
+
+
+def guides_html(city, guides, link=None, calls={}):
     """link: path to the fix/ folder; each guide with its own page then links to it"""
     out = [f' <h2>Who handles what in {esc(city)}</h2>\n <ul class="nm-pre">']
     for g in guides:
-        phones = ", ".join(f'<a href="tel:{esc(tel(p))}">{esc(p["n"])}</a> ({esc(p["label"])})' for p in g["phones"])
+        phones = ", ".join(phone_html(p, calls) for p in g["phones"])
         srcs = ", ".join(f'<a href="{esc(x["url"])}">{esc(x["name"])}</a>' for x in g["src"])
         title = esc(g["title"]) if link is None or g["id"] not in TITLES else f'<a href="{link}fix/{g["id"]}">{esc(g["title"])}</a>'
         out.append(
@@ -151,14 +161,14 @@ def entries_html(data, city, base="../"):
             continue
         out.append(f' <h2>{esc(name)} in {esc(c["name"])}</h2>\n <ul class="nm-pre">')
         for s in items:
-            phones = ", ".join(f'<a href="tel:{esc(tel(p))}">{esc(p["n"])}</a> ({esc(p["label"])})' for p in s["phones"])
+            phones = ", ".join(phone_html(p, c.get("calls", {})) for p in s["phones"])
             out.append(
                 f'  <li><b>{esc(s["name"])}</b>{" (" + esc(s["area"]) + ")" if s.get("area") else ""}. {phones or "No verified contact found."}'
                 f'{" " + esc(s["address"]) + "." if s["address"] else ""}'
                 f' Source: <a href="{esc(s["src"]["url"])}">{esc(s["src"]["name"])}</a>, checked {esc(s["checked"])}.</li>')
         out.append(" </ul>")
     if guides := c.get("guides", []) + data.get("guides", []):
-        out.append(guides_html(c["name"], guides, base if city == "bhopal" else None))
+        out.append(guides_html(c["name"], guides, base if city == "bhopal" else None, c.get("calls", {})))
     return "\n".join(out)
 
 
@@ -220,7 +230,7 @@ def fix_page(template, data, g):
     return page(template, data, "bhopal", f"fix/{g['id']}", f"{head}: {p['n']}{f' ({say})' if say else ''} · Around",
                 f"Call {p['n']} ({p['label']}). Who handles it: {g['short']}. What to do if nobody answers. "
                 f"From an official source, checked {day(g['checked'])}.",
-                guides_html("Bhopal", [g]), need=g["id"], h1=f"{g['title']} in Bhopal")
+                guides_html("Bhopal", [g], calls=data["cities"]["bhopal"].get("calls", {})), need=g["id"], h1=f"{g['title']} in Bhopal")
 
 
 def day(v):
@@ -330,7 +340,7 @@ def bhopal_lists(data):
     blocks = []
     for s in zones:
         n = int(s["area"].split()[1])
-        phones = "".join(f'<li>{esc(p["label"])}: <a href="tel:{esc(tel(p))}">{esc(p["n"])}</a></li>' for p in s["phones"])
+        phones = "".join(f'<li>{esc(p["label"])}: <a href="tel:{esc(tel(p))}">{esc(p["n"])}</a>{called(p, b.get("calls", {}))}</li>' for p in s["phones"])
         wards = ", ".join(f'<a href="councillors#ward-{x[0]}">{x[0]} {esc(x[2])}</a>' for x in w["list"] if x[1] == n)
         blocks.append(f' <h2 id="zone-{n}">Zone {n}</h2>\n <ul>{phones}</ul>\n <p>Likely wards: {wards}.</p>')
     src, seen = zones[0]["src"], min(s["checked"] for s in zones)
@@ -339,7 +349,7 @@ def bhopal_lists(data):
  <p>Not sure of your zone? Find your ward in <a href="councillors">the ward list</a>, or call the city-wide number, <a href="tel:155304">155304</a>.</p>
 {chr(10).join(blocks)}
  <h2>Where this comes from</h2>
- <p>Names and numbers: <a href="{esc(src["url"])}">{esc(src["name"])}</a>. {LABELS[zones[0]["label"]]}, checked {day(seen)}. LIVABLE has not called them.</p>
+ <p>Names and numbers: <a href="{esc(src["url"])}">{esc(src["name"])}</a>. {LABELS[zones[0]["label"]]}, checked {day(seen)}. A number LIVABLE has called shows the date beside it.</p>
  <p>{zone_note}</p>"""
     return {
         "bhopal/councillors.html": list_page("bhopal/councillors", "Bhopal ward councillor (parshad) list: all 85 wards · LIVABLE",

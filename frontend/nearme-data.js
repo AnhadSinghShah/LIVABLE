@@ -13,6 +13,11 @@
    - "covers" (optional): the area the source itself says a contact serves. Left out when the source does not say;
      the page then prints "Not stated by the source page". Never worked out from an address.
    - "recheck_days": after this many days since "checked", the page marks a contact "due for a re-check".
+   - "calls" (optional, per city): LIVABLE's own phone calls, one row per number, written as it is dialled:
+       "calls":{"155304":{"called":"2027-01-05","answered":true,"called_note":"Gave a complaint number."}}
+     Add a row only after really calling. The page then says "Last called by LIVABLE", marks the number due after "recheck_days", and
+     moves it below fresher numbers when it is due or nobody answered. Without a row, nothing is said about calls.
+     A contact may carry the label "verified" only when every number it shows has a row here with "answered":true.
    - Which problem leads to which category lives in nearme-needs.js, not here.
    - Who handles a problem in Bhopal, and the text of each answer, live in bhopal/services.json, not here.
    - "next" (optional, per city): where to go when nobody answers, with hours and time limits only as its own page prints them.
@@ -47,6 +52,7 @@ window.LIVABLE_NEARME={"recheck_days":90,
 ],
 "cities":{
 "bhopal":{"name":"Bhopal","centre":[23.2599,77.4126],
+ "calls":{},
  "next":{"name": "CM Helpline", "n": "181", "hours": "7 am to 11 pm", "limit": "7 to 30 days", "web": "https://cmhelpline.mp.gov.in/", "label": "officially_reported", "checked": "2026-12-21", "src": {"name": "CM Helpline, questions and answers (Hindi)", "url": "https://cmhelpline.mp.gov.in/faq-hindi.html"}},
  "wards":{"label":"independently_reported","checked":"2026-12-21","src":{"name": "Free Press Journal, 6 Sep 2022", "url": "https://www.freepressjournal.in/bhopal/21-zones-for-85-municipal-wards-in-bhopal-cong-to-move-hc"},
   "list":[

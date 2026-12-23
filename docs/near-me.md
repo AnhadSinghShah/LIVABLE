@@ -8,7 +8,8 @@ what was typed -> need (nearme-needs.js) -> service category -> the city's entry
 ```
 
 - A need says which categories can answer it and what a name or number label must say ("proof") before the page claims the source lists that contact for it. Without proof the page says the source does not say.
-- `covers` holds the area only when the source states it. `checked` plus `recheck_days` marks old contacts.
+- `covers` holds the area only when the source states it. `checked` plus `recheck_days` marks old contacts. `calls` (rule at the top of `nearme-data.js`) records LIVABLE's own calls; old or unanswered numbers sink below fresher ones.
+- `backend/scripts/recheck_numbers.py`, run nightly by `recheck-numbers.yml`, keeps the GitHub issue "Around numbers to call". The repository is public, so no counts and no officer's name go in it.
 - `backend/tests/test_around_search.py` runs the phrases in `backend/tests/fixtures/around_queries.json`. When a real phrase is misread, add it there first, then add the words.
 - Who handles what in Bhopal lives in `frontend/bhopal/services.json`, modelled on the Open311 service list. Its rules are at its top. The search's names, the answers, the `/fix/` pages and `/bhopal/services` are built from it by `build_site_pages.py`; never edit `nearme-services.js` by hand.
 - One shape for every need, in `plan()` in `nearme.js`: who, coverage, one call, next steps, sources. A new need with a written guide needs only data ("short", "phones", optional "takes" and "covers").

@@ -30,8 +30,5 @@
    "type": "image/svg+xml"
   }
  ],
- "id": "/nearme",
- "shortcuts": [
-  {"name": "Ask Liv", "short_name": "Ask Liv", "description": "Opens Liv, who answers questions about Bhopal from LIVABLE's records.", "url": "/?liv=1", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]}
- ]
+ "id": "/nearme"
 }

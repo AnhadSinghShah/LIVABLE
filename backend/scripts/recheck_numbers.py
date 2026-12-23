@@ -64,7 +64,6 @@ def main(out):
         # the daily limit's scrambled addresses never outlive the night
         conn.execute("DELETE FROM around_seen WHERE day < %s", (day,))
         conn.execute("DELETE FROM around_salt WHERE day < %s", (day,))
-        conn.execute("DELETE FROM ask_seen WHERE day < %s", (day,))
     text = report(rows, site.load_data(), day)
     Path(out).write_text(text, encoding="utf-8")
     print(text or "Nothing to re-check.")

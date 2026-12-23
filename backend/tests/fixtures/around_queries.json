@@ -1,5 +1,5 @@
 {
- "about": "What residents might type into Around, and the need each one should be read as. 'none' means: say nothing matches, do not guess. All written by LIVABLE, not taken from real users. 'main' and 'held_out' were written before the code, by the same author who then wrote the word lists, so a perfect score on them says little. 'fresh' was written after the code was finished; its first-run score is in CHANGELOG.md, and the misses were fixed afterwards. 'field_2026_12_23' are the founder's field-test phrases. 'held_out_2026_12_23' was written before the rules changed that day, by the same author, and the rules are not tuned against it: when a phrase there is misread, leave it, and write new phrases before fixing the kind of miss it shows. On 2026-12-23 six old expectations changed because dirty water, electricity bills and dead animals got an answer of their own.",
+ "about": "What residents might type into Around, and the need each one should be read as. 'none' means: say nothing matches, do not guess. All written by LIVABLE, not taken from real users. 'main' and 'held_out' were written before the code, by the same author who then wrote the word lists, so a perfect score on them says little. 'fresh' was written after the code was finished; its first-run score is in CHANGELOG.md, and the misses were fixed afterwards. 'field_2026_12_23' are the founder's field-test phrases. 'held_out_2026_12_23' was written before the rules changed that day, by the same author, and the rules are not tuned against it: when a phrase there is misread, leave it, and write new phrases before fixing the kind of miss it shows. On 2026-12-23 six old expectations changed because dirty water, electricity bills and dead animals got an answer of their own. The last three held-out phrases and 'paani me keede aa rahe hain' were fixed on purpose at the founder's request, so they are not evidence of how unseen phrases score; the other 29 are.",
  "main": [
   ["I need an ambulance", "ambulance"],
   ["ambulance bulao", "ambulance"],
@@ -252,6 +252,9 @@
   ["makaan ka tax jama karna hai", "tax"],
   ["pan card banwana hai", "none"],
   ["voter id correction", "none"],
-  ["gas cylinder booking", "none"]
+  ["gas cylinder booking", "none"],
+  ["khadda hai accident ho sakta hai", "roads"],
+  ["insects in water", "water_dirty"],
+  ["baarish ka paani ghar mein", "drainage"]
  ]
 }

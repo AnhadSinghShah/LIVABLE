@@ -18,7 +18,7 @@ const NEEDS=[
  {id:'women',group:'emergency',urgent:true,name:'Women’s helpline',line:'Women’s helpline',proof:/wom[ae]n/i,words:{3:'women helpline|women safety|women help|harassment|harassing|molest|chedkhani|छेड़खानी|domestic violence|stalking|stalker|husband beats|husband beat|husband hits|pati maar|pati marta',1:'women'}},
  {id:'child',group:'emergency',urgent:true,name:'Child helpline',line:'Child helpline',proof:/child/i,words:{3:'child helpline|childline|child labour|child labor|bal shram|child missing|child abuse|child help',1:'child'}},
  {id:'sewage',group:'utilities',name:'Sewage or blocked drain',say:'Naali / sewer overflow',cats:['water'],proof:/sewer|sewage/i,role:/water works/i,words:{3:'dirty water road|sewer water|drain water|drain overflow|toilet overflow',2:'sewer|manhole|septic',1.5:'drain',1:'overflow|chamber|badbu|smell'}},
- {id:'drainage',group:'municipal',name:'Waterlogging or flooding',say:'Paani bhar gaya',cats:['water','municipal'],proof:/water ?logging|disaster/i,role:/zonal officer/i,strict:['water'],words:{3:'waterlog|water logging|water bhar|water jama|water bhara|water stagnation|water stagnant|water filled|underpass water|jalbharav|जलभराव|flood|baadh|बाढ़',2:'drainage|rain water|water street',1.5:'water road|drain',1:'rain'}},
+ {id:'drainage',group:'municipal',name:'Waterlogging or flooding',say:'Paani bhar gaya',cats:['water','municipal'],proof:/water ?logging|disaster/i,role:/zonal officer/i,strict:['water'],words:{3:'waterlog|water logging|water bhar|water jama|water bhara|water stagnation|water stagnant|water filled|underpass water|jalbharav|जलभराव|flood|baadh|बाढ़',3.5:'rain water ghus|rainwater ghus',2:'drainage|rain water|rainwater|water street',1.5:'water road|drain',1:'rain'}},
  {id:'garbage',group:'municipal',name:'Garbage collection',say:'Kachra nahi utha',cats:['garbage','municipal'],proof:/garbage|sanitation|solid waste/i,role:/sanitation/i,words:{4:'dead dog|dead cattle|dead animal',3:'kachragadi|mara hua',2:'garbage|dustbin',1:'sanitation|sweeper|jhadu|झाड़ू|gandagi|गंदगी'}},
  {id:'power',group:'utilities',name:'Electricity supply',say:'Bijli chali gayi',cats:['electricity'],proof:/complaint|help ?line|24x7|toll free/i,words:{3:'power cut|load shedding|loadshedding|transformer|live wire|hanging wire|taar toot|taar gir|light jati|power jati|light baar|power baar|meter jal',2:'power|outage|blackout|voltage|light x',1:'light|pole|taar'}},
  {id:'power_bill',group:'utilities',name:'Electricity bill or meter',say:'Bijli ka bill',cats:['electricity'],proof:/complaint|help ?line|24x7|toll free/i,words:{3:'power bill|light bill|meter reading|meter kharab|meter wrong|power meter',1.5:'bill high|bill wrong',1:'bill|meter'}},
@@ -28,7 +28,7 @@ const NEEDS=[
  {id:'water_dirty',group:'utilities',risk:true,name:'Dirty tap water',say:'Ganda paani',cats:['water'],not:n=>/sewer/i.test(n)&&!/water|jal/i.test(n),proof:/water|jal\b/i,role:/water works/i,
   safety:['Don’t drink it. Boil it or use other water until it’s fixed.','Boiling kills germs, not chemicals or fuel. If it smells of those, use other water.'],
   safetySrc:{name:'CDC, How to Make Water Safe in an Emergency',url:'https://www.cdc.gov/water-emergency/about/index.html'},
-  words:{4:'sewer tap|drain tap|sewer drinking|drain drinking',3:'dirty water|smelly water|muddy water|yellow water|black water|water quality|dirty tap|water badbu|water smell|water saaf x|water clean x'}},
+  words:{4:'sewer tap|drain tap|sewer drinking|drain drinking',3:'dirty water|smelly water|muddy water|yellow water|black water|water quality|dirty tap|water badbu|water smell|water saaf x|water clean x|water worm|tap worm',.5:'worm'}},
  {id:'water',group:'utilities',name:'Water supply',say:'Paani nahi aa raha',cats:['water'],not:n=>/sewer/i.test(n)&&!/water|jal/i.test(n),proof:/water|jal\b/i,role:/water works/i,words:{4:'water meter',3:'tap empty|water supply',2:'water x|water shortage|water kam|water pressure|water tanker|tanker|water leak|pipe leak|leakage|pipeline|pipe burst|tap x|tap dry|water connection|water bill|jal board|jal sansthan|जल आपूर्ति|जल सप्लाई',1:'water|tap|pipe|borewell'}},
  {id:'other',group:'municipal',name:'Parks, public toilets, encroachment',say:'Park, toilet, atikraman',cats:['municipal'],role:/zonal officer/i,words:{2:'park|toilet|encroachment|illegal construction'}},
  {id:'animals',group:'municipal',name:'Stray dogs or cattle',say:'Aawara kutte',cats:['municipal'],words:{3:'stray dog|dog attack|dog terror',2:'stray|cattle|monkey',1:'dog'}},
@@ -46,8 +46,8 @@ const SAME={
  road:'sadak sarak सड़क रोड',pothole:'gadda gaddha gaddhe gadde khadda गड्ढा गड्ढे',street:'gali गली स्ट्रीट',tap:'taps nal नल nalka',pole:'khamba खंभा',dirty:'ganda gandi gande गंदा गंदी गंदे contaminated',muddy:'matmaila matmela मटमैला मटमैली',black:'kala kali काला काली',yellow:'pila pili पीला पीली',badbu:'badbudar बदबू बदबूदार',drinking:'pine पीने',saaf:'साफ',
  bill:'bills bil बिल',high:'zyada jyada zyaada ज्यादा',wrong:'galat गलत',meter:'मीटर',kharab:'खराब',jati:'jata jaati जाती जाता जा ja',baar:'बार',
  noise:'shor शोर',loudspeaker:'loudspeakers लाउडस्पीकर',dj:'डीजे',mara:'mari mare मरा मरी मरे',hua:'hui hue हुआ हुई हुए',person:'aadmi insaan आदमी man',animal:'janwar jaanwar जानवर animals',
- fire:'फायर aag आग agni damkal दमकल',police:'पुलिस thana थाना',theft:'chori चोरी chor',women:'woman mahila महिला ladies',child:'children bachcha bachche बच्चा बच्चे',snake:'saanp sanp सांप',
- rain:'barish baarish बारिश',flood:'flooded flooding',park:'पार्क udyan',toilet:'shauchalay शौचालय washroom urinal',encroachment:'atikraman अतिक्रमण',
+ fire:'फायर aag आग agni damkal दमकल',police:'पुलिस thana थाना',theft:'chori चोरी chor',women:'woman mahila महिला ladies',child:'kid kids children bachcha bachche बच्चा बच्चे',snake:'saanp sanp सांप',
+ rain:'barish baarish बारिश barsat बरसात',ghus:'ghusa ghusna enter entered entering घुस घुसा',worm:'worms keede keeda कीड़े कीड़ा insect insects',accident:'एक्सीडेंट दुर्घटना हादसा',flood:'flooded flooding',park:'पार्क udyan',toilet:'shauchalay शौचालय washroom urinal',encroachment:'atikraman अतिक्रमण',
  municipal:'nigam निगम palika corporation municipality bmc mcd lmc mcgm bbmp',dog:'dogs kutta kutte kutton कुत्ता कुत्ते',stray:'awara aawara आवारा',mosquito:'machhar machchar मच्छर mosquitoes',cattle:'gaay gay cow cows गाय saand सांड bull bhains भैंस',gir:'gira giri गिर गिरा गिरी',tree:'ped पेड़',toot:'phata tuta tooti tuti टूट टूटी',kaat:'kata काट',
  licence:'license lisence licenses licences laisens laisence लाइसेंस',shop:'dukan dukaan दुकान shops',cafe:'café कैफे',
  x:'no not nahi nhi nahin nai नहीं without gone gayi gai gayee gyi गई गयी chali cut off gul band bandh बंद stopped stop khatam dry unavailable'};
@@ -77,10 +77,13 @@ function read(w,last){
   if(last&&w.length>=3&&v.startsWith(w)&&(!hit||v.length<hit.length))hit=v} // still typing: "hosp"
  if(!hit&&w.length>=5&&LATIN.test(w)){let best=9;for(const v of VOCAB){if(v[0]!==w[0]||v.length<5||!LATIN.test(v))continue;const s=slips(w,v);if(s<=(Math.min(w.length,v.length)>=8?2:1)&&s<best){best=s;hit=v}}}
  return hit?CANON.get(hit)||hit:''}
+// "Accident ho sakta hai" warns of a hazard: nobody is hurt yet, so the rest of the words choose the need. Written as split() spells words.
+const AC='(?:acident|एक्सीडेट|दुर्घटना|हादसा)s?';
+const HAZARD=new RegExp(`${AC} (?:(?:kabhi|bhi|कभी|भी) )*(?:(?:ho|हो) )?(?:sakt[aei]|सकत[ाेी]|ja+y?ega|जा[एय]?े?गा|hoga|होगा)(?= |$)|${AC} (?:ka|का) (?:khatra|dar|खतरा|डर)|${AC} (?:can|could|may|might|wil|would) (?:hapen|ocur)|(?:can|could|may|might|wil|would) (?:cause|lead to|result in) (?:an? |more |serious |major )*${AC}|(?:risk|danger|chance) of (?:an? )?${AC}`,'g');
 /* text -> {need, also, rest}. need: the best reading or null; also: other needs that fit about as well;
    rest: words that are neither filler nor part of any need, which may name an office or a place. "known" says which words name one, so they are not "corrected". */
 function find(text,known=()=>false){
- const ws=split(text),got=new Set(),rest=[];
+ const ws=split(split(text).join(' ').replace(HAZARD,' ')),got=new Set(),rest=[];
  ws.forEach((w,i)=>{const partial=i===ws.length-1&&w.length>=4&&[...VOCAB].some(v=>v.startsWith(w));if(!VOCAB.has(w)&&!STOPS.has(w)&&!partial&&known(w)){rest.push(w);return}const c=read(w,i===ws.length-1);if(c)got.add(c);else if(!STOPS.has(w))rest.push(w)});
  const scored=RULES.map(([n,r],i)=>[n,Math.max(0,...r.filter(([,p])=>p.every(w=>got.has(w))).map(([v])=>v)),i]).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
  const top=scored[0];
@@ -93,7 +96,7 @@ function waited(text){const ws=String(text).normalize('NFC').toLowerCase().split
  return /\bkal se\b|since yesterday|कल से/i.test(text)?1:0}
 // Words that mean somebody could be hurt before an office answers: 112 is offered above the usual answer.
 const RISK=/live wire|hanging wire|naked wire|wire (?:fell|fallen|down)|\bta+r\b.{0,12}\b(?:gir|toot|tut|latak)|तार.{0,12}(?:गिर|टूट|लटक)|spark|चिंगारी|chingari|open manhole|manhole (?:open|khula)|khula manhole|khula chamber|मैनहोल|building (?:fell|collapse)|डूब|\bdoob|drown|dog (?:attack|bit)|kutte ne ka+t|कुत्ते ने काट|\b(?:ped|pedh|trees?)\b.{0,20}\b(?:gir|f[ae]ll|uprooted)|(?:fallen|falling) tree|current (?:lag|mar)|करंट (?:लग|मार)|पे[डढ].{0,20}गिर/i;
-const risky=t=>{const n=find(t).need;return RISK.test(String(t).normalize('NFC'))||!!(n&&n.risk)};
+const risky=t=>{const n=find(t).need;return RISK.test(String(t).normalize('NFC'))||split(t).join(' ').search(HAZARD)>=0||!!(n&&n.risk)};
 // Papers other offices issue by law, so the page can say the corporation does not. Ration cards and schools are left out: the corporation may have a part there.
 const NOTCITY=/\ba+dh?a+r\b|\bpass ?port\b|\bpan card\b|\bvoter\b|\bdriving li[cs]en[cs]e\b|\bincome tax\b|आधार|पासपोर्ट|पैन कार्ड|वोटर|ड्राइविंग लाइसेंस|आयकर/i;
 const notCity=t=>NOTCITY.test(String(t).normalize('NFC'));

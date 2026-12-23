@@ -34,10 +34,10 @@ def test_phrases_are_read_as_the_right_need():
 
 
 def test_held_out_phrases_score_no_worse_than_first_measured():
-    """Not tuned against. 24 of 30 on 2026-12-23, up from 16 on the rules before. Raise the floor when an unrelated fix lifts it."""
+    """28 of 33 on 2026-12-23. Four were fixed on request; the 29 not tuned against score 24. Raise the floor when an unrelated fix lifts it."""
     cases = CASES["held_out_2026_12_23"]
     got = run([q for q, _ in cases])["got"]
-    assert len(cases) == 30 and sum(g[0] == w for (_, w), g in zip(cases, got)) >= 24
+    assert len(cases) == 33 and sum(g[0] == w for (_, w), g in zip(cases, got)) >= 28
 
 
 def test_spelling_nukta_and_nasal_marks_do_not_change_the_reading():
@@ -55,6 +55,21 @@ def test_spelling_nukta_and_nasal_marks_do_not_change_the_reading():
         assert [(q, g[0]) for q, g in zip(qs, run(qs)["got"]) if g[0] != need] == []
     # another office's bill, and "jal gayi" (burnt), are not read as the electricity company's or as water
     assert [g[0] for g in run(["paani ka bill zyada", "hospital ka bill zyada", "water meter kharab", "road jal gayi"])["got"]] == ["water", "hospital", "water", "roads"]
+
+
+def test_a_warning_of_an_accident_is_not_an_accident():
+    cases = {"road me gaddha hai kabhi bhi accident ho jayega": "roads", "broken road could cause an accident": "roads",
+             "सड़क पर गड्ढा है एक्सीडेंट हो सकता है": "roads", "open manhole accident ho sakta hai": "sewage", "accident ho sakta hai": "none",
+             "accident": "ambulance", "accident ho gaya": "ambulance", "एक्सीडेंट हो गया": "ambulance", "can you help accident": "ambulance",
+             "accident ho gaya khadde se aur accident ho sakta hai": "ambulance"}
+    assert [(q, g[0]) for q, g in zip(cases, run(list(cases))["got"]) if g[0] != cases[q]] == []
+
+
+def test_insects_in_water_and_rain_in_the_house():
+    cases = {"paani me keede": "water_dirty", "pani me kide": "water_dirty", "worms in tap water": "water_dirty", "पानी में कीड़े": "water_dirty",
+             "keede": "water_dirty", "kachre me keede": "garbage", "kutte ko keede": "animals", "rain water entering house": "drainage",
+             "baarish ka ganda paani ghar me ghus gaya": "drainage", "barsaat ka paani ghar me": "drainage", "naali ka paani ghar me": "sewage"}
+    assert [(q, g[0]) for q, g in zip(cases, run(list(cases))["got"]) if g[0] != cases[q]] == []
 
 
 def test_only_papers_another_office_issues_are_called_not_the_corporations():
@@ -97,7 +112,7 @@ def test_waiting_time_and_danger_are_read():
     cases = [("paani nahi aa raha 3 din se", 3, False), ("do hafte se kachra nahi utha", 14, False),
              ("दो दिन से बिजली नहीं", 2, False), ("kal se light nahi", 1, False), ("no water", 0, False), ("zone 5 water", 0, False),
              ("light ka taar gir gaya", 0, True), ("open manhole", 0, True), ("ped gir gaya", 0, True), ("पेड गिर गया", 0, True), ("tree fell on car", 0, True),
-             ("pani ganda aa raha hai", 0, True), ("गंदा पानी", 0, True), ("current lag gaya", 0, True), ("ped katwana hai", 0, False), ("road toot gayi", 0, False), ("street light band hai", 0, False)]
+             ("pani ganda aa raha hai", 0, True), ("गंदा पानी", 0, True), ("current lag gaya", 0, True), ("khadda hai accident ho sakta hai", 0, True), ("broken road could cause an accident", 0, True), ("ped katwana hai", 0, False), ("road toot gayi", 0, False), ("street light band hai", 0, False)]
     p = subprocess.run(["node", "-e", js, str(ROOT / "frontend/nearme-needs.js")], input=json.dumps([c[0] for c in cases]),
                        capture_output=True, text=True, check=True, encoding="utf-8")
     assert json.loads(p.stdout) == [[d, r] for _, d, r in cases]

@@ -1,7 +1,0 @@
-{
-  "name": "livable",
-  "private": true,
-  "description": "Only to update functions/_lib/anthropic.js: Cloudflare Pages installs no packages for this site, so the SDK is kept in the repository as one file. Change the version, then: npm install && npm run sdk",
-  "scripts": { "sdk": "esbuild node_modules/@anthropic-ai/sdk/index.mjs --bundle --minify --format=esm --platform=browser --external:node:* --legal-comments=inline --outfile=functions/_lib/anthropic.js" },
-  "devDependencies": { "@anthropic-ai/sdk": "1.25.0", "esbuild": "0.25.12" }
-}

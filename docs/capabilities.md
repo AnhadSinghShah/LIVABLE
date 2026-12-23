@@ -105,5 +105,5 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 
 ## Added 2026-12-24 (Ask Liv, replaces the voice mode of 2026-12-23)
 - IMPLEMENTED: the orb and sheet on every page, answers without AI for emergencies, health and plain city problems, `/api/ask` with the check on every answer, the daily limit. Tested with a simulated voice, microphone and AI.
-- PENDING: the API key (docs/ask-liv.md), a run of the 30 questions against the real AI, the phone check, a Hindi proofread, an official ward to MLA list.
+- PENDING: a run of all 30 questions on the live site, the phone check, a Hindi proofread, an official ward to MLA list.
 - REMOVED: reading whole pages aloud and spoken commands. Screen readers still have the skip links, headings and lists made for them.

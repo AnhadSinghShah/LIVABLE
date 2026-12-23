@@ -5,9 +5,9 @@
 - New: an "Ask Liv" orb on every page opens a full-screen sheet. Ask by voice or text in English, Hindi or Hinglish; Liv speaks the answer and shows a card with the number, a Call button, source, date and page. How it works and how to set it up: `docs/ask-liv.md`.
 - Answers come only from LIVABLE's records: services, contacts, zones, councillors, representatives, city numbers, the Upper Lake timeline, air and news. If nothing fits: "I don't have that yet" and the closest page.
 - Emergencies, health and plain city problems are answered in the page, with no AI. Emergencies show 112 at once.
-- Other questions go through `/api/ask` to the Claude API (paid tier). A sentence with a number the cited records do not have is dropped. Questions and answers are not stored. 30 AI answers a day per connection (migration 0028).
+- Other questions go through `/api/ask` to an AI model run by Cloudflare (Workers AI, Gemma 4), on its free daily allowance: no key, no training on the text, no copy kept. A sentence with a number the cited records do not have is dropped. Questions and answers are not stored. 30 AI answers a day per connection (migration 0028).
 - Removed: the old Liv, who read pages aloud and took commands such as "next" and "open", with her header button and two home screen shortcuts. The skip links and screen-reader fixes stay.
-- Limits: needs an API key before the AI part works, so answers from the real AI have not been tested. Not tried on a real phone, with TalkBack or VoiceOver. The Hindi has not been checked by a second reader. Bhopal only.
+- Limits: roughly 450 AI answers a day for everyone together; after that Liv says she cannot reach the answer. Not tried on a real phone, with TalkBack or VoiceOver. The Hindi has not been checked by a second reader. Bhopal only.
 
 ## 2026-12-24 — Search: Bhopal's number list has its own place in search again
 

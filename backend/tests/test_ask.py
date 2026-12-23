@@ -50,7 +50,7 @@ def known_numbers():
 
 
 def ai_call(r):
-    return next((x for x in r["sent"] if x["host"] == "api.anthropic.com"), None)
+    return next((x for x in r["sent"] if x["host"] == "ai"), None)
 
 
 # ---------- the 30 questions
@@ -86,6 +86,7 @@ def test_emergencies_show_112_without_the_ai(w):
 # ---------- the check on what the AI wrote
 def test_invented_facts_are_dropped(w):
     assert w["made"]["answer_text"] == "It is ward 48."  # number, spelt-out number, link, another official's name, Hindi digits: all gone
+    assert w["office"]["answer_text"] == "Number neeche hai."  # an office is not a person's name
     assert w["allMade"]["answer_text"] == "LIVABLE ke paas ye jaankari hai:" and [r["id"] for r in w["allMade"]["records"]] == ["ward-48"]
     assert w["badId"]["none"] and w["noId"]["none"] and "Paris" not in w["noId"]["answer_text"]
     assert w["first"]["records"][0]["name"] in w["first"]["answer_text"] and "{" not in w["first"]["answer_text"]
@@ -97,32 +98,31 @@ def test_follow_up_keeps_the_record(w):
 
 
 def test_failures_say_so(w):
-    got = {k: w[k]["status"] for k in ("limit", "counterDown", "noKey", "refused", "aiDown", "foreign", "junk", "huge", "empty", "noKeyWater")}
-    assert got == {"limit": 429, "counterDown": 503, "noKey": 503, "refused": 502, "aiDown": 502, "foreign": 403, "junk": 400, "huge": 413, "empty": 400, "noKeyWater": 200}
-    assert not any(ai_call(w[k]) for k in ("limit", "counterDown", "noKey", "foreign", "junk", "huge", "empty"))
+    got = {k: w[k]["status"] for k in ("limit", "counterDown", "noAi", "garbled", "wrongShape", "usedUp", "foreign", "junk", "huge", "empty", "noAiWater")}
+    assert got == {"limit": 429, "counterDown": 503, "noAi": 503, "garbled": 502, "wrongShape": 502, "usedUp": 502, "foreign": 403, "junk": 400, "huge": 413, "empty": 400, "noAiWater": 200}
+    assert not any(ai_call(w[k]) for k in ("limit", "counterDown", "noAi", "foreign", "junk", "huge", "empty"))
 
 
 # ---------- privacy
 def test_only_the_question_and_records_are_sent(w):
     call = ai_call(w["follow"])
-    said = json.loads(call["body"]["messages"][0]["content"])
-    assert set(said) == {"records", "earlier_turns", "question"} and len(said["records"]) <= 12
+    said = json.loads(call["body"]["messages"][1]["content"])
+    assert set(said) == {"records", "earlier_turns", "question", "answer_in"} and len(said["records"]) <= 12
     everything = json.dumps(w["follow"]["sent"])
     assert "203.0.113.9" not in everything  # the visitor's address goes nowhere, not even to the limiter
     assert "user" not in call["body"] and "metadata" not in call["body"]
     limiter = next(x for x in w["follow"]["sent"] if x["path"].endswith("/ask_allow"))
     assert list(limiter["body"]) == ["p_who"] and re.fullmatch("[0-9a-f]{64}", limiter["body"]["p_who"])
-    assert "test-key" not in json.dumps([x for x in w["follow"]["sent"] if x["host"] != "api.anthropic.com"])
     assert w["first"]["cache"] == "no-store"
 
 
 def test_nothing_is_stored_or_logged():
-    code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "functions").rglob("*.js") if p.name != "anthropic.js")
-    assert not re.search(r"console\.|waitUntil|\bcaches\b|env\.(?!ANTHROPIC_API_KEY|ASK_MODEL)", code)
+    code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "functions").rglob("*.js"))
+    assert not re.search(r"console\.|waitUntil|\bcaches\b|env\.(?!AI\b)", code)
     assert set(re.findall(r"rpc\('(\w+)'", code)) == {"ask_allow", "latest_air_quality", "search_documents"}
     page = (SITE / "liv.js").read_text(encoding="utf-8")
     assert set(re.findall(r"keep\.set\('([\w-]+)'", page)) == {"livable-liv-mic", "livable-liv-mute"}
-    assert "sk-ant" not in code + page and "ANTHROPIC" not in "".join(p.read_text(encoding="utf-8") for p in SITE.glob("*.js"))
+    assert 'binding = "AI"' in (ROOT / "wrangler.toml").read_text(encoding="utf-8")
 
 
 # ---------- the pages

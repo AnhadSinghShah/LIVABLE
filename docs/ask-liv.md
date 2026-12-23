@@ -7,7 +7,7 @@ Liv answers questions about Bhopal from LIVABLE's own records, by voice or text,
 | Orb button, sheet, speech | `frontend/liv.js`, `frontend/liv.css` |
 | Records, search, answers without AI, the check on every AI answer | `frontend/liv-records.js` (runs in the page and in the Worker) |
 | `POST /api/ask` | `functions/api/ask.js` (Cloudflare Pages Function) |
-| The official Claude SDK as one file (Cloudflare installs no packages here; `package.json` says how to update it) | `functions/_lib/anthropic.js` |
+| The AI: Cloudflare Workers AI, bound as `AI` | `wrangler.toml` |
 | 30 AI answers a day per connection | `db/migrations/0028_ask_limit.sql` |
 | Tests | `backend/tests/test_ask.py`, 30 questions in `backend/tests/fixtures/ask_questions.json` |
 
@@ -19,15 +19,14 @@ Liv answers questions about Bhopal from LIVABLE's own records, by voice or text,
 4. The Worker drops ids it did not send, and every sentence with a number the cited records do not have, a number spelt out in words, a link, or an official's name from another record. The page fills in phone numbers, names, sources and dates from the records.
    Limit: this check covers numbers, links and known officials' names. It cannot catch a wrong sentence in plain words. That is what the source link on the card is for.
 
-## Set up (once)
+## Cost and limits
 
-1. Make an account at [platform.claude.com](https://platform.claude.com), add credit and set a monthly spend limit. The spend limit is the real cap on the bill.
-2. Create an API key there.
-3. Cloudflare dashboard, Workers & Pages, livable, Settings, Variables and Secrets: add `ANTHROPIC_API_KEY`, type Secret, for Production, and for Preview if you want to try it on pull requests.
-4. Deploy again: a secret reaches only deployments made after it.
+Free. There is no key and nothing to set up. The model is Google's Gemma 4 26B, run by Cloudflare, which [does not keep or train on the text](https://developers.cloudflare.com/workers-ai/platform/data-usage/).
 
-Until then steps 1 and 2 of "How a question is answered" work, and other questions say Liv cannot be reached.
-`ASK_MODEL` (a plain variable) picks another Claude model without a code change.
+- The [free allowance](https://developers.cloudflare.com/workers-ai/platform/pricing/) is 10,000 "neurons" a day for the whole Cloudflare account. A question uses about 20, so roughly 450 AI answers a day. It starts again at 5:30 AM in India.
+- When it is used up, Liv says she cannot reach the answer. Emergencies, health and city problems keep working.
+- On Cloudflare's free plan nothing can be charged. On its Workers Paid plan, more is billed at $0.011 per 1,000 neurons, about $0.23 per 1,000 questions.
+- Migration 0028 must have run (the hourly collection does it after a merge). Before that, AI questions say Liv cannot be reached.
 
 To check the real answers: `ASK_URL=https://livable.pages.dev node backend/tests/ask_run.mjs live`. It asks the 30 questions, prints each answer, and uses part of that connection's daily 30.
 

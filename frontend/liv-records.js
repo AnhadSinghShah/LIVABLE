@@ -26,6 +26,7 @@ function build(){
   l.wards.list.forEach(([en,hi],i)=>{const w=W[i];add({id:'ward-'+(i+1),kind:'councillor',title:`Councillor, ward ${i+1}`,title_hi:`पार्षद, वार्ड ${i+1}`,name:en,name_hi:hi,text:`Councillor (parshad) of ward ${i+1}${w&&w[2]?` (${w[2]})`:''}. Likely zone ${w?w[1]:'not known'}, from a newspaper report of 2022. LIVABLE does not hold a phone number for councillors; the corporation’s own list prints one for each ward.`,label:l.status,src:{name:l.wards.name,url:l.wards.url},date:l.checked,page:'bhopal/councillors',words:`councillor ward ${w?w[2]+' '+w[3]:''}`})});
   add({id:'councillors',kind:'list',title:'Councillors of Bhopal, ward by ward',title_hi:'भोपाल के पार्षद, वार्ड के हिसाब से',text:`There is one councillor for each of the ${l.wards.list.length} wards. To name one, LIVABLE needs the ward number or the colony.`,label:l.status,src:{name:l.wards.name,url:l.wards.url},date:l.checked,page:'bhopal/councillors',words:'councillor my ward colony'});
   for(const [i,p] of l.people.entries())add({id:'office-'+i,kind:'person',title:p.role,name:p.name,text:p.note||'',label:l.status,src:src(p.src),date:l.checked,page:'city#reps',words:p.role});
+  add({id:'mlas',kind:'list',title:'MLAs of Bhopal, seat by seat',title_hi:'भोपाल के विधायक, सीट के हिसाब से',text:`LIVABLE holds the MLAs of ${b.mla.seats.length} assembly seats: ${b.mla.seats.map(s=>s.seat).join(', ')}. It has no official list that matches wards or colonies to seats, so it cannot say which one is yours.`,label:b.mla.status,src:src(b.mla.src),date:b.mla.checked,page:'city#reps',words:'mla assembly my seat'});
   for(const s of b.mla.seats)add({id:'mla-'+s.no,kind:'person',title:`MLA for ${s.seat} (seat ${s.no})`,name:s.name,text:`Member of the state assembly. Party: ${s.party}. LIVABLE has no official list that matches wards to assembly seats.`,label:b.mla.status,src:src(s.src||b.mla.src),date:b.mla.checked,page:'city#reps',words:'mla assembly '+s.seat});
   for(const m of b.mps){const f=m.fund,w=f&&f.works;add({id:'mp-'+m.id,kind:'person',title:`MP for ${m.seat} (Lok Sabha)`,name:m.name,text:`Party: ${m.party}. Questions named on in Parliament: ${m.p.questions}. Debates: ${m.p.debates}.${w?` MP fund, as of ${day(w.asOf)}: allocated ${crore(f.allocated)}, paid ${crore(w.paid)}, ${w.completed[0]} works completed of ${w.sanctioned[0]} sanctioned.`:''} ${m.email?'Official email: '+m.email+'.':''}`,label:'officially_reported',src:src(w?'mplads':'lsMembers'),date:R.checked,page:'city#reps',words:'mp parliament fund mplads '+m.seat})}}
  const F=root.LIVABLE_CITY_NUMBERS;
@@ -33,8 +34,8 @@ function build(){
   m.rows.forEach((r,i)=>{const s=F.sources[r.src];if(!s)return;add({id:`num-${k}-${i}`,kind:'number',title:M.name,text:`${r.value} ${r.unit}: ${r.period}. ${r.kind==='press'?'Printed by a newspaper.':''} ${r.note||''}`,label:r.label,src:{name:s.name,url:s.url},date:s.checked,page:'city#numbers',words:`${k} ${M.name} crime number figure ${M.newsQuery||''}`.replace(k==='trees'||M.group==='water'?/crime/:/^$/,'')})})}
  const T=root.LIVABLE_MEMORY;
  if(T)for(const t of T.timelines)if(t.city==='bhopal'){
-  for(const e of t.entries){const s=e.sources[0];add({id:'mem-'+e.id,kind:'memory',title:e.title,text:`${e.when}. ${e.body}`,label:e.label,src:{name:s.name,url:s.url},date:s.checked,page:'memory#e-'+e.id,words:t.title+' bada talab'})}
-  (t.open||[]).forEach((o,i)=>{const e=t.entries.find(x=>x.id===o.refs[0]),s=e&&e.sources[0];if(s)add({id:'open-'+i,kind:'memory',title:o.title,text:'Still unresolved. '+o.body,label:o.label,src:{name:s.name,url:s.url},date:s.checked,page:'memory#e-'+e.id,words:t.title+' bada talab unresolved'})})}
+  for(const e of t.entries){const s=e.sources[0];add({id:'mem-'+e.id,kind:'memory',title:e.title,topic:t.title,text:`${e.when}. ${e.body}`,label:e.label,src:{name:s.name,url:s.url},date:s.checked,page:'memory#e-'+e.id,words:t.title+' bada talab'})}
+  (t.open||[]).forEach((o,i)=>{const e=t.entries.find(x=>x.id===o.refs[0]),s=e&&e.sources[0];if(s)add({id:'open-'+i,kind:'memory',title:o.title,topic:t.title,text:'Still unresolved. '+o.body,label:o.label,src:{name:s.name,url:s.url},date:s.checked,page:'memory#e-'+e.id,words:t.title+' bada talab unresolved'})})}
  return out}
 
 // ---------- live records: the air and the news, from LIVABLE's own database
@@ -61,7 +62,7 @@ function find(q,{live=[],keep=[],n=12}={}){
  const idf=Object.fromEntries(ws.map(w=>{const d=df(w);return [w,d?Math.log(1+all.length/d):0]}));
  const at=new Set(place?[...place.wards.map(x=>'ward-'+x),...place.zones.map(z=>'bpl-zone-'+String(z).padStart(2,'0'))]:[]),need=reader(q).need,zone=/(?:\bzone|ज़ोन|जोन)\s*(\d{1,2})/i.exec(q);
  if(zone)at.add('bpl-zone-'+zone[1].padStart(2,'0'));
- const score=([r,s])=>ws.reduce((a,w)=>a+(s.has(w)?idf[w]:s.has('~'+w)?idf[w]*.5:0),0)+(at.has(r.id)?9:0)+(need&&r.id==='need-'+need.id?4:0)+(r.kind==='air'&&ws.includes('air')?6:0)+(r.kind==='news'&&ws.includes('news')?4:0)+(r.id==='councillors'&&ws.includes('councilor')?5:0);
+ const score=([r,s])=>ws.reduce((a,w)=>a+(s.has(w)?idf[w]:s.has('~'+w)?idf[w]*.5:0),0)+(at.has(r.id)?9:0)+(need&&r.id==='need-'+need.id?4:0)+(r.kind==='air'&&ws.includes('air')?6:0)+(r.kind==='news'&&ws.includes('news')?4:0)+(r.id==='councillors'&&ws.includes('councilor')?5:0)+(r.id==='mlas'&&ws.includes('mla')?5:0);
  const first=keep.map(id=>(all.find(([r])=>r.id===id)||[])[0]).filter(Boolean);
  const rest=all.map(x=>[x[0],score(x)]).filter(([r,v])=>v>1.5&&!first.includes(r)).sort((a,b)=>b[1]-a[1]);
  return [...first,...rest.map(([r])=>r)].slice(0,n)}
@@ -113,7 +114,7 @@ function clean(text,cited){
  const ok=new Set(cited.flatMap(r=>runs(facts(r)))),body=cited.map(facts).join('\n');
  const people=(index||[]).filter(([r])=>r.name&&/councillor|person/.test(r.kind)).flatMap(([r])=>[r.name,r.name_hi]).filter(n=>n&&n.includes(' '));
  return String(text||'').split(/(?<=[.!?।])\s+/).map(s=>{
-  let bad=false;s=s.replace(/\{([\w-]+)\}/g,(m,id)=>{const r=cited.find(x=>x.id===id);if(!r){bad=true;return ''}return (/[ऀ-ॿ]/.test(text)&&(r.name_hi||r.title_hi))||r.name||r.title});
+  let bad=false;s=s.replace(/\{([\w-]+)\}/g,(m,id)=>{const r=cited.find(x=>x.id===id);if(!r||!/councillor|person/.test(r.kind)){bad=true;return ''}return (/[ऀ-ॿ]/.test(text)&&(r.name_hi||r.title_hi))||r.name||r.title});
   if(bad||/https?:|www\.|[{}<>]/.test(s)||SPELT.test(s)||runs(s).some(n=>!ok.has(n))||people.some(n=>s.includes(n)&&!body.includes(n)))return '';
   return s}).filter(Boolean).join(' ').trim().slice(0,600)}
 

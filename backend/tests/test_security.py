@@ -182,6 +182,7 @@ def test_ask_limit(anon):
     for sql in ("SELECT * FROM ask_seen", "DELETE FROM ask_seen", "UPDATE ask_seen SET n = 0"):
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             _as_anon(anon, sql)
+    assert anon.execute("SELECT count(*) FROM ask_seen WHERE who = decode(repeat('aa', 32), 'hex')").fetchone() == (0,)  # scrambled again before it is kept
 
 
 def test_around_use_only_adds_and_hides_small_samples(anon):

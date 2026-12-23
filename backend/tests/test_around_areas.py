@@ -75,3 +75,35 @@ def test_the_area_stays_in_the_browser():
     js = (SITE / "nearme.js").read_text(encoding="utf-8")
     sent = re.findall(r"rpc\((.*?)\)\.catch", js) + re.findall(r"body:JSON\.stringify\((.*?)\)", js)
     assert sent and not any(re.search(r"\b(place|ward|area)\b", s) for s in sent)
+
+
+# Around's own script on a stand-in page: enough of a browser to type a search, tap a button and read the answer card.
+PAGE = """
+const S=process.argv[1],els={},store={},on={};
+const el=()=>({dataset:{},value:'',innerHTML:'',textContent:'',classList:{add(){},remove(){},toggle(){},contains:()=>false},setAttribute(){},focus(){},remove(){},querySelector:()=>null,
+ addEventListener(k,f){on[k]=f}});
+const set=(k,v)=>Object.defineProperty(globalThis,k,{value:v,configurable:true,writable:true});
+set('window',globalThis);set('document',{documentElement:el(),body:{dataset:{home:'',city:'bhopal',base:''}},addEventListener(){},getElementById:i=>els[i]||(els[i]=el())});
+set('location',{search:'',hash:'',hostname:'test',protocol:'http:',pathname:'/'});set('history',{state:null,pushState(){},replaceState(){}});
+set('localStorage',{getItem:k=>store[k]||null,setItem(k,v){store[k]=v},removeItem(k){delete store[k]}});set('navigator',{userAgent:''});set('scrollTo',()=>{});set('addEventListener',()=>{});
+for(const f of ['nearme-data','nearme-services','nearme-areas','nearme-needs','nearme-ads','nearme'])require(S+'/'+f+'.js');
+const card=()=>{const h=els.nmRes.innerHTML;return {area:/ar-cover">.*?<h3>(.*?)<\\/h3>/s.exec(h)[1],call:/class="ar-call[^"]*" href="tel:(\\d+)"/.exec(h)[1],wards:[...h.matchAll(/data-ward="(\\d+)"/g)].map(m=>m[1])}};
+const type=t=>{on.input({target:{id:'nmQ',value:t}});return card()};
+const tap=w=>{const b={dataset:{ward:w}};on.click({target:{closest:s=>s.startsWith('button')?b:null}});return card()};
+console.log(JSON.stringify([type('paani nahi arera colony'),tap('48'),tap('49'),type('paani nahi tulsi nagar'),type('kachra nahi utha')]));process.exit()
+"""
+
+
+def test_a_tapped_ward_changes_the_card_though_the_search_still_names_the_colony():
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    p = subprocess.run(["node", "-e", PAGE, str(SITE)], capture_output=True, text=True, encoding="utf-8")
+    assert p.returncode == 0, p.stderr
+    before, w48, w49, other, later = json.loads(p.stdout)
+    water = {s["area"]: next(x["n"] for x in s["phones"] if x["label"].startswith("Water works"))
+             for s in DATA["cities"]["bhopal"]["services"] if s.get("area")}
+    assert "crosses zones" in before["area"] and before["call"] == "155304" and before["wards"] == ["45", "48", "49"]
+    assert w48 == {"area": "Ward 48 · likely Zone 6", "call": water["Zone 6"], "wards": []}
+    assert w49 == {"area": "Ward 49 · likely Zone 10", "call": water["Zone 10"], "wards": []}
+    assert other["area"] == "Ward 31 · likely Zone 7" and other["call"] == water["Zone 7"]  # new words naming a place count again
+    assert later["area"] == "Ward 49 · likely Zone 10"  # and the tapped ward is the one remembered

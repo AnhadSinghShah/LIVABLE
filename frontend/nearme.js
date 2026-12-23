@@ -23,7 +23,7 @@ const keep={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},
 let city=PAGE||location.hash.slice(1).split('/')[0],q=(new URLSearchParams(location.search).get('q')||'').slice(0,80);
 const BASE=document.body.dataset.base||'',NEED0=new URLSearchParams(location.search).get('need')||document.body.dataset.need||''; // ?need=water: a shared answer opens on the answer
 const OWN=document.body.dataset.need||'',H1=$('nmTitle').textContent; // an answer page's own need and heading
-let pick=(byId(NEED0)||{}).id||'',all=false,mine=false,area='',ward='',place=null,typed=false,one=''; // one: the office picked when several could answer
+let pick=(byId(NEED0)||{}).id||'',all=false,mine=false,area='',ward='',place=null,typed=false,pickedFor=null,one=''; // one: the office picked when several could answer
 if(!D.cities[city])city=keep.get('livable-city');
 if(!D.cities[city])city=CITIES[0];
 // PIN code to city, by the India Post ranges each city's own PINs fall in. The zone, where one is known, comes from nearme-areas.js.
@@ -122,7 +122,7 @@ const pickWard=C=>!place||place.wards.length<2?'':place.wards.length>8?`<p>${esc
 const cross=p=>p.zones.length<2?`Part of ${p.label} is outside the city’s wards: ask first`:`${p.label} crosses ${p.zones.length>4?p.zones.length+' zones':zlist(p.zones)}: ask first`;
 const cover=(P,C)=>{
  const [h,t]=P.cover||(P.hosp?['Ring first','The official pages do not say which patients each hospital takes.']:P.z?place||ward
-  ?[`Likely ${P.z.area}`+(place&&place.wards.length>1?`. ${place.label} crosses wards: ask first`:''),whyArea(C)]
+  ?[(ward?`Ward ${ward} · likely ${P.z.area}`:`Likely ${P.z.area}`)+(place&&place.wards.length>1?`. ${place.label} crosses wards: ask first`:''),whyArea(C)]
   :[P.z.area,'You picked this zone. Its number is from BMC’s own directory.']:P.zoned&&place?[cross(place),`${whyArea(C)} ${esc(P.call.n)} needs no zone.`]:P.zoned?['No zone needed',`BMC prints ${esc(P.call.n)} on its home page without naming a zone, so you can call without knowing yours. Pick your zone to call its own officer instead. BMC has not published which colonies each zone covers.`]
   :['Not confirmed','The official page does not say which areas it serves.']);
  if(P.desk&&!P.cover)return '';
@@ -318,8 +318,9 @@ function noMatch(C){const out=notCity(q),x=C.next;
 let drawn='',solved=false; // solved: the search on screen ended in an official contact
 function results(){
  const C=D.cities[city],r=pick?{need:byId(pick),also:[],rest:[],hits:[]}:q.length>2?lookup(C):null,n=r&&r.need,on=!!r||all||mine;
- // a zone, ward, colony or PIN typed with the problem is used for this answer and not remembered
- if(r&&!pick&&(r.area||r.at)){place=r.area||!r.at.label?null:r.at;area=r.area||r.at.zone;ward=!r.area&&r.at.wards.length===1?String(r.at.wards[0]):'';typed=true}else if(typed){typed=false;recall()}
+ // a zone, ward, colony or PIN typed with the problem is used for this answer and not remembered.
+ // An area picked while those words are on screen is the newer answer, so it wins until the words change.
+ if(r&&!pick&&q!==pickedFor&&(r.area||r.at)){place=r.area||!r.at.label?null:r.at;area=r.area||r.at.zone;ward=!r.area&&r.at.wards.length===1?String(r.at.wards[0]):'';typed=true}else if(typed){typed=false;recall()}
  main.classList.toggle('ar-on',on);
  const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);$('nmTitle').textContent=own?H1:PAGE&&!('home' in document.body.dataset)?`Who to call in ${C.name}`:'What’s wrong?';
  const byName=r&&r.hits.length>0,pinTo=r&&/^\d{6}$/.test(q)&&pinCity(q),other=r&&(r.other||pinTo&&pinTo!==city&&pinTo);
@@ -342,7 +343,7 @@ function go(c){
  if(PAGE&&!/\/nearme\//.test(location.pathname)){const r=pick||(q.length>2&&(lookup(D.cities[city]).need||{}).id);location.href=BASE+'nearme/'+c+(r?'?need='+r:'');return} // the home page is always Bhopal
  city=c;mine=false;keep.set('livable-city',c);history.replaceState(history.state,'',PAGE?c:'#'+c);render()}
 // kept in this browser only. at: what N.place() found, or null when the zone was picked from the list or the area is being changed
-function setArea(z,at){typed=false;
+function setArea(z,at){typed=false;pickedFor=q;
  keep.set('livable-place-'+city,at?at.label.replace(/^PIN /,''):'');keep.set('livable-zone-'+city,at?at.zone:z);keep.set('livable-ward-'+city,at&&!at.label?String(at.wards[0]):'');
  recall();$('arArea0').innerHTML=areaPanel(D.cities[city]);results()}
 const openArea=()=>{mine=true;all=false;pick='';q='';$('nmQ').value='';enter();results();show()};

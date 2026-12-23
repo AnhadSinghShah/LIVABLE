@@ -69,7 +69,7 @@ def test_first_paint_is_the_finished_page():
     # the scripts sit in the head and hold the first paint; at the end of the body they made the page jump on slow phones
     page = build.build()["fix/water.html"]
     head, body = page.split("</head>")
-    assert head.count(' defer blocking="render"></script>') == 5 and "nearme.js" not in body
+    assert head.count(' defer blocking="render"></script>') == 6 and "nearme.js" not in body
 
 
 def test_timeline_is_in_the_page_itself():

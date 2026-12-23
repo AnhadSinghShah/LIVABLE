@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 — Around: a tapped ward changes the answer at once
+
+- Bug, found by the founder: after a search such as "paani nahi arera colony", tapping "Ward 48" changed nothing, because the colony in the search text won over the tap.
+- Now the area picked last wins until the words change. The card says "Ward 48 · likely Zone 6" and the call button is that zone's officer. The same fix covers the area box and the zone list.
+
 ## 2026-12-23 — Around: ward, colony or PIN code to a zone (Part 3 of 10)
 
 - Why: residents know their colony or PIN code, not their zone.

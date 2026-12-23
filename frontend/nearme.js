@@ -327,7 +327,7 @@ function render(){
  recall();one='';typed=false;box.lang=$('nmTitle').lang=L('en','hi');
  const sub=$('nmSub');if(sub)sub.textContent=L(SUB,'हिंदी, हिंग्लिश या अंग्रेज़ी में लिखें। एक ज़रूरत, एक आधिकारिक नंबर।');
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading
- if(!PAGE)document.title=`Around ${C.name}: who to call for public services · LIVABLE`;
+ if(!PAGE)document.title=`${C.name} helpline numbers: who to call · LIVABLE`;
  main.classList.remove('doc');
  box.innerHTML=`<div class="ar-ask">
   <div class="ar-row"><button type="button" class="btn" id="nmBack">${L('Back','वापस')}</button><button type="button" class="btn" id="arLang" lang="${L('hi','en')}">${L('हिंदी','English')}</button><label class="sr" for="nmCity">${L('City','शहर')}</label><select id="nmCity">${CITIES.map(c=>`<option value="${c}"${c===city?' selected':''}>${esc(cityName(c))}${c==='bhopal'?'':' (Beta)'}</option>`).join('')}</select><a class="btn ar-112s" href="tel:112">${L('Emergency 112','इमरजेंसी 112')}</a></div>

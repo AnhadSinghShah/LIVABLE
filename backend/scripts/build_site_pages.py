@@ -15,7 +15,7 @@ import json
 import re
 from pathlib import Path
 
-SITE = "https://livable.pages.dev"
+SITE = "https://livable.today"
 # answer page titles, in the words people type into a search engine; the number is added from the data
 TITLES = {
     "water": ("Bhopal nagar nigam water complaint number", ""),

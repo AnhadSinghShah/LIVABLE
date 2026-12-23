@@ -21,6 +21,7 @@ livable-migrate = "livable.migrate:main"
 livable-ingest = "livable.ingest:main"
 livable-translate = "livable.translate:main"
 livable-archive = "livable.archive.cli:main"
+livable-radar = "livable.radar.run:main"
 
 [build-system]
 requires = ["hatchling"]

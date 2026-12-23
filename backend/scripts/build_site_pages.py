@@ -151,7 +151,7 @@ def guides_html(city, guides, link=None, calls={}):
     return "\n".join(out)
 
 
-def entries_html(data, city, base="../"):
+def entries_html(data, city, base="../", only=None):
     c = data["cities"][city]
     services = c["services"] + data["national"]
     out = []
@@ -160,7 +160,7 @@ def entries_html(data, city, base="../"):
     if zoned:
         sections.append(("Area offices", zoned))
     for name, items in sections:
-        if not items:
+        if not items or only and name not in only:
             continue
         out.append(f' <h2>{esc(name)} in {esc(c["name"])}</h2>\n <ul class="nm-pre">')
         for s in items:
@@ -180,21 +180,21 @@ def up(s):
     return re.sub(r'(href|src)="(?!https?:|#|/|\.\./|data:|tel:|mailto:)(?:\./)?([^"]*)"', r'\1="../\2"', s)
 
 
-def head(s, title, desc, url, canonical=""):
+def head(s, title, desc, url):
     s = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", s)
     s = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*"', rf'\g<1>{esc(desc)}"', s)
     s = re.sub(r'(<meta property="og:title" content=")[^"]*"', rf'\g<1>{esc(title)}"', s)
     s = re.sub(r'(<meta property="og:url" content=")[^"]*"', rf'\g<1>{url}"', s)
-    return re.sub(r'(<link rel="canonical" href=")[^"]*"', rf'\g<1>{canonical or url}"', s)
+    return re.sub(r'(<link rel="canonical" href=")[^"]*"', rf'\g<1>{url}"', s)
 
 
-def page(template, data, city, path, title, desc, body, sub="", need="", canonical="", h1=""):
+def page(template, data, city, path, title, desc, body, sub="", need="", h1=""):
     """nearme.html as the page at `path`, with its own title, description, address and list."""
     name = data["cities"][city]["name"]
     url = f"{SITE}/{path}"
     s = template
     base = "../" if "/" in path else ""
-    s = head(up(s) if base else s, title, desc, url, canonical)
+    s = head(up(s) if base else s, title, desc, url)
     attrs = f' data-city="{city}"' + (f' data-base="{base}"' if base else "") + (f' data-need="{need}"' if need else "") + ("" if path.startswith("nearme/") else " data-home")
     s = s.replace('<body class="docpage">', f'<body class="docpage"{attrs}>')
     s = s.replace("One need, one official number.", f"One need, one official number in {esc(name)}.{sub}", 1)
@@ -213,15 +213,16 @@ def city_page(template, data, city):
     have = [g["name"].lower() for g in data["groups"] if any(s["cat"] in g["cats"] for s in c["services"] + data["national"])]
     desc = f"Official {', '.join(have[:-1])} and {have[-1]} numbers in {c['name']}, each with its source and the date it was checked. Free."
     others = " · ".join(f'<a href="{k}">{esc(v["name"])}</a>' for k, v in data["cities"].items() if k != city)
-    # Bhopal's page repeats the home page, so search engines are pointed there
-    return page(template, data, city, f"nearme/{city}", f"Around {c['name']}: who to call for public services · LIVABLE", desc,
+    return page(template, data, city, f"nearme/{city}", f"{c['name']} helpline numbers: who to call · LIVABLE", desc,
                 f"{entries_html(data, city)}\n <p>Other cities: {others}</p>",
-                sub="" if city == "bhopal" else " Beta: LIVABLE is working on Bhopal first.", canonical=f"{SITE}/" if city == "bhopal" else "", h1=f"Who to call in {c['name']}")
+                sub="" if city == "bhopal" else " Beta: LIVABLE is working on Bhopal first.", h1=f"Who to call in {c['name']}")
 
 
 def home_page(html_now, data):
-    """index.html is written by hand; only Around's plain list inside it is filled in from the data."""
-    s, n = re.subn(r'<div id="nm">.*?</div>', lambda _: f'<div id="nm">\n{entries_html(data, "bhopal", "")}\n</div>', html_now, count=1, flags=re.S)
+    """index.html is written by hand; only Around's plain list inside it is filled in from the data.
+    Hospitals, offices and zones are left to nearme/bhopal: with the same list on both, search engines would show only one of them."""
+    body = entries_html(data, "bhopal", "", ("Emergency",)) + '\n <p><a href="nearme/bhopal">All official numbers in Bhopal: hospitals, offices, zones</a></p>'
+    s, n = re.subn(r'<div id="nm">.*?</div>', lambda _: f'<div id="nm">\n{body}\n</div>', html_now, count=1, flags=re.S)
     assert n == 1, "index.html lost its <div id=\"nm\"> placeholder"
     return s
 
@@ -230,7 +231,7 @@ def fix_page(template, data, g):
     """One Bhopal answer: opens on the answer, and gives WhatsApp a card that names the problem and the number."""
     p = g["phones"][0]
     head, say = TITLES[g["id"]]
-    return page(template, data, "bhopal", f"fix/{g['id']}", f"{head}: {p['n']}{f' ({say})' if say else ''} · Around",
+    return page(template, data, "bhopal", f"fix/{g['id']}", f"{head}: {p['n']}{f' ({say})' if say else ''}",
                 f"Call {p['n']} ({p['label']}). Who handles it: {g['short']}. What to do if nobody answers. "
                 f"From an official source, checked {day(g['checked'])}.",
                 guides_html("Bhopal", [g], calls=data["cities"]["bhopal"].get("calls", {})), need=g["id"], h1=f"{g['title']} in Bhopal")
@@ -366,7 +367,7 @@ def sitemap(data):
     """No lastmod: a date nobody updates is worse than none, and search engines treat it as optional."""
     urls = [SITE + p for p in PAGES]
     urls[1:1] = [f"{SITE}/fix/{g['id']}" for g in data["cities"]["bhopal"]["guides"]]
-    urls += [f"{SITE}/nearme/{k}" for k in data["cities"] if k != "bhopal"]
+    urls += [f"{SITE}/nearme/{k}" for k in data["cities"]]
     rows = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
 

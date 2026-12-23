@@ -1,109 +1,142 @@
-"""What the owner reads. Plain text."""
+"""What the owner reads. Plain text. Every fact is a source's own headline, or a piece of one, with its outlet:
+nothing is written by a model, translated or guessed."""
 
 from __future__ import annotations
 
-import json
+import re
+from datetime import datetime
 
-NAMES = {"daily_life": "Daily life", "size": "Size", "named_place": "Named place", "gap": "Gap", "rising": "Rising", "livable_edge": "LIVABLE's edge", "archive": "Archive"}
+from livable.radar import CONFIG, facts
+from livable.radar.rules import Story, latest, names_city, numbers, tone
+from livable.radar.telegram import TELEGRAM_MAX
+from livable.verify import Doc, words
 
+HEADLINE_WORDS = 12
+_PREFIX = re.compile(r"^(?:[\w ]{2,24} News|Breaking(?: News)?|Exclusive|Video|Watch)\s*[:|]?\s+(?=\S)", re.I)
+_LOUD = re.compile(r"!|\?|shock\w*|sensation\w*|horr\w+|terror|panic|सनसनी|हड़कंप|दहशत|बवाल|खौफ|बल्ले-बल्ले", re.I)
+_CLAUSE = re.compile(r"\s*(?:,(?!\d)|[;|।]|\.\.+|\s[-–—]\s|:(?!\d))\s*")
 
-def alert(r: dict, was: str | None = None) -> str:
-    """r: the stored result of a story."""
-    top = [x for x in ("PRIORITY" if r["priority"] else None, f"{r['status']} · {r['format']} · {r['score']}/100" if r["format"] else f"{r['status']} · {r['score']}/100") if x]
-    if was == "ALMOST" and r["status"] == "READY":
-        top.append("Primary source done. This story is now READY.")
-    elif was == "WATCH":
-        top.append("It was on WATCH. A third source, or an official one, has arrived.")
-    lines = [*top, f"{r['city']}: {r['title']}", ""]
-    if r["status"] == "ALMOST":
-        lines += ["DO THIS FIRST: check the primary source, then tap Primary checked.", f"Call: {r['office']}", ""]
-    lines += steps(r) + ["", f"WHY {r['score']}"]
-    lines += [f"+{p['points']} {NAMES[p['part']]}: {p['why']}" for p in r["parts"]]
-    lines += ["", f"FORMAT: {r['format'] or 'none'}. {r['format_why']}"]
-    if r.get("kit"):
-        lines += ["", kit(r["kit"])]
-    return "\n".join(lines)
-
-
-def steps(r: dict) -> list[str]:
-    names = ("1 Independent sources", "2 Primary source", "3 Consistency")
-    out = [f"{'✓' if s['ok'] else '✗'} {n}: {s['why']}" for n, s in zip(names, r["steps"])]
-    return out + [f"   note: {n}" for n in r["notes"]] + [f"   CONFLICT {c}" for c in r["conflicts"]]
-
-
-def kit(k: dict) -> str:
-    out = ["KIT" + (f" (prepared for: {k['prepared']})" if k["prepared"] else ""), f"Hook: {k['hook']}", f"हुक: {k['hook_hi']}", "",
-           "What happened (DRAFT, reword):", *(f"- {x}" for x in k["what_happened"] or ["see the Hindi below"]), *(f"- {x}" for x in k["what_happened_hi"]),
-           f"Why it matters to you: {k['why']}", f"What you can do: {k['what_you_can_do']}"]
-    if k["archive"]:
-        out.append(f"Before this: {k['archive']}")
-    out += ["", f"{k['format']} SLOTS", *_slots(k.get("slots", {}))]
-    if k.get("voice_over_hi"):
-        out += ["", f"HINDI VOICE-OVER (about {k['voice_seconds']} s{'' if 30 <= k['voice_seconds'] <= 45 else ', aim for 30 to 45'})", k["voice_over_hi"],
-                "", "SHOTS", *(f"- {x}" for x in k["shots"])]
-    if k.get("audio"):
-        a = k["audio"]
-        out += ["", f"AUDIO, {a['mood']}: {' or '.join(a['tracks']) if a['tracks'] else 'no cleared track in your library fits'}",
-                f"To search Instagram audio in Buffer: {', '.join(a['search'])}"]
-    out += ["", "VISUALS from your library: " + ("; ".join(k["visuals"]) if k["visuals"] else "none with rights for this place"),
-            "", "CAPTION, ENGLISH", k["caption_en"], "", "CAPTION, HINDI", k["caption_hi"], "", "SOURCES", *(f"- {x['name']}: {x['url']}" for x in k["sources"]),
-            "", "BEFORE YOU POST", *(f"☐ {x}" for x in k["checklist"])]
-    if k["machine_translated"]:
-        out.append("☐ English lines marked machine translation checked against the Hindi")
-    return "\n".join(out)
+WHY = {
+    "water_sanitation": "Daily life: water and drains at home",
+    "power_electricity": "Daily life: power at home, or the bill for it",
+    "health": "Safety: staying well, or getting care",
+    "air_pollution": "Safety: the air people breathe",
+    "disaster_weather": "Safety: weather or a disaster",
+    "roads_transport": "Daily life: getting around",
+    "education": "Daily life: anyone who studies or teaches",
+    "waste_cleanliness": "Daily life: how clean the streets stay",
+    "crime_safety": "Safety: crime or danger",
+    "housing_land_construction": "Daily life: homes and land",
+    "civic_governance": "Daily life: a public decision",
+    "lakes_rivers": "Daily life: lakes and rivers",
+    "trees_forests_wildlife": "Daily life: trees and wildlife",
+}
+_GROUPS = {k: re.compile(p, re.I) for k, p in {
+    "residents": r"\bresidents?\b|\blocals\b|रहवासी|रहवासियों|निवासी|निवासियों", "students": r"\bstudents?\b|छात्र|विद्यार्थ|स्टूडेंट", "patients": r"\bpatients?\b|मरीज",
+    "passengers": r"\bpassengers?\b|\bcommuters?\b|यात्री|यात्रियों", "farmers": r"\bfarmers?\b|किसान", "drivers": r"\bdrivers?\b|\bmotorists?\b|वाहन चालक|ड्राइवर",
+    "shopkeepers": r"\bshopkeepers?\b|\btraders?\b|दुकानदार|व्यापारी", "workers": r"\bworkers?\b|\bemployees\b|कर्मचारी|कर्मचारियों|मजदूर",
+}.items()}
 
 
-def _slots(slots: dict) -> list[str]:
+def ago(when: datetime, now: datetime) -> str:
+    m = max(1, int((now - when).total_seconds() // 60))
+    return f"{m} min ago" if m < 60 else f"{m // 60} h ago" if m < 2880 else f"{m // 1440} days ago"
+
+
+def _title(d: Doc) -> str:
+    return " ".join(_PREFIX.sub("", d.title).split())
+
+
+def _who(outlets: list[str]) -> str:
+    return ", ".join(dict.fromkeys(outlets))
+
+
+def _by_group(docs: list[Doc], group: dict[int, str]) -> list[Doc]:
+    """One document from each independent source."""
+    out: dict[str, Doc] = {}
+    for d in docs:
+        out.setdefault(group[d.id], d)
+    return list(out.values())
+
+
+def _source(d: Doc, now: datetime) -> str:
+    return f"{d.publisher} · {ago(d.when, now)} · {d.url}"
+
+
+def headline(docs: list[Doc]) -> Doc:
+    """A source's own headline: calm wording first, then one that fits whole, then English."""
+    return min(docs, key=lambda d: (bool(_LOUD.search(d.title)), len(_title(d).split()) > HEADLINE_WORDS, d.language != "en"))
+
+
+def _claims(docs: list[Doc], group: dict[int, str], given: list[dict]) -> list[str]:
+    """Pieces of a headline that no other independent source's headline says, where the languages can be compared.
+    A piece about a given number is left out: that number is listed already, as confirmed or not."""
     out = []
-    for name, v in slots.items():
-        label = name.replace("_", " ")
-        if isinstance(v, list) and v and isinstance(v[0], dict):
-            for i, x in enumerate(v, 1):
-                if "fact" in x:
-                    out.append(f"slide {i}: {x['fact']} [{x['source']}{', machine translation' if x['translated'] else ''}]")
-                else:
-                    out.append(f"{x['at']}: {x['text']}" + (f" | big number: {x['number']}" if x.get("number") else ""))
-        elif isinstance(v, dict):
-            out.append(f"{label}: " + " | ".join(str(x) for x in v.values() if x))
-        elif isinstance(v, list):
-            out.append(f"{label}: {', '.join(v)}")
-        elif v:
-            out.append(f"{label}: {v}")
+    for d in docs:
+        for part in _CLAUSE.split(_title(d)):
+            mine = words(part)
+            if any(n["unit"] == q.unit and facts.same_value(n["value"], q.value) for q in facts.quantities(part) for n in given):
+                continue
+            others = [x.words[d.language] for x in docs if group[x.id] != group[d.id] and d.language in x.words]
+            if len(part.split()) >= 4 and mine and others and not any(len(mine & o) * 2 >= len(mine) for o in others):
+                out.append(f'"{part.strip()}" (only {d.publisher})')
     return out
 
 
-def stop(r: dict, tap: str | None) -> str:
-    head = "STOP. You posted this, and it no longer passes." if tap in ("posted", "reel") else "STOP. Do not post this story."
-    if r["status"] == "BLOCKED":
-        return f"{head}\n{r['city']}: story {r['id']} now breaks a safety rule: {', '.join(sorted({b[0] for b in r['blocks']}))}."
-    return "\n".join([head, f"{r['city']}: {r['title']}", "", *steps(r)])
+def build(s: Story, chk: dict, points: int, now: datetime, photo: str | None = None) -> str:
+    docs, group = chk["agreed"], chk["group"]
+    lead = headline(docs)
+    title = _title(lead).split()
+    head = " ".join(title[:HEADLINE_WORDS]) + ("…" if len(title) > HEADLINE_WORDS else "")
+    each = _by_group(docs, group)
+    calm = sorted(each, key=lambda d: (bool(_LOUD.search(d.title)), d.language != "en"))
+    what = [f"{_title(d)} ({d.publisher})" for d in calm if d is not lead or len(title) > HEADLINE_WORDS][:3]
+
+    given = numbers(docs, group)
+    sure, unsure = [n for n in given if len(n["groups"]) >= 2], [n for n in given if len(n["groups"]) < 2]
+    big = next((n for u in ("dead", "injured", "people", "rupees") for n in sure if n["unit"] == u), None)
+    topic = next((t for t in CONFIG["daily_life_share"] if t in s.topics), None)
+    why = "; ".join(filter(None, [WHY.get(topic), big and f'"{big["text"]}" ({_who(big["outlets"])})'])) or "not stated in the sources"
+
+    named: dict[str, list[Doc]] = {}
+    for d in docs:
+        for p in facts.places(d.title, s.city):
+            named.setdefault(p, []).append(d)
+    areas = [p if len({group[d.id] for d in ds}) >= 2 else f"{p} (only {ds[0].publisher})" for p, ds in sorted(named.items(), key=lambda kv: -len(kv[1]))]
+    people = [g for g, rx in _GROUPS.items() if any(rx.search(d.title) for d in docs)]
+    affected = ", ".join([*areas, *([s.city] if names_city(s, docs) else [])]) + (f" / {', '.join(people)}" if people else "")
+
+    doubts = [*chk["conflicts"][:3], *(f'"{n["text"]}" (only {_who(n["outlets"])})' for n in unsure), *_claims(docs, group, given)][:6]
+    top = [f"{'🟢' if points >= CONFIG['breaking_score'] else '🟡'} POST-WORTHY · {points}/10 · {s.city}", head, "",
+           "WHAT: " + "\n".join(what), f"WHY IT MATTERS: {why}", f"WHO'S AFFECTED: {affected.strip(' /') or 'not stated in the sources'}", "",
+           f"VERIFIED ✅✅✅ ({chk['independent']} independent sources)"]
+    end = ["", "NUMBERS TO USE: " + ("; ".join(f'"{n["text"]}" ({_who(n["outlets"])})' for n in sure) or "none"),
+           "NOT CONFIRMED: " + ("; ".join(doubts) or "none"),
+           f"FORMAT: {'Reel' if points >= CONFIG['breaking_score'] else 'Story'} · TONE: {tone(s)}", f"PHOTO: {photo or 'none found'}"]
+    listed = [f"{i}. {_source(d, now)}" for i, d in enumerate(each, 1)]
+    while len(listed) > CONFIG["sources_needed"] and len("\n".join([*top, *listed, *end])) > TELEGRAM_MAX - 100:
+        listed.pop()  # links in Hindi can be very long; the first three always stay
+    return "\n".join([*top, *listed, *end])
 
 
-def followup(r: dict, posted: dict, day: str, new: list[dict]) -> str:
-    return "\n".join([f"FOLLOW-UP: you posted this on {day}; here is what changed", f"You posted: {posted['title']}", "", "NEW",
-                      *(f"- {d['title']} ({d['publisher']})\n  {d['url']}" for d in new), "", f"Its own check: {r['status']} · {r['score']}/100", *steps(r)])
+def told(s: Story, docs: list[Doc]) -> dict:
+    """What the owner knows once a message about these documents is sent."""
+    return {"documents": sorted(d.id for d in docs), "owners": sorted({s.owner(d) for d in docs}),
+            "numbers": [[n["unit"], n["value"]] for n in numbers(docs, {d.id: "" for d in docs})]}
 
 
-def brief(r: dict) -> str:
-    return f"{r['status']} {r['score']} {r['format'] or ''} {r['title']}".replace("  ", " ") + f"\n   {r['steps'][0]['why']}\n   {r['url']}"
+def update(s: Story, chk: dict, before: dict, now: datetime) -> str | None:
+    """Only what is new since the last message about this story: sources and numbers. None when nothing is."""
+    group = {**chk["group"], **{d.id: s.owner(d) for d in s.rivals}}
+    docs = latest([d for d in s.docs + s.rivals if s.known(d)])
+    known = {group[d.id] for d in s.docs if d.id in before["documents"]}
+    fresh = [d for d in _by_group([d for d in docs if d in s.docs], group)
+             if d.id not in before["documents"] and s.owner(d) not in before["owners"] and group[d.id] not in known]
+    lines = [f'NEW NUMBER: "{n["text"]}" ({_who(n["outlets"])}' + ("" if len(n["groups"]) >= 2 else " only, NOT CONFIRMED") + ")"
+             for n in numbers(docs, group) if not any(n["unit"] == u and facts.same_value(n["value"], v) for u, v in before["numbers"])]
+    lines += [f"NEW SOURCE: {_source(d, now)}" for d in fresh]
+    return "\n".join([f"🔁 UPDATE · {s.city}", *lines])[:TELEGRAM_MAX] if lines else None
 
 
-def digest(city: str, day: str, ready: list[dict], watch: list[dict], conflicts: list[dict], follow: list[str]) -> str:
-    def part(name: str, items: list[str], none: str) -> list[str]:
-        return ["", name, *(items or [none])]
-
-    return "\n".join([f"{city.upper()} · {day}",
-                      *part("READY AND ALMOST", [brief(r) for r in ready], "Nothing has passed the check."),
-                      *part("WATCH, two sources", [brief(r) for r in watch], "Nothing with two sources."),
-                      *part("CONFLICT, do not post", [f"{r['title']}\n   {r['conflicts'][0]}" for r in conflicts], "None."),
-                      *part("FOLLOW-UPS TO WHAT YOU POSTED", follow, "None.")])
-
-
-def learning(rep: dict) -> str:
-    out = ["WEEKLY LEARNING. Suggestions only, nothing was changed.", f"Your taps in 30 days: {json.dumps(rep['taps']) if rep['taps'] else 'none yet'}", "", "WEIGHTS",
-           *(rep["suggestions"] or [rep["why_none"]]), "", "MARKED WRONG"]
-    for w in rep["wrong"]:
-        out += [f"- {w['title']}", *(f"   {s}" for s in steps(w))]
-    out += [] if rep["wrong"] else ["None."]
-    out += ["", f"BLOCKED THIS WEEK: {len(rep['blocked'])}", *(f"- story {b['id']}: {b['rule']}. {b['reason']}" + (f"\n   {b['url']}" if b["url"] else "") for b in rep["blocked"][:30])]
-    return "\n".join(out)
+def stop(s: Story) -> str:
+    return f"⛔ UPDATE · {s.city}\nDo not post this. It now breaks a safety rule."

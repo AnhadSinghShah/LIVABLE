@@ -1,4 +1,4 @@
-"""The decisions: three-step check, city-impact score and format. Every point and every refusal says why."""
+"""The decisions: which sources are independent and agree, the city-impact score, the tone. Every refusal says why."""
 
 from __future__ import annotations
 
@@ -6,8 +6,10 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-from livable.radar import CONFIG, events, facts, safety
-from livable.verify import Doc, decide, owner_of
+from livable.radar import CONFIG, facts, safety
+from livable.verify import COPY_MIN_WORDS, COPY_SCORE, Doc, owner_of, similarity
+
+OFFICIAL = "an official body"
 
 
 @dataclass
@@ -20,57 +22,47 @@ class Story:
     readings: dict[int, dict] = field(default_factory=dict)  # document id -> article.Reader.read()
     flags: dict[int, set[str]] = field(default_factory=dict)  # document id -> {"sensitive", "disputed"}
     rivals: list[Doc] = field(default_factory=list)  # same story by its words, kept out of the group by its numbers
-    primary: str | None = None                   # an official page found
-    primary_matches: bool = False                # and LIVABLE read it and it speaks of this story
-    confirmed: bool = False                      # the owner tapped "Primary checked"
-    earlier: int = 0                             # earlier stories, same problem and same place
-    own_data: str | None = None                  # e.g. "LIVABLE holds 24 h of air readings"
-    exclusive: str | None = None                 # e.g. Around's own phone checks
-
-    @property
-    def headlines(self) -> str:
-        return " \n".join(d.title for d in self.docs)
-
-    @property
-    def places(self) -> set[str]:
-        return set().union(*(facts.places(d.title, self.city) for d in self.docs))
-
-    @property
-    def event(self):
-        return events.match([d.title for d in self.docs])
+    copies: set[tuple[int, int]] = field(default_factory=set)  # pairs of documents with the same text
 
     def official(self, d: Doc) -> bool:
         return d.official_source or owner_of(d.domain, self.owners)[1]
 
     def known(self, d: Doc) -> bool:
+        """An outlet whose owner nobody has looked up cannot be called independent."""
         host = d.domain
-        return any(host == k or host.endswith("." + k) for k in self.owners)
+        return self.official(d) or any(host == k or host.endswith("." + k) for k in self.owners)
+
+    def owner(self, d: Doc) -> str:
+        return OFFICIAL if self.official(d) else owner_of(d.domain, self.owners)[0]
 
 
-def independent(s: Story) -> tuple[int, bool, list[str], list[str]]:
-    """(independent news owners, official publication present, outlets that count, notes)."""
-    notes = []
-    news = [d for d in s.docs if not s.official(d)]
-    strangers = sorted({d.domain for d in news if not s.known(d)})
-    if strangers:
-        notes.append(f"not counted, owner unknown: {', '.join(strangers)} (add it to outlet_owners once you know who owns it)")
-    counted = [d for d in news if s.known(d)]
-    n = decide(counted, s.owners)[3] if counted else 0
-    if (outlets := len({d.domain for d in counted})) > n:
-        notes.append(f"{outlets} outlets, but only {n} independent (same owner or the same text)")
-    return n, len(news) < len(s.docs), list(dict.fromkeys(d.publisher for d in counted)), notes
+def copied(a: Doc, b: Doc) -> bool:
+    """Near-identical headlines, by the same limits as grouping."""
+    return any(similarity(a.words[k], b.words[k])[0] >= COPY_SCORE and min(len(a.words[k]), len(b.words[k])) >= COPY_MIN_WORDS
+               for k in a.words.keys() & b.words.keys())
 
 
-def _conflicts(s: Story) -> list[str]:
-    everyone = s.docs + s.rivals
-    out = facts.differences([(d.publisher, d.title) for d in everyone], s.city)
-    # Dead and injured are compared inside the articles too.
-    for unit in ("dead", "injured"):
-        said = [(d.publisher, set(r["toll"][unit])) for d in s.docs if (r := s.readings.get(d.id)) and r.get("ok") and r["toll"][unit]]
-        for i, (a, va) in enumerate(said):
-            for b, vb in said[i + 1:]:
-                if not va & vb:
-                    out.append(f"{unit}, in the articles: {a} says {_nums(va)}, {b} says {_nums(vb)}")
+def sources(s: Story, docs: list[Doc]) -> dict[int, str]:
+    """Document id -> its independent source. One owner is one source, all official bodies together are one,
+    and owners whose headlines or articles are copies of each other are one."""
+    pairs = set(s.copies) | {(d.matched, d.id) for d in docs if d.is_copy}
+    pairs |= {(a.id, b.id) for i, a in enumerate(docs) for b in docs[i + 1:] if copied(a, b)}
+    out = {d.id: s.owner(d) for d in docs}
+    for a, b in pairs:
+        if a in out and b in out and out[a] != out[b]:
+            old = out[b]
+            out = {k: out[a] if v == old else v for k, v in out.items()}
+    return out
+
+
+def _clash(s: Story, a: Doc, b: Doc) -> list[str]:
+    out = facts.differences([(a.publisher, a.title), (b.publisher, b.title)], s.city)
+    ra, rb = s.readings.get(a.id, {}), s.readings.get(b.id, {})
+    if a.publisher != b.publisher and ra.get("ok") and rb.get("ok"):
+        for unit in ("dead", "injured"):  # compared inside the articles too
+            va, vb = set(ra["toll"][unit]), set(rb["toll"][unit])
+            if va and vb and not va & vb:
+                out.append(f"{unit}, in the articles: {a.publisher} says {_nums(va)}, {b.publisher} says {_nums(vb)}")
     return out
 
 
@@ -78,163 +70,130 @@ def _nums(v) -> str:
     return "/".join(f"{x:g}" for x in sorted(v))
 
 
+def latest(docs: list[Doc]) -> list[Doc]:
+    """Each outlet's newest report, newest first: an outlet that corrects itself does not disagree with itself."""
+    out: dict[str, Doc] = {}
+    for d in sorted(docs, key=lambda d: d.when, reverse=True):
+        out.setdefault(d.domain, d)
+    return list(out.values())
+
+
 def check(s: Story, now: datetime) -> dict:
-    """Three steps and the status."""
-    n, official_doc, outlets, notes = independent(s)
-    official = official_doc or (bool(s.primary) and s.primary_matches)
-    step1 = n >= 3 or (official and n >= 2)
-    one = f"{n} independent outlet{'s' * (n != 1)}" + (" and an official source" if official else "") + (f": {', '.join(outlets)}" if outlets else "")
-
-    step2 = official or s.confirmed
-    if official_doc:
-        two = "an official publication is among the sources"
-    elif s.primary and s.primary_matches:
-        two = f"official page found and it matches: {s.primary}"
-    elif s.confirmed:
-        two = "you checked the primary source"
-    elif s.primary:
-        two = f"needs primary check. An article links to {s.primary}, but LIVABLE could not confirm it is about this story"
+    """READY needs 3 independent sources that agree with each other, under 48 hours old. Sources that disagree
+    with those are not counted; what they say goes under NOT CONFIRMED."""
+    group = sources(s, s.docs)
+    docs = latest([d for d in s.docs if s.known(d)])
+    clash = {(a.id, b.id): c for a in docs for b in docs if a.id != b.id and (c := _clash(s, a, b))}
+    best: list[Doc] = []
+    for seed in docs:
+        agreed = [seed]
+        for d in docs:
+            if d is not seed and not any((d.id, x.id) in clash for x in agreed):
+                agreed.append(d)
+        if len({group[d.id] for d in agreed}) > len({group[d.id] for d in best}):
+            best = agreed
+    n = len({group[d.id] for d in best})
+    against = [d for d in docs if d not in best] + [d for d in s.rivals if s.known(d)]
+    conflicts = list(dict.fromkeys(line for d in against for x in best for line in _clash(s, d, x)))
+    age = now - min(d.when for d in s.docs)
+    need = CONFIG["sources_needed"]
+    if len({group[d.id] for d in docs}) >= need > n or (n >= need and len({s.owner(d) for d in against}) >= n):
+        status, why = "CONFLICT", "too many sources disagree"
+    elif n < need:
+        status, why = "HOLD", f"{n} independent source{'s' * (n != 1)}, needs {need}"
+    elif age > timedelta(hours=CONFIG["max_age_hours"]):
+        status, why = "HOLD", f"first reported over {CONFIG['max_age_hours']} hours ago"
     else:
-        two = "needs primary check. No official document is linked in the articles LIVABLE could read"
-    named = sorted({w for r in s.readings.values() for w in r.get("named", [])})
-    if not step2 and named:
-        two += f". The articles mention: {', '.join(named[:4])}"
-    unread = [d.publisher for d in s.docs if not s.readings.get(d.id, {}).get("ok")]
-    if unread:
-        notes.append(f"headline only, article not readable: {', '.join(dict.fromkeys(unread))}")
-
-    conflicts = _conflicts(s)
-    first = min(d.when for d in s.docs)
-    age = now - first
-    fresh = age <= timedelta(hours=CONFIG["max_age_hours"])
-    three = "; ".join(conflicts) if conflicts else "numbers, dates, places and offices named in the headlines agree"
-    hours = max(0, int(age.total_seconds() // 3600))
-    three += f". First reported {hours} h ago" + ("" if fresh else f", over the {CONFIG['max_age_hours']} h limit")
-
-    sources = n + bool(official)
-    if conflicts and (sources >= 2 or s.rivals):
-        status = "CONFLICT"
-    elif not fresh:
-        status = "HOLD"
-    elif step1:
-        status = "READY" if step2 else "ALMOST"
-    elif sources >= 2:
-        status = "WATCH"
-    else:
-        status = "HOLD"
-    return {"status": status, "independent": n, "official": official, "conflicts": conflicts, "hours": hours, "notes": notes,
-            "steps": [{"ok": step1, "why": one}, {"ok": step2, "why": two}, {"ok": fresh and not conflicts, "why": three}]}
+        status, why = "READY", f"{n} independent sources agree"
+    return {"status": status, "why": why, "independent": n, "agreed": best, "group": group, "conflicts": conflicts}
 
 
-def blocked(s: Story, official: bool) -> list[tuple[str, str]]:
+def blocked(s: Story) -> list[tuple[str, str]]:
     return safety.blocks([{
         "publisher": d.publisher, "owner": owner_of(d.domain, s.owners)[0],
         "texts": [d.title, *([d.title_en] if d.title_en else []), re.sub(r"[-_/]", " ", d.url.split("//", 1)[-1].partition("/")[2])],
         "body": s.readings.get(d.id, {}).get("rules", {}),
         "sensitive": "sensitive" in s.flags.get(d.id, ()), "disputed": "disputed" in s.flags.get(d.id, ()),
-    } for d in s.docs], official)
+    } for d in s.docs], any(s.official(d) for d in s.docs))
 
 
-def biggest(s: Story) -> dict[str, facts.Quantity]:
-    out: dict[str, facts.Quantity] = {}
-    for d in s.docs:
+def numbers(docs: list[Doc], group: dict[int, str]) -> list[dict]:
+    """Every number with a unit in the headlines, in the source's own words, with the outlets that give it."""
+    out: list[dict] = []
+    for d in docs:
         for q in facts.quantities(d.title):
-            if q.unit and (q.unit not in out or q.value > out[q.unit].value):
-                out[q.unit] = q
+            if q.unit in (None, "clock", "age"):
+                continue
+            n = next((x for x in out if x["unit"] == q.unit and facts.same_value(x["value"], q.value)), None)
+            if not n:
+                out.append(n := {"unit": q.unit, "value": q.value, "text": q.text, "outlets": [], "groups": set()})
+            if d.publisher not in n["outlets"]:
+                n["outlets"].append(d.publisher)
+            n["groups"].add(group[d.id])
     return out
 
 
-def names_city(s: Story) -> bool:
-    return any(facts.places(d.title, s.city) or re.search({"Bhopal": r"bhopal|भोपाल", "Dehradun": r"dehradun|doon\b|देहरादून|दून"}[s.city], d.title, re.I)
-               for d in s.docs)
+_CITY = {"Bhopal": re.compile(r"bhopal|भोपाल", re.I), "Dehradun": re.compile(r"dehradun|doon\b|देहरादून|दून", re.I)}
+
+
+def names_city(s: Story, docs: list[Doc]) -> bool:
+    return any(facts.places(d.title, s.city) or _CITY[s.city].search(d.title) for d in docs)
+
+
+_RISK = re.compile(r"\b(?:virus|outbreak|contaminated|epidemic|dengue|malaria|cholera|gas leak|collapse[ds]?|flood\w*|water[ -]?logg\w+|unsafe|alert|fire|blaze|blast"
+                   r"|explosion|accident|crash\w*|collision|mishap|landslide|earthquake|heat ?wave|cold ?wave)\b"
+                   r"|वायरस|संक्रमण|दूषित|डेंगू|मलेरिया|हैजा|गैस लीक|गैस रिसाव|ढहा|बाढ़|जलभराव|अलर्ट|खतरा|आग लग|आगजनी|विस्फोट|धमाका|हादसा|हादसे|दुर्घटना|टक्कर|भूस्खलन|भूकंप|शीतलहर|हीट ?वेव", re.I)
 
 
 def score(s: Story, chk: dict, now: datetime) -> tuple[int, list[dict]]:
-    w = CONFIG["weights"]
+    """City impact from 1 to 10, with the reason for every part. The parts add up to 100."""
+    w, docs = CONFIG["weights"], chk["agreed"]
     parts: list[dict] = []
 
     def add(name: str, share: float, why: str) -> None:
         parts.append({"part": name, "points": round(w[name] * share), "of": w[name], "why": why})
 
-    topic = max(s.topics & CONFIG["daily_life_share"].keys(), key=CONFIG["daily_life_share"].get, default=None)
+    size: dict[str, dict] = {}
+    for n in numbers(docs, chk["group"]):
+        if n["unit"] not in size or n["value"] > size[n["unit"]]["value"]:
+            size[n["unit"]] = n
+    here = names_city(s, docs)
+    topic = max(sorted(s.topics & CONFIG["daily_life_share"].keys()), key=CONFIG["daily_life_share"].get, default=None)
     share = CONFIG["daily_life_share"].get(topic, 0)
-    why = f"topic: {topic.replace('_', ' ')}" if topic else "no daily-life topic in the headlines"
-    size = biggest(s)
-    if "rupees" in size and size["rupees"].value >= 1e7 and share < 0.6:
-        share, why = 0.6, "public money of a crore or more"
-    if share and not names_city(s):
-        share, why = share * CONFIG["state_news_share"], why + f", but no headline names {s.city}: state news"
+    why = f"topic: {topic}" if topic else "no daily-life topic"
+    if "rupees" in size and size["rupees"]["value"] >= 1e7 and share < 0.6:
+        share, why = 0.6, "a crore of rupees or more"
+    if not here:
+        share, why = share * CONFIG["state_news_share"], why + f", but no headline names {s.city}"
     add("daily_life", share, why)
-
-    best = (0.0, "no large number in the headlines")
+    best = (0.0, "no large number")
     for unit, steps in CONFIG["size_steps"].items():
         for least, sh in steps:
-            if unit in size and size[unit].value >= least and sh > best[0]:
-                best = (sh, f'"{size[unit].text}"')
-    add("size", *best)
-
-    places = sorted(s.places)
-    add("named_place", bool(places), ", ".join(places) if places else "no colony, ward, lake or hospital named")
-
-    outlets = {d.domain for d in s.docs}
-    english = sorted({d.publisher for d in s.docs if d.language == "en"})
-    few = len(outlets) <= CONFIG["few_outlets"]
-    add("gap", not english or few, "only Hindi outlets so far, among those LIVABLE collects" if not english
-        else f"only {len(outlets)} outlets so far" if few else f"already in English: {', '.join(english)}")
-
+            if unit in size and size[unit]["value"] >= least and sh > best[0]:
+                best = (sh, size[unit]["text"])
+    add("size", best[0] if here else best[0] * CONFIG["state_news_share"], best[1])
+    risk = next((m[0] for d in docs if (m := _RISK.search(d.title))), None) or next((size[u]["text"] for u in ("dead", "injured") if u in size), None)
+    add("safety", bool(risk) and here, risk or "no risk to safety or health")
+    places = sorted(set().union(*(facts.places(d.title, s.city) for d in docs)))
+    add("named_place", bool(places), ", ".join(places) or "no colony, ward, lake or hospital named")
     firsts: dict[str, datetime] = {}
     for d in s.docs:
-        o = owner_of(d.domain, s.owners)[0]
-        firsts[o] = min(firsts.get(o, d.when), d.when)
-    late = sorted(firsts.items(), key=lambda kv: kv[1])[1:]
-    new = [o for o, t in late if now - t <= timedelta(hours=CONFIG["rising_hours"])]
-    add("rising", bool(new), f"new in the last {CONFIG['rising_hours']} h: {', '.join(new)}" if new else f"no new outlet in the last {CONFIG['rising_hours']} h")
-
-    edge = s.exclusive or s.own_data or ("an official record" + (" is attached" if chk["official"] else ", checked by you") if chk["steps"][1]["ok"] else None)
-    add("livable_edge", bool(edge), edge or "no LIVABLE data, official record or phone check")
-    add("archive", bool(s.earlier), f"{s.earlier} earlier with the same problem and place in {CONFIG['archive_days']} days"
-        if s.earlier else f"no earlier story with the same problem and place in LIVABLE's last {CONFIG['archive_days']} days")
-    return min(100, sum(p["points"] for p in parts)), parts
+        g = chk["group"][d.id]
+        firsts[g] = min(firsts.get(g, d.when), d.when)
+    new = [g for g, t in sorted(firsts.items(), key=lambda kv: kv[1])[1:] if now - t <= timedelta(hours=CONFIG["rising_hours"])]
+    add("rising", bool(new), f"{len(new)} new in the last {CONFIG['rising_hours']} h")
+    return max(1, min(10, int(sum(p["points"] for p in parts) / 10 + 0.5))), parts
 
 
-_RISK = re.compile(r"\b(?:virus|outbreak|contaminated|epidemic|dengue|malaria|cholera|gas leak|collapse[ds]?|flood\w*|unsafe|alert)\b"
-                   r"|वायरस|संक्रमण|दूषित|डेंगू|मलेरिया|हैजा|गैस लीक|गैस रिसाव|ढहा|बाढ़|अलर्ट|खतरा", re.I)
+_SERIOUS_TOPICS = {"crime_safety", "health", "disaster_weather", "air_pollution"}
+_LIGHT_TOPICS = {"civic_governance", "roads_transport", "waste_cleanliness", "housing_land_construction", "trees_forests_wildlife", "lakes_rivers"}
 
 
-def risk(s: Story) -> str | None:
-    """A risk to health or safety, or None."""
-    size = biggest(s)
-    for unit in ("dead", "injured"):
-        if unit in size:
-            return f'{unit}: "{size[unit].text}"'
-    if s.event and s.event["risk"]:
-        return s.event["name"]
-    m = _RISK.search(s.headlines)
-    return f'"{m[0]}"' if m else None
-
-
-def choose_format(s: Story, status: str, points: int, facts_n: int) -> tuple[str | None, str]:
-    """(format, why). ALMOST gets the format it would have once the primary source is checked."""
-    f, need, size = CONFIG["formats"], CONFIG["reel_needs"], biggest(s)
-    if status not in ("READY", "ALMOST"):
-        return None, f"{status}: not for posting"
-    given = f"score {points}"
-    if points >= f["reel"]:
-        people, money = size.get("people"), size.get("rupees")
-        why = next(filter(None, (
-            (r := risk(s)) and f"risk to health or safety ({r})",
-            people and people.value >= need["people"] and f'many people affected ("{people.text}")',
-            money and money.value >= need["rupees"] and f'public money of a crore or more ("{money.text}")',
-            s.exclusive and f"our own exclusive data ({s.exclusive})")), None)
-        if why:
-            return "REEL", f"{given}, and {why}"
-        given += ", but no health risk, large number of people, crore of public money or exclusive data, so not a reel"
-    if points >= f["post"]:
-        if facts_n >= f["carousel_facts"]:
-            return "CAROUSEL", f"{given}, with {facts_n} separate facts, one for each slide"
-        return "POST", f"{given}, with {facts_n} separate fact{'s' * (facts_n != 1)}: too few for a carousel"
-    if points >= f["story"]:
-        return "STORY", f"{given}: a short update"
-    if s.event and s.event["practical"]:
-        return "STORY", f"{given}, but a practical update ({s.event['name']})"
-    return "DIGEST", f"{given}: below {f['story']}, digest only"
+def tone(s: Story) -> str:
+    """Satire only when nothing at all points to harm, crime, health, disaster, religion or caste. When in doubt, not."""
+    docs = s.docs + s.rivals
+    texts = [t for d in docs for t in (d.title, d.title_en) if t]
+    if s.topics & _SERIOUS_TOPICS or any(safety.grave(t) or _RISK.search(t) or any(q.unit in ("dead", "injured", "arrested") for q in facts.quantities(t)) for t in texts):
+        return "serious"
+    in_articles = any(r.get("rules") or any(r.get("toll", {}).values()) for r in s.readings.values())
+    return "light satire OK" if s.topics and s.topics <= _LIGHT_TOPICS and not in_articles else "neutral"

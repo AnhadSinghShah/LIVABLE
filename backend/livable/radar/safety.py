@@ -1,7 +1,6 @@
 """Stories the radar never shows. Each rule returns a reason, which is kept in the private database only.
 
-Rules read words, not meaning, so they block too much rather than too little. The weekly report lists
-what was blocked, so an over-strict rule can be seen and changed.
+Rules read words, not meaning, so they block too much rather than too little.
 """
 
 from __future__ import annotations
@@ -13,8 +12,7 @@ from livable.tagging import SENSITIVE_ENGLISH_REGEX, SENSITIVE_HINDI
 SURVIVOR, CHILD, ONE_OUTLET, COMMUNAL, MEDICAL, DISPUTED, PRIVATE = (
     "sexual violence", "child victim or accused child", "accusation, arrest or death from one outlet",
     "communal or caste claim", "treatment claim without an official source", "labelled disputed", "private individual")
-# The weekly report names these two by rule only, without a link: a link could identify the person.
-NEVER_LINK = (SURVIVOR, CHILD)
+IN_ARTICLES = (SURVIVOR, CHILD)  # looked for in the article too, not only in the headline
 
 _SEXUAL = re.compile(SENSITIVE_ENGLISH_REGEX.replace(r"\m", r"\b").replace(r"\M", r"\b") + "|" + "|".join(SENSITIVE_HINDI), re.I)
 _CHILD_ALWAYS = re.compile(r"\bjuveniles?\b|\bminor (?:girl|boy)|नाबालिग|बाल अपचारी|बाल सुधार गृह|किशोर न्याय", re.I)
@@ -65,6 +63,11 @@ def scan(text: str) -> dict[str, str]:
     return out
 
 
+def grave(text: str) -> bool:
+    """Death, harm, crime, faith or caste, however it is worded: never a subject for satire."""
+    return any(rx.search(text) for rx in (_SEXUAL, _CHILD, _CHILD_ALWAYS, _HARM, _ACCUSED, _DEATH, _FAITH, _COMMUNAL, _TREATMENT))
+
+
 def accuses(text: str) -> bool:
     return bool(_ACCUSED.search(text) or _DEATH.search(text))
 
@@ -82,7 +85,7 @@ def blocks(docs: list[dict], official: bool) -> list[tuple[str, str]]:
                 out.setdefault(rule, f"{d['publisher']}, headline: {why}")
         # In the article only the two rules about survivors and children count: an article mentions a hospital's
         # "treatment", an arrest elsewhere or someone's brother in passing.
-        for rule in NEVER_LINK:
+        for rule in IN_ARTICLES:
             if rule in d["body"]:
                 out.setdefault(rule, f"{d['publisher']}, article: {d['body'][rule]}")
     if official:

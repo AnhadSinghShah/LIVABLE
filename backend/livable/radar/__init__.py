@@ -1,4 +1,4 @@
-"""LIVABLE's private story radar. See docs/radar.md. Its output never leaves the owner's Telegram and Notion."""
+"""LIVABLE's private story radar. See docs/radar.md. Its output never leaves the owner's Telegram."""
 
 import json
 from pathlib import Path

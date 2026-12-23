@@ -101,5 +101,21 @@ const risky=t=>{const n=find(t).need;return RISK.test(String(t).normalize('NFC')
 // Papers other offices issue by law, so the page can say the corporation does not. Ration cards and schools are left out: the corporation may have a part there.
 const NOTCITY=/\ba+dh?a+r\b|\bpass ?port\b|\bpan card\b|\bvoter\b|\bdriving li[cs]en[cs]e\b|\bincome tax\b|आधार|पासपोर्ट|पैन कार्ड|वोटर|ड्राइविंग लाइसेंस|आयकर/i;
 const notCity=t=>NOTCITY.test(String(t).normalize('NFC'));
-root.LIVABLE_NEEDS={NEEDS,find,waited,risky,notCity,split,byId:id=>NEEDS.find(n=>n.id===id)};
+/* A ward number, colony or PIN in what was typed -> {label, wards, zone, why}, or null when it is not in the lists. Never a nearest guess.
+   zone is set only when every ward it touches is in one zone; "" means ask first. C: the city in nearme-data.js; A: its lists in nearme-areas.js. */
+function place(text,C,A={}){
+ if(!C.wards)return null;
+ const s=String(text).normalize('NFC').trim(),W=C.wards.list,row=n=>W.find(w=>w[0]===+n);
+ const made=(label,wards,why,out)=>{const zs=[...new Set(wards.map(n=>row(n)[1]))];return {label,wards,zone:zs.length===1&&!out?'Zone '+zs[0]:'',zones:zs.sort((a,b)=>a-b),why,out:!!out}};
+ const pin=/(?:^|\D)(\d{6})(?!\d)/.exec(s);
+ if(pin){const p=A.pins&&A.pins.list[pin[1]];return p?made('PIN '+pin[1],p[0],'pin',p[1]):null}
+ const m=/^(?:ward|वार्ड)?\s*(?:no\.?\s*)?(\d{1,2})(?:\s*·.*)?$/i.exec(s)||/(?:\bward|वार्ड)\s*(?:no\.?\s*)?(\d{1,2})(?!\d)/i.exec(s);
+ if(m)return row(m[1])?made('',[+m[1]],'ward'):null;
+ // the longest name wins, so "Rohit Nagar Phase 1" is not cut short; a mapped colony beats a ward that is only named after it
+ const k=' '+split(s).join(' ')+' ';let best=null,len=2;
+ const look=(names,make)=>{for(const n of names){const v=split(n).join(' ');if(v.length>len&&k.includes(' '+v+' ')){len=v.length;best=make}}};
+ for(const c of (A.colonies||{list:[]}).list)look([c[0],...c[1].split('|')],()=>({...made(c[0],c[2],'colony',c[4]),osm:c[3]}));
+ for(const w of W)look([...w[2].split(' · '),...w[3].split('|')],()=>made(w[2].split(' · ')[0],[w[0]],'name'));
+ return best&&best()}
+root.LIVABLE_NEEDS={NEEDS,find,place,waited,risky,notCity,split,byId:id=>NEEDS.find(n=>n.id===id)};
 })(typeof window==='undefined'?globalThis:window);

@@ -4,7 +4,3 @@
 name = "livable"
 pages_build_output_dir = "frontend"
 compatibility_date = "2026-12-01"
-
-# The AI behind Ask Liv (functions/api/ask.js): Cloudflare Workers AI, on its free daily allowance.
-[ai]
-binding = "AI"

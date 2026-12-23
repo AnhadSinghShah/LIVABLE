@@ -17,12 +17,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="LIVABLE: Know your city. Beyond what you’re told. Drawn dusk skyline over a lake.">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://zmpjzdvcmwggvpdovdzw.supabase.co https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://zmpjzdvcmwggvpdovdzw.supabase.co https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://livable.pages.dev/privacy">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="liv.css">
 </head>
 <body class="docpage">
 <nav aria-label="Skip">
@@ -42,14 +41,12 @@
 
  <h2>Visitors</h2>
  <ul>
-  <li><b>No cookies, no ad tracking.</b> No advertiser pays LIVABLE today. Around has spaces marked “Ad”, which are empty. A paid card will always open with “Ad” and who paid, is chosen by city and problem and never by who you are, and loads nothing from the advertiser until you tap it. The site loads nothing from other companies except LIVABLE's own database and one script from Cloudflare that counts visits. Ask Liv is described below.</li>
+  <li><b>No cookies, no ad tracking.</b> No advertiser pays LIVABLE today. Around has spaces marked “Ad”, which are empty. A paid card will always open with “Ad” and who paid, is chosen by city and problem and never by who you are, and loads nothing from the advertiser until you tap it. The site loads nothing from other companies except LIVABLE's own database and one script from Cloudflare that counts visits.</li>
   <li><b>Visit counts.</b> Cloudflare Web Analytics records each page view: the page, the referring site, country, browser, device type and load speed. It uses no cookies, and Cloudflare says it does not collect or use visitors' personal data, so there is no consent banner. LIVABLE sees only totals. Cloudflare's own description: <a href="https://developers.cloudflare.com/web-analytics/about/">About Web Analytics</a>. A content blocker that blocks it does not stop the site working.</li>
   <li><b>Your browser only.</b> Your chosen city, the language you pick in Around, the zone, ward, colony or PIN code you give Around as your area, and in the reel the topics you follow and when you last looked, are kept in your own browser (local storage). LIVABLE does not store them. When you open “What’s near me”, your browser asks LIVABLE’s database for headlines naming that ward, the same as any search. Clearing your browser data removes them. “Share on WhatsApp” writes a message with the problem, the number and, if you gave your area, the zone, never your ward or colony. Nothing is sent until you send it.</li>
   <li><b>Around counts.</b> When you tap Call, or answer “Did the call work?”, LIVABLE adds one to a daily count: the city, the kind of problem (or “ad” or “area”), the number, and called, worked or did not work. Not who you are, what you typed, your ward or the time. Emergency calls are not counted. So that nobody can fake these counts, LIVABLE’s database keeps, for the day, a scrambled form of your internet address beside the numbers you tapped. The address itself is not stored, the scrambling changes every day, and it is deleted the next day, by a nightly job or by that day’s first count.</li>
   <li><b>Is Around working?</b> LIVABLE also keeps four daily totals per city: searches it could answer, searches it could not, phones that got a first answer, and phones that came back within 30 days. To know the last two, your browser keeps the date of your first answer. The date never leaves your phone, and what you typed is never sent.</li>
-  <li><b>Ask Liv.</b> Emergencies, health questions and plain city problems are answered inside your browser, and nothing is sent. Any other question goes to LIVABLE’s own server on Cloudflare, which finds the matching LIVABLE records and gives them with your question to an AI model that Cloudflare runs (Workers AI). For a follow-up it also sends up to three earlier questions and answers of the open sheet, leaving out those answered inside your browser. The AI gets the text only: not your name, internet address, phone or browser. If you write personal details in a question, they are part of that text, so please leave them out. Words from your question are also used to search LIVABLE’s news database.</li>
-  <li><b>What is kept of a question.</b> LIVABLE does not store questions or answers. They stay in the open sheet and are gone when you close it. Cloudflare says it does not keep the text after answering, except where the law or its own agreements require it, and never trains AI models on it: <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">Cloudflare’s own description</a>. To stop misuse, a connection gets 30 AI answers a day. For that, LIVABLE’s database keeps a scrambled form of your internet address and a count for the day. The address itself is not stored, the scrambling changes every day, and the row is deleted the next day, by a nightly job or by that day’s first question. Your browser remembers that you have seen the microphone notice, and if you turned Liv’s sound off.</li>
-  <li><b>Speech.</b> If you tap the microphone in Around or in Ask Liv, your browser turns the sound into text, and may send the sound to its maker to do so (Google for Chrome, Apple for Safari). Liv says this before you first use her microphone, and listens only after a tap. LIVABLE never receives the sound, only the words. Liv speaks with a voice stored on your device, so her answers are not sent out to be spoken. Typing works without a microphone.</li>
+  <li><b>Around speech.</b> If you tap the microphone, your browser turns the sound into text, and may send the sound to its maker to do so (Google for Chrome, Apple for Safari). LIVABLE never receives the sound. Typing works the same.</li>
   <li><b>Hosting.</b> The website is served by Cloudflare Pages and the data by Supabase. Like any web host, they may keep standard server logs (such as IP addresses) for security. LIVABLE does not read or use them.</li>
  </ul>
  <h2>People in the news</h2>
@@ -71,7 +68,6 @@
  </div>
 </footer>
 
-<script src="liv.js" defer></script>
 <!-- Cloudflare Web Analytics: counts page views without cookies or personal data (see privacy.html) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a6bddce6ccb429bbb5191d8b8ab83b8"}'></script>
 </body>

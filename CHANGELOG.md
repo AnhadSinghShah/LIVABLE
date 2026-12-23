@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — Liv removed
+
+- Founder decision, the same day Ask Liv went live. Gone: the orb and sheet, `/api/ask` and its AI connection, the older voice mode, the home screen shortcuts, and the tests and notes for them.
+- Migration 0029 deletes the daily-limit table. Nothing else was stored.
+- Kept: the screen-reader fixes made with Liv, and the microphone in Around, which is older.
+
 ## 2026-12-24 — Ask Liv replaces the voice mode
 
 - New: an "Ask Liv" orb on every page opens a full-screen sheet. Ask by voice or text in English, Hindi or Hinglish; Liv speaks the answer and shows a card with the number, a Call button, source, date and page. How it works and how to set it up: `docs/ask-liv.md`.

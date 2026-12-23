@@ -68,7 +68,7 @@ jobs:
         if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
         working-directory: backend
         run: uv run livable-ingest --tag
-      # Private: it sends to the owner's Telegram and Notion only. This log is public, so the
+      # Private: it sends to the owner's Telegram only. This log is public, so the
       # program prints counts and nothing else. Skips itself until the Telegram secrets exist.
       - name: Private story radar
         if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
@@ -77,11 +77,6 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          NOTION_DIGEST_PAGE_ID: ${{ secrets.NOTION_DIGEST_PAGE_ID }}
-          NOTION_TRACKS_DB_ID: ${{ secrets.NOTION_TRACKS_DB_ID }}
-          NOTION_VISUALS_DB_ID: ${{ secrets.NOTION_VISUALS_DB_ID }}
-          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: uv run livable-radar
       - name: Trim old raw snapshot bytes
         if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}

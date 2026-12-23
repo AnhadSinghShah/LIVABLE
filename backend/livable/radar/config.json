@@ -1,12 +1,10 @@
 {
   "weights": {
-    "daily_life": 25,
-    "size": 15,
+    "daily_life": 40,
+    "size": 25,
+    "safety": 15,
     "named_place": 10,
-    "gap": 15,
-    "rising": 10,
-    "livable_edge": 15,
-    "archive": 10
+    "rising": 10
   },
   "daily_life_share": {
     "water_sanitation": 1.0,
@@ -30,16 +28,11 @@
     "dead": [[1, 1.0]],
     "injured": [[5, 0.6]]
   },
-  "few_outlets": 2,
   "rising_hours": 6,
-  "archive_days": 90,
   "max_age_hours": 48,
-  "formats": {"reel": 75, "post": 50, "story": 30, "carousel_facts": 3},
-  "reel_needs": {"people": 10000, "rupees": 10000000},
-  "alert_score": 50,
-  "quiet_hours": [23, 6],
-  "digest_hour": 8,
-  "digest_top": 5,
-  "learning_min_taps": 5,
-  "learning_step": 5
+  "sources_needed": 3,
+  "send_score": 5,
+  "breaking_score": 8,
+  "night_score": 9,
+  "quiet_hours": [23, 6]
 }

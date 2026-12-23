@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 — Story radar: Telegram only
+
+- Why: founder decision. The radar now only tells the owner what is worth posting.
+- Removed: all Notion and Buffer code and their secrets, the filled kits and design slots, audio and visual suggestions, the buttons and the reading of taps, the 8 am digest, the weekly report. Migration 0027 drops the tables they used.
+- A story needs 3 independent sources that agree, an official statement being one of them, and a city-impact score of 5 or more out of 10. It is sent once, in one fixed plain-text format. New sources and numbers come as a reply to it.
+- Fixed: "साढ़े तीन" (three and a half) was read as three.
+- New: the "radar sample" workflow sends one invented story, to test Telegram.
+- Replayed over the collected headlines of 15 to 23 December: 1 story would have been sent. The photo search has not been tried against the live Wikimedia service, which was refusing requests from the build machine.
+
 ## 2026-12-23 — Private story radar
 
 - New: `livable-radar` runs after each collection and sends the owner story suggestions for Bhopal and Dehradun by private Telegram message, with a three-step check, a score with reasons, a format and a filled kit. How it works: `docs/radar.md`.

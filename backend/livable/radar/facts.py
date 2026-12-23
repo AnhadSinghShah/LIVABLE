@@ -23,6 +23,7 @@ _NUM = re.compile(
     + rf")(?![{LETTERS}]))((?:\s*-?\s*(?:हजार|हज़ार|लाख|करोड़|thousand|lakhs?|lacs?|crores?|million|billion|cr)(?![{LETTERS}]))*)", re.I)
 _TIMES = {"हजार": 1e3, "हज़ार": 1e3, "thousand": 1e3, "लाख": 1e5, "lakh": 1e5, "lac": 1e5, "करोड़": 1e7,
           "crore": 1e7, "cr": 1e7, "million": 1e6, "billion": 1e9}
+_HALF = re.compile(r"(साढ\S{0,3}|सवा|पौने)\s*$")  # "साढ़े तीन" is 3.5, not 3
 _RANGE = re.compile(r"\s*(?:-|–|to|से|and|और)\s*", re.I)
 
 # First match wins: "five-year-old dies" is an age, not five deaths; "12 people die" is deaths, not a head count.
@@ -73,7 +74,7 @@ _YEAR = re.compile(r"(?<!\d)(?:19|20)\d\d(?:-\d\d)?(?!\d|\s*(?:लोग|या�
 class Quantity:
     value: float
     unit: str | None
-    text: str
+    text: str  # as the source prints it
 
 
 def dates(text: str) -> set[tuple[int, int]]:
@@ -87,8 +88,9 @@ def dates(text: str) -> set[tuple[int, int]]:
 
 
 def quantities(text: str) -> list[Quantity]:
-    text = text.translate(DIGITS)
-    text = _YEAR.sub(" ", _DATE.sub(" ", text))
+    original = text = text.translate(DIGITS)
+    for rx in (_DATE, _YEAR):  # blanked, not cut, so a position still points into the original
+        text = rx.sub(lambda m: " " * len(m[0]), text)
     found = list(_NUM.finditer(text))
     out: list[Quantity] = []
     after_unit = None
@@ -103,16 +105,22 @@ def quantities(text: str) -> list[Quantity]:
             window = re.split(r"[,;|:]", gap)[0][:45]
             unit = next((u for u, rx in UNITS if rx.search(window)), None)
         value = float(m[1].replace(",", "")) if m[1] else float(_WORDS[m[2].lower()])
+        before = text[max(0, m.start() - 24):m.start()]
+        start = m.start()
+        if half := _HALF.search(before):
+            value += {"सवा": 0.25, "पौने": -0.25}.get(half[1], 0.5)
+            start -= len(half[0])
         for w in re.findall(r"[^\s-]+", m[3] or ""):
             value *= _TIMES[w.lower().removesuffix("s")]
-        before = text[max(0, m.start() - 24):m.start()]
         if unit is None or unit == "people":
-            unit = next((u for u, rx in _BEFORE if rx.search(before)), unit)
+            unit, start = next(((u, start - len(b[0])) for u, rx in _BEFORE if (b := rx.search(before))), (unit, start))
         if unit is None and re.search(r"cror|करोड|\bcr\b", m[3] or "", re.I):
             unit = "rupees"
         after_unit = unit
-        shown = (m[0] + window).strip()
-        out.append(Quantity(value, unit, " ".join(shown.split())))
+        whole = original[start:m.end() + len(window)]
+        if len(window) == 45:
+            whole = whole.rsplit(" ", 1)[0]  # the last word may be cut
+        out.append(Quantity(value, unit, " ".join(whole.split()[:8])))
     return out[::-1]
 
 
@@ -140,7 +148,7 @@ DEHRADUN_PLACES = {
 }
 BHOPAL_LANDMARKS = {
     "Upper Lake": "upper lake|bada talab|बड़ा तालाब|बड़े तालाब|बड़ा तालाब|बड़े तालाब", "Lower Lake": "lower lake|chhota talab|छोटा तालाब|छोटे तालाब",
-    "Kerwa": "kerwa|केरवा", "Kaliyasot": "kaliyasot|कलियासोत", "Kolar Road": "kolar|कोलार", "AIIMS Bhopal": "aiims|एम्स",
+    "Kerwa": "kerwa|केरवा", "Kaliyasot": "kaliyasot|कलियासोत", "Kolar": "kolar|कोलार", "AIIMS Bhopal": "aiims|एम्स",
     "JP Hospital": "jp hospital|जेपी अस्पताल", "BMHRC": "bmhrc|बीएमएचआरसी",
 }
 

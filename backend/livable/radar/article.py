@@ -1,6 +1,6 @@
-"""Read a story's own articles once, to check it. The text is never stored, shown or copied into a kit.
+"""Read a story's own articles, to check it. The text is never stored or shown.
 
-Kept: numbers of dead and injured, links to official pages, which safety rules the text breaks, and
+Kept: numbers of dead and injured, which safety rules the text breaks, and
 one-way hashes of its phrases. Obeys robots.txt, and leaves out any site that names and refuses AI crawlers,
 as LIVABLE's collectors do.
 """
@@ -13,23 +13,19 @@ import re
 from html.parser import HTMLParser
 from unicodedata import normalize
 from urllib import robotparser
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlsplit
 
 from livable.fetch import USER_AGENT, Fetcher
 from livable.radar import facts, safety
-from livable.verify import OFFICIAL_SUFFIXES, domain_of, words
 
 AI_CRAWLERS = ("GPTBot", "ClaudeBot", "CCBot")
 MAX_BYTES = 3_000_000
 SAME_TEXT = 0.5  # half of the shorter article's phrases in common: one press release, not two reports
-_NAMED = re.compile(r"\b(?:order|notification|advisory|circular|press (?:release|note)|tender|judgment|gazette)\b"
-                    r"|आदेश|अधिसूचना|एडवाइजरी|एडवायजरी|परिपत्र|प्रेस नोट|प्रेस विज्ञप्ति|टेंडर|निविदा|फैसला", re.I)
 
 
 class _Page(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.links: list[str] = []
         self.ld: list[str] = []
         self.paras: list[str] = []
         self._in: str | None = None
@@ -37,8 +33,6 @@ class _Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag == "a" and a.get("href"):
-            self.links.append(a["href"])
         if tag == "script":
             self._in, self._buf = ("ld" if "ld+json" in (a.get("type") or "") else "skip"), []
         elif tag == "p" and self._in is None:
@@ -108,7 +102,7 @@ class Reader:
             page = _Page()
             page.feed(r.content.decode("utf-8", "replace"))
             return page
-        except Exception:  # one unreadable page must not stop the radar; the story just keeps "needs primary check"
+        except Exception:  # one unreadable page must not stop the radar; the headline is still checked
             return None
 
     def read(self, url: str) -> dict:
@@ -116,30 +110,13 @@ class Reader:
         text = normalize("NFC", _body(page)) if page else ""
         if not text:
             return {"ok": False}
-        links = []
-        for href in page.links:
-            full = urljoin(url, href.strip())
-            host = domain_of(full)
-            # A link to an office's home page is not a document.
-            if host.endswith(OFFICIAL_SUFFIXES) and len(urlsplit(full).path.strip("/")) > 3 and full not in links:
-                links.append(full)
         q = facts.quantities(text)
         return {
             "ok": True,
-            "links": links[:5],
-            "named": sorted({m.lower() for m in _NAMED.findall(text)})[:4],
             "toll": {u: sorted({x.value for x in q if x.unit == u}) for u in ("dead", "injured")},
             "rules": safety.scan(text),
             "shingles": shingles(text),
         }
-
-    def confirms(self, url: str, titles: list[str]) -> bool:
-        """Does this official page speak of the same thing? It must share 4 distinctive words with one headline."""
-        page = self._page(url)
-        if not page:
-            return False
-        found = words(" ".join(page.paras) or "")
-        return any(len(words(t) & found) >= 4 for t in titles)
 
 
 def shingles(text: str) -> list[int]:

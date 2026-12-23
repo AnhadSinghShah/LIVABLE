@@ -1,0 +1,26 @@
+name: radar sample
+# Sends one invented story to the owner's private Telegram chat, to check the two secrets and the message format.
+# Started by hand only: Actions > radar sample > Run workflow. It reads no real story and no database.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - working-directory: backend
+        run: uv venv && uv pip install -e .
+      - name: Send the sample
+        working-directory: backend
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ] || { echo "A Telegram secret is missing."; exit 1; }
+          uv run livable-radar --sample

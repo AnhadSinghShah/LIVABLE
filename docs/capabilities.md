@@ -99,7 +99,6 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - NOT YET: own domain, a paying sponsor, the "very disappointed" survey, a commercially licensed translation model, a rate limit on counts.
 - IMPLEMENTED: `/bhopal/councillors` (85 wards) and `/bhopal/zones` (21 zone offices) as plain pages for search.
 
-## Added 2026-12-23 (private story radar)
-- IMPLEMENTED IN CODE, starts when the Telegram secrets are set: story checks, score, format, kits, safety blocks, follow-ups, daily digest, weekly suggestions. For the owner only; see docs/radar.md.
-- PENDING: a first live run; the owner's track and visual lists in Notion; a second Hindi reader for the prepared kits.
-- PROPOSED: official sources (state and district press notes, power cut schedules), so more stories can pass the primary-source step by themselves.
+## Added 2026-12-23, Telegram-only since 2026-12-24 (private story radar)
+- IMPLEMENTED: 3-source check, score out of 10, safety blocks, one Telegram message per story, updates as replies. For the owner only; see docs/radar.md.
+- PENDING: a first message sent for a real story; a live check of the photo search.

@@ -11,7 +11,7 @@ import psycopg
 import pytest
 
 from livable.fetch import Response
-from livable.radar import CONFIG, events, facts, kit, rules, safety, services
+from livable.radar import CONFIG, facts, message, photo, rules, safety, telegram
 from livable.radar import run as radar_run
 from livable.radar.article import Reader, same_text, shingles
 from livable.radar.run import Radar
@@ -23,6 +23,8 @@ OWNERS = {"patrika.com": ("Rajasthan Patrika", False), "jagran.com": ("Jagran Pr
           "amarujala.com": ("Amar Ujala", False), "freepressjournal.in": ("Free Press Journal", False), "ndtv.com": ("NDTV", False)}
 PATRIKA, JAGRAN, NAIDUNIA, UJALA, FPJ = ("patrika.com", "jagran.com", "naidunia.com", "amarujala.com", "freepressjournal.in")
 WATER = "Water supply to be hit in Kolar Bhopal for two days"
+WATER2 = "Kolar in Bhopal faces two days without water supply, says corporation"
+WATER3 = "Pipeline repair: no water supply for Kolar residents in Bhopal for two days"
 
 
 def doc(i, host, title, hours=2, language="en", official=False, title_en=None, path="story"):
@@ -33,50 +35,50 @@ def story(*docs, topics=("water_sanitation",), **kw):
     return rules.Story(1, "Bhopal", list(docs), set(topics), OWNERS, **kw)
 
 
-def three(title=WATER, **kw):
-    return story(doc(1, PATRIKA, title), doc(2, JAGRAN, title + " says city"), doc(3, UJALA, title + " from today"), **kw)
+def three(a=WATER, b=WATER2, c=WATER3, **kw):
+    return story(doc(1, PATRIKA, a), doc(2, JAGRAN, b), doc(3, UJALA, c), **kw)
 
 
 def status(s):
     return rules.check(s, NOW)["status"]
 
 
-# --- 1. the three-step check and every status -----------------------------------------------------------------------
-
-def test_ready_needs_all_three_steps():
-    assert status(three()) == "ALMOST"                                    # step 2 needs the owner
-    assert status(three(confirmed=True)) == "READY"
-    assert status(three(primary="https://x.gov.in/a", primary_matches=True)) == "READY"
-    assert status(three(primary="https://x.gov.in/a")) == "ALMOST"        # a link nobody confirmed is not a primary source
+def send_text(s, photo=None):
+    chk = rules.check(s, NOW)
+    return message.build(s, chk, rules.score(s, chk, NOW)[0], NOW, photo)
 
 
-def test_official_source_and_two_outlets_is_ready():
-    s = story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER), doc(3, "bmc.gov.in", WATER, official=True))
-    assert status(s) == "READY"
-    assert status(story(doc(1, PATRIKA, WATER), doc(3, "bmc.gov.in", WATER, official=True))) == "WATCH"
+# --- 3 independent sources ------------------------------------------------------------------------------------------
+
+def test_three_owners_are_needed():
+    assert status(three()) == "READY"
+    assert status(story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2))) == "HOLD"
+    assert status(story(doc(1, JAGRAN, WATER), doc(2, NAIDUNIA, WATER2), doc(3, JAGRAN, WATER3))) == "HOLD"       # one owner
+    assert status(story(doc(1, JAGRAN, WATER), doc(2, NAIDUNIA, WATER2), doc(3, PATRIKA, WATER3))) == "HOLD"      # two owners
 
 
-def test_watch_and_hold():
-    assert status(story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER))) == "WATCH"
-    assert status(story(doc(1, PATRIKA, WATER))) == "HOLD"
-    assert status(story(doc(1, JAGRAN, WATER), doc(2, NAIDUNIA, WATER))) == "HOLD"  # one owner
+def test_all_official_bodies_together_are_one_source():
+    gov = [doc(3, "bmc.gov.in", WATER3, official=True), doc(4, "mp.gov.in", "Tankers for Kolar while water supply is shut two days", official=True)]
+    assert status(story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2), *gov)) == "READY"
+    assert status(story(doc(1, PATRIKA, WATER), *gov)) == "HOLD"
 
 
-def test_copies_of_one_press_release_count_once():
+def test_copied_headlines_and_copied_articles_count_once():
+    assert status(three(b=WATER + " says city")) == "HOLD"        # the same headline under another name
+    assert status(three(copies={(1, 2)})) == "HOLD"               # the same article text under two headlines
     s = three()
-    for d in s.docs[1:]:
-        d.is_copy, d.matched = True, 1
+    s.docs[2].is_copy, s.docs[2].matched = True, 1                # as grouping marked it
     assert status(s) == "HOLD"
+    s = story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2), doc(3, JAGRAN, WATER3), doc(9, "unknown.example", "Kolar water news"), copies={(9, 1), (9, 2)})
+    assert status(s) == "HOLD"                                    # two copies of one unknown site
 
 
 def test_an_outlet_whose_owner_is_unknown_does_not_count():
-    s = story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER), doc(3, "somesite.example", WATER))
-    chk = rules.check(s, NOW)
-    assert chk["status"] == "WATCH" and "somesite.example" in " ".join(chk["notes"])
+    assert status(story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2), doc(3, "somesite.example", WATER3))) == "HOLD"
 
 
 def test_older_than_48_hours_is_never_ready():
-    s = three(confirmed=True)
+    s = three()
     s.docs[0].when = NOW - timedelta(hours=49)
     assert status(s) == "HOLD"
 
@@ -90,11 +92,25 @@ def test_older_than_48_hours_is_never_ready():
     ("Water cut on December 21", "22 दिसंबर को पानी बंद", "date"),
     ("Mayor Sharma opens park", "महापौर राय ने पार्क खोला", "mayor"),
 ])
-def test_sources_that_differ_are_a_conflict(a, b, kind):
-    s = story(doc(1, PATRIKA, a), doc(2, UJALA, b), doc(3, FPJ, "Bhopal story"), confirmed=True)
+def test_sources_that_differ_do_not_confirm_each_other(a, b, kind):
+    s = story(doc(1, PATRIKA, a), doc(2, UJALA, b), doc(3, FPJ, "Bhopal story"))
     chk = rules.check(s, NOW)
     assert chk["status"] == "CONFLICT"
-    assert chk["conflicts"][0].startswith(kind)
+    assert facts.differences([("A", a), ("B", b)], "Bhopal")[0].startswith(kind)
+
+
+def test_three_that_agree_pass_and_the_fourth_is_named_as_not_confirmed():
+    t = ("12 dead in bus accident on Raisen road near Bhopal", "Bus overturns near Bhopal, 12 people killed", "Twelve dead as bus falls in gorge near Bhopal")
+    s = story(doc(1, PATRIKA, t[0]), doc(2, UJALA, t[1]), doc(3, JAGRAN, t[2]), doc(4, FPJ, "8 dead in Bhopal bus accident"), topics=["roads_transport"])
+    text = send_text(s)
+    sure, unsure = text.split("NUMBERS TO USE: ")[1].split("\nNOT CONFIRMED: ")
+    assert "(3 independent sources)" in text and "12 dead" in sure and "8 dead" not in sure and "8 dead" in unsure.split("\n")[0]
+
+
+def test_as_many_sources_against_as_for_is_a_conflict():
+    s = three("12 dead in Bhopal bus accident", "Bhopal bus overturns, 12 killed", "Bus falls near Bhopal, 12 dead")
+    s.rivals = [doc(i, h, "8 dead in bus accident near Bhopal") for i, h in ((7, FPJ), (8, "ndtv.com"), (9, PATRIKA))]
+    assert status(s) == "CONFLICT"
 
 
 @pytest.mark.parametrize("a, b", [
@@ -104,6 +120,7 @@ def test_sources_that_differ_are_a_conflict(a, b, kind):
     ("Water cut on December 21", "21-22 दिसंबर को पानी बंद"),
     ("77 वर्षीय बुजुर्ग का सम्मान", "30 साल के रिश्ते का सम्मान"),
     ("Five-year-old plan revived", "2 dead in old case"),
+    ("साढ़े तीन घंटे बिजली गुल", "Power out for 3.5 hours"),
 ])
 def test_figures_that_agree_are_no_conflict(a, b):
     assert facts.differences([("A", a), ("B", b)], "Bhopal") == []
@@ -111,112 +128,129 @@ def test_figures_that_agree_are_no_conflict(a, b):
 
 def test_death_tolls_inside_the_articles_are_compared():
     read = lambda n: {"ok": True, "toll": {"dead": [n], "injured": []}}  # noqa: E731
-    s = three(confirmed=True, readings={1: read(12), 2: read(8), 3: read(12)})
+    s = three(readings={1: read(12), 2: read(8), 3: read(12)})
     assert status(s) == "CONFLICT"
 
 
-# --- 2 and 3. score and format ---------------------------------------------------------------------------------------
+# --- score ----------------------------------------------------------------------------------------------------------
 
-def test_every_point_has_a_reason_and_the_weights_make_100():
-    s = three(confirmed=True, earlier=2)
+def test_the_score_is_1_to_10_and_every_part_has_a_reason():
+    s = three()
     points, parts = rules.score(s, rules.check(s, NOW), NOW)
-    assert points == sum(p["points"] for p in parts) and all(p["why"] for p in parts)
+    assert 1 <= points <= 10 and all(p["why"] for p in parts)
     assert sum(CONFIG["weights"].values()) == 100 and {p["part"] for p in parts} == set(CONFIG["weights"])
 
 
-def test_state_news_scores_less_daily_life_than_city_news():
-    part = lambda t: rules.score(three(t), rules.check(three(t), NOW), NOW)[1][0]["points"]  # noqa: E731
-    assert part("Water supply to be hit in Satna for two days") < part(WATER) == 25
+def points(*titles, topics):
+    s = three(*titles, topics=topics)
+    return rules.score(s, rules.check(s, NOW), NOW)[0]
 
 
-@pytest.mark.parametrize("points, n, title, st, want", [
-    (80, 5, "Contaminated water in Kolar, 40 injured", "READY", "REEL"),
-    (80, 5, "New bridge in Bhopal costs 12 crore", "READY", "REEL"),
-    (80, 5, "New timetable for 25,000 passengers in Bhopal", "READY", "REEL"),
-    (80, 5, "New bench in Bhopal park", "READY", "CAROUSEL"),   # high score, none of the four reasons
-    (74, 3, WATER, "READY", "CAROUSEL"),
-    (74, 2, WATER, "READY", "POST"),
-    (49, 5, WATER, "READY", "STORY"),
-    (20, 5, WATER, "READY", "STORY"),                            # a practical update
-    (20, 5, "New bench in Bhopal park", "READY", "DIGEST"),
-    (90, 5, WATER, "WATCH", None), (90, 5, WATER, "CONFLICT", None), (90, 5, WATER, "HOLD", None),
+def test_harm_in_the_city_scores_high_and_a_far_or_small_matter_low():
+    assert points("Contaminated water in Kolar Bhopal, 40 injured", "40 injured by dirty water in Kolar", "Kolar: 40 people injured after bad water", topics=["health"]) >= 8
+    assert 5 <= points(topics=["water_sanitation"]) < 8
+    assert points("New bench in Bhopal park", "Bhopal park gets a bench today", "A bench for the park in Bhopal", topics=["civic_governance"]) < 5
+    assert points("Water cut in Satna for two days", "Satna faces two days without tap water", "Taps dry in Satna town", topics=["water_sanitation"]) < 5
+
+
+# --- the message ------------------------------------------------------------------------------------------------------
+
+SHAPE = re.compile(r"""\A(🟢|🟡) POST-WORTHY · (\d+)/10 · (Bhopal|Dehradun)
+(?P<headline>[^\n]+)
+
+WHAT: (?P<what>[^\n]+(?:\n[^\n]+){1,2})
+WHY IT MATTERS: [^\n]+
+WHO'S AFFECTED: [^\n]+
+
+VERIFIED ✅✅✅ \((?P<n>\d+) independent sources\)
+(?P<sources>(?:\d+\. [^\n]+ · (?:\d+ min|\d+ h|\d+ days) ago · https?://\S+\n){3,})
+NUMBERS TO USE: [^\n]+
+NOT CONFIRMED: [^\n]+
+FORMAT: (?P<format>Story|Reel) · TONE: (?P<tone>serious|neutral|light satire OK)
+PHOTO: [^\n]+\Z""")
+
+
+def test_the_message_has_exactly_the_agreed_shape():
+    m = SHAPE.match(send_text(three()))
+    assert m and m[1] == "🟡" and m["n"] == "3" and m["sources"].count("\n") == 3 and m["format"] == "Story"
+    assert len(m["headline"].split()) <= 12
+    m = SHAPE.match(send_text(three("Contaminated water in Kolar Bhopal, 40 injured", "40 injured by dirty water in Kolar", "Kolar: 40 people injured after bad water", topics=["health"])))
+    assert m and m[1] == "🟢" and m["format"] == "Reel" and m["tone"] == "serious"
+    assert "NOT CONFIRMED: none" in m[0]
+    assert SHAPE.match(radar_run.sample(NOW)) and "SAMPLE, not real news" in radar_run.sample(NOW)
+
+
+def test_a_long_headline_is_cut_at_12_words_with_a_mark():
+    long = "Bhopal corporation says water supply to Kolar will stop for two days from Monday morning because of repairs"
+    m = SHAPE.match(send_text(three(long, long.replace("says", "announces").replace("repairs", "a main line fault near dam"), "Water supply in Kolar Bhopal to stop for two days as old pipeline gets urgent repair work again")))
+    assert len(m["headline"].split()) == 12 and m["headline"].endswith("…")
+
+
+@pytest.mark.parametrize("titles", [
+    (WATER, WATER2, WATER3),
+    ("Cabinet clears 72,400 crore for 13 Bhopal roads", "भोपाल की 13 सड़कों को 72 हजार करोड़ मंजूर", "13 roads in Bhopal get Rs 72,400 crore nod on December 21, 2026"),
+    ("शिकार के फंदे में फंसा तेंदुआ, साढ़े तीन घंटे रेस्क्यू के बाद बचा", "Leopard freed in Bhopal", "भोपाल में तेंदुए को बचाया गया"),
 ])
-def test_format(points, n, title, st, want):
-    fmt, why = rules.choose_format(three(title), st, points, n)
-    assert fmt == want and why
+def test_no_number_that_is_not_in_a_source(titles):
+    s = three(*titles)
+    text = re.sub(r"https?://\S+|\d+ (?:min|h|days) ago|^\d+\. |\d+/10|\(\d+ independent sources\)", " ", send_text(s), flags=re.M).translate(facts.DIGITS)
+    given = {n for t in titles for n in re.findall(r"\d[\d,.]*\d|\d", t.translate(facts.DIGITS))}
+    assert set(re.findall(r"\d[\d,.]*\d|\d", text)) <= given
+    assert '"तीन घंटे' not in text  # half of "साढ़े तीन घंटे" would be a wrong number
 
 
-# --- 4, 5 and 9. templates and kits ------------------------------------------------------------------------------------
-
-@pytest.mark.parametrize("fmt", ["POST", "CAROUSEL", "REEL", "STORY"])
-def test_a_kit_fills_only_the_named_slots(fmt):
-    s = three(confirmed=True)
-    k = kit.build(s, rules.check(s, NOW), fmt)
-    assert tuple(sorted(k["slots"])) == tuple(sorted(kit.TEMPLATES[fmt]))
-    assert k["caption_en"] and k["caption_hi"] and len(k["sources"]) == 3 and len(k["checklist"]) >= 4
-    assert len(k["hook"].rstrip("…").split()) <= 9
-    if fmt == "REEL":
-        assert [b["at"] for b in k["slots"]["beats"]] == ["0-3 s", "3-15 s", "15-30 s", "last 5 s"]
-        assert "Follow LIVABLE for verified Bhopal news" in k["slots"]["beats"][-1]["text"] and k["voice_over_hi"]
-        assert any("Never AI" in x for x in k["shots"])
+def test_every_quoted_piece_and_every_line_is_a_source_headline():
+    s = three("Bhopal gets 13 new electric buses, mayor blames the last contractor", "13 electric buses for Bhopal reach the city depot", "Bhopal: 13 buses on electric power to run soon", topics=["roads_transport"])
+    text, titles = send_text(s), [d.title for d in s.docs]
+    m = SHAPE.match(text)
+    assert m["headline"] in titles and all(line.rsplit(" (", 1)[0] in titles for line in m["what"].split("\n"))
+    assert all(any(q in t for t in titles) for q in re.findall(r'"([^"]+)"', text))
+    assert '"mayor blames the last contractor" (only patrika.com)' in text.split("NOT CONFIRMED: ")[1]
 
 
-def test_every_factual_line_in_a_kit_is_in_a_source():
-    s = three("Bhopal gets 13 new electric buses, one every 10 minutes", topics=["roads_transport"])
-    k = kit.build(s, rules.check(s, NOW), "CAROUSEL")
-    titles = " ".join(d.title for d in s.docs)
-    for line in k["what_happened"]:
-        assert line.rsplit(" (", 1)[0] in titles
-    for slide in k["slots"]["slides"]:
-        assert slide["fact"].rstrip("…") in titles
+def test_a_number_needs_two_owners_to_be_a_number_to_use():
+    s = story(doc(1, JAGRAN, "Bhopal gets 13 buses"), doc(2, NAIDUNIA, "13 buses for Bhopal depot"), doc(3, UJALA, "New buses come to Bhopal"), doc(4, PATRIKA, "Bhopal bus fleet grows"), topics=["roads_transport"])
+    text = send_text(s)
+    assert "NUMBERS TO USE: none" in text and "13 buses" in text.split("NOT CONFIRMED: ")[1]
 
 
-def test_a_number_is_never_cut_at_its_comma():
-    s = three("Cabinet clears 72,400 crore for Bhopal roads, 8 new stations to open")
-    assert [c["text"] for c in kit.clauses(s, "en")][0] == "Cabinet clears 72,400 crore for Bhopal roads"
-    assert not any(c["text"].startswith("300") for c in kit.clauses(s, "en"))
-
-
-def test_key_number_needs_two_owners():
-    one = story(doc(1, PATRIKA, "Bhopal gets 13 buses"), doc(2, UJALA, "Bhopal gets new buses"))
-    assert kit.key_number(one) is None
-    assert kit.key_number(story(doc(1, JAGRAN, "Bhopal gets 13 buses"), doc(2, NAIDUNIA, "13 buses for Bhopal"))) is None  # one owner
-    assert kit.key_number(story(doc(1, PATRIKA, "Bhopal gets 13 buses"), doc(2, UJALA, "13 buses for Bhopal")))["text"] == "13 buses"
-
-
-def test_machine_translation_is_always_marked():
-    s = story(*(doc(i, h, "भोपाल में नई बस सेवा शुरू हुई आज", language="hi", title_en="New bus service started in Bhopal today") for i, h in enumerate((PATRIKA, UJALA, JAGRAN), 1)))
-    k = kit.build(s, rules.check(s, NOW), "POST")
-    assert k["machine_translated"] and all(kit.MT in x for x in k["what_happened"])
-
-
-@pytest.mark.parametrize("key, title", [
-    ("water_cut", WATER), ("water_cut", "भोपाल के कोलार में दो दिन पानी की सप्लाई बंद"), ("waterlogging", "Waterlogging in MP Nagar"), ("waterlogging", "भोपाल में जलभराव"),
-    ("heat_wave", "Heatwave alert in Bhopal"), ("power_cut", "Power cut in Arera Colony"), ("power_cut", "भोपाल में बिजली कटौती"),
-    ("air_quality", "Bhopal AQI turns very poor"), ("festival_traffic", "Bhopal traffic diversion for Ganesh immersion"), ("festival_traffic", "भोपाल में ट्रैफिक डायवर्ट"),
-    ("exam_results", "MP Board class 12 result declared"), ("budget_day", "Bhopal municipal budget presented"),
+@pytest.mark.parametrize("title, topic", [
+    ("Two killed as truck hits scooter in Bhopal", "roads_transport"), ("भोपाल में सड़क हादसा", "roads_transport"), ("Officer arrested in Bhopal bribe case", "civic_governance"),
+    ("Dengue cases rise in Bhopal", "civic_governance"), ("Flood water enters Bhopal homes", "civic_governance"), ("Temple road in Bhopal to be widened", "roads_transport"),
+    ("Caste survey starts in Bhopal", "civic_governance"), ("New hospital wing opens in Bhopal", "health"), ("Bhopal theft cases double", "crime_safety"), ("भोपाल में युवक की हत्या", "civic_governance"),
 ])
-def test_prepared_kits(key, title):
-    s = three(title, confirmed=True)
-    assert s.event["key"] == key
-    k = kit.build(s, rules.check(s, NOW), "POST")
-    assert k["prepared"] and "{" not in json.dumps([k["hook"], k["hook_hi"], k["what_you_can_do"], k["what_you_can_do_hi"]])
+def test_satire_is_never_suggested_for_a_grave_story(title, topic):
+    assert rules.tone(three(title, "Bhopal news of the day", "Bhopal update", topics=[topic])) == "serious"
 
 
-def test_numbers_come_from_around_and_no_emergency_line_is_offered_for_fact_checks():
-    listed = (ROOT / "frontend/bhopal/services.json").read_text() + (ROOT / "frontend/nearme-data.js").read_text()
-    for city in ("Bhopal", "Dehradun"):
-        assert "155304" in events.action("Bhopal", None, ["Potholes in Bhopal"])[0]
-        for topic in kit.WHY:
-            for n in re.findall(r"[\d-]{3,}", events.office(city, {topic}, ["x"])):
-                assert n.strip("-") in listed and n not in events._EMERGENCY
+def test_light_satire_needs_a_light_topic_and_clean_articles():
+    s = three("Bhopal road dug up again a week after repair", "Newly laid Bhopal road is dug up again", "Bhopal: week-old road broken up", topics=["roads_transport"])
+    assert rules.tone(s) == "light satire OK"
+    s.readings = {1: {"ok": True, "toll": {"dead": [2.0], "injured": []}, "rules": {}}}
+    assert rules.tone(s) == "neutral"
+    assert rules.tone(three(topics=[])) == "neutral"
 
 
-# --- 10. safety blocks ---------------------------------------------------------------------------------------------------
+def test_only_a_clearly_licensed_photo_of_the_place_is_offered():
+    def page(i, title, licence, artist="<a href='x'>A. Person</a>", mime="image/jpeg", limits=""):
+        meta = {"LicenseShortName": {"value": licence}, "Artist": {"value": artist}, "Restrictions": {"value": limits}}
+        return {"index": i, "title": f"File:{title}", "imageinfo": [{"mime": mime, "descriptionurl": f"https://commons.wikimedia.org/wiki/{i}", "extmetadata": meta}]}
+
+    def look(*pages, code=200):
+        body = {"query": {"pages": {str(p["index"]): p for p in pages}}} if pages else {}
+        return photo.find("Upper Lake", "Bhopal", httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(code, json=body))))
+
+    bad = [page(1, "Upper Lake Bhopal.jpg", "CC BY-NC 4.0"), page(2, "Upper Lake Bhopal.jpg", "Fair use"), page(3, "Upper Lake Bhopal.jpg", "CC BY 4.0", artist=""),
+           page(4, "Upper Lake Udaipur.jpg", "CC0"), page(5, "Upper Lake Bhopal.pdf", "CC0", mime="application/pdf"), page(6, "Upper Lake Bhopal.jpg", "CC0", limits="personality")]
+    assert look(*bad) is None and look() is None and look(code=429) is None
+    assert look(*bad, page(7, "Upper Lake, Bhopal.jpg", "CC BY-SA 4.0")) == "file photo of Upper Lake, not of the event. A. Person, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/7"
+
+
+# --- safety blocks ---------------------------------------------------------------------------------------------------
 
 def rules_hit(*titles, hosts=(PATRIKA, UJALA, FPJ), official=False, **kw):
-    s = story(*(doc(i, h, t) for i, (h, t) in enumerate(zip(hosts, titles), 1)), **kw)
-    return {r for r, _ in rules.blocked(s, official)}
+    s = story(*(doc(i, h, t, official=official) for i, (h, t) in enumerate(zip(hosts, titles), 1)), **kw)
+    return {r for r, _ in rules.blocked(s)}
 
 
 @pytest.mark.parametrize("title, rule", [
@@ -247,27 +281,6 @@ def test_medical_claim_with_an_official_source_passes_and_so_does_civic_news():
     assert rules_hit(WATER, "Bhopal gets 13 new electric buses", "भोपाल में पानी की सप्लाई बंद रहेगी") == set()
 
 
-# --- 6. the owner's library ------------------------------------------------------------------------------------------------
-
-def track(name, licence, mood="serious", formats=""):
-    return {"name": name, "mood": mood, "tempo": "", "length": "", "licence": licence, "formats": formats}
-
-
-def test_a_track_without_a_cleared_licence_is_never_suggested():
-    tracks = [track("empty", ""), track("spaces", "  "), track("not", "Not cleared"), track("un", "uncleared"), track("pending", "pending"), track("q", "CC BY?"),
-              track("good", "Bought, invoice 12"), track("free", "No copyright, YouTube Audio Library"), track("happy", "Own work", mood="light"), track("post only", "Own work", formats="Story")]
-    s = three("Contaminated water alert in Bhopal")
-    assert kit.suggest_tracks(s, "REEL", False, tracks)["tracks"] == ["good", "free"]
-    assert kit.suggest_tracks(s, "REEL", True, tracks)["tracks"] == ["happy"]
-    assert kit.suggest_tracks(s, "REEL", False, tracks[:6])["tracks"] == []
-
-
-def test_a_visual_without_rights_is_never_suggested_and_the_place_must_match():
-    v = lambda name, place, rights: {"name": name, "place": place, "type": "clip", "source": "own", "rights": rights}  # noqa: E731
-    got = kit.suggest_visuals(three(), [v("kolar", "Kolar", "Own footage"), v("none", "Kolar", ""), v("no", "Kolar", "not cleared"), v("lake", "Upper Lake", "Own footage"), v("city", "Bhopal", "CC BY 4.0")])
-    assert [x.split(" (")[0] for x in got] == ["kolar", "city"]
-
-
 # --- reading articles --------------------------------------------------------------------------------------------------------
 
 class Web:
@@ -286,9 +299,9 @@ ARTICLE = "The corporation said water supply will stop in Kolar for repairs to t
 
 
 def test_article_text_is_never_kept():
-    web = Web({"https://p.test/a": (200, f'<script type="application/ld+json">{json.dumps({"articleBody": ARTICLE * 3})}</script><a href="https://bmc.gov.in/orders/12.html">order</a><a href="https://bmc.gov.in/">home</a>')})
+    web = Web({"https://p.test/a": (200, f'<script type="application/ld+json">{json.dumps({"articleBody": ARTICLE * 3})}</script>')})
     found = Reader(web).read("https://p.test/a")
-    assert found["ok"] and found["links"] == ["https://bmc.gov.in/orders/12.html"]  # not the office's home page
+    assert found["ok"]
     assert not re.search("corporation|tanker|colony", json.dumps(found))
 
 
@@ -299,12 +312,6 @@ def test_a_site_that_refuses_is_not_read(robots):
     assert web.asked == ["https://p.test/robots.txt"]
 
 
-def test_an_official_page_must_speak_of_the_story():
-    web = Web({"https://bmc.gov.in/a": (200, f"<p>{ARTICLE}</p>"), "https://bmc.gov.in/b": (200, "<p>Tender for office chairs and tables in the head office building</p>")})
-    assert Reader(web).confirms("https://bmc.gov.in/a", ["Water supply to stop in Kolar for main line repairs"])
-    assert not Reader(web).confirms("https://bmc.gov.in/b", ["Water supply to stop in Kolar for main line repairs"])
-
-
 def test_one_press_release_under_two_headlines_is_seen():
     a, b = shingles(ARTICLE), shingles("Bhopal: " + ARTICLE)
     assert same_text(a, b) and not same_text(a, shingles("A quite different report about buses and the routes they take each day across the old city and the new one, with waiting times and fares."))
@@ -313,29 +320,22 @@ def test_one_press_release_under_two_headlines_is_seen():
 # --- the whole run, with a database -------------------------------------------------------------------------------------------
 
 class Phone:
-    """Stands in for Telegram, Notion and Buffer over real HTTP code. Records each request."""
+    """Stands in for Telegram over real HTTP code. codes: what the next requests are answered with."""
 
     def __init__(self):
-        self.requests, self.sent, self.updates, self.fail, self.rows = [], [], [], False, {}
+        self.requests, self.sent, self.codes = [], [], []
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
-        self.telegram = services.Telegram("TOKEN", "42", self.client)
+        self.telegram = telegram.Telegram("TOKEN", "42", self.client)
 
     def answer(self, req):
         self.requests.append((req.method, str(req.url)))
-        body = json.loads(req.content or b"{}")
-        if self.fail:
-            return httpx.Response(500, json={"ok": False})
-        if req.url.path.endswith("/getUpdates"):
-            got = [u for u in self.updates if u["update_id"] >= body["offset"]]
-            return httpx.Response(200, json={"ok": True, "result": got})
-        if req.url.path.endswith("/sendMessage"):
-            self.sent.append(body)
-        if req.url.path.endswith("/query"):
-            return httpx.Response(200, json={"results": self.rows.get(req.url.path.split("/")[3], []), "has_more": False})
-        return httpx.Response(200, json={"ok": True, "result": True})
-
-    def tap(self, sid, action, chat=42):
-        self.updates.append({"update_id": len(self.updates) + 1, "callback_query": {"id": "q", "data": f"{action}:{sid}", "message": {"message_id": 7, "chat": {"id": chat}}}})
+        code = self.codes.pop(0) if self.codes else 200
+        if isinstance(code, Exception):
+            raise code
+        if code != 200:
+            return httpx.Response(code, json={"ok": False, "description": "secret detail"})
+        self.sent.append(json.loads(req.content))
+        return httpx.Response(200, json={"ok": True, "result": {"message_id": 100 + len(self.sent)}})
 
     @property
     def texts(self):
@@ -343,8 +343,11 @@ class Phone:
 
 
 @pytest.fixture()
-def phone():
-    return Phone()
+def phone(monkeypatch):
+    p = Phone()
+    p.slept = []
+    monkeypatch.setattr(telegram.time, "sleep", p.slept.append)
+    return p
 
 
 _n = iter(range(1, 10_000))
@@ -369,226 +372,221 @@ def go(conn, phone, now=NOW, **kw):
     return r
 
 
-def alerts(phone):
-    return [t for t in phone.texts if t.startswith(("PRIORITY", "READY", "ALMOST"))]
-
-
 def row(conn, sid, col="status"):
     return conn.execute(f"SELECT {col} FROM radar.stories WHERE story_id = %s", (sid,)).fetchone()[0]
 
 
-def full(conn, at=NOW, title=WATER, **kw):
-    kw = {"language": "hi", **kw}  # only Hindi outlets: the gap points take it past the alert score
-    sid = add(conn, PATRIKA, title, at, **kw)
-    add(conn, UJALA, title + " says city", at, sid, **kw)
-    add(conn, JAGRAN, title + " from today", at, sid, **kw)
+def full(conn, titles=(WATER, WATER2, WATER3), at=NOW, hosts=(PATRIKA, UJALA, JAGRAN), **kw):
+    sid = None
+    for h, t in zip(hosts, titles):
+        sid = add(conn, h, t, at, sid, **kw)
     return sid
 
 
-def test_watch_becomes_almost_then_ready_after_the_owner_checks(conn, phone):
-    sid = add(conn, PATRIKA, WATER, NOW - timedelta(hours=3))
-    add(conn, UJALA, WATER + " says city", NOW - timedelta(hours=2), sid)
+BUS = ("12 dead as bus overturns on Hoshangabad road in Bhopal", "Bus overturns on Hoshangabad road, 12 killed in Bhopal", "Bhopal: Hoshangabad road bus overturns, 12 people dead at the spot")
+
+
+def test_two_sources_or_one_owner_are_not_sent_and_three_are(conn, phone):
+    full(conn, hosts=(PATRIKA, UJALA))
+    full(conn, ("Power cut in Arera Colony Bhopal today", "Arera Colony homes lose power supply", "No electricity for Arera Colony homes"), hosts=(JAGRAN, NAIDUNIA, JAGRAN))
     go(conn, phone)
-    assert row(conn, sid) == "WATCH" and not alerts(phone)
-    add(conn, JAGRAN, WATER + " from today", NOW, sid)
-    go(conn, phone, NOW + timedelta(hours=1))
-    assert row(conn, sid) == "ALMOST" and len(alerts(phone)) == 1
-    assert "It was on WATCH" in phone.texts[-1] and "155304" in phone.texts[-1]
-    buttons = [m["reply_markup"] for m in phone.sent if "reply_markup" in m][-1]["inline_keyboard"]
-    assert [b["text"] for r in buttons for b in r] == ["Primary checked", "Posted", "Made reel", "Skip", "Wrong"]
-    go(conn, phone, NOW + timedelta(hours=2))
-    assert len(alerts(phone)) == 1  # never twice
-    phone.tap(sid, "primary")
-    go(conn, phone, NOW + timedelta(hours=3))
-    assert row(conn, sid) == "READY" and len(alerts(phone)) == 2 and "now READY" in alerts(phone)[-1]
+    assert phone.sent == []
+    full(conn, ("Waterlogging in MP Nagar Bhopal shuts road", "MP Nagar road shut after waterlogging", "Bhopal rain floods MP Nagar road"))
+    go(conn, phone, NOW + timedelta(minutes=30))
+    assert len(phone.sent) == 1 and "MP Nagar" in phone.texts[0] and SHAPE.match(phone.texts[0])
 
 
-def test_taps_are_stored_once_and_a_strangers_tap_is_ignored(conn, phone):
+def test_a_low_score_is_not_sent(conn, phone):
+    sid = full(conn, ("New bench in Bhopal park", "Bhopal park gets a bench today", "A bench for the park in Bhopal"), topic="civic_governance")
+    go(conn, phone)
+    assert row(conn, sid) == "READY" and row(conn, sid, "score") < 5 and phone.sent == []
+
+
+def test_a_story_is_sent_once_and_an_update_is_a_reply_with_only_what_changed(conn, phone):
+    sid = full(conn)
+    for hours in range(3):
+        go(conn, phone, NOW + timedelta(hours=hours))
+    assert len(phone.sent) == 1 and row(conn, sid, "message_id") == 101
+    add(conn, FPJ, "Kolar water supply cut in Bhopal, 40 tankers on the way", NOW + timedelta(hours=2), sid)
+    for hours in range(3, 6):
+        go(conn, phone, NOW + timedelta(hours=hours))
+    assert len(phone.sent) == 2
+    assert phone.sent[1]["reply_parameters"]["message_id"] == 101
+    assert phone.texts[1].startswith("🔁 UPDATE · Bhopal\n") and "NEW SOURCE: freepressjournal.in · 1 h ago · https://" in phone.texts[1]
+    assert "patrika" not in phone.texts[1] and "WHAT:" not in phone.texts[1]
+
+
+def test_a_new_toll_that_grouping_keeps_apart_is_a_reply_and_not_a_new_story(conn, phone):
+    full(conn, BUS, topic="roads_transport")
+    go(conn, phone)
+    assert len(phone.sent) == 1
+    later = NOW + timedelta(hours=1)
+    other = add(conn, FPJ, BUS[0].replace("12", "14"), later, topic="roads_transport")
+    go(conn, phone, later)
+    assert len(phone.sent) == 2 and phone.sent[1]["reply_parameters"]["message_id"] == 101
+    assert 'NEW NUMBER: "14 dead' in phone.texts[1] and "freepressjournal.in only, NOT CONFIRMED" in phone.texts[1]
+    for host, title in ((PATRIKA, BUS[1]), (UJALA, BUS[2])):
+        add(conn, host, title.replace("12", "14"), later, other, topic="roads_transport")
+    go(conn, phone, later + timedelta(hours=1))
+    assert not any(t.startswith(("🟢", "🟡")) for t in phone.texts[1:])  # now 3 sources of its own, still the same story
+
+
+def test_a_sent_story_that_breaks_a_safety_rule_is_called_back_once(conn, phone):
     sid = full(conn)
     go(conn, phone)
-    phone.tap(sid, "wrong", chat=666)
-    phone.tap(sid, "posted")
-    phone.tap("1; DROP TABLE documents", "posted")
-    go(conn, phone, NOW + timedelta(hours=1))
-    assert row(conn, sid, "tap") == "posted"
-    before = row(conn, sid, "tapped_at")
-    go(conn, phone, NOW + timedelta(hours=2))
-    assert row(conn, sid, "tapped_at") == before
+    add(conn, FPJ, "Girl raped near Kolar water tank in Bhopal", NOW, sid)
+    for hours in (1, 2):
+        go(conn, phone, NOW + timedelta(hours=hours))
+    assert len(phone.sent) == 2 and "Do not post this" in phone.texts[1] and "Girl" not in phone.texts[1]
 
 
-def test_quiet_hours_hold_all_but_urgent_safety_stories(conn, phone):
+def test_breaking_goes_first_and_quiet_hours_hold_all_below_9(conn, phone, monkeypatch):
     night = datetime(2026, 12, 10, 18, 30, tzinfo=timezone.utc)  # midnight in India
-    calm = full(conn, night - timedelta(hours=1))
-    go(conn, phone, night)
-    assert row(conn, calm) == "ALMOST" and not phone.sent
-    urgent = full(conn, night - timedelta(hours=1), "Contaminated water in MP Nagar Bhopal leaves 40 injured", topic="health")
-    phone.tap(urgent, "primary")
-    go(conn, phone, night + timedelta(minutes=30))   # not stored yet when tapped, so tap again
-    phone.tap(urgent, "primary")
-    go(conn, phone, night + timedelta(hours=1))
-    assert alerts(phone) and all(t.startswith("PRIORITY") and "MP Nagar" in t for t in alerts(phone))
+    full(conn, at=night - timedelta(hours=1))
+    full(conn, BUS, at=night - timedelta(hours=1), topic="health")
+    r = go(conn, phone, night)
+    assert len(phone.sent) == 1 and "overturns" in phone.texts[0] and int(phone.texts[0].split("· ")[1].split("/")[0]) >= 9
+    assert r.count["held for quiet hours"] == 1
     go(conn, phone, datetime(2026, 12, 11, 0, 20, tzinfo=timezone.utc))  # 5:50 am
-    assert not any("Kolar" in t for t in alerts(phone))
+    assert len(phone.sent) == 1
     go(conn, phone, datetime(2026, 12, 11, 0, 31, tzinfo=timezone.utc))  # 6:01 am
-    assert sum("Kolar" in t for t in alerts(phone)) == 1
-
-
-def test_conflict_kept_apart_by_grouping_is_still_seen_and_stops_a_sent_story(conn, phone):
-    title = "Bridge collapse on Hoshangabad road leaves 12 dead near Bhopal"
-    sid = full(conn, title=title, topic="roads_transport")
-    go(conn, phone)
-    assert row(conn, sid) == "ALMOST" and len(alerts(phone)) == 1
-    add(conn, FPJ, title.replace("12", "8"), NOW, topic="roads_transport", language="hi")  # grouping puts it in a story of its own
-    go(conn, phone, NOW + timedelta(hours=1))
-    assert row(conn, sid) == "CONFLICT"
-    assert phone.texts[-1].startswith("STOP") or any(t.startswith("STOP") and "12 dead" in t and "8 dead" in t for t in phone.texts)
+    assert len(phone.sent) == 2 and "Kolar" in phone.texts[1]
 
 
 def test_blocked_story_is_logged_and_never_shown(conn, phone):
-    sid = full(conn, title="Girl raped in Kolar Bhopal police say")
-    go(conn, phone, datetime(2026, 12, 10, 3, 0, tzinfo=timezone.utc) + timedelta(hours=6))
-    assert row(conn, sid) == "BLOCKED"
-    assert conn.execute("SELECT count(*) FROM radar.blocks WHERE story_id = %s", (sid,)).fetchone()[0] >= 1
-    assert not any("Kolar" in t for t in phone.texts)
-    go(conn, phone, datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc))  # Monday: the weekly report
-    weekly = next(t for t in phone.texts if t.startswith("WEEKLY"))
-    assert f"story {sid}" in weekly and "https://" not in weekly
+    sid = full(conn, ("Girl raped in Kolar Bhopal", "Kolar rape case: police search on", "Bhopal police probe Kolar rape"))
+    go(conn, phone)
+    assert row(conn, sid) == "BLOCKED" and row(conn, sid, "result")["blocks"] and phone.sent == []
 
 
 def test_both_ways_of_typing_a_hindi_letter_are_read(conn, phone):
     """Real headlines hold both: one letter (U+095C) and two (U+0921 U+093C)."""
-    sid = add(conn, PATRIKA, "भोपाल में लड\u093cकी से छेड\u093cछाड\u093c", language="hi")
-    add(conn, UJALA, "भोपाल में लड\u093cकी से छे\u095cछा\u095c", sid=sid, language="hi")
-    calm = add(conn, PATRIKA, "भोपाल में पुल पर 12 करो\u095c खर्च", language="hi")
-    add(conn, UJALA, "भोपाल में पुल पर 15 करो\u095c खर्च", sid=calm, language="hi")
+    sid = full(conn, ("भोपाल में लड\u093cकी से छेड\u093cछाड\u093c", "भोपाल में लड\u093cकी से छे\u095cछा\u095c का मामला आया", "छे\u095cछा\u095c की शिकायत भोपाल थाने पहुंची"), language="hi")
     go(conn, phone)
-    assert row(conn, sid) == "BLOCKED" and row(conn, calm) == "CONFLICT"
+    assert row(conn, sid) == "BLOCKED"
 
 
-def test_followup_when_a_later_story_matches_a_posted_one(conn, phone):
+# --- Telegram ----------------------------------------------------------------------------------------------------------------
+
+def test_a_failed_send_is_retried_3_times_then_at_the_next_run(conn, phone):
     sid = full(conn)
-    go(conn, phone)
-    phone.tap(sid, "posted")
-    go(conn, phone, NOW + timedelta(hours=1))
-    assert not any(t.startswith("FOLLOW-UP") for t in phone.texts)
-    later = NOW + timedelta(days=9)
-    again = add(conn, PATRIKA, "Kolar water cut enters third day", later, topic="water_sanitation")
-    add(conn, UJALA, "No water in Kolar again", later, again)
-    other = add(conn, PATRIKA, "Waterlogging in MP Nagar", later)
-    add(conn, UJALA, "Waterlogging in MP Nagar again", later, other)
-    go(conn, phone, later + timedelta(hours=1))
-    go(conn, phone, later + timedelta(hours=2))
-    got = [t for t in phone.texts if t.startswith("FOLLOW-UP")]
-    assert len(got) == 1 and "you posted this on 10 December 2026" in got[0] and "WATCH" in got[0] and "1 Independent sources" in got[0]
-
-
-def test_daily_digest_once_per_city_to_telegram_and_notion(conn, phone):
-    full(conn, datetime(2026, 12, 10, 1, 0, tzinfo=timezone.utc))
-    notion, ids = services.Notion("SECRET", phone.client), {"page": "PAGE"}
-    go(conn, phone, datetime(2026, 12, 10, 2, 20, tzinfo=timezone.utc), notion=notion, ids=ids)  # 7:50 am
-    assert not any(t.startswith("BHOPAL ·") for t in phone.texts)
-    for minutes in (0, 30):
-        go(conn, phone, datetime(2026, 12, 10, 2, 40 , tzinfo=timezone.utc) + timedelta(minutes=minutes), notion=notion, ids=ids)
-    assert sum(t.startswith("BHOPAL ·") for t in phone.texts) == sum(t.startswith("DEHRADUN ·") for t in phone.texts) == 1
-    assert [r for r in phone.requests if r[0] == "PATCH"] == [("PATCH", "https://api.notion.com/v1/blocks/PAGE/children")] * 2
-
-
-def test_library_is_read_from_notion(conn, phone):
-    t = lambda s: {"type": "rich_text", "rich_text": [{"plain_text": s}]}  # noqa: E731
-    page = lambda name, lic: {"properties": {"Name": {"type": "title", "title": [{"plain_text": name}]}, "Mood": {"type": "multi_select", "multi_select": [{"name": "Neutral"}]},  # noqa: E731
-                                             "Licence": {"type": "select", "select": {"name": lic} if lic else None}, "Formats": t("Reel, Story")}}
-    phone.rows["TRACKS"] = [page("Cleared track", "Own work"), page("Unlicensed track", None)]
-    r = Radar(conn, NOW, phone.telegram, notion=services.Notion("SECRET", phone.client), ids={"tracks": "TRACKS"})
-    assert kit.suggest_tracks(three(), "STORY", True, r.library()["tracks"])["tracks"] == ["Cleared track"]
-
-
-def test_a_failed_send_is_tried_again(conn, phone):
-    sid = full(conn)
-    phone.fail = True
+    phone.codes = [500, 502, httpx.ConnectError("x"), 500]
     r = go(conn, phone)
-    assert r.failed and row(conn, sid, "alerted_status") is None
-    phone.fail = False
+    assert len(phone.requests) == 4 and phone.slept == [1, 3, 9] and row(conn, sid, "sent_as") is None
+    assert r.failed == ["Telegram: HTTP 500, tried 4 times"]
     go(conn, phone, NOW + timedelta(hours=1))
-    assert len(alerts(phone)) == 1
+    assert len(phone.sent) == 1
 
 
-def test_learning_suggests_and_changes_nothing(conn, phone):
-    before = (ROOT / "backend/livable/radar/config.json").read_bytes()
-    for i in range(12):
-        sid = 9000 + i
-        parts = [{"part": p, "points": 10 if p != "rising" or i < 6 else 0} for p in CONFIG["weights"]]
-        conn.execute("""INSERT INTO radar.stories (story_id, city, status, result, tap, tapped_at) VALUES (%s, 'Bhopal', 'READY', %s, %s, %s)""",
-                     (sid, json.dumps({"title": "x", "parts": parts}), "posted" if i < 6 else "skip", NOW))
-    rep = Radar(conn, NOW).learning()
-    assert len(rep["suggestions"]) == 1 and rep["suggestions"][0].startswith("- Rising: try 15 instead of 10")
-    assert (ROOT / "backend/livable/radar/config.json").read_bytes() == before
+def test_a_failed_update_is_tried_again(conn, phone):
+    sid = full(conn)
+    go(conn, phone)
+    add(conn, FPJ, "Kolar water supply cut in Bhopal, 40 tankers on the way", NOW, sid)
+    phone.codes = [500] * 4
+    go(conn, phone, NOW + timedelta(hours=1))
+    assert len(phone.sent) == 1
+    go(conn, phone, NOW + timedelta(hours=2))
+    assert len(phone.sent) == 2 and "NEW SOURCE" in phone.texts[1]
 
 
-def test_long_messages_are_split_for_telegram(phone):
-    phone.telegram.send("\n".join(["ख" * 300] * 40), 5)
-    assert len(phone.sent) > 1 and all(len(m["text"]) <= 4096 for m in phone.sent)
-    assert ["reply_markup" in m for m in phone.sent] == [True] + [False] * (len(phone.sent) - 1)
-    assert all(m["protect_content"] for m in phone.sent)
+def test_no_answer_after_sending_is_not_sent_again(conn, phone):
+    """Telegram may have delivered it. Never twice comes first."""
+    full(conn)
+    phone.codes = [httpx.ReadTimeout("x")]
+    assert go(conn, phone).failed == ["Telegram: no answer, so it was not sent again"]
+    go(conn, phone, NOW + timedelta(hours=1))
+    assert len(phone.requests) == 1
 
 
-# --- 11. nothing public -----------------------------------------------------------------------------------------------------------
+def test_a_run_that_dies_while_sending_does_not_send_twice(conn, phone):
+    full(conn)
+    phone.codes = [KeyboardInterrupt()]
+    phone.answer = lambda req: (_ for _ in ()).throw(KeyboardInterrupt())
+    phone.telegram = telegram.Telegram("TOKEN", "42", httpx.Client(transport=httpx.MockTransport(phone.answer)))
+    with pytest.raises(KeyboardInterrupt):
+        go(conn, phone)
+    conn.rollback()
+    fresh = Phone()
+    go(conn, fresh, NOW + timedelta(hours=1))
+    assert fresh.sent == []
 
-def test_the_public_log_never_shows_a_story(conn, phone, monkeypatch, capsys, tmp_path):
+
+# --- nothing public ------------------------------------------------------------------------------------------------------------
+
+def test_the_public_log_never_shows_a_story(conn, phone, monkeypatch, capsys):
     """The repository's Actions logs are public. Success, a service failure and a crash must all print counts only."""
     now = datetime.now(timezone.utc)
-    sid = full(conn, now - timedelta(hours=1))
+    real = httpx.Client
+    sid = full(conn, BUS, at=now - timedelta(hours=1), topic="health")
     monkeypatch.setenv("DATABASE_URL", conn.info.dsn + " password=" + conn.info.password)
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "SECRETTOKEN")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "42")
     monkeypatch.setattr(radar_run.httpx, "Client", lambda **kw: phone.client)
     monkeypatch.setattr(radar_run, "HttpFetcher", lambda: Web({}))
+    monkeypatch.setattr("sys.argv", ["livable-radar"])
+    monkeypatch.setattr(photo, "find", lambda *a: None)
     tree = lambda: subprocess.run(["git", "status", "--porcelain", "--ignored"], cwd=ROOT, capture_output=True, text=True).stdout  # noqa: E731
-    files = tree()
-    assert radar_run.main() == 0
-    phone.client = httpx.Client(transport=httpx.MockTransport(phone.answer))
-    phone.fail = True
+    files, client = tree(), lambda: real(transport=httpx.MockTransport(phone.answer))
+    phone.codes = [500] * 4
     assert radar_run.main() == 1
+    phone.client = client()
+    assert radar_run.main() == 0 and len(phone.sent) == 1
     monkeypatch.setattr(Radar, "run", lambda self: (_ for _ in ()).throw(ValueError(WATER)))
+    phone.client = client()
     assert radar_run.main() == 1
     out = "".join(capsys.readouterr())
-    assert "radar:" in out
-    for secret in ("Kolar", "Water", "patrika", "SECRETTOKEN", "https://", f"story {sid}"):
+    assert "1 stories sent" in out and "Telegram: HTTP 500" in out
+    for secret in ("Hoshangabad", "Water", "patrika", "SECRETTOKEN", "https://", "secret detail", f"story {sid}"):
         assert secret not in out
     assert tree() == files  # no file written anywhere in the repository
 
 
-def test_it_writes_only_to_telegram_and_notion(conn, phone):
+def test_the_sample_needs_no_database(phone, monkeypatch, capsys):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "T")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "42")
+    monkeypatch.setattr(radar_run.httpx, "Client", lambda **kw: phone.client)
+    monkeypatch.setattr("sys.argv", ["livable-radar", "--sample"])
+    assert radar_run.main() == 0 and len(phone.sent) == 1 and SHAPE.match(phone.texts[0])
+    assert capsys.readouterr().out == "radar: sample sent\n"
+
+
+def test_it_writes_only_to_telegram(conn, phone):
     full(conn)
-    go(conn, phone, notion=services.Notion("SECRET", phone.client), ids={"page": "P", "tracks": "T", "visuals": "V"}, buffer=services.Buffer("KEY", phone.client))
-    writes = {httpx.URL(u).host for m, u in phone.requests if m != "GET"}
-    assert writes == {"api.telegram.org", "api.notion.com"}
-    source = (ROOT / "backend/livable/radar/services.py").read_text()
-    assert "mutation" not in source  # Buffer is only ever read
+    go(conn, phone, web=phone.client)
+    assert {httpx.URL(u).host for m, u in phone.requests if m != "GET"} == {"api.telegram.org"}
+    code = "".join(f.read_text(encoding="utf-8").lower() for f in (ROOT / "backend/livable/radar").glob("*.*")) + (ROOT / ".github/workflows/collect.yml").read_text().lower()
+    for gone in ("notion", "bufferapp", "api.buffer.com", "buffer_api_key", "instagram", "reply_markup", "getupdates", "webhook"):
+        assert gone not in code
 
 
 def test_the_public_key_cannot_reach_the_radar(conn):
     conn.execute("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF; END $$")
     conn.commit()
-    for table in ("stories", "readings", "blocks", "followups", "state"):
+    for table in ("stories", "readings"):
         with pytest.raises(psycopg.errors.InsufficientPrivilege), conn.transaction():
             conn.execute("SET LOCAL ROLE anon")
             conn.execute(f"SELECT * FROM radar.{table}")
         assert conn.execute("SELECT relrowsecurity FROM pg_class WHERE oid = %s::regclass", (f"radar.{table}",)).fetchone()[0]
 
 
-def test_the_workflow_step_can_only_reach_private_places():
+def test_the_workflow_steps_can_only_reach_private_places():
     text = (ROOT / ".github/workflows/collect.yml").read_text()
     step = text.split("- name: Private story radar")[1].split("      - name:")[0]
-    assert "uv run livable-radar" in step
-    assert not re.search(r"GH_TOKEN|github\.token|GITHUB_STEP_SUMMARY|GITHUB_OUTPUT|upload-artifact|gh |tee|>", step)
-    assert "set -x" not in text and "ACTIONS_STEP_DEBUG" not in text
+    sample = (ROOT / ".github/workflows/radar-sample.yml").read_text()
+    assert "uv run livable-radar" in step and "uv run livable-radar --sample" in sample
+    for part in (step, sample):
+        assert not re.search(r"GH_TOKEN|github\.token|GITHUB_STEP_SUMMARY|GITHUB_OUTPUT|upload-artifact|gh |tee|DATABASE_URL", part)
+    assert set(re.findall(r"secrets\.(\w+)", step + sample)) == {"TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"}
+    assert "schedule" not in sample and "set -x" not in text + sample and "ACTIONS_STEP_DEBUG" not in text
 
 
 def test_no_public_page_or_function_mentions_the_radar():
     for f in (ROOT / "frontend").rglob("*"):
         if f.suffix in (".js", ".html", ".xml", ".json", ".txt"):
-            assert "radar." not in f.read_text(encoding="utf-8", errors="ignore").lower() or "livable.radar" not in f.read_text(encoding="utf-8", errors="ignore")
+            assert "livable.radar" not in f.read_text(encoding="utf-8", errors="ignore").lower()
     for f in (ROOT / "db/migrations").glob("*.sql"):
-        if f.name != "0026_radar.sql":
+        if "radar" in f.name:
+            assert "GRANT" not in f.read_text()
+        else:
             assert "radar." not in f.read_text()
-    assert "GRANT" not in (ROOT / "db/migrations/0026_radar.sql").read_text()

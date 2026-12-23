@@ -1,52 +1,45 @@
 # Private story radar
 
-Suggests Instagram stories for Bhopal and Dehradun to the owner, with a three-step check, a score, a format and a filled kit.
+Tells the owner, by private Telegram message, which Bhopal and Dehradun stories are worth an Instagram post. It suggests; it never designs, publishes or drafts anything.
 Code: `backend/livable/radar/`. It runs in `collect.yml` after grouping, so as often as collection runs (about once an hour).
 
 **Private.** This repository, its Actions logs and its issues are public. So:
-- it writes to three places only: its own tables in the `radar` database schema (no public role can read it), the owner's Telegram chat, one Notion page;
+- it writes to two places only: its own tables in the `radar` database schema (no public role can read it) and the owner's Telegram chat;
 - its log prints counts, never a headline, link, story number or error text. Do not add a `print` of a story, not even to debug;
 - never put a real story in a test, a commit message, a pull request or an issue. `tests/test_radar.py` uses invented ones;
 - the rules and weights in this folder are readable by anyone. The stories they pick are not.
 
-## How a story is judged (`rules.py`)
-1. **Independent sources:** 3 outlets with different owners, or an official source and 2 outlets. Owners come from `outlet_owners`; an outlet that is not listed there does not count, and the alert names it. Outlets whose headlines or article texts are copies count once.
-2. **Primary source:** a `.gov.in` or `.nic.in` page linked in an article passes only when LIVABLE could read it and it shares four distinctive words with a headline. Otherwise the owner checks and taps "Primary checked".
-3. **Consistency:** numbers by unit, dates, named places and named office-holders in the headlines, and deaths and injuries inside the articles. The first report must be under 48 hours old. Grouping keeps "12 dead" and "8 dead" apart, so the radar compares such neighbours again without their numbers.
+## What gets sent
+A story is sent once, when all of these hold (`rules.py`):
+1. **3 independent sources that agree.** One owner is one source (`outlet_owners`; an outlet not listed there does not count). Copied headlines or article texts are one source. All official bodies together are one source. Sources whose numbers, dates, places or office-holders differ do not confirm each other: what they say goes under NOT CONFIRMED. If as many sources disagree as agree, nothing is sent.
+2. **Score 5 or more** out of 10.
+3. **First reported under 48 hours ago.**
+4. **No safety rule broken** (`safety.py`): sexual violence, children as victims or accused, an accusation or death from one outlet, communal or caste claims, treatment claims without an official source, disputed, private individuals. These are logged in the database and never shown.
 
-| Status | Meaning |
-|---|---|
-| READY | all three |
-| ALMOST | 1 and 3; the primary source needs the owner |
-| WATCH | two independent sources |
-| CONFLICT | sources disagree; shown, never suggested |
-| HOLD | one source, copies, or over 48 hours old; never shown |
-| BLOCKED | breaks a safety rule (`safety.py`); logged in `radar.blocks`, never shown |
+Score 8 or more is sent as soon as it passes; the rest follow once every story has been judged. From 11 pm to 6 am only 9 or more is sent; the rest is judged again at 6.
 
-An alert already sent whose story turns CONFLICT or BLOCKED is followed at once by a STOP message.
+**Updates.** A new independent source or a new number is sent as a reply to the first message, with only what is new, for 7 days. Grouping keeps "12 dead" and "14 dead" apart, so the radar compares such neighbours again without their numbers; that way a changed toll is a reply, not a second story. If a sent story later breaks a safety rule, one reply says not to post it.
+
+## The message
+Every headline, WHAT line and quoted number is a source's own words, with its outlet. Nothing is written by a model or translated, so Hindi headlines stay in Hindi. NUMBERS TO USE needs two independent sources; a number from one source is under NOT CONFIRMED. PHOTO is a file photo of the place from Wikimedia Commons (CC0, public domain, CC BY or CC BY-SA, with a named author), never of the event.
+
+TONE is "light satire OK" only for a light topic with no word of death, accident, crime, health, disaster, religion or caste in any headline, and nothing of the kind found in the articles.
 
 ## Tuning
-Everything is in `radar/config.json`: weights (they add up to 100), share of the daily-life points per topic, size steps, format limits, quiet hours, digest hour. The weekly report suggests changes and makes none.
+Everything is in `radar/config.json`: weights (they add up to 100; the score is a tenth of that), share of the daily-life points per topic, size steps, sources needed, score limits, quiet hours.
 
 ## Articles
-`article.py` reads each article of a story with two or more sources, obeying robots.txt and skipping sites that refuse AI crawlers by name. The text is never stored. Kept: death and injury counts, official links, rule hits, one-way hashes of phrases.
+`article.py` reads the articles of stories with three or more sources, obeying robots.txt and skipping sites that refuse AI crawlers by name. The text is never stored. Kept: death and injury counts, rule hits, one-way hashes of phrases.
 
-## Kits
-`kit.py` fills fixed slots; the look is in `design-language.md`. Lines are pieces of headlines with their outlet, marked DRAFT: headlines belong to their publishers, so reword before posting. English made by machine is marked. `events.py` holds eight prepared kits and takes phone numbers only from Around.
-
-## Secrets (Settings > Secrets and variables > Actions)
-| Name | Needed for |
-|---|---|
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | anything at all; without them the radar skips itself |
-| `NOTION_TOKEN`, `NOTION_DIGEST_PAGE_ID` | the digest in Notion |
-| `NOTION_TRACKS_DB_ID` | track suggestions. Columns: Name, Mood, Tempo, Length, Licence, Formats |
-| `NOTION_VISUALS_DB_ID` | visual suggestions. Columns: Name, Place, Type, Source, Rights |
-| `BUFFER_API_KEY` | post reach in the weekly report (read only) |
+## Secrets and test
+`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Settings > Secrets and variables > Actions. Without them the radar skips itself.
+To test: Actions > "radar sample" > Run workflow. It sends one invented story marked SAMPLE.
+A send that fails is tried 3 more times, then again at the next run. If Telegram gives no answer at all, the story is not sent again, because it may have arrived.
 
 ## Limits
-- Rules read words, not meaning. A name is compared only when it follows an office ("Mayor ...") and its surname is in the list in `facts.py`. The checklist in each kit still has to be done by a person.
-- Topics and most checks use headlines. When no article can be read, the alert says so.
+- Rules read words, not meaning. A name is compared only when it follows an office ("Mayor ...") and its surname is in the list in `facts.py`.
+- Most checks use headlines. An article that cannot be read is not checked.
 - Safety rules cannot tell whether a person is named, so they block whole kinds of story.
-- Taps are read at the next run, so a tap can take an hour to count. Telegram keeps them for 24 hours.
-- The Buffer query follows Buffer's published examples and has not been run with a real key.
+- "Time ago" is when the outlet published, or when LIVABLE first saw the story if the outlet gives no time.
+- NOT CONFIRMED can list a piece that another source says in very different words.
 - Dehradun's place names are a short list written by hand.

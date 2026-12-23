@@ -1,0 +1,45 @@
+{
+  "weights": {
+    "daily_life": 25,
+    "size": 15,
+    "named_place": 10,
+    "gap": 15,
+    "rising": 10,
+    "livable_edge": 15,
+    "archive": 10
+  },
+  "daily_life_share": {
+    "water_sanitation": 1.0,
+    "power_electricity": 1.0,
+    "health": 1.0,
+    "air_pollution": 1.0,
+    "disaster_weather": 0.8,
+    "roads_transport": 0.8,
+    "education": 0.8,
+    "waste_cleanliness": 0.8,
+    "crime_safety": 0.6,
+    "housing_land_construction": 0.6,
+    "civic_governance": 0.4,
+    "lakes_rivers": 0.4,
+    "trees_forests_wildlife": 0.3
+  },
+  "state_news_share": 0.4,
+  "size_steps": {
+    "rupees": [[10000000, 0.6], [1000000000, 1.0]],
+    "people": [[1000, 0.5], [100000, 1.0]],
+    "dead": [[1, 1.0]],
+    "injured": [[5, 0.6]]
+  },
+  "few_outlets": 2,
+  "rising_hours": 6,
+  "archive_days": 90,
+  "max_age_hours": 48,
+  "formats": {"reel": 75, "post": 50, "story": 30, "carousel_facts": 3},
+  "reel_needs": {"people": 10000, "rupees": 10000000},
+  "alert_score": 50,
+  "quiet_hours": [23, 6],
+  "digest_hour": 8,
+  "digest_top": 5,
+  "learning_min_taps": 5,
+  "learning_step": 5
+}

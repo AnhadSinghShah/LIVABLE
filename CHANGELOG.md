@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23 — Private story radar
+
+- New: `livable-radar` runs after each collection and sends the owner story suggestions for Bhopal and Dehradun by private Telegram message, with a three-step check, a score with reasons, a format and a filled kit. How it works: `docs/radar.md`.
+- Nothing of it is public: its tables are in a schema of their own (migration 0026), and its part of the public Actions log prints counts only. Tests check both.
+- It does nothing until the Telegram secrets are set.
+- Not yet run against the live database, Telegram, Notion or Buffer.
+
 ## 2026-12-23 — Around: one need, one answer, one tap, in English or Hindi (Part 5 of 10)
 
 - The answer card opens with one call button. On a 390 by 600 px screen the "No water" button now ends at 436 px; it used to end at 700. Every other number is closed under "Other numbers".

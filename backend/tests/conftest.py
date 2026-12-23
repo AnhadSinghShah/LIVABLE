@@ -17,6 +17,7 @@ def conn():
         pytest.skip("TEST_DATABASE_URL is not set")
     with psycopg.connect(url) as c:
         c.execute("DROP SCHEMA public CASCADE")
+        c.execute("DROP SCHEMA IF EXISTS radar CASCADE")
         c.execute("CREATE SCHEMA public")
         c.execute("DROP EXTENSION IF EXISTS postgis CASCADE")
         c.execute("DROP EXTENSION IF EXISTS vector CASCADE")

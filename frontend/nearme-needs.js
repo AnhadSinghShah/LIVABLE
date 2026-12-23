@@ -118,5 +118,5 @@ function place(text,C,A={}){
  for(const c of (A.colonies||{list:[]}).list)look([c[0],...c[1].split('|')],()=>({...made(c[0],c[2],'colony',c[4]),osm:c[3]}));
  for(const w of W)look([...w[2].split(' · '),...w[3].split('|')],()=>made(w[2].split(' · ')[0],[w[0]],'name'));
  return best&&best()}
-root.LIVABLE_NEEDS={NEEDS,find,place,waited,risky,notCity,split,byId:id=>NEEDS.find(n=>n.id===id)};
+root.LIVABLE_NEEDS={NEEDS,find,place,waited,risky,notCity,split,canon:w=>CANON.get(w)||w,stop:w=>STOPS.has(w),byId:id=>NEEDS.find(n=>n.id===id)};
 })(typeof window==='undefined'?globalThis:window);

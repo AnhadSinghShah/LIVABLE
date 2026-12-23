@@ -1,6 +1,6 @@
 /* LIVABLE home page only (index.html), on top of styles.css: a half-screen Bhopal hero with Around right under it. */
 /* the menu stays in reach on every width; styles.css hides it below 1260px */
-@media(max-width:1260px){.hd .nav{display:flex;margin:0 0 0 auto;overflow-x:auto;scrollbar-width:none}.hd .nav a{flex:none}.brand{flex:none;white-space:nowrap}.hd .bar.bar .vb{margin-left:0}}
+@media(max-width:1260px){.hd .nav{display:flex;margin:0 0 0 auto;overflow-x:auto;scrollbar-width:none}.hd .nav a{flex:none}.brand{flex:none;white-space:nowrap}}
 
 /* hero */
 .hero .frame{min-height:0;height:clamp(300px,46vh,520px);height:clamp(300px,46svh,520px)}

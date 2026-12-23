@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 — Ask Liv replaces the voice mode
+
+- New: an "Ask Liv" orb on every page opens a full-screen sheet. Ask by voice or text in English, Hindi or Hinglish; Liv speaks the answer and shows a card with the number, a Call button, source, date and page. How it works and how to set it up: `docs/ask-liv.md`.
+- Answers come only from LIVABLE's records: services, contacts, zones, councillors, representatives, city numbers, the Upper Lake timeline, air and news. If nothing fits: "I don't have that yet" and the closest page.
+- Emergencies, health and plain city problems are answered in the page, with no AI. Emergencies show 112 at once.
+- Other questions go through `/api/ask` to the Claude API (paid tier). A sentence with a number the cited records do not have is dropped. Questions and answers are not stored. 30 AI answers a day per connection (migration 0028).
+- Removed: the old Liv, who read pages aloud and took commands such as "next" and "open", with her header button and two home screen shortcuts. The skip links and screen-reader fixes stay.
+- Limits: needs an API key before the AI part works, so answers from the real AI have not been tested. Not tried on a real phone, with TalkBack or VoiceOver. The Hindi has not been checked by a second reader. Bhopal only.
+
 ## 2026-12-23 — Liv: a voice mode on every page
 
 - New: a Voice button in every header, first in line for screen readers. Liv reads the page aloud, moves with next, previous and repeat, opens stories and dials the number she just read. Commands work in English, Hinglish and Hindi. Off until turned on; the choice stays in the browser. Phone check: `docs/voice.md`.

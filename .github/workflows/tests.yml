@@ -19,10 +19,12 @@ jobs:
           sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres'"
           sudo -u postgres psql -c "CREATE DATABASE livable_test"
       - uses: astral-sh/setup-uv@v5
-      - name: Install Playwright for the voice tests (uses the runner's own Chrome)
+      - name: Install Playwright for the Ask Liv tests (uses the runner's own Chrome)
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
         run: npm install --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+      - name: Install the packages of functions/ (Ask Liv)
+        run: npm ci
       - name: Run tests
         working-directory: backend
         env:

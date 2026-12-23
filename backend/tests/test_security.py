@@ -163,6 +163,27 @@ def test_around_count_limits_each_connection(anon):
     assert anon.execute("SELECT count(*) FROM around_salt").fetchone() == (1,)
 
 
+def test_ask_limit(anon):
+    """Ask Liv: 30 a day for one connection, others unaffected, yesterday's rows gone, nothing readable by the public role."""
+    from livable.migrate import DEFAULT_MIGRATIONS_DIR
+    anon.execute("DROP FUNCTION ask_allow(text); DROP TABLE ask_seen")
+    anon.execute((DEFAULT_MIGRATIONS_DIR / "0028_ask_limit.sql").read_text())
+    anon.execute("INSERT INTO ask_seen (day, who) VALUES (current_date - 3, decode(repeat('cc', 32), 'hex'))")
+    anon.commit()
+
+    def ask(who):
+        return _as_anon(anon, "SELECT ask_allow(%s)", (who,))[0][0]
+    assert [ask("a" * 64) for _ in range(32)] == [True] * 30 + [False] * 2
+    assert ask("b" * 64) is True
+    assert [ask(x) for x in (None, "", "203.0.113.9", "A" * 64)] == [False] * 4
+    assert anon.execute("SELECT count(*), count(DISTINCT day) FROM ask_seen").fetchone() == (2, 1)
+    assert [r[0] for r in anon.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'ask_seen' ORDER BY 1")] == ["day", "n", "who"]
+    anon.commit()
+    for sql in ("SELECT * FROM ask_seen", "DELETE FROM ask_seen", "UPDATE ask_seen SET n = 0"):
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            _as_anon(anon, sql)
+
+
 def test_around_use_only_adds_and_hides_small_samples(anon):
     """0024: the public key adds to four totals, reads only the answer rate, and only from 100 searches."""
     from livable.migrate import DEFAULT_MIGRATIONS_DIR

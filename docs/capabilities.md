@@ -103,6 +103,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: 3-source check, score out of 10, safety blocks, one Telegram message per story, updates as replies. For the owner only; see docs/radar.md.
 - PENDING: a first message sent for a real story; a live check of the photo search.
 
-## Added 2026-12-23 (Liv, voice mode)
-- IMPLEMENTED: read aloud and spoken commands on every page in English, Hinglish and Hindi; buttons for the same actions; screen-reader fixes; home screen shortcuts. Tested in Chrome with a simulated voice and microphone.
-- PENDING: the phone check in docs/voice.md, a Hindi proofread, Hindi labels outside Around, an official ward to MLA list.
+## Added 2026-12-24 (Ask Liv, replaces the voice mode of 2026-12-23)
+- IMPLEMENTED: the orb and sheet on every page, answers without AI for emergencies, health and plain city problems, `/api/ask` with the check on every answer, the daily limit. Tested with a simulated voice, microphone and AI.
+- PENDING: a run of all 30 questions on the live site, the phone check, a Hindi proofread, an official ward to MLA list.
+- REMOVED: reading whole pages aloud and spoken commands. Screen readers still have the skip links, headings and lists made for them.

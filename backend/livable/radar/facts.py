@@ -186,7 +186,8 @@ def places(text: str, city: str) -> set[str]:
     out = {name for name, rx in _places().get(city, {}).items() if rx.search(low)}
     for kind, n, kind_hi, n_hi in _NUMBERED.findall(text.translate(DIGITS)):
         out.add(f"{'Ward' if (kind or kind_hi).lower() in ('ward', 'वार्ड') else 'Zone'} {int(n or n_hi)}")
-    return out
+    # "Kolar" also finds "Kolar Road". The longer name counts only when the text says it.
+    return {p for p in out if p.lower() in low or not any(p != q and p.startswith(q + " ") for q in out)}
 
 
 # Names: a surname this list knows, right after an office. One key for both scripts.

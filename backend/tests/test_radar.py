@@ -126,6 +126,11 @@ def test_figures_that_agree_are_no_conflict(a, b):
     assert facts.differences([("A", a), ("B", b)], "Bhopal") == []
 
 
+def test_a_longer_place_name_needs_to_be_in_the_text():
+    assert facts.places("No water in Kolar", "Bhopal") == {"Kolar"}
+    assert "Kolar Road" in facts.places("Jam on Kolar Road", "Bhopal")
+
+
 def test_death_tolls_inside_the_articles_are_compared():
     read = lambda n: {"ok": True, "toll": {"dead": [n], "injured": []}}  # noqa: E731
     s = three(readings={1: read(12), 2: read(8), 3: read(12)})

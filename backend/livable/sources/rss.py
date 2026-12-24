@@ -4,6 +4,7 @@ Garhwal Post (Dehradun, English) was checked live on 2026-12-15: robots.txt bloc
 /wp-admin/ and the WordPress feed at /feed/ answers with the latest 10 stories. It is a
 Dehradun paper covering Uttarakhand, so every item is kept; place tags still come only
 from the headline (tagging.py).
+Pioneer Edge (Dehradun, English), 2026-12-24: the same, with a crawl delay of 20 seconds.
 """
 
 from __future__ import annotations
@@ -59,4 +60,11 @@ class GarhwalPostAdapter(RssAdapter):
     slug = "garhwalpost-rss"
     url = "https://garhwalpost.in/feed/"
     publisher = "Garhwal Post"
+    language = "en"
+
+
+class PioneerEdgeAdapter(RssAdapter):
+    slug = "pioneeredge-rss"
+    url = "https://www.pioneeredge.in/feed/"
+    publisher = "Pioneer Edge"
     language = "en"

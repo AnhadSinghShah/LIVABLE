@@ -1,6 +1,6 @@
 name: collect
 # Automatic collection. Runs every due source, then trims raw snapshot bytes older
-# than 5 days. Does nothing until the DATABASE_URL secret exists.
+# than 2 days. Does nothing until the DATABASE_URL secret exists.
 on:
   schedule:
     # GitHub's free scheduler is best-effort: on 15 Dec 2026 it fired this hourly
@@ -81,7 +81,7 @@ jobs:
       - name: Trim old raw snapshot bytes
         if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
         working-directory: backend
-        run: uv run livable-ingest --prune-snapshots 5
+        run: uv run livable-ingest --prune-snapshots 2
       # Translation used to wait for its own 6-hourly schedule, which GitHub did not
       # fire. Now it starts right after collection when Hindi headlines are waiting.
       # In a private repo it starts at most every 3 hours, to fit the free minutes.

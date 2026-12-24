@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 
 from defusedxml import ElementTree as ET
 
-from livable.citywords import mentions_a_city
+from livable.citywords import CITY_NAMES, mentions_a_city
 from livable.sources.base import DocumentCandidate
 
 # (host, path prefix) -> city. Shared with tagging.py so filter and tag never disagree.
@@ -52,6 +52,16 @@ CITY_DESKS: dict[tuple[str, str], str] = {
     ("www.patrika.com", "/lucknow-news/"): "Lucknow",
     ("www.jagran.com", "/uttar-pradesh/lucknow-city-"): "Lucknow",
     ("www.amarujala.com", "/lucknow/"): "Lucknow",
+    # Bhopal and Dehradun, added 2026-12-24 (scripts/radar_feed_probe.py).
+    ("navbharattimes.indiatimes.com", "/state/madhya-pradesh/bhopal/"): "Bhopal",
+    ("navbharattimes.indiatimes.com", "/state/uttarakhand/dehradun/"): "Dehradun",
+    ("timesofindia.indiatimes.com", "/city/bhopal/"): "Bhopal",
+    ("timesofindia.indiatimes.com", "/city/dehradun/"): "Dehradun",
+    ("www.livehindustan.com", "/madhya-pradesh/bhopal/"): "Bhopal",
+    ("www.livehindustan.com", "/uttarakhand/dehradun/"): "Dehradun",
+    ("www.ibc24.in", "/madhya-pradesh/bhopal/"): "Bhopal",
+    ("navbharatlive.com", "/madhya-pradesh/bhopal/"): "Bhopal",
+    ("rajexpress.com", "/madhya-pradesh/bhopal/"): "Bhopal",
 }
 
 
@@ -78,6 +88,7 @@ class NewsSitemapAdapter:
     slug: ClassVar[str]
     url: ClassVar[str]
     publisher: ClassVar[str]
+    names: ClassVar[tuple[str, ...]] = CITY_NAMES  # outside a city desk, a headline must have one of these
 
     def request_urls(self) -> list[str]:
         return [self.url]
@@ -95,7 +106,7 @@ class NewsSitemapAdapter:
             title = " ".join(title.split())
             if not title:
                 continue
-            if city_desk(loc) is None and not mentions_a_city(title):
+            if city_desk(loc) is None and not mentions_a_city(title, self.names):
                 continue
             pub = news.find("{*}publication")
             language = (pub.findtext("{*}language") if pub is not None else None) or "hi"
@@ -140,3 +151,57 @@ class JagranAdapter(NewsSitemapAdapter):
     slug = "jagran-news-sitemap"
     url = "https://www.jagran.com/news-sitemap.xml"
     publisher = "Dainik Jagran"
+
+
+class _TwoCities(NewsSitemapAdapter):
+    """Added 2026-12-24 so that Bhopal and Dehradun stories can be compared across more owners."""
+
+    names = ("Bhopal", "भोपाल", "Dehradun", "Dehra Dun", "देहरादून")
+
+
+class NavbharatTimesAdapter(_TwoCities):
+    slug = "navbharattimes-news-sitemap"
+    url = "https://navbharattimes.indiatimes.com/staticsitemap/nbt/news/sitemap-48hours.xml"
+    publisher = "Navbharat Times"
+
+
+class TimesOfIndiaAdapter(_TwoCities):
+    slug = "timesofindia-news-sitemap"
+    url = "https://timesofindia.indiatimes.com/staticsitemap/toi/news/sitemap-today-1.xml"
+    publisher = "Times of India"
+
+
+class LiveHindustanAdapter(_TwoCities):
+    slug = "livehindustan-news-sitemap"
+    url = "https://www.livehindustan.com/news-sitemap.xml"
+    publisher = "Hindustan"
+
+
+class AajTakAdapter(_TwoCities):
+    slug = "aajtak-news-sitemap"
+    url = "https://www.aajtak.in/rssfeeds/news-sitemap.xml"
+    publisher = "Aaj Tak"
+
+
+class LalluramAdapter(_TwoCities):
+    slug = "lalluram-news-sitemap"
+    url = "https://lalluram.com/sitemaps/news.xml"
+    publisher = "Lalluram"
+
+
+class Ibc24Adapter(_TwoCities):
+    slug = "ibc24-news-sitemap"
+    url = "https://www.ibc24.in/news-sitemap.xml"
+    publisher = "IBC24"
+
+
+class NavbharatLiveAdapter(_TwoCities):
+    slug = "navbharatlive-news-sitemap"
+    url = "https://navbharatlive.com/news_sitemap.xml"
+    publisher = "Navbharat Live"
+
+
+class RajExpressAdapter(_TwoCities):
+    slug = "rajexpress-news-sitemap"
+    url = "https://rajexpress.com/news_sitemap.xml"
+    publisher = "Raj Express"

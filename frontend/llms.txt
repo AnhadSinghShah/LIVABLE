@@ -49,6 +49,7 @@ In danger, call 112. Numbers change: read the page for the current one, and give
 - [Who fixes what](https://livable.today/bhopal/services): 38 problems, the office responsible and how sure LIVABLE is. As data: https://livable.today/bhopal/services.json
 - [All zone offices](https://livable.today/bhopal/zones)
 - [All 85 ward councillors](https://livable.today/bhopal/councillors)
+- [Planned power cuts, today and tomorrow](https://livable.today/bhopal/power-cuts): newspaper lists of areas, by the day of the cut
 - [All official numbers in Bhopal](https://livable.today/nearme/bhopal)
 
 ## About

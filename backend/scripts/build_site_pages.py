@@ -118,7 +118,7 @@ def services_page(s, data):
         who = s["authorities"][x["authority"]]
         call = x.get("call") or next((p["n"] for p in who.get("phones", [])), "")
         name = f'<a href="../fix/{x["need"]}">{esc(x["name"])}</a>' if x["need"] in pages else esc(x["name"])
-        link = f'<br><a href="tel:{call}">{call}</a>' if call else ""
+        link = f'<br>{phone_a({"n": call})}' if call else ""
         ask = "Ask " if x["status"] == "unknown" else ""
         srcs = ", ".join(f'<a href="{esc(s["sources"][k]["url"])}">{esc(s["sources"][k]["name"])}</a>, checked {day(s["sources"][k]["checked"])}' for k in x["sources"])
         rows.append(f'  <tr id="{x["code"].lower()}"><td>{name}<br><span lang="hi">{esc(x["name_hi"])}</span></td>'
@@ -147,6 +147,22 @@ def tel(p):
     return re.sub(r"[^\d+]", "", p.get("tel") or p["n"])
 
 
+# How a number is grouped for reading; the same list as GROUP in nearme.js (tests/test_around_card.py compares them)
+GROUP = [(r"(1800)(\d{4})(\d{4})", r"\1 \2 \3"), (r"(1800)(\d{3})(\d{3,4})", r"\1 \2 \3"), (r"([6-9]\d{4})(\d{5})", r"\1 \2"),
+         (r"(0(?:11|22|80))(\d{4})(\d{4})", r"\1 \2 \3"), (r"(0\d{3})(\d{3})(\d{4})", r"\1 \2 \3"),
+         (r"910?(11|22|80)(\d{4})(\d{4})", r"+91 \1 \2 \3"), (r"910?(\d{3})(\d{3})(\d{4})", r"+91 \1 \2 \3"), (r"(\d{4})(\d{4})", r"\1 \2")]
+
+
+def num(n):
+    d = re.sub(r"\D", "", n)
+    return next((m.expand(to) for pat, to in GROUP if (m := re.fullmatch(pat, d))), n)
+
+
+def phone_a(p):
+    """A number to tap: grouped for the eye, plain digits for the phone, digit by digit for a screen reader."""
+    return f'<a href="tel:{esc(tel(p))}" aria-label="{" ".join(re.sub(r"[^0-9]", "", p["n"]))}">{esc(num(p["n"]))}</a>'
+
+
 def called(p, calls, hi=False):
     """When LIVABLE last called this number ("calls" in nearme-data/<city>.js), or nothing."""
     c = calls.get(tel(p))
@@ -156,7 +172,7 @@ def called(p, calls, hi=False):
 
 
 def phone_html(p, calls):
-    return f'<a href="tel:{esc(tel(p))}">{esc(p["n"])}</a> ({esc(p["label"])}{called(p, calls)})'
+    return f'{phone_a(p)} ({esc(p["label"])}{called(p, calls)})'
 
 
 def guides_html(city, guides, link=None, calls={}):
@@ -306,7 +322,7 @@ def fix_page_hi(template, data, g):
     p, calls = g["phones"][0], data["cities"]["bhopal"].get("calls", {})
     head, say = TITLES_HI[g["id"]]
     path = f"hi/fix/{g['id']}"
-    phones = ", ".join(f'<a href="tel:{esc(tel(x))}">{esc(x["n"])}</a> ({esc(x["label_hi"])}{called(x, calls, True)})' for x in g["phones"])
+    phones = ", ".join(f'{phone_a(x)} ({esc(x["label_hi"])}{called(x, calls, True)})' for x in g["phones"])
     srcs = ", ".join(f'<a href="{esc(x["url"])}">{esc(x["name"])}</a>' for x in g["src"])
     body = f""" <h2>भोपाल में यह किसका काम है</h2>
  <ul class="nm-pre">
@@ -348,7 +364,7 @@ def zone_page(data, areas, s, hi):
     people = []
     for p in s["phones"]:
         role, name = re.fullmatch(r"(.*?), (.*)", p["label"]) and re.split(r", (?=श्री|श्रीमती|सुश्री|डॉ)", p["label"], maxsplit=1)
-        people.append(f'<tr><td>{esc(t(role, ROLE_HI[role]))}</td><td lang="hi">{esc(name)}</td><td><a href="tel:{esc(tel(p))}">{esc(p["n"])}</a>{called(p, calls, hi)}</td></tr>')
+        people.append(f'<tr><td>{esc(t(role, ROLE_HI[role]))}</td><td lang="hi">{esc(name)}</td><td>{phone_a(p)}{called(p, calls, hi)}</td></tr>')
     wards = ", ".join(f'<a href="{up2}councillors#ward-{x[0]}">{x[0]} {esc(t(x[2], hindi_part(x[2]) or x[2]))}</a>' for x in mine)
 
     def split(rows):  # (all in this zone, partly in it), from [name, wards, 1 if part lies outside the city's wards]
@@ -510,7 +526,7 @@ def bhopal_lists(data):
         n = int(s["area"].split()[1])
         p = s["phones"][0]
         wards = ", ".join(f'<a href="councillors#ward-{x[0]}">{x[0]} {esc(x[2])}</a>' for x in w["list"] if x[1] == n)
-        blocks.append(f' <h2 id="zone-{n}"><a href="zone-{n}">Zone {n}</a></h2>\n <p>{esc(p["label"])}: <a href="tel:{esc(tel(p))}">{esc(p["n"])}</a>{called(p, b.get("calls", {}))}</p>\n <p>Likely wards: {wards}.</p>')
+        blocks.append(f' <h2 id="zone-{n}"><a href="zone-{n}">Zone {n}</a></h2>\n <p>{esc(p["label"])}: {phone_a(p)}{called(p, b.get("calls", {}))}</p>\n <p>Likely wards: {wards}.</p>')
     src, seen = zones[0]["src"], min(s["checked"] for s in zones)
     offices = f""" <h1>Bhopal nagar nigam zone office numbers</h1>
  <p class="lede">All 21 zones of Bhopal Municipal Corporation (नगर निगम). Open a zone for its garbage and water officers, colonies and PIN codes.</p>

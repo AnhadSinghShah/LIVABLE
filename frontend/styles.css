@@ -431,7 +431,7 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--ld);display:grid;place-items:center;color:var(--iv);flex:none}
 .ib:hover{border-color:var(--iv)}
 @media(max-width:1440px){.hd .nav a{padding:0 10px;font-size:14px}.hd .ctrack button{padding:8px 11px;font-size:14px}}
-@media(max-width:1260px){.hd .nav{display:none}.hd .cities{margin-left:auto}}
+@media(max-width:1260px){.hd .nav{display:none}.hd .cities{margin-left:auto;flex:0 1 auto;min-width:0}}
 @media(max-width:720px){
  .hd{display:block;height:auto}
  .hd .bar{height:64px;padding-right:10px}
@@ -978,9 +978,8 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 /* a paid card has the page's own shape; the first line always says it is an ad and who paid */
 .ar-adk{display:flex;align-items:center;gap:10px;font-size:15px}
 .ar-adt{background:var(--ink);color:var(--iv);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
-.ar-adspace{border:1px dashed var(--ld);border-radius:var(--r);padding:12px 20px;font-size:14px;color:var(--mut)}
 /* small "why" and "how we know" folds: the answer first, the proof one tap away */
-.ar-why>summary,.ar-oth>summary,.ar-know>summary{cursor:pointer;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px;list-style:none}
+.ar-why>summary,.ar-oth>summary:not(.btn),.ar-know>summary{cursor:pointer;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px;list-style:none}
 .ar-know>summary{text-decoration:none;color:var(--mut)}
 .ar-why>summary::-webkit-details-marker,.ar-oth>summary::-webkit-details-marker,.ar-know>summary::-webkit-details-marker,.ar-after>summary::-webkit-details-marker,.ar-morep>summary::-webkit-details-marker{display:none}
 .ar-why p,.ar-know p{font-size:15px;line-height:1.5;max-width:70ch}.ar-know p{color:var(--mut);margin:0 0 8px}
@@ -1035,7 +1034,9 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .ar-mem{margin-top:56px;padding-top:28px;border-top:1px solid var(--ld)}
 .ar-mem p{max-width:64ch;color:var(--mut)}.ar-mem p a{color:var(--iv);text-underline-offset:3px}
 .ar-mem h2{font-size:clamp(28px,3.4vw,40px)}
-/* City memory: Around stays one tap away at every width */
+/* Around stays one tap away at every width: a pill by the logo, except where the menu beside it already shows Around */
 .toaround{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--iv);color:#141210;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
 .toaround:hover{opacity:.9}
 .toaround:focus-visible{outline:2px solid var(--iv);outline-offset:2px}
+@media(min-width:1261px){.toaround:has(+.nav:not(.slide)){display:none}}
+@media(max-width:720px){.hd .bar{gap:8px}.toaround{padding:0 10px;gap:4px;font-size:13px}} /* leaves the city tabs room on phones */

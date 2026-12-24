@@ -148,6 +148,7 @@ function place(reel,cards){
  if(here&&here.id!=='card-intro')here.scrollIntoView({block:'start'})}
 async function build(){
  const my=++buildSeq,reel=$('#reel');
+ $('.toaround').href=city==='bhopal'?'./':'nearme/'+city;
  document.querySelectorAll('.city button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.city===city));
  {const t=$('.city'),b=t.querySelector('[aria-pressed=true]');t.scrollLeft=b.offsetLeft-(t.clientWidth-b.offsetWidth)/2} // keep the chosen city in view on phones
  const hand=HAND.filter(c=>c.city===city||c.city==='*');

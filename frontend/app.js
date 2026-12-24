@@ -540,6 +540,7 @@ function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns
 function setCity(c,dir=0){city=c; // Lucknow shows a personal aside above the footer (#sid), away from city information
  try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
+ for(const a of $$('[data-around]'))a.href=city==='bhopal'?'./':'nearme/'+city; // Around's home page is Bhopal's
  markCity();
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
  if(dir&&!RMQ.matches)for(const el of $$('.pulse,#airp,.dash3'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});

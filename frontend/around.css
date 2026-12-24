@@ -206,7 +206,7 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .hd .cities{max-width:none;margin:0;padding:0;flex:none}
 @media(max-width:1440px){.hd .nav a{padding:0 10px;font-size:14px}}
 @media(max-width:1260px){.hd .nav{display:none}
-.hd .cities{margin-left:auto}}
+.hd .cities{margin-left:auto;flex:0 1 auto;min-width:0}}
 @media(max-width:720px){.hd{display:block;height:auto}
 .hd .bar{height:64px;padding-right:10px}
 .hd .cities{flex:1;min-width:0;margin:0}}
@@ -549,8 +549,7 @@ html:not(.js) .ld::before,html:not(.js) .ld::after{content:none}
 .ar-work .ar-oth{width:100%}
 .ar-adk{display:flex;align-items:center;gap:10px;font-size:15px}
 .ar-adt{background:var(--ink);color:var(--iv);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
-.ar-adspace{border:1px dashed var(--ld);border-radius:var(--r);padding:12px 20px;font-size:14px;color:var(--mut)}
-.ar-why>summary,.ar-oth>summary,.ar-know>summary{cursor:pointer;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px;list-style:none}
+.ar-why>summary,.ar-oth>summary:not(.btn),.ar-know>summary{cursor:pointer;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px;list-style:none}
 .ar-know>summary{text-decoration:none;color:var(--mut)}
 .ar-why>summary::-webkit-details-marker,.ar-oth>summary::-webkit-details-marker,.ar-know>summary::-webkit-details-marker,.ar-after>summary::-webkit-details-marker,.ar-morep>summary::-webkit-details-marker{display:none}
 .ar-why p,.ar-know p{font-size:15px;line-height:1.5;max-width:70ch}
@@ -622,3 +621,9 @@ html:not(.js) .ld::before,html:not(.js) .ld::after{content:none}
 .ar-mem p{max-width:64ch;color:var(--mut)}
 .ar-mem p a{color:var(--iv);text-underline-offset:3px}
 .ar-mem h2{font-size:clamp(28px,3.4vw,40px)}
+.toaround{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--iv);color:#141210;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
+.toaround:hover{opacity:.9}
+.toaround:focus-visible{outline:2px solid var(--iv);outline-offset:2px}
+@media(min-width:1261px){.toaround:has(+.nav:not(.slide)){display:none}}
+@media(max-width:720px){.hd .bar{gap:8px}
+.toaround{padding:0 10px;gap:4px;font-size:13px}}

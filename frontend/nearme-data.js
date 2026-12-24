@@ -53,7 +53,7 @@ window.LIVABLE_NEARME={"recheck_days":90,
 "cities":{
 "bhopal":{"name":"Bhopal","centre":[23.2599,77.4126],
  "calls":{},
- "next":{"name": "CM Helpline", "n": "181", "hours": "7 am to 11 pm", "hours_hi": "सुबह 7 से रात 11 बजे तक", "limit": "7 to 30 days", "limit_hi": "7 से 30 दिन", "web": "https://cmhelpline.mp.gov.in/", "label": "officially_reported", "checked": "2026-12-21", "src": {"name": "CM Helpline, questions and answers (Hindi)", "url": "https://cmhelpline.mp.gov.in/faq-hindi.html"}},
+ "next":{"name": "CM Helpline", "n": "181", "hours": "7 am to 11 pm", "hours_hi": "सुबह 7 से रात 11 बजे तक", "limit": "7 to 30 days", "limit_hi": "7 से 30 दिन", "limit_days": 30, "web": "https://cmhelpline.mp.gov.in/", "label": "officially_reported", "checked": "2026-12-21", "src": {"name": "CM Helpline, questions and answers (Hindi)", "url": "https://cmhelpline.mp.gov.in/faq-hindi.html"}},
  "wards":{"label":"independently_reported","checked":"2026-12-21","src":{"name": "Free Press Journal, 6 Sep 2022", "url": "https://www.freepressjournal.in/bhopal/21-zones-for-85-municipal-wards-in-bhopal-cong-to-move-hc"},
   "list":[
    [1, 20, "महात्मा गांधी", ""],

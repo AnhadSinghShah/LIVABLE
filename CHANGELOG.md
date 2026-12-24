@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 — Around: what happens after the call (Part 6 of 10)
+
+- "Did the call work? No" shows the next number, then the CM Helpline (181) with "Keep the complaint number".
+- A resident can keep a complaint number on their own phone, with its date and who gave it. On the next visit Around asks "You complained on [date]. Fixed?" on the first screen and on that problem's answer.
+- If not fixed: a complaint to an office goes on to 181, because LIVABLE has not found an official time limit for the office. A complaint to 181 is told the date its own limit of 7 to 30 days ends. The RTI draft appears only after the 30 days, with the date and number filled in.
+- One tap removes it. Nothing about it is counted, shared or sent; a test checks that no other part of the script reads it.
+- Limits: it stays in one browser. Clearing browser data removes it, and Safari can clear it after a week without a visit, so the form says to write the number down too.
+- Nothing deleted.
+
 ## 2026-12-24 — LIVABLE moves to livable.today
 
 - The site's own address is now https://livable.today: canonical links, link previews, sitemap, robots.txt, structured data and the address inside Around's shared answer card. The app manifests use relative addresses and needed no change.

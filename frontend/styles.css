@@ -935,7 +935,7 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .ar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .ar-do,.ar-after,.ar-cover:has(details[open]),.ar-who:not(:has(+.ar-cover)){grid-column:1/-1}
 .ar-cover label,.ar-ask1 label{display:block;font-size:14px;margin:12px 0 6px}
-.ar-w{width:100%;max-width:420px;height:48px;border-radius:999px;border:1px solid currentColor;background:none;padding:0 18px;color:inherit}
+.ar-w,.ar-save input{width:100%;max-width:420px;height:48px;border-radius:999px;border:1px solid currentColor;background:none;padding:0 18px;color:inherit}
 .ar-w::placeholder{color:#4c5a50}.dkp .ar-w::placeholder{color:var(--mut)}
 .ar-cover summary,.ar-rti summary{list-style:none}
 .ar-cover summary::-webkit-details-marker,.ar-rti summary::-webkit-details-marker{display:none}
@@ -968,6 +968,11 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .ar-src a{color:inherit;text-underline-offset:3px}
 .ar-work{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .ar-work .btn{min-width:84px}
+#arSaved{display:grid;gap:10px}#arSaved:empty{display:none}
+.ar-save{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end;width:100%;margin-top:6px}
+.ar-save label{display:grid;gap:6px;font-size:14px}.ar-save select{height:48px;width:100%}.ar-save input{font-size:16px;color-scheme:dark}
+.ar-save p{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.ar-work .ar-oth{width:100%}
 /* a paid card has the page's own shape; the first line always says it is an ad and who paid */
 .ar-adk{display:flex;align-items:center;gap:10px;font-size:15px}
 .ar-adt{background:var(--ink);color:var(--iv);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}

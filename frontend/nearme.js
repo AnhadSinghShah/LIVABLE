@@ -157,21 +157,45 @@ const cover=(P,C)=>{
  </section>`};
 
 const RTI={
- en:(w,o,c)=>`To,\nThe Public Information Officer,\n${o}, ${c}\n\nSubject: Request for information under the Right to Information Act, 2005\n\nI complained about: ${w}\nPlace: [YOUR FULL ADDRESS OR THE EXACT SPOT]\nDate of complaint: [DATE]\nComplaint number: [NUMBER YOU WERE GIVEN]\n\nPlease give me:\n1. The action taken on this complaint so far, with dates.\n2. The designation of the officer responsible for it.\n3. The time limit your rules set for this kind of complaint, with a copy of the rule.\n4. The reason for any delay, as recorded in the file.\n\nFee: [CHECK THE FEE AND HOW TO PAY IT WITH THE OFFICE]\n\n[YOUR NAME]\n[ADDRESS FOR THE REPLY]\n[DATE]`,
- hi:(w,o,c)=>`सेवा में,\nलोक सूचना अधिकारी,\n${o}, ${c}\n\nविषय: सूचना का अधिकार अधिनियम, 2005 के तहत जानकारी\n\nमेरी शिकायत: ${w}\nस्थान: [पूरा पता या सही जगह]\nशिकायत की तारीख: [तारीख]\nशिकायत क्रमांक: [जो नंबर मिला]\n\nकृपया यह जानकारी दें:\n1. इस शिकायत पर अब तक क्या कार्रवाई हुई, तारीख सहित।\n2. इसके लिए जिम्मेदार अधिकारी का पद।\n3. ऐसी शिकायत के लिए नियमों में तय समय सीमा, नियम की प्रति सहित।\n4. देरी का कारण, जैसा फाइल में दर्ज है।\n\nशुल्क: [राशि और भुगतान का तरीका कार्यालय से पूछें]\n\n[आपका नाम]\n[जवाब के लिए पता]\n[तारीख]`};
+ en:(w,o,c,on,no)=>`To,\nThe Public Information Officer,\n${o}, ${c}\n\nSubject: Request for information under the Right to Information Act, 2005\n\nI complained about: ${w}\nPlace: [YOUR FULL ADDRESS OR THE EXACT SPOT]\nDate of complaint: ${on||'[DATE]'}\nComplaint number: ${no||'[NUMBER YOU WERE GIVEN]'}\n\nPlease give me:\n1. The action taken on this complaint so far, with dates.\n2. The designation of the officer responsible for it.\n3. The time limit your rules set for this kind of complaint, with a copy of the rule.\n4. The reason for any delay, as recorded in the file.\n\nFee: [CHECK THE FEE AND HOW TO PAY IT WITH THE OFFICE]\n\n[YOUR NAME]\n[ADDRESS FOR THE REPLY]\n[DATE]`,
+ hi:(w,o,c,on,no)=>`सेवा में,\nलोक सूचना अधिकारी,\n${o}, ${c}\n\nविषय: सूचना का अधिकार अधिनियम, 2005 के तहत जानकारी\n\nमेरी शिकायत: ${w}\nस्थान: [पूरा पता या सही जगह]\nशिकायत की तारीख: ${on||'[तारीख]'}\nशिकायत क्रमांक: ${no||'[जो नंबर मिला]'}\n\nकृपया यह जानकारी दें:\n1. इस शिकायत पर अब तक क्या कार्रवाई हुई, तारीख सहित।\n2. इसके लिए जिम्मेदार अधिकारी का पद।\n3. ऐसी शिकायत के लिए नियमों में तय समय सीमा, नियम की प्रति सहित।\n4. देरी का कारण, जैसा फाइल में दर्ज है।\n\nशुल्क: [राशि और भुगतान का तरीका कार्यालय से पूछें]\n\n[आपका नाम]\n[जवाब के लिए पता]\n[तारीख]`};
 const RTI_SRC={name:'RTI Act 2005, sections 6 and 7',url:'https://www.indembarg.gov.in/images/RTI-Act.pdf'};
 const waitedFor=d=>L(`waiting ${d} ${d===1?'day':'days'}`,`${d} दिन से इंतज़ार`);
+// private power companies may not answer RTI requests, and a letter needs one office to go to
+const writes=P=>!P.choose&&!/BSES|Tata/i.test(P.who);
+function rtis(P,C,...told){const off=P.office||(P.place?P.place.name:'[OFFICE]'); // told: the date and number of a saved complaint
+ return `<div class="ar-rtis">${[['hi','हिंदी'],['en','English']].map(([l,t])=>`<details class="ar-rti"><summary class="btn">${L('RTI draft','RTI का मसौदा')}, ${t}</summary><textarea readonly rows="12" lang="${l}" aria-label="${L('RTI draft','RTI का मसौदा')}, ${t}">${esc(l==='hi'?RTI.hi(P.titleHi||P.title,(P.officeHi||off).replace(', '+cityName(city,true),''),cityName(city,true),...told):RTI.en(P.title,off,C.name,...told))}</textarea><button type="button" class="btn ink" data-copy>${L('Copy','कॉपी करें')}</button></details>`).join('')}</div>`}
 function after(n,C,P,days){
  const x=C.next,step=(t,h,b)=>`<li>${tag(t)}<div><h3>${h}</h3>${b}</div></li>`,out=[];
  if(P.hosp)out.push(step(L('Life at risk','जान का खतरा'),L('Call 112 or go straight there','112 पर कॉल करें या सीधे पहुंचें'),`<p>${L('Do not wait for a hospital phone.','अस्पताल के फ़ोन का इंतज़ार न करें।')}</p>`));
  else{
   if(x)out.push(step(days?waitedFor(days):L('After a day','एक दिन बाद'),L(`Register it with the ${esc(x.name)}`,'सीएम हेल्पलाइन में शिकायत दर्ज करें'),`<p>${callA({n:x.n},n.id,'sm')} <a class="btn" href="${esc(safe(x.web))}" target="_blank" rel="noopener">${L('Do it online','ऑनलाइन करें')}</a></p><p>${L(`Open ${esc(x.hours)}. Keep the complaint number.`,`${esc(x.hours_hi)}। शिकायत क्रमांक संभालकर रखें।`)} ${callNote({n:x.n},x.checked)}</p>`));
   else out.push(step(L('Not fixed','ठीक नहीं हुआ'),L('No official next step found yet','अगला आधिकारिक कदम अभी नहीं मिला'),`<p>${L('Note the date and any complaint number.','तारीख और शिकायत नंबर लिख लें।')}</p>`));
-  // private power companies may not answer RTI requests, and a letter needs one office to go to
-  if(!P.choose&&!/BSES|Tata/i.test(P.who)){const off=P.office||(P.place?P.place.name:'[OFFICE]');
-  out.push(step(L('Still open','अब भी बाकी'),x?L(`Past the official limit of ${esc(x.limit)}? Send an RTI`,`${esc(x.limit_hi)} की आधिकारिक सीमा बीत गई? RTI भेजें`):L('Ask in writing with an RTI','RTI से लिखकर पूछें'),`<p>${L('The office must reply within 30 days.','दफ्तर को 30 दिन में जवाब देना होता है।')}</p><div class="ar-rtis">${[['hi','हिंदी'],['en','English']].map(([l,t])=>`<details class="ar-rti"><summary class="btn">${L('RTI draft','RTI का मसौदा')}, ${t}</summary><textarea readonly rows="12" lang="${l}" aria-label="${L('RTI draft','RTI का मसौदा')}, ${t}">${esc(l==='hi'?RTI.hi(P.titleHi||P.title,P.officeHi||off,cityName(city,true)):RTI.en(P.title,off,C.name))}</textarea><button type="button" class="btn ink" data-copy>${L('Copy','कॉपी करें')}</button></details>`).join('')}</div>`))}
+  if(writes(P)){
+  out.push(step(L('Still open','अब भी बाकी'),x?L(`Past the official limit of ${esc(x.limit)}? Send an RTI`,`${esc(x.limit_hi)} की आधिकारिक सीमा बीत गई? RTI भेजें`):L('Ask in writing with an RTI','RTI से लिखकर पूछें'),`<p>${L('The office must reply within 30 days.','दफ्तर को 30 दिन में जवाब देना होता है।')}</p>${rtis(P,C)}`))}
  }
  return `<details class="pn ar-after"${days?' open':''}><summary>${tag(L('Nobody answered?','किसी ने नहीं उठाया?'))}<span>${L('What to do next','आगे क्या करें')}</span></summary><ol>${out.join('')}</ol></details>`}
+
+// ---------- complaints this phone remembers: number, date and who gave it. In this browser only: nothing here is counted, shared or sent.
+const KEPT='livable-complaints',date=v=>/^\d{4}-\d\d-\d\d$/.test(v)&&Date.parse(v)<=Date.parse(today());
+const kept=()=>{try{return JSON.parse(keep.get(KEPT)||'[]').filter(c=>c&&byId(c.need)&&D.cities[c.city]&&date(c.on)&&typeof c.no==='string')}catch(e){return []}};
+const drop=id=>{const l=kept().filter(c=>c.id!==id);keep.set(KEPT,l.length?JSON.stringify(l):'')};
+const saveForm=(need,cm)=>`<form class="ar-save" data-need="${esc(need)}"><label>${L('Complaint number','शिकायत नंबर')}<input name="no" required maxlength="40" autocomplete="off"></label>
+ <label>${L('Date','तारीख')}<input name="on" type="date" required max="${today()}" value="${today()}"></label>
+ ${D.cities[city].next?`<label>${L('Who gave it?','किसने दिया?')}<select name="to"><option value="">${L('The office I called','जिस दफ्तर को कॉल किया')}</option><option value="cm"${cm?' selected':''}>${L(esc(D.cities[city].next.name),'सीएम हेल्पलाइन')} ${esc(D.cities[city].next.n)}</option></select></label>`:''}
+ <button class="btn iv">${L('Save on this phone','इस फ़ोन पर रखें')}</button><p>${L('It stays on this phone. Write it down too: a browser can clear it.','यह इसी फ़ोन पर रहेगा। कहीं लिख भी लें: ब्राउज़र इसे मिटा सकता है।')}</p></form>`;
+const forget=()=>`<button type="button" class="btn" data-c="drop">${L('Remove from this phone','इस फ़ोन से हटाएं')}</button>`;
+const keptCard=c=>`<section class="pn dkp ar-kept" data-id="${esc(c.id)}">${tag(T(byId(c.need),'name'))}<h3>${L(`You complained on ${day(c.on)}. Fixed?`,`आपने ${day(c.on)} को शिकायत की थी। ठीक हुआ?`)}</h3>
+ <p>${L('Complaint number','शिकायत नंबर')} ${esc(c.no)}${c.to==='cm'?`, ${L(esc((D.cities[c.city].next||{}).name),'सीएम हेल्पलाइन')}`:''}</p>
+ <p class="ar-more"><button type="button" class="btn" data-c="yes">${L('Yes','हां')}</button><button type="button" class="btn" data-c="no">${L('No','नहीं')}</button>${forget()}</p></section>`;
+const keptCards=need=>kept().filter(c=>c.city===city&&(!need||c.need===need)).map(keptCard).join('');
+// "No, not fixed": the helpline's own limit counts only for a complaint the helpline took. No office's limit is known, so none is claimed.
+function notFixed(c){const n=byId(c.need),C=D.cities[c.city],x=C.next,P=plan(n,C,[]);
+ if(!x)return `<p>${L('LIVABLE has not found an official time limit or next step for this yet.','LIVABLE को इसकी आधिकारिक समय सीमा या अगला कदम अभी नहीं मिला।')}</p>`;
+ const online=t=>`<a class="btn" href="${esc(safe(x.web))}" target="_blank" rel="noopener">${t}</a>`,end=Date.parse(c.on)+x.limit_days*864e5;
+ if(c.to!=='cm')return `<h3>${L(`Next: the ${esc(x.name)}`,'अगला कदम: सीएम हेल्पलाइन')}</h3><p>${callA({n:x.n},n.id,'sm')} ${online(L('Do it online','ऑनलाइन करें'))}</p><p>${L('LIVABLE has not found an official time limit for the first office. Keep the new complaint number.','पहले दफ्तर की आधिकारिक समय सीमा LIVABLE को नहीं मिली। नया शिकायत नंबर संभालकर रखें।')}</p>${saveForm(n.id,true)}`;
+ if(Date.parse(today())<=end)return `<h3>${L(`The helpline has until ${day(new Date(end).toISOString().slice(0,10))}`,`हेल्पलाइन के पास ${day(new Date(end).toISOString().slice(0,10))} तक का समय है`)}</h3><p>${L(`Its own limit is ${esc(x.limit)}.`,`उसकी अपनी सीमा ${esc(x.limit_hi)} है।`)} ${ext(x.src.url,x.src.name)}</p><p>${online(L('See its status','स्थिति देखें'))} ${callA({n:x.n},n.id,'sm')}</p>`;
+ return `<h3>${L(`Past the official limit of ${esc(x.limit)}`,`${esc(x.limit_hi)} की आधिकारिक सीमा बीत गई`)}</h3><p>${writes(P)?L('Send an RTI. Your date and number are filled in.','RTI भेजें। आपकी तारीख और नंबर भर दिए गए हैं।'):online(L('See its status','स्थिति देखें'))} ${ext(x.src.url,x.src.name)}</p>${writes(P)?rtis(P,C,c.on,c.no):''}`}
 
 // ---------- paid spaces (nearme-ads.js). Same shapes as the page, always opening with "Ad" and who paid.
 const AD_PLACES=['home','area','water','power','sewage']; // never an emergency, a hospital, or a licence or tax answer
@@ -214,7 +238,8 @@ function answer(n,C,words,also,days,risk){
   ${cov}
   ${P.desk&&!P.call?'':after(n,C,P,days)}
  </div>
- ${P.call?`<section class="pn dkp ar-work" data-need="${id}" data-n="${esc(tel(P.call))}" data-next="${esc((P.others[0]||C.next||{n:''}).n)}"><h3>${L('Did the call work?','क्या कॉल से काम हुआ?')}</h3><p><button type="button" class="btn" data-w="worked">${L('Yes','हां')}</button> <button type="button" class="btn" data-w="failed">${L('No','नहीं')}</button></p></section>`:''}
+ ${P.call?`<section class="pn dkp ar-work" data-need="${id}" data-n="${esc(tel(P.call))}" data-next="${esc((P.others[0]||!P.hosp&&C.next||{n:''}).n)}"${P.hosp||P.desk?' data-short':''}><h3>${L('Did the call work?','क्या कॉल से काम हुआ?')}</h3><p><button type="button" class="btn" data-w="worked">${L('Yes','हां')}</button> <button type="button" class="btn" data-w="failed">${L('No','नहीं')}</button></p></section>`:''}
+ ${keptCards(id)}
  <p class="ar-more"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(shareText(n,P))}" target="_blank" rel="noopener">${L('Share on WhatsApp','WhatsApp पर भेजें')}</a></p>
  <details class="ar-know"><summary>${lab(P.label)} <span>${L('Checked','जांचा:')} ${day(P.checked)}${due(P.checked)} · <u>${L('How we know','हमें कैसे पता')}</u></span></summary>
   <p>${L('Source:','स्रोत:')} ${P.srcs.map(s=>ext(s.url,s.name)).join(', ')}</p>${how.map(t=>`<p>${t}</p>`).join('')}</details>
@@ -335,6 +360,7 @@ function render(){
   <p class="ar-msg" id="arMsg" aria-live="polite"></p></div>
  <div class="ar-home">
   <section class="pn alert ar-112" aria-label="${L('Emergency','इमरजेंसी')}"><a class="ar-n" href="tel:112" aria-label="${callTo('112')}. 112 ${L('Emergency. Police, fire, ambulance.','इमरजेंसी। पुलिस, फायर ब्रिगेड, एम्बुलेंस।')}"><b>112</b><span>${L('Emergency. Police, fire, ambulance.','इमरजेंसी। पुलिस, फायर ब्रिगेड, एम्बुलेंस।')}</span></a>${quick.length?`<p>${quick.map(p=>`<a class="btn" href="tel:${esc(tel(p))}">${esc(phLabel(p).replace(/\s*\(.*\)/,''))} <b>${esc(p.n)}</b></a>`).join('')}</p>`:''}</section>
+  <div id="arSaved">${keptCards()}</div>
   ${tiles()}
   <div id="arArea0">${areaPanel(C)}</div>
   ${ad('home')}
@@ -371,7 +397,7 @@ function results(){
  if(html!==drawn||!$('nmRes').innerHTML){$('nmRes').innerHTML=html;drawn=html;if(mine)fillArea(C)}}
 // Back on a phone returns to the first screen. The words typed never go in the address.
 const enter=()=>{if(!(history.state&&history.state.on))history.pushState({on:1},'')};
-const home=()=>{settle();pick='';q='';all=mine=false;one='';$('nmQ').value='';results();scrollTo(0,0)};
+const home=()=>{settle();$('arSaved').innerHTML=keptCards();pick='';q='';all=mine=false;one='';$('nmQ').value='';results();scrollTo(0,0)};
 const show=()=>{scrollTo(0,0);const h=$('arRead');if(h)h.focus({preventScroll:true})};
 addEventListener('popstate',e=>{if(!(e.state&&e.state.on))home()});
 function go(c){
@@ -401,10 +427,22 @@ box.addEventListener('click',e=>{
  else if(b.id==='arMic')listen(b);
  else if('copy' in b.dataset){const t=b.previousElementSibling;(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{b.textContent=L('Copied','कॉपी हो गया')},()=>{t.focus();t.select();b.textContent=L('Selected. Copy it from the menu.','चुन लिया गया। मेनू से कॉपी करें।')})}
  else if(b.dataset.w){const s=b.closest('.ar-work'),d=s.dataset,anon=L('Counted, without knowing who you are.','गिन लिया गया, आपकी पहचान जाने बिना।');count(b.dataset.w,d);
-  s.innerHTML=b.dataset.w==='worked'?`<h3>${L('Good. Write down the complaint number.','बढ़िया। शिकायत नंबर लिख लें।')}</h3><p>${anon}</p>`+(install?`<button type="button" class="btn" data-install="1">${L('Keep Around on your home screen','Around को होम स्क्रीन पर रखें')}</button>`:IOS()?`<p>${IOS()}</p>`:'')
-   :`<h3>${d.next?L('Sorry. Try this one.','माफ़ करें। यह नंबर आज़माएं।'):L('Sorry. Counted.','माफ़ करें। गिन लिया गया।')}</h3>${d.next?callA({n:d.next},d.need):''}<p>${anon} ${L('LIVABLE checks numbers that people say are dead.','जो नंबर लोग बंद बताते हैं, LIVABLE उन्हें जांचता है।')}</p>`;s.tabIndex=-1;s.focus();
+  const x='short' in d?null:D.cities[city].next,form='short' in d?'':b.dataset.w==='worked'?saveForm(d.need):`<details class="ar-oth"><summary>${L('Got a complaint number? Save it','शिकायत नंबर मिला? यहाँ रखें')}</summary>${saveForm(d.need,!!x)}</details>`;
+  s.innerHTML=b.dataset.w==='worked'?`<h3>${form?L('Good. Save the complaint number.','बढ़िया। शिकायत नंबर रख लें।'):L('Good.','बढ़िया।')}</h3>${form}<p>${anon}</p>`+(install?`<button type="button" class="btn" data-install="1">${L('Keep Around on your home screen','Around को होम स्क्रीन पर रखें')}</button>`:IOS()?`<p>${IOS()}</p>`:'')
+   :`<h3>${d.next?L('Sorry. Try this one.','माफ़ करें। यह नंबर आज़माएं।'):L('Sorry. Counted.','माफ़ करें। गिन लिया गया।')}</h3>${d.next?callA({n:d.next},d.need):''}${x&&x.n!==d.next?`<p>${L(`Then the ${esc(x.name)}. Keep the complaint number.`,'फिर सीएम हेल्पलाइन। शिकायत नंबर संभालकर रखें।')} ${callA({n:x.n},d.need,'sm')}</p>`:x?`<p>${L('Keep the complaint number.','शिकायत नंबर संभालकर रखें।')}</p>`:''}${form}<p>${anon} ${L('LIVABLE checks numbers that people say are dead.','जो नंबर लोग बंद बताते हैं, LIVABLE उन्हें जांचता है।')}</p>`;s.tabIndex=-1;s.focus();
   if(b.dataset.w==='failed'){const n=box.querySelector('.ar-after');if(n)n.open=true}}
+ else if(b.dataset.c){const s=b.closest('.ar-kept'),c=kept().find(x=>x.id===s.dataset.id);
+  if(b.dataset.c==='no'&&c)s.innerHTML=notFixed(c)+`<p class="ar-more">${forget()}</p>`;
+  else{drop(s.dataset.id);s.innerHTML=`<h3>${b.dataset.c==='yes'?L('Good. Removed from this phone.','बढ़िया। इस फ़ोन से हटा दिया।'):L('Removed from this phone.','इस फ़ोन से हटा दिया।')}</h3>`}
+  s.tabIndex=-1;s.focus()}
 });
+box.addEventListener('submit',e=>{const f=e.target;if(!f.classList.contains('ar-save'))return;e.preventDefault();
+ const v=k=>f.elements[k]?f.elements[k].value.trim():'',c={id:String(Date.now()),city,need:f.dataset.need,no:v('no').slice(0,40),on:v('on'),to:v('to')};
+ if(!c.no||!date(c.on))return;
+ keep.set(KEPT,JSON.stringify([...kept(),c]));
+ const s=f.closest('.ar-work,.ar-kept'),ok=kept().some(x=>x.id===c.id);
+ s.innerHTML=`<h3>${ok?L('Saved on this phone only.','सिर्फ इस फ़ोन पर रखा गया।'):L('This browser could not save it. Write it down.','यह ब्राउज़र इसे नहीं रख सका। लिख लें।')}</h3><p>${ok?L('Around will ask you if it is fixed when you come back.','अगली बार आने पर Around पूछेगा कि ठीक हुआ या नहीं।'):`${L('Complaint number','शिकायत नंबर')} ${esc(c.no)}`}</p>`;
+ s.tabIndex=-1;s.focus();if(s.parentNode!==$('arSaved'))$('arSaved').innerHTML=keptCards()});
 box.addEventListener('change',e=>{const t=e.target;
  if(t.id==='nmQ')settle();
  else if(t.id==='nmGZ')setArea(t.value);

@@ -70,6 +70,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-22 (Around, formerly Near Me)
 - IMPLEMENTED: one answer card per need, ward-to-zone for Bhopal ("Likely", from a newspaper), speech input where the browser has it, RTI drafts, an empty space marked "Ad".
 - IMPLEMENTED IN CODE, starts after the migration runs: daily totals of call taps and "Did the call work?" (`around_counts`).
+- IMPLEMENTED: a complaint number kept on the resident's own phone, "Fixed?" on return, and an RTI draft past the helpline's own limit. NOT YET: official time limits for BMC or MPCZ (not found).
 - IMPLEMENTED: a Hindi switch for all of Around, and an answer card with one call button first. PENDING: a check of the Hindi by a second Hindi reader; the rest of the site and the written lists are English only.
 - IMPLEMENTED: "What's near me" for Bhopal wards; food licence, shop licence and property tax needs; WhatsApp share; labelled paid spaces (none sold).
 - IMPLEMENTED IN CODE, starts after migration 0025 runs: a daily limit per connection on call and "Did the call work?" counts.

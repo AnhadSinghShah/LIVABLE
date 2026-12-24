@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 — More outlets, and 2-source stories on Telegram
+
+- Why: in 23 collection runs after the radar went live, no story reached 3 owners, so nothing was sent (founder choice: more outlets and marked 2-source messages).
+- Nine more outlets, Bhopal and Dehradun only: Navbharat Times, Times of India, Hindustan, Aaj Tak, Lalluram, IBC24, Navbharat Live, Raj Express, Pioneer Edge. Their robots.txt allows it and does not refuse AI crawlers. Their stories also appear on the city pages (migration 0030).
+- A story with 2 independent owners is now sent, marked "2 sources, not verified". VERIFIED still needs 3. A third source brings a reply that says NOW VERIFIED. With 2 sources, any disagreement stops the story.
+- Raw copies of feeds are kept 2 days instead of 5, to stay in the free database. Their hashes are kept.
+- Limits: Garhwal Post often answers automated requests with a web page instead of its feed, and is not worked around. The companies behind Lalluram and Raj Express are not confirmed.
+
 ## 2026-12-24 — LIVABLE moves to livable.today
 
 - The site's own address is now https://livable.today: canonical links, link previews, sitemap, robots.txt, structured data and the address inside Around's shared answer card. The app manifests use relative addresses and needed no change.

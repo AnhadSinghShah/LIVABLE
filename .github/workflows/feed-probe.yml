@@ -21,7 +21,7 @@ jobs:
           uv pip install -e .
       - name: Hindi and Dehradun newspapers
         working-directory: backend
-        if: false   # took 7 minutes on 2026-12-24; switch on to look for more outlets
+        if: false   # done on 2026-12-24; switch on to look for more outlets
         run: uv run python scripts/radar_feed_probe.py
       - name: The adapters as they collect
         if: ${{ !cancelled() }}

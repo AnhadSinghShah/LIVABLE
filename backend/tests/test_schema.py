@@ -41,6 +41,10 @@ LIVE_TESTED = {
     "fpj-news-sitemap", "gdelt-doc", "openaq",
     "patrika-news-sitemap", "naidunia-news-sitemap", "amarujala-news-sitemap",
     "jagran-news-sitemap", "garhwalpost-rss", "hindustantimes-news-sitemap", "openaq-metros",
+    # live-tested 2026-12-24 with scripts/adapter_smoke.py
+    "navbharattimes-news-sitemap", "timesofindia-news-sitemap", "livehindustan-news-sitemap",
+    "aajtak-news-sitemap", "lalluram-news-sitemap", "ibc24-news-sitemap",
+    "navbharatlive-news-sitemap", "rajexpress-news-sitemap", "pioneeredge-rss",
     "mphc-orders-open-data",  # live-tested 2026-12-16: 650,724 orders read, 1,224 kept
 }
 

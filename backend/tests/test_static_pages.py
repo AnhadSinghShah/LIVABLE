@@ -39,4 +39,5 @@ def test_every_page_header_keeps_around_one_tap_away():
     for p in pages:
         header = re.search(r"<header.*?</header>", p.read_text(encoding="utf-8"), re.S)[0]
         assert header.count('class="toaround"') == 1, p
+        assert re.search(r'src="(/|(\.\./)*)pill\.js', p.read_text(encoding="utf-8")), p
     assert "(max-width:1260px){.hd .nav{display:flex" in (FRONTEND / "home.css").read_text(encoding="utf-8")

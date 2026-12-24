@@ -359,6 +359,7 @@ function recall(){const C=D.cities[city];place=N.place(keep.get('livable-place-'
 function render(){
  const C=D.cities[city],em=C.services.find(s=>s.cat==='emergency'),quick=(em||{phones:[]}).phones.filter(p=>/police|fire|ambulance/i.test(p.label)).slice(0,3);
  for(const a of document.querySelectorAll('.toaround,.nav [aria-current]'))a.href=city==='bhopal'?BASE||'./':BASE+'nearme/'+city;
+ for(const a of document.querySelectorAll('.nav a[href$="city"],footer a[href$="city"],#arMem h2')){a.lang=L('en','hi');a.textContent=L('Know your city','अपने शहर को जानिए')}
  recall();one='';typed=false;box.lang=$('nmTitle').lang=L('en','hi');
  const sub=$('nmSub');if(sub)sub.textContent=L(SUB,'हिंदी, हिंग्लिश या अंग्रेज़ी में लिखें। एक ज़रूरत, एक आधिकारिक नंबर।');
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading

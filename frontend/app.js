@@ -10,7 +10,7 @@ const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',b
 const EARLY_METRO='Beta: early coverage, fewer sources so far, and no local-language papers yet.';
 const EARLY={delhi:EARLY_METRO,mumbai:EARLY_METRO,bengaluru:EARLY_METRO,
  dehradun:'Beta: LIVABLE is working on Bhopal first.',
- lucknow:'Beta: new here, added 19 Dec 2026: local news from four papers\u2019 Lucknow desks, official air stations and representatives. City memory and most numbers are not added yet.'};
+ lucknow:'Beta: new here, added 19 Dec 2026: local news from four papers\u2019 Lucknow desks, official air stations and representatives. The timeline and most numbers are not added yet.'};
 const MT_CREDIT={'mt:nllb-200-3.3B':'Machine-translated with Meta NLLB-200','mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const LDESC={verified:'A person at LIVABLE checked it against a primary record plus an independent check. Never given automatically.',officially_reported:'Comes from a government body\'s own publication. Says what the government says, not that it is true.',independently_reported:'Reported separately by at least two outlets with different owners, not copies of one another.',citizen_submitted:'Sent by a resident. Shown only after LIVABLE checks place and date.',unconfirmed:'Reported by one outlet so far, or only by copies of one report. Read as “reported by”, not as fact.',disputed:'Credible sources disagree. Both are shown. Set by a person.',no_public_update_found:'We searched and found nothing said since. Set by a person, with the date of the search.'};
@@ -544,7 +544,7 @@ function setCity(c,dir=0){city=c; // Lucknow shows a personal aside above the fo
  markCity();
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
  if(dir&&!RMQ.matches)for(const el of $$('.pulse,#airp,.dash3'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
- document.title=`City memory: ${CITYN[city]} · LIVABLE`;heroGo(!!dir);
+ document.title=`Know your city: ${CITYN[city]} air, news, representatives and numbers | LIVABLE`;heroGo(!!dir);
  if(dir){const u=new URL(location.href);u.searchParams.set('city',city);history.replaceState(null,'',u)} // a copied link keeps the city
  setScope(true);loadToday();loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city){toTop();setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)}});

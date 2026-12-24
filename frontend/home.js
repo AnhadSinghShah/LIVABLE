@@ -1,6 +1,6 @@
 /* LIVABLE home page (index.html): the Bhopal hero, Today in Bhopal and How Bhopal is doing.
    Around, the panel between them, is drawn by nearme.js. Everything shown is counted from public records; if there is no reading, the page says so.
-   The block between the two markers is copied line for line from app.js (City memory), which cannot run here because it needs that whole page.
+   The block between the two markers is copied line for line from app.js (Know your city), which cannot run here because it needs that whole page.
    backend/tests/test_site_pages.py fails when the two differ: change app.js first, then this block. */
 'use strict';
 (()=>{
@@ -176,7 +176,7 @@ document.addEventListener('click',e=>{
 let loadedAt=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-loadedAt>9e5){loadedAt=Date.now();loadToday();loadAir()}});
 
-// The home page keeps the drawn skyline. The founder's lake photograph (sky.js PHOTO) is on City memory; hero.js draws no skyline life over a photograph.
+// The home page keeps the drawn skyline. The founder's lake photograph (sky.js PHOTO) is on Know your city; hero.js draws no skyline life over a photograph.
 PHOTO.bhopal='';
 const sky=$('#heroCv');
 LIVABLE_HERO.init($('#top .frame'),$('#hsky'),$('#heroFx'),$('#hbot'));LIVABLE_HERO.set(city);

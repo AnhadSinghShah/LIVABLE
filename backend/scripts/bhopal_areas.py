@@ -23,7 +23,7 @@ from shapely.ops import unary_union
 OUT = Path(__file__).resolve().parents[2] / "frontend" / "nearme-areas.js"
 TOUCH = 0.05  # a ward counts when it holds at least this share of the colony or PIN: the outlines do not line up exactly
 # The 50 biggest named residential outlines found by searching OpenStreetMap by name on 2026-12-23, by area. Left out: names many places share
-# ("Sector A", "Railway Colony", "BDA Colony") and places wholly outside the wards (Ratibad).
+# ("Sector A", "Railway Colony", "BDA Colony"), a small "MP Nagar" in Kolar and "New TT Nagar" in Mendora, both far from the places people mean, and places wholly outside the wards (Ratibad).
 # name | spellings people type | OpenStreetMap ways (several when one name has several outlines)
 COLONIES = """
 BHEL Township|bhel | भेल | भेल टाउनशिप|419815994
@@ -41,7 +41,7 @@ Shivaji Nagar|shivaji ngr | शिवाजी नगर|488535551
 Anand Nagar|आनंद नगर|513227278
 Amrawad Khurd|amravad khurd | अमरावद खुर्द|512976749
 Chuna Bhatti|chunabhatti | चूना भट्टी | चूनाभट्टी|487973463 483070429
-TT Nagar|t t nagar | t.t. nagar | north tt nagar | south tt nagar | टीटी नगर|488549157 488548577 492554497
+TT Nagar|t t nagar | t.t. nagar | north tt nagar | south tt nagar | टीटी नगर|488549157 488548577
 Rohit Nagar|रोहित नगर|488434009 487960380
 Murli Nagar|मुरली नगर|493227408
 Shakti Nagar|शक्ति नगर|498577250
@@ -50,7 +50,7 @@ Tulsi Nagar|तुलसी नगर|488534630
 Saket Nagar|साकेत नगर|498578726 498579957
 Bharat Nagar|भारत नगर|488446092
 Parthsarthy Enclave|parthsarthi enclave | पार्थसारथी एनक्लेव|499099323
-MP Nagar|m.p. nagar | m p nagar | maharana pratap nagar | एमपी नगर | एम.पी. नगर | महाराणा प्रताप नगर|488540428 487964168
+MP Nagar|m.p. nagar | m p nagar | maharana pratap nagar | एमपी नगर | एम.पी. नगर | महाराणा प्रताप नगर|488540428
 Semra|सेमरा|493018769
 Teela Jamalpura|tila jamalpura | टीला जमालपुरा|493211049
 Aradhana Nagar|आराधना नगर|488519024
@@ -70,7 +70,7 @@ Danish Nagar|दानिश नगर|499105090
 Neel Sagar Colony|नील सागर कॉलोनी|492551879
 Gautam Nagar|गौतम नगर|488542113
 Raj Deo Colony|rajdeo colony | राजदेव कॉलोनी|493210153
-Shahpura Sector A and B|shahpura sector a | shahpura sector b | शाहपुरा सेक्टर ए | शाहपुरा सेक्टर बी|112445860
+Shahpura Sector A and B|shahpura sector a | shahpura sector b | शाहपुरा सेक्टर ए और बी | शाहपुरा सेक्टर ए | शाहपुरा सेक्टर बी|112445860
 NRI Colony|एनआरआई कॉलोनी|492951413
 Nishat Colony|निशात कॉलोनी|492986541
 Mandakini Colony|मंदाकिनी कॉलोनी|487461607
@@ -132,7 +132,7 @@ def main(wards_file, pins_file):
         hit = [n for n, w in wards.items() if (a := w.intersection(g).area) >= TOUCH * inside or a >= TOUCH * w.area]
         pins[f["properties"]["Pincode"]] = [hit] + ([1] if inside < 0.95 * g.area else [])
     # "Kolar" is a whole road of colonies, not only the ward named after it, so it is read as its post office area
-    colonies.append(["Kolar Road", "kolar | kolar rd | कोलार | कोलार रोड", pins["462042"][0], "pin/462042"])
+    colonies.append(["Kolar Road", "kolar | kolar rd | कोलार रोड | कोलार", pins["462042"][0], "pin/462042"])
     today = date.today().isoformat()
     data = {"bhopal": {
         "wardmap": {"name": "an older copy of BMC’s ward map (DataMeet)", "url": "https://github.com/datameet/Municipal_Spatial_Data/tree/master/Bhopal"},

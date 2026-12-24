@@ -1,7 +1,9 @@
 """The per-city Near Me pages and sitemap.xml are generated; they must match their sources."""
 import gzip
 import hashlib
+import html
 import importlib.util
+import json
 import re
 from pathlib import Path
 
@@ -27,7 +29,8 @@ def test_city_pages_carry_their_city_and_entries():
         assert f'data-city="{city}"' in page and 'href="../around.css' in page and 'src="../nearme.js' in page
         for s in c["services"]:
             assert build.esc(s["name"]) in page, s["id"]
-        assert f"https://livable.today/nearme/{city}</loc>" in files["sitemap.xml"]
+        # the other cities are Beta: their pages stay open but are not offered to search engines yet
+        assert (f"https://livable.today/nearme/{city}</loc>" in files["sitemap.xml"]) == (city == "bhopal")
 
 
 def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
@@ -74,7 +77,7 @@ def test_first_paint_is_the_finished_page():
 
 
 def around_pages():
-    return {n: t for n, t in build.build().items() if n.startswith(("index.html", "nearme.html", "nearme/", "fix/"))}
+    return {n: t for n, t in build.build().items() if n.startswith(("index.html", "nearme.html", "nearme/", "fix/", "hi/fix/"))}
 
 
 def test_every_around_page_names_its_files_by_their_contents():
@@ -125,12 +128,12 @@ def test_timeline_is_in_the_page_itself():
 
 def test_links_use_the_address_the_site_serves():
     # Cloudflare Pages redirects /city.html to /city
-    for path in [*(ROOT / "frontend").glob("*.html"), *(ROOT / "frontend").glob("*/*.html")]:
+    for path in [*(ROOT / "frontend").glob("*.html"), *(ROOT / "frontend").glob("*/**/*.html")]:
         assert not re.search(r'href="(?!https?:)[^"]*\.html', path.read_text(encoding="utf-8")), path.name
 
 
 def test_descriptions_fit_a_search_result():
-    for path in [*(ROOT / "frontend").glob("*.html"), *(ROOT / "frontend").glob("*/*.html")]:
+    for path in [*(ROOT / "frontend").glob("*.html"), *(ROOT / "frontend").glob("*/**/*.html")]:
         for d in re.findall(r'<meta name="description" content="([^"]*)"', path.read_text(encoding="utf-8")):
             assert len(d) <= 160, f"{path.name}: {len(d)}"
 
@@ -150,3 +153,84 @@ def test_bhopal_lists_are_complete_and_linked():
     assert sorted(int(n) for n in re.findall(r"councillors#ward-(\d+)", zones)) == list(range(1, 86))
     assert not re.search(r"(?<!\d)[6-9]\d{9}(?!\d)", people), "no councillor's personal number"
     assert 'href="bhopal/councillors"' in files["index.html"] and 'href="../bhopal/zones"' in files["fix/water.html"]
+
+
+def search_pages():
+    """Every page search engines are sent to for a Bhopal problem or zone, by its address."""
+    return {n[:-5]: t for n, t in build.build().items() if re.match(r"(hi/)?(fix/|bhopal/zone-)", n)}
+
+
+def test_every_answer_and_zone_has_a_page_in_both_languages_that_name_each_other():
+    pages, sitemap = search_pages(), build.build()["sitemap.xml"]
+    english = [p for p in pages if not p.startswith("hi/")]
+    assert len(english) == 13 + 21 and {"hi/" + p for p in english} == set(pages) - set(english)
+    for path, page in pages.items():
+        en = path.removeprefix("hi/")
+        assert f'<html lang="{"hi" if en != path else "en"}">' in page, path
+        assert re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="https://livable.today/([^"]+)">', page) == [("en", en), ("hi", "hi/" + en), ("x-default", en)], path
+        assert f'<link rel="canonical" href="https://livable.today/{path}">' in page and f"https://livable.today/{path}</loc>" in sitemap, path
+
+
+def test_no_two_pages_share_a_title_or_description():
+    files = {n: t for n, t in build.build().items() if n.endswith(".html") and n != "nearme.html"}
+    for tag in (r"<title>(.*?)</title>", r'<meta name="description" content="([^"]*)"'):
+        found = [re.search(tag, t)[1] for t in files.values()]
+        assert len(set(found)) == len(found), [x for x in found if found.count(x) > 1]
+
+
+def test_structured_data_holds_only_official_numbers():
+    b = build.load_data()["cities"]["bhopal"]
+    official = {build.tel(p) for s in b["services"] if s["label"] == "officially_reported" for p in s["phones"]}
+    for path, page in search_pages().items():
+        [text] = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page)
+        thing, trail = json.loads(text)["@graph"]
+        numbers = [thing["telephone"]] if "zone-" in path else [x["telephone"] for x in thing["availableChannel"]["servicePhone"]]
+        assert thing["@type"] == ("GovernmentOffice" if "zone-" in path else "GovernmentService")
+        assert numbers and set(numbers) <= official and all(f'href="tel:{n}"' in page for n in numbers), path
+        assert thing["subjectOf"]["url"].startswith("https://") and html.escape(thing["subjectOf"]["url"]) in page, path
+        assert trail["@type"] == "BreadcrumbList" and [x["position"] for x in trail["itemListElement"]] == [1, 2, 3]
+        assert trail["itemListElement"][2]["item"] == f"https://livable.today/{path}"
+    # who keeps a road, a park or a public toilet is not confirmed, so the markup names the help line and not the problem
+    assert '"name": "BMC Help", "provider"' in search_pages()["fix/roads"] and '"name": "BMC Help", "provider"' in search_pages()["fix/other"]
+
+
+def test_zone_pages_carry_their_officers_and_say_what_is_missing():
+    data, areas, pages = build.load_data(), build.load_areas(), search_pages()
+    b = data["cities"]["bhopal"]
+    zone_of = {x[0]: x[1] for x in b["wards"]["list"]}
+    whole = 0
+    for s in b["services"]:
+        if not s.get("area"):
+            continue
+        n = int(s["area"].split()[1])
+        en, hi = pages[f"bhopal/zone-{n}"], pages[f"hi/bhopal/zone-{n}"]
+        for page in (en, hi):
+            assert all(f'href="tel:{p["n"]}"' in page for p in s["phones"]) and build.esc(s["src"]["url"]) in page
+            assert sorted(map(int, re.findall(r"councillors#ward-(\d+)", page))) == sorted(w for w, z in zone_of.items() if z == n)
+        assert "LIVABLE hasn’t found this yet" in en and "LIVABLE को यह अभी नहीं मिला" in hi  # no address is published
+        # a colony is "likely in this zone" only when every ward it touches is in it
+        likely = re.search(r"Colonies</h2>\n <p>Likely in this zone: (.*?)\.", en)
+        names = {r[0] for r in areas["colonies"]["list"] if {zone_of[w] for w in r[2]} == {n} and len(r) < 5}
+        assert set(html.unescape(likely[1]).split(", ") if likely else []) == names, n
+        whole += len(names)
+    assert whole > 20
+
+
+def test_hindi_pages_are_written_in_hindi():
+    names = {x["name"] for x in build.load_services()["sources"].values()}
+    for path, page in search_pages().items():
+        if not path.startswith("hi/"):
+            continue
+        main = re.search(r"<main.*?</main>", page, re.S)[0]
+        main = re.sub(r'<a [^>]*lang="en">.*?</a>', "", main)
+        text = html.unescape(re.sub(r"<[^>]+>", " ", main))
+        for name in sorted(names | {"Bhopal Municipal Corporation, Telephone Directory: Zone Officers", "Free Press Journal, 6 Sep 2022"}, key=len, reverse=True):
+            text = text.replace(name, "")
+        english = set(re.findall(r"[A-Za-z][a-z]{2,}", re.sub(r"\S+\.gov\.in", "", text))) - {"Around", "Help", "Online", "Payment", "Open", "Street", "Map", "Data", "Meet"}
+        assert not english, (path, english)
+
+
+def test_llms_txt_lists_the_pages_that_exist():
+    files = build.build()
+    links = re.findall(r"https://livable\.today/([\w/.-]+)", files["llms.txt"])
+    assert len(links) > 2 * 34 and all((ROOT / "frontend" / x).exists() or (ROOT / "frontend" / f"{x}.html").exists() for x in links)

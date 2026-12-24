@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 — Around: findability (Part 8 of 10)
+
+- One page for each of the 21 zone offices, `/bhopal/zone-1` to `/bhopal/zone-21`: its officers and numbers, likely wards, colonies and PIN codes, and the pages for each problem. No official page prints a zone office's address, so each page says LIVABLE has not found it.
+- Hindi versions of all 13 answer pages and 21 zone pages under `/hi/`, each linked to its English twin for readers and search engines (hreflang). The Hindi was written by Claude and still needs a fluent reader.
+- Structured data (GovernmentService, GovernmentOffice, BreadcrumbList) with only the numbers official pages print. For roads, parks and public toilets the responsible office is not certain, so the markup names BMC's help line, not the problem.
+- `/llms.txt`: a plain list of Around's pages for AI assistants.
+- Corrected: the MP Nagar and TT Nagar entries each included a second, distant colony of a similar name (in Kolar and Mendora). MP Nagar now gives ward 43; TT Nagar gives wards 24, 25 and 32.
+- Deleted: the five Beta cities from the sitemap (their pages stay open), and the garbage and water officers' numbers from `/bhopal/zones`, which now has the zonal officer and a link to each zone's own page.
+
 ## 2026-12-24 — Around: speed and offline (Part 7 of 10)
 
 - The Around home page is 139 KB on a first visit, down from 237 KB, before the live news and air readings (about 27 KB more). An answer page such as `/fix/water` is 110 KB, down from 121 KB.

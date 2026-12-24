@@ -1,0 +1,59 @@
+# LIVABLE Around
+
+> Who to call for a civic problem in Bhopal, India: one need, one official number, with its source and the date it was checked. Independent, not a government website.
+
+In danger, call 112. Numbers change: read the page for the current one, and give its source and checked date with it. "Officially reported" means an official page prints the number. It does not mean LIVABLE has called it. Which wards, colonies and PIN codes belong to a zone is likely, not confirmed by the corporation.
+
+## Problems in Bhopal
+
+- [Water shortage or no supply](https://livable.today/fix/water): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/water
+- [Dirty or smelly tap water](https://livable.today/fix/water_dirty): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/water_dirty
+- [Sewage overflow or blocked sewer](https://livable.today/fix/sewage): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/sewage
+- [Garbage not collected](https://livable.today/fix/garbage): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/garbage
+- [Drainage or waterlogging](https://livable.today/fix/drainage): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/drainage
+- [Damaged road or pothole](https://livable.today/fix/roads): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/roads
+- [Streetlight not working](https://livable.today/fix/streetlight): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/streetlight
+- [Electricity outage at home](https://livable.today/fix/power): call 1912 (MPCZ complaints). Hindi: https://livable.today/hi/fix/power
+- [Wrong or high electricity bill, or a faulty meter](https://livable.today/fix/power_bill): call 1912 (MPCZ complaints). Hindi: https://livable.today/hi/fix/power_bill
+- [Stray dogs or cattle](https://livable.today/fix/animals): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/animals
+- [Other public infrastructure (parks, public toilets, encroachment)](https://livable.today/fix/other): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/other
+- [Shop or trade licence](https://livable.today/fix/licence): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/licence
+- [Property tax](https://livable.today/fix/tax): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/tax
+
+## Zone offices of Bhopal Municipal Corporation
+
+- [Zone 1](https://livable.today/bhopal/zone-1): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-1
+- [Zone 2](https://livable.today/bhopal/zone-2): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-2
+- [Zone 3](https://livable.today/bhopal/zone-3): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-3
+- [Zone 4](https://livable.today/bhopal/zone-4): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-4
+- [Zone 5](https://livable.today/bhopal/zone-5): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-5
+- [Zone 6](https://livable.today/bhopal/zone-6): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-6
+- [Zone 7](https://livable.today/bhopal/zone-7): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-7
+- [Zone 8](https://livable.today/bhopal/zone-8): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-8
+- [Zone 9](https://livable.today/bhopal/zone-9): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-9
+- [Zone 10](https://livable.today/bhopal/zone-10): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-10
+- [Zone 11](https://livable.today/bhopal/zone-11): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-11
+- [Zone 12](https://livable.today/bhopal/zone-12): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-12
+- [Zone 13](https://livable.today/bhopal/zone-13): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-13
+- [Zone 14](https://livable.today/bhopal/zone-14): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-14
+- [Zone 15](https://livable.today/bhopal/zone-15): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-15
+- [Zone 16](https://livable.today/bhopal/zone-16): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-16
+- [Zone 17](https://livable.today/bhopal/zone-17): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-17
+- [Zone 18](https://livable.today/bhopal/zone-18): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-18
+- [Zone 19](https://livable.today/bhopal/zone-19): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-19
+- [Zone 20](https://livable.today/bhopal/zone-20): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-20
+- [Zone 21](https://livable.today/bhopal/zone-21): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-21
+
+## Lists
+
+- [Who fixes what](https://livable.today/bhopal/services): 38 problems, the office responsible and how sure LIVABLE is. As data: https://livable.today/bhopal/services.json
+- [All zone offices](https://livable.today/bhopal/zones)
+- [All 85 ward councillors](https://livable.today/bhopal/councillors)
+- [All official numbers in Bhopal](https://livable.today/nearme/bhopal)
+
+## About
+
+- [How the numbers are chosen](https://livable.today/methodology#around)
+- [Corrections](https://livable.today/corrections)
+
+Other cities on this site are in Beta and less complete.

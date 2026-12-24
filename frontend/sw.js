@@ -2,13 +2,13 @@
    Database answers are never cached: stale public records would be shown as current.
    V and AROUND are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-f1dc8dd857';
-const AROUND=["./","around.css?v=94578f3af6","home.css?v=5db2a6fbe0","config.js?v=3df60354a3","nearme-data.js?v=595dd574a7","nearme-data/bhopal.js?v=8019a4928f","nearme-services.js?v=8c38b86be2","nearme-areas.js?v=b9fa57b624","nearme-needs.js?v=721a97341f","nearme-ads.js?v=973907d030","nearme.js?v=561c2d3b53","sky.js?v=7d3e596dae","reel-cards.js?v=dbdb146d28","hero.js?v=ed575bc0c9","home.js?v=bdf0403bc6","sky-worker.js","around.webmanifest","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2"];
+const V='livable-208c21068d';
+const AROUND=["./","around.css?v=94578f3af6","home.css?v=5db2a6fbe0","config.js?v=3df60354a3","nearme-data.js?v=595dd574a7","nearme-data/bhopal.js?v=8019a4928f","nearme-services.js?v=8c38b86be2","nearme-areas.js?v=09fa0eceeb","nearme-needs.js?v=721a97341f","nearme-ads.js?v=973907d030","nearme.js?v=4550817080","sky.js?v=7d3e596dae","reel-cards.js?v=dbdb146d28","hero.js?v=ed575bc0c9","home.js?v=bdf0403bc6","sky-worker.js","around.webmanifest","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2"];
 const REEL=['reel','reel.css','reel.js','reel-cards.js','sky.js','sky-worker.js','config.js','manifest.webmanifest','icon.svg','icon-192.png','fonts/inter-tight-latin.woff2'];
 // Only what this phone opened is saved: Around with the page and city on screen, the reel, or both.
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const open=(await self.clients.matchAll({includeUncontrolled:true,type:'window'})).map(c=>new URL(c.url).pathname),had=u=>caches.match(u,{ignoreSearch:true});
- const around=open.filter(p=>/^\/(?:$|nearme|fix\/)/.test(p)),list=new Set();
+ const around=open.filter(p=>/^\/(?:$|nearme|(?:hi\/)?fix\/)/.test(p)),list=new Set();
  if(around.length||await had('around.css'))for(const f of [...AROUND,...around])list.add(f);
  for(const p of around){const m=/^\/nearme\/(\w+)/.exec(p);if(m)list.add(`nearme-data/${m[1]}.js`)}
  if(open.some(p=>/^\/reel/.test(p))||await had('reel'))REEL.forEach(f=>list.add(f));

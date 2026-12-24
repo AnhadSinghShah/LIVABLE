@@ -234,3 +234,15 @@ def test_llms_txt_lists_the_pages_that_exist():
     files = build.build()
     links = re.findall(r"https://livable\.today/([\w/.-]+)", files["llms.txt"])
     assert len(links) > 2 * 34 and all((ROOT / "frontend" / x).exists() or (ROOT / "frontend" / f"{x}.html").exists() for x in links)
+
+
+def test_know_your_city_is_named_the_same_everywhere():
+    for name, page in build.build().items():
+        assert "city memory" not in page.lower(), name
+        if name.startswith("hi/"):
+            assert page.count('city" lang="hi">अपने शहर को जानिए</a>') == 2 and "Know your city<" not in page, name
+    for path in (ROOT / "frontend").rglob("*"):
+        if path.suffix in (".html", ".js", ".txt"):
+            assert "city memory" not in path.read_text(encoding="utf-8").lower(), path
+    city = (ROOT / "frontend" / "city.html").read_text(encoding="utf-8")
+    assert "<title>Know your city: Bhopal air, news, representatives and numbers | LIVABLE</title>" in city and "https://livable.today/city</loc>" in build.build()["sitemap.xml"]

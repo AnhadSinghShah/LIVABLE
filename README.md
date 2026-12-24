@@ -7,7 +7,7 @@ Hinglish or English, and Around gives the one official number to call, its sourc
 if nobody answers. Live at [livable.today](https://livable.today).
 
 - **Around** is the product and the home page.
-- **City memory** is the record behind it: news, air, figures, public money, the ward map and
+- **Know your city** is the record behind it: news, air, figures, public money, the ward map and
   representatives, each item with its source and date.
 - **Bhopal first.** Dehradun, Delhi, Mumbai, Bengaluru and Lucknow are online in Beta and frozen:
   their data still updates, but no new work goes into them until Bhopal works.

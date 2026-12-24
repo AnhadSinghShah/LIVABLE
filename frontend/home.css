@@ -16,7 +16,7 @@
 #nmTitle{font-size:clamp(40px,5.6vw,76px);letter-spacing:-.05em;line-height:.98;margin:0 0 16px}
 .ar-on>.pill,.ar-on #nmTitle{display:none}
 @media(max-width:720px){#main>.pill{margin-bottom:14px}#nmTitle{margin-bottom:8px}#main .nm-sub{margin-bottom:18px}}
-/* the home page keeps the search, 112 and the six tiles; the rest of Around's first screen is on /nearme/bhopal, linked under City memory */
+/* the home page keeps the search, 112 and the six tiles; the rest of Around's first screen is on /nearme/bhopal, linked under Know your city */
 .ar-home>.ar-pills,#arArea0{display:none}
 
 /* an answer is the whole page: the hero and the sections below step aside */

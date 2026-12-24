@@ -1,4 +1,4 @@
-/* City Memory: hand-researched timelines. Rules (tested by backend/tests/test_memory_data.py):
+/* Know your city: hand-researched timelines. Rules (tested by backend/tests/test_memory_data.py):
    - Everything after "window.LIVABLE_MEMORY=" up to the final ";" must be valid JSON.
    - Every entry has an event date (when it happened, as precisely as the source says, "when" is the
      wording shown) and a separate report date (when the source published it). Never merge them.

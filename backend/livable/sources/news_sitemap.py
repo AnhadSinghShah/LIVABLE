@@ -61,7 +61,11 @@ CITY_DESKS: dict[tuple[str, str], str] = {
     ("www.livehindustan.com", "/uttarakhand/dehradun/"): "Dehradun",
     ("www.ibc24.in", "/madhya-pradesh/bhopal/"): "Bhopal",
     ("navbharatlive.com", "/madhya-pradesh/bhopal/"): "Bhopal",
-    ("rajexpress.com", "/madhya-pradesh/bhopal/"): "Bhopal",
+    # No desk of their own: the address starts with the city the story is about.
+    ("rajexpress.com", "/madhya-pradesh-news/bhopal-"): "Bhopal",
+    ("lalluram.com", "/bhopal-"): "Bhopal",
+    ("lalluram.com", "/dehradun-"): "Dehradun",
+    ("www.livehindustan.com", "/uttarakhand/dehradun-"): "Dehradun",
 }
 
 

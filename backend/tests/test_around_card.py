@@ -52,7 +52,7 @@ def test_danger_comes_before_everything_and_never_with_an_ad():
     assert "ar-ad" in see("show('no water')", ADS)  # the same page does carry one when nobody is in danger
 
 
-ENGLISH_OK = set("BMC MPCZ MPEB LIVABLE RTI PWD UPAY FSSAI AHO WhatsApp English AIIMS PIN Help".split())
+ENGLISH_OK = set("BMC MPCZ MPEB LIVABLE RTI PWD UPAY FSSAI AHO WhatsApp English AIIMS PIN Help Around".split())
 
 
 def words(page):

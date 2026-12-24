@@ -79,8 +79,8 @@ def latest(docs: list[Doc]) -> list[Doc]:
 
 
 def check(s: Story, now: datetime) -> dict:
-    """READY needs 3 independent sources that agree with each other, under 48 hours old. Sources that disagree
-    with those are not counted; what they say goes under NOT CONFIRMED."""
+    """READY needs 2 independent sources that agree with each other, under 48 hours old; VERIFIED needs 3. Sources
+    that disagree with 3 or more go under NOT CONFIRMED. With only 2, any disagreement stops the story."""
     group = sources(s, s.docs)
     docs = latest([d for d in s.docs if s.known(d)])
     clash = {(a.id, b.id): c for a in docs for b in docs if a.id != b.id and (c := _clash(s, a, b))}
@@ -96,8 +96,8 @@ def check(s: Story, now: datetime) -> dict:
     against = [d for d in docs if d not in best] + [d for d in s.rivals if s.known(d)]
     conflicts = list(dict.fromkeys(line for d in against for x in best for line in _clash(s, d, x)))
     age = now - min(d.when for d in s.docs)
-    need = CONFIG["sources_needed"]
-    if len({group[d.id] for d in docs}) >= need > n or (n >= need and len({s.owner(d) for d in against}) >= n):
+    need, disagree = CONFIG["sources_to_send"], len({s.owner(d) for d in against})
+    if disagree >= (n if n >= CONFIG["sources_needed"] else 1):
         status, why = "CONFLICT", "too many sources disagree"
     elif n < need:
         status, why = "HOLD", f"{n} independent source{'s' * (n != 1)}, needs {need}"
@@ -105,7 +105,7 @@ def check(s: Story, now: datetime) -> dict:
         status, why = "HOLD", f"first reported over {CONFIG['max_age_hours']} hours ago"
     else:
         status, why = "READY", f"{n} independent sources agree"
-    return {"status": status, "why": why, "independent": n, "agreed": best, "group": group, "conflicts": conflicts}
+    return {"status": status, "why": why, "independent": n, "verified": n >= CONFIG["sources_needed"] and status != "CONFLICT", "agreed": best, "group": group, "conflicts": conflicts}
 
 
 def blocked(s: Story) -> list[tuple[str, str]]:

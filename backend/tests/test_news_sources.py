@@ -2,7 +2,7 @@ from datetime import timezone
 from pathlib import Path
 
 from livable.sources import ADAPTERS
-from livable.sources.news_sitemap import NaiduniaAdapter, city_desk
+from livable.sources.news_sitemap import NaiduniaAdapter, NavbharatTimesAdapter, city_desk
 from livable.sources.rss import GarhwalPostAdapter
 from livable.tagging import label_sensitive, tag_city_desks, tag_city_mentions
 
@@ -20,6 +20,15 @@ def test_hindi_sitemap_keeps_city_desk_or_city_headline_only():
     assert first.language == "hi" and first.publisher == "Naidunia"
     assert first.published_at.utcoffset().total_seconds() == 5.5 * 3600
     assert docs[1].published_at.astimezone(timezone.utc).hour == 11
+
+
+def test_a_two_city_adapter_leaves_other_cities_out_and_reads_cdata():
+    entry = ("<url><loc><![CDATA[ https://navbharattimes.indiatimes.com/x/story/{0} ]]></loc><n:news><n:publication><n:name>Navbharat Times</n:name><n:language>hi</n:language></n:publication>"
+             "<n:publication_date> 2026-12-24T18:26:29+05:30 </n:publication_date><n:title><![CDATA[ {1} ]]></n:title></n:news></url>")
+    xml = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:n="http://www.google.com/schemas/sitemap-news/0.9">'
+           + entry.format("a", "सिंथेटिक: भोपाल में बस सेवा") + entry.format("b", "सिंथेटिक: दिल्ली में बस सेवा") + "</urlset>")
+    docs = NavbharatTimesAdapter().parse(xml.encode())
+    assert [d.url for d in docs] == ["https://navbharattimes.indiatimes.com/x/story/a"] and docs[0].published_at.hour == 18
 
 
 def test_city_desk_matches_host_and_prefix_exactly():

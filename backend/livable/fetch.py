@@ -16,7 +16,7 @@ TIMEOUT_SECONDS = 30.0
 # Minimum seconds between two requests to the same host. GDELT says one request every
 # 5 seconds, but in live tests it refused requests 8 seconds apart, so it gets 30.
 # Hosts not listed get a polite default.
-HOST_MIN_INTERVAL = {"api.gdeltproject.org": 30.0}
+HOST_MIN_INTERVAL = {"api.gdeltproject.org": 30.0, "www.pioneeredge.in": 20.0}  # the second is its robots.txt crawl-delay
 DEFAULT_MIN_INTERVAL = 1.0
 MAX_429_RETRIES = 2
 

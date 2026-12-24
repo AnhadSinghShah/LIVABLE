@@ -12,6 +12,7 @@ from livable.radar.telegram import TELEGRAM_MAX
 from livable.verify import Doc, words
 
 HEADLINE_WORDS = 12
+UNVERIFIED = "2 sources, not verified"
 _PREFIX = re.compile(r"^(?:[\w ]{2,24} News|Breaking(?: News)?|Exclusive|Video|Watch)\s*[:|]?\s+(?=\S)", re.I)
 _LOUD = re.compile(r"!|\?|shock\w*|sensation\w*|horr\w+|terror|panic|सनसनी|हड़कंप|दहशत|बवाल|खौफ|बल्ले-बल्ले", re.I)
 _CLAUSE = re.compile(r"\s*(?:,(?!\d)|[;|।]|\.\.+|\s[-–—]\s|:(?!\d))\s*")
@@ -107,9 +108,9 @@ def build(s: Story, chk: dict, points: int, now: datetime, photo: str | None = N
     affected = ", ".join([*areas, *([s.city] if names_city(s, docs) else [])]) + (f" / {', '.join(people)}" if people else "")
 
     doubts = [*chk["conflicts"][:3], *(f'"{n["text"]}" (only {_who(n["outlets"])})' for n in unsure), *_claims(docs, group, given)][:6]
-    top = [f"{'🟢' if points >= CONFIG['breaking_score'] else '🟡'} POST-WORTHY · {points}/10 · {s.city}", head, "",
+    top = [f"{'🟢' if points >= CONFIG['breaking_score'] else '🟡'} POST-WORTHY · {points}/10 · {s.city}{'' if chk['verified'] else f" · {UNVERIFIED}"}", head, "",
            "WHAT: " + "\n".join(what), f"WHY IT MATTERS: {why}", f"WHO'S AFFECTED: {affected.strip(' /') or 'not stated in the sources'}", "",
-           f"VERIFIED ✅✅✅ ({chk['independent']} independent sources)"]
+           f"VERIFIED ✅✅✅ ({chk['independent']} independent sources)" if chk["verified"] else f"⚠️ {UNVERIFIED}"]
     end = ["", "NUMBERS TO USE: " + ("; ".join(f'"{n["text"]}" ({_who(n["outlets"])})' for n in sure) or "none"),
            "NOT CONFIRMED: " + ("; ".join(doubts) or "none"),
            f"FORMAT: {'Reel' if points >= CONFIG['breaking_score'] else 'Story'} · TONE: {tone(s)}", f"PHOTO: {photo or 'none found'}"]
@@ -125,8 +126,9 @@ def told(s: Story, docs: list[Doc]) -> dict:
             "numbers": [[n["unit"], n["value"]] for n in numbers(docs, {d.id: "" for d in docs})]}
 
 
-def update(s: Story, chk: dict, before: dict, now: datetime) -> str | None:
-    """Only what is new since the last message about this story: sources and numbers. None when nothing is."""
+def update(s: Story, chk: dict, before: dict, now: datetime, same: bool = True) -> str | None:
+    """Only what is new since the last message about this story: sources, numbers, and a third source that verifies it.
+    None when nothing is. `same` is false for a neighbouring story, whose sources verify nothing about this one."""
     group = {**chk["group"], **{d.id: s.owner(d) for d in s.rivals}}
     docs = latest([d for d in s.docs + s.rivals if s.known(d)])
     known = {group[d.id] for d in s.docs if d.id in before["documents"]}
@@ -135,6 +137,8 @@ def update(s: Story, chk: dict, before: dict, now: datetime) -> str | None:
     lines = [f'NEW NUMBER: "{n["text"]}" ({_who(n["outlets"])}' + ("" if len(n["groups"]) >= 2 else " only, NOT CONFIRMED") + ")"
              for n in numbers(docs, group) if not any(n["unit"] == u and facts.same_value(n["value"], v) for u, v in before["numbers"])]
     lines += [f"NEW SOURCE: {_source(d, now)}" for d in fresh]
+    if same and chk["verified"] and not before.get("verified", True):
+        lines.insert(0, f"NOW VERIFIED ✅✅✅ ({chk['independent']} independent sources)")
     return "\n".join([f"🔁 UPDATE · {s.city}", *lines])[:TELEGRAM_MAX] if lines else None
 
 

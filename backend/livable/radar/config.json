@@ -30,6 +30,7 @@
   },
   "rising_hours": 6,
   "max_age_hours": 48,
+  "sources_to_send": 2,
   "sources_needed": 3,
   "send_score": 5,
   "breaking_score": 8,

@@ -24,8 +24,5 @@ def pattern(name: str) -> str:
     return rf"(^|[^{LETTERS}]){re.escape(name)}($|[^{LETTERS}]|वास)"
 
 
-_ANY_CITY = re.compile("|".join(f"(?:{pattern(n)})" for n in CITY_NAMES), re.IGNORECASE)
-
-
-def mentions_a_city(text: str) -> bool:
-    return bool(_ANY_CITY.search(text))
+def mentions_a_city(text: str, names: tuple[str, ...] = CITY_NAMES) -> bool:
+    return any(re.search(pattern(n), text, re.IGNORECASE) for n in names)

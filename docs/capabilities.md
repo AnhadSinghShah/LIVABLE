@@ -100,7 +100,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: `/bhopal/councillors` (85 wards) and `/bhopal/zones` (21 zone offices) as plain pages for search.
 
 ## Added 2026-12-23, Telegram-only since 2026-12-24 (private story radar)
-- IMPLEMENTED: 3-source check, score out of 10, safety blocks, one Telegram message per story, updates as replies. For the owner only; see docs/radar.md.
+- IMPLEMENTED: 2-source stories marked "not verified" and 3-source stories marked VERIFIED, score out of 10, safety blocks, one Telegram message per story, updates as replies. For the owner only; see docs/radar.md.
 - PENDING: a first message sent for a real story; a live check of the photo search.
 
 ## Removed 2026-12-24 (Liv)

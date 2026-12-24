@@ -92,7 +92,7 @@ class Radar:
             s = rules.Story(sid, city, members, {t for t, n in tags.items() if 2 * n >= len(members)}, owners,
                             flags={d.id: flags[d.id] for d in members if d.id in flags})
             group = rules.sources(s, members)
-            if len({group[d.id] for d in members if s.known(d)}) >= CONFIG["sources_needed"] or self.root(s):
+            if len({group[d.id] for d in members if s.known(d)}) >= CONFIG["sources_to_send"] or self.root(s):
                 s.rivals = self._rivals(s, pool, self.rarity)
                 out.append(s)
             else:
@@ -179,6 +179,7 @@ class Radar:
         if root is not None and not old:
             return  # sent too long ago for an update
         new = message.told(s, [d for d in s.docs + s.rivals if s.known(d)])
+        new["verified"] = chk["verified"]
         if old:
             if old["told"].get("stopped"):
                 return
@@ -188,9 +189,10 @@ class Radar:
                 text, new = message.stop(s), {**new, "stopped": True}
                 what = "stop notices sent"
             else:
-                text, what = message.update(s, chk, old["told"], self.now), "updates sent"
+                text, what = message.update(s, chk, old["told"], self.now, same=root == s.id), "updates sent"
             if not text:
                 return
+            new["verified"] = old["told"].get("verified", True) or (chk["verified"] and root == s.id)
             for k in ("documents", "owners", "numbers"):
                 new[k] = old["told"][k] + [v for v in new[k] if v not in old["told"][k]]
         else:

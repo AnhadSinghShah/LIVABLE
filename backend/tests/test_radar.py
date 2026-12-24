@@ -50,31 +50,48 @@ def send_text(s, photo=None):
 
 # --- 3 independent sources ------------------------------------------------------------------------------------------
 
-def test_three_owners_are_needed():
-    assert status(three()) == "READY"
-    assert status(story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2))) == "HOLD"
+def verified(s):
+    return rules.check(s, NOW)["verified"]
+
+
+def test_two_owners_are_needed_to_send_and_three_to_verify():
+    assert status(three()) == "READY" and verified(three())
+    two = story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2))
+    assert status(two) == "READY" and not verified(two)
     assert status(story(doc(1, JAGRAN, WATER), doc(2, NAIDUNIA, WATER2), doc(3, JAGRAN, WATER3))) == "HOLD"       # one owner
-    assert status(story(doc(1, JAGRAN, WATER), doc(2, NAIDUNIA, WATER2), doc(3, PATRIKA, WATER3))) == "HOLD"      # two owners
+    assert status(story(doc(1, JAGRAN, WATER), doc(2, NAIDUNIA, WATER2), doc(3, PATRIKA, WATER3))) == "READY"
+    assert not verified(story(doc(1, JAGRAN, WATER), doc(2, NAIDUNIA, WATER2), doc(3, PATRIKA, WATER3)))          # two owners
+
+
+def test_two_sources_with_any_disagreement_are_not_sent():
+    dead = ("12 dead in Bhopal bus accident", "Bhopal bus overturns, 12 killed")
+    assert status(story(doc(1, PATRIKA, dead[0]), doc(2, UJALA, dead[1]))) == "READY"
+    against = doc(3, JAGRAN, "Bus falls near Bhopal, 8 dead")
+    assert status(story(doc(1, PATRIKA, dead[0]), doc(2, UJALA, dead[1]), against)) == "CONFLICT"
+    assert status(story(doc(1, PATRIKA, dead[0]), doc(2, UJALA, dead[1]), rivals=[against])) == "CONFLICT"
 
 
 def test_all_official_bodies_together_are_one_source():
     gov = [doc(3, "bmc.gov.in", WATER3, official=True), doc(4, "mp.gov.in", "Tankers for Kolar while water supply is shut two days", official=True)]
     assert status(story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2), *gov)) == "READY"
-    assert status(story(doc(1, PATRIKA, WATER), *gov)) == "HOLD"
+    assert not verified(story(doc(1, PATRIKA, WATER), *gov))
+    assert status(story(*gov)) == "HOLD"
 
 
 def test_copied_headlines_and_copied_articles_count_once():
-    assert status(three(b=WATER + " says city")) == "HOLD"        # the same headline under another name
-    assert status(three(copies={(1, 2)})) == "HOLD"               # the same article text under two headlines
+    assert not verified(three(b=WATER + " says city"))        # the same headline under another name
+    assert not verified(three(copies={(1, 2)}))               # the same article text under two headlines
     s = three()
     s.docs[2].is_copy, s.docs[2].matched = True, 1                # as grouping marked it
-    assert status(s) == "HOLD"
+    assert not verified(s)
+    assert status(story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2), copies={(1, 2)})) == "HOLD"
     s = story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2), doc(3, JAGRAN, WATER3), doc(9, "unknown.example", "Kolar water news"), copies={(9, 1), (9, 2)})
-    assert status(s) == "HOLD"                                    # two copies of one unknown site
+    assert not verified(s)                                        # two copies of one unknown site
 
 
 def test_an_outlet_whose_owner_is_unknown_does_not_count():
-    assert status(story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2), doc(3, "somesite.example", WATER3))) == "HOLD"
+    assert not verified(story(doc(1, PATRIKA, WATER), doc(2, UJALA, WATER2), doc(3, "somesite.example", WATER3)))
+    assert status(story(doc(1, PATRIKA, WATER), doc(3, "somesite.example", WATER3))) == "HOLD"
 
 
 def test_older_than_48_hours_is_never_ready():
@@ -391,14 +408,25 @@ def full(conn, titles=(WATER, WATER2, WATER3), at=NOW, hosts=(PATRIKA, UJALA, JA
 BUS = ("12 dead as bus overturns on Hoshangabad road in Bhopal", "Bus overturns on Hoshangabad road, 12 killed in Bhopal", "Bhopal: Hoshangabad road bus overturns, 12 people dead at the spot")
 
 
-def test_two_sources_or_one_owner_are_not_sent_and_three_are(conn, phone):
-    full(conn, hosts=(PATRIKA, UJALA))
+def test_one_owner_is_not_sent(conn, phone):
     full(conn, ("Power cut in Arera Colony Bhopal today", "Arera Colony homes lose power supply", "No electricity for Arera Colony homes"), hosts=(JAGRAN, NAIDUNIA, JAGRAN))
     go(conn, phone)
     assert phone.sent == []
     full(conn, ("Waterlogging in MP Nagar Bhopal shuts road", "MP Nagar road shut after waterlogging", "Bhopal rain floods MP Nagar road"))
     go(conn, phone, NOW + timedelta(minutes=30))
     assert len(phone.sent) == 1 and "MP Nagar" in phone.texts[0] and SHAPE.match(phone.texts[0])
+
+
+def test_two_sources_are_sent_marked_and_a_third_verifies_them_in_a_reply(conn, phone):
+    sid = full(conn, hosts=(PATRIKA, UJALA))
+    go(conn, phone)
+    assert len(phone.sent) == 1 and "VERIFIED" not in phone.texts[0] and "✅" not in phone.texts[0]
+    assert phone.texts[0].split("\n")[0].endswith("· 2 sources, not verified") and "\n⚠️ 2 sources, not verified\n1. " in phone.texts[0]
+    add(conn, JAGRAN, WATER3, NOW + timedelta(hours=1), sid)
+    for hours in (2, 3):
+        go(conn, phone, NOW + timedelta(hours=hours))
+    assert len(phone.sent) == 2 and phone.sent[1]["reply_parameters"]["message_id"] == 101
+    assert "\nNOW VERIFIED ✅✅✅ (3 independent sources)\nNEW SOURCE: " in phone.texts[1]
 
 
 def test_a_low_score_is_not_sent(conn, phone):

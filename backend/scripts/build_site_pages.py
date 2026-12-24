@@ -315,7 +315,8 @@ def swap(s, *pairs):
 
 
 HI_SHELL = (('<html lang="en">', '<html lang="hi">'), ('content="en_IN"', 'content="hi_IN"'), ('<nav aria-label="Skip">', '<nav aria-label="Skip" lang="en">'),
-            ('<header class="hd">', '<header class="hd" lang="en">'), ("<footer>", '<footer lang="en">'))  # the menu leads to English pages, so it stays English
+            ('<header class="hd">', '<header class="hd" lang="en">'), ("<footer>", '<footer lang="en">'),  # the menu leads to English pages, so it stays English, except this name
+            *(('city">Know your city</a>' + x, 'city" lang="hi">अपने शहर को जानिए</a>' + x) for x in ("<a", " ·")))
 
 
 def fix_page_hi(template, data, g):

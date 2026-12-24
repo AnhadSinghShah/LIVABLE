@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 — City memory is now called Know your city
+
+- Every menu, heading, footer, page title and description says "Know your city". On Hindi pages, and when Around is switched to Hindi, it says "अपने शहर को जानिए".
+- The address is still `/city`, so old links and the sitemap entry are unchanged and no redirect is needed.
+- Entries below keep the old name.
+
 ## 2026-12-25 — Around: one tap away everywhere
 
 - Every page now shows Around in its header at every width. Below 1261px, 83 pages hid it with the rest of the menu; the reel and the "page not found" page never had it. They now carry the same "← Around" pill as City memory.

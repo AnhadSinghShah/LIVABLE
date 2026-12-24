@@ -656,7 +656,7 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
  .hero.pre .hword,.hero.pre .hside{translate:none}.hero .hword,.hero .hside{transition:opacity .3s}
 }
 .hfs .lab{background:rgba(11,11,10,.5)}
-/* City memory page (memory.html) */
+/* Know your city page (memory.html) */
 .mem .mem-kicker{color:var(--mut);margin:0 0 8px}
 .mem-tl{list-style:none;padding:0;margin:0;border-left:1px solid var(--ld)}
 .mem-e{position:relative;padding:0 0 28px 22px;margin:0}

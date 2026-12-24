@@ -181,12 +181,6 @@ class LiveHindustanAdapter(_TwoCities):
     publisher = "Hindustan"
 
 
-class AajTakAdapter(_TwoCities):
-    slug = "aajtak-news-sitemap"
-    url = "https://www.aajtak.in/rssfeeds/news-sitemap.xml"
-    publisher = "Aaj Tak"
-
-
 class LalluramAdapter(_TwoCities):
     slug = "lalluram-news-sitemap"
     url = "https://lalluram.com/sitemaps/news.xml"

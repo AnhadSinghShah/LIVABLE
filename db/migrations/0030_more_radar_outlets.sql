@@ -1,6 +1,6 @@
--- Nine more outlets for Bhopal and Dehradun (founder request, 2026-12-24), so that more stories reach 2 or 3
+-- Eight more outlets for Bhopal and Dehradun (founder request, 2026-12-24), so that more stories reach 2 or 3
 -- independent owners. Checked with backend/scripts/radar_feed_probe.py: robots.txt allows the feed and does not
--- refuse AI crawlers by name. Kept: Bhopal and Dehradun city desks, or a headline that names one of them.
+-- refuse AI crawlers by name. Aaj Tak was tried and left out: it began to answer HTTP 403 the same day. Kept: Bhopal and Dehradun city desks, or a headline that names one of them.
 INSERT INTO sources (slug, name, kind, access_method, base_url, licence, terms_url, language, city_id, poll_interval, is_official, active, notes)
 SELECT slug, name, 'news', method, url, 'Publisher copyright: headline, link and date only', NULL, language, NULL, interval '50 minutes', false, true,
        'robots.txt checked 2026-12-24. Kept: Bhopal and Dehradun only.'
@@ -8,7 +8,6 @@ SELECT slug, name, 'news', method, url, 'Publisher copyright: headline, link and
     ('navbharattimes-news-sitemap', 'Navbharat Times Google News sitemap', 'sitemap', 'https://navbharattimes.indiatimes.com/staticsitemap/nbt/news/sitemap-48hours.xml', 'hi'),
     ('timesofindia-news-sitemap', 'Times of India Google News sitemap', 'sitemap', 'https://timesofindia.indiatimes.com/staticsitemap/toi/news/sitemap-today-1.xml', 'en'),
     ('livehindustan-news-sitemap', 'Hindustan Google News sitemap', 'sitemap', 'https://www.livehindustan.com/news-sitemap.xml', 'hi'),
-    ('aajtak-news-sitemap', 'Aaj Tak Google News sitemap', 'sitemap', 'https://www.aajtak.in/rssfeeds/news-sitemap.xml', 'hi'),
     ('lalluram-news-sitemap', 'Lalluram Google News sitemap', 'sitemap', 'https://lalluram.com/sitemaps/news.xml', 'hi'),
     ('ibc24-news-sitemap', 'IBC24 Google News sitemap', 'sitemap', 'https://www.ibc24.in/news-sitemap.xml', 'hi'),
     ('navbharatlive-news-sitemap', 'Navbharat Live Google News sitemap', 'sitemap', 'https://navbharatlive.com/news_sitemap.xml', 'hi'),

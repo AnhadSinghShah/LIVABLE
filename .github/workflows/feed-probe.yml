@@ -26,7 +26,7 @@ jobs:
       - name: The adapters as they collect
         if: ${{ !cancelled() }}
         working-directory: backend
-        run: uv run python scripts/adapter_smoke.py navbharattimes-news-sitemap timesofindia-news-sitemap livehindustan-news-sitemap aajtak-news-sitemap lalluram-news-sitemap ibc24-news-sitemap navbharatlive-news-sitemap rajexpress-news-sitemap pioneeredge-rss garhwalpost-rss jagran-news-sitemap amarujala-news-sitemap
+        run: uv run python scripts/adapter_smoke.py navbharattimes-news-sitemap timesofindia-news-sitemap livehindustan-news-sitemap lalluram-news-sitemap ibc24-news-sitemap navbharatlive-news-sitemap rajexpress-news-sitemap pioneeredge-rss garhwalpost-rss jagran-news-sitemap amarujala-news-sitemap
       - name: Tender portals
         working-directory: backend
         if: false

@@ -15,6 +15,7 @@ import html
 import json
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 SITE = "https://livable.today"
 # answer page titles, in the words people type into a search engine; the number is added from the data
@@ -54,7 +55,7 @@ LABELS = {"verified": "Verified", "officially_reported": "Officially reported", 
           "citizen_submitted": "Citizen submitted", "unconfirmed": "Unconfirmed", "disputed": "Disputed", "no_public_update_found": "No public update found"}
 MON_HI = "जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर".split()
 MON = "Jan Feb Mar Apr May Jun Jul Aug Sept Oct Nov Dec".split()
-PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy", "/bhopal/services", "/bhopal/councillors", "/bhopal/zones"]
+PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy", "/bhopal/services", "/bhopal/councillors", "/bhopal/zones", "/bhopal/power-cuts"]
 
 
 def load_data():
@@ -390,7 +391,7 @@ def zone_page(data, areas, s, hi):
   <tbody>{"".join(people)}</tbody>
  </table>
  <h2>{t("Nobody answers?", "कोई नहीं उठाता?")}</h2>
- <p>{t("Call the city-wide number,", "पूरे शहर का नंबर:")} <a href="tel:155304">155304</a>{t(f'. Still not fixed? Call the CM Helpline, <a href="tel:{x["n"]}">{x["n"]}</a>, open {x["hours"]}.', f'। फिर भी ठीक न हो तो सीएम हेल्पलाइन: <a href="tel:{x["n"]}">{x["n"]}</a>, {x["hours_hi"]}।')}</p>
+ <p>{t("Call the city-wide number,", "पूरे शहर का नंबर:")} <a href="tel:155304" aria-label="1 5 5 3 0 4">155304</a>{t(f'. Still not fixed? Call the CM Helpline, {phone_a(x)}, open {x["hours"]}.', f'। फिर भी ठीक न हो तो सीएम हेल्पलाइन: {phone_a(x)}, {x["hours_hi"]}।')}</p>
  <h2>{t("Address", "पता")}</h2>
  <p>{esc(s["address"]) or t("LIVABLE hasn’t found this yet. The corporation’s directory prints names and numbers for zone offices, but no address. Call before you go.", "LIVABLE को यह अभी नहीं मिला। निगम की डायरेक्टरी में ज़ोन दफ्तरों के नाम और नंबर हैं, पता नहीं। जाने से पहले कॉल करें।")}</p>
  <h2>{t("Wards", "वार्ड")}</h2>
@@ -530,7 +531,7 @@ def bhopal_lists(data):
     src, seen = zones[0]["src"], min(s["checked"] for s in zones)
     offices = f""" <h1>Bhopal nagar nigam zone office numbers</h1>
  <p class="lede">All 21 zones of Bhopal Municipal Corporation (नगर निगम). Open a zone for its garbage and water officers, colonies and PIN codes.</p>
- <p>Not sure of your zone? Find your ward in <a href="councillors">the ward list</a>, or call the city-wide number, <a href="tel:155304">155304</a>.</p>
+ <p>Not sure of your zone? Find your ward in <a href="councillors">the ward list</a>, or call the city-wide number, <a href="tel:155304" aria-label="1 5 5 3 0 4">155304</a>.</p>
 {chr(10).join(blocks)}
  <h2>Where this comes from</h2>
  <p>Names and numbers: <a href="{esc(src["url"])}">{esc(src["name"])}</a>. {LABELS[zones[0]["label"]]}, checked {day(seen)}. A number LIVABLE has called shows the date beside it.</p>
@@ -541,6 +542,25 @@ def bhopal_lists(data):
         "bhopal/zones.html": list_page("bhopal/zones", "Bhopal nagar nigam zone office numbers: all 21 zones · LIVABLE",
                                        "Phone numbers for all 21 Bhopal nagar nigam zones, with the likely wards of each, from the corporation’s own directory.", offices),
     }
+
+
+def power_cuts_page(data):
+    """Today's and tomorrow's newspaper lists, filled in by power-cuts.js; who to call is written in the page."""
+    [g] = [g for g in data["cities"]["bhopal"]["guides"] if g["id"] == "power"]
+    phones = " or ".join(phone_a(p) for p in g["phones"])
+    share = quote(f"Bhopal power cuts, today and tomorrow (bijli kab jayegi): {SITE}/bhopal/power-cuts")
+    body = f""" <h1>Bhopal power cuts: today and tomorrow</h1>
+ <p class="lede">Which areas have a planned power cut (बिजली कटौती), as the newspapers list them. Open a list to see every area and its hours.</p>
+ <div id="cuts" class="ar" aria-live="polite"><p>The lists load here. If they do not, call <a href="tel:1912" aria-label="1 9 1 2">1912</a>.</p></div>
+ <p><a class="btn" href="https://wa.me/?text={share}" target="_blank" rel="noopener">Share on WhatsApp</a></p>
+ <h2>Power gone, and your area is not listed?</h2>
+ <p>Call {phones}, the power company’s complaint numbers. Keep your bill or consumer number handy. <a href="../fix/power">What to do if it is not fixed</a>.</p>
+ <p class="small">{LABELS["officially_reported"]}, checked {day(g["checked"])}: <a href="{esc(g["src"][0]["url"])}">{esc(g["src"][0]["name"])}</a>.</p>
+ <h2>Where this comes from</h2>
+ <p>These are headlines from Free Press Journal and Nai Dunia. Each names only a few of the areas; the full list is in the article. LIVABLE has not confirmed them with the power company, and plans can change on the day. {LABELS["unconfirmed"]}.</p>"""
+    s = list_page("bhopal/power-cuts", "Bhopal power cut today and tomorrow: areas and timings · LIVABLE",
+                  "Planned power cuts in Bhopal today and tomorrow: the newspaper lists of areas and hours, and the official number to call, 1912.", body)
+    return s.replace("</head>", '<script src="../config.js" defer></script>\n<script src="../power-cuts.js" defer></script>\n</head>', 1)
 
 
 def sitemap(data):
@@ -577,6 +597,7 @@ In danger, call 112. Numbers change: read the page for the current one, and give
 - [Who fixes what]({SITE}/bhopal/services): {len(load_services()["services"])} problems, the office responsible and how sure LIVABLE is. As data: {SITE}/bhopal/services.json
 - [All zone offices]({SITE}/bhopal/zones)
 - [All 85 ward councillors]({SITE}/bhopal/councillors)
+- [Planned power cuts, today and tomorrow]({SITE}/bhopal/power-cuts): newspaper lists of areas, by the day of the cut
 - [All official numbers in Bhopal]({SITE}/nearme/bhopal)
 
 ## About
@@ -645,6 +666,7 @@ def build():
     files |= {f"fix/{g['id']}.html": fix_page(template, data, g) for g in data["cities"]["bhopal"]["guides"]}
     files |= {f"hi/fix/{g['id']}.html": fix_page_hi(template, data, g) for g in data["cities"]["bhopal"]["guides"]}
     files |= bhopal_lists(data)
+    files["bhopal/power-cuts.html"] = power_cuts_page(data)
     areas = load_areas()
     files |= {f"{h}bhopal/zone-{s['area'].split()[1]}.html": zone_page(data, areas, s, bool(h)) for s in data["cities"]["bhopal"]["services"] if s.get("area") for h in ("", "hi/")}
     files["llms.txt"] = llms(data)

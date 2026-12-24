@@ -10,6 +10,12 @@
 - Limits: on small phones the city tabs on City memory show about one city at a time and must be swiped. The pill is covered while City memory's search field is open on a phone.
 - Deleted: the empty "Ad space" box. Nothing is shown until an ad is sold.
 
+## 2026-12-24 — Bhopal power cuts, today and tomorrow
+
+- New page `/bhopal/power-cuts`: the newspapers' daily lists of planned power cuts, sorted by the day of the cut, with a WhatsApp button and who to call. A reason to come back daily. Linked from the City memory buttons, the sitemap and `/llms.txt`.
+- It reads headlines LIVABLE already collects (Free Press Journal, Nai Dunia) and links to them; article text is not copied. If a headline names no day, it is left out.
+- Limits: a headline names only some of the areas. Not confirmed with the power company, so labelled Unconfirmed. MPCZ has its own Shutdowns page, which LIVABLE has not been able to read yet.
+
 ## 2026-12-24 — Around: findability (Part 8 of 10)
 
 - One page for each of the 21 zone offices, `/bhopal/zone-1` to `/bhopal/zone-21`: its officers and numbers, likely wards, colonies and PIN codes, and the pages for each problem. No official page prints a zone office's address, so each page says LIVABLE has not found it.

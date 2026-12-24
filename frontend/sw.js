@@ -1,13 +1,25 @@
-/* LIVABLE service worker: makes the reel installable and lets the page shell open offline.
-   Database answers are never cached: stale public records would be shown as current. */
+/* LIVABLE service worker: Around and the reel open without a network after one visit.
+   Database answers are never cached: stale public records would be shown as current.
+   V and AROUND are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-shell-v7';
-const SHELL=['reel.html','reel.css','reel.js','reel-cards.js','sky.js','sky-worker.js','config.js','manifest.webmanifest','icon.svg','icon-192.png','fonts/inter-tight-latin.woff2'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
+const V='livable-f1dc8dd857';
+const AROUND=["./","around.css?v=94578f3af6","home.css?v=5db2a6fbe0","config.js?v=3df60354a3","nearme-data.js?v=595dd574a7","nearme-data/bhopal.js?v=8019a4928f","nearme-services.js?v=8c38b86be2","nearme-areas.js?v=b9fa57b624","nearme-needs.js?v=721a97341f","nearme-ads.js?v=973907d030","nearme.js?v=561c2d3b53","sky.js?v=7d3e596dae","reel-cards.js?v=dbdb146d28","hero.js?v=ed575bc0c9","home.js?v=bdf0403bc6","sky-worker.js","around.webmanifest","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2"];
+const REEL=['reel','reel.css','reel.js','reel-cards.js','sky.js','sky-worker.js','config.js','manifest.webmanifest','icon.svg','icon-192.png','fonts/inter-tight-latin.woff2'];
+// Only what this phone opened is saved: Around with the page and city on screen, the reel, or both.
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const open=(await self.clients.matchAll({includeUncontrolled:true,type:'window'})).map(c=>new URL(c.url).pathname),had=u=>caches.match(u,{ignoreSearch:true});
+ const around=open.filter(p=>/^\/(?:$|nearme|fix\/)/.test(p)),list=new Set();
+ if(around.length||await had('around.css'))for(const f of [...AROUND,...around])list.add(f);
+ for(const p of around){const m=/^\/nearme\/(\w+)/.exec(p);if(m)list.add(`nearme-data/${m[1]}.js`)}
+ if(open.some(p=>/^\/reel/.test(p))||await had('reel'))REEL.forEach(f=>list.add(f));
+ await (await caches.open(V)).addAll([...new Set([...list].map(f=>new URL(f,location).href))]);
+ await self.skipWaiting()})()));
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
  if(e.request.method!=='GET'||u.origin!==location.origin)return; // database calls go straight to the network
- // network first, so new cards appear at once; fall back to the cached shell offline
- e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})));
+ // network first, so new cards appear at once; fall back to the saved copy offline
+ const net=()=>fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}));
+ // a file whose address carries the mark of its contents (?v=) cannot be out of date, so the saved copy is used at once
+ e.respondWith(/^\?v=[0-9a-f]{10}$/.test(u.search)?caches.match(e.request).then(r=>r||net()):net());
 });

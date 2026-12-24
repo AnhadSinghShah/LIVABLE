@@ -1,4 +1,6 @@
 """The per-city Near Me pages and sitemap.xml are generated; they must match their sources."""
+import gzip
+import hashlib
 import importlib.util
 import re
 from pathlib import Path
@@ -22,7 +24,7 @@ def test_city_pages_carry_their_city_and_entries():
     for city, c in data["cities"].items():
         page = files[f"nearme/{city}.html"]
         assert f'<link rel="canonical" href="https://livable.today/nearme/{city}">' in page
-        assert f'data-city="{city}"' in page and 'href="../styles.css' in page and 'src="../nearme.js' in page
+        assert f'data-city="{city}"' in page and 'href="../around.css' in page and 'src="../nearme.js' in page
         for s in c["services"]:
             assert build.esc(s["name"]) in page, s["id"]
         assert f"https://livable.today/nearme/{city}</loc>" in files["sitemap.xml"]
@@ -47,8 +49,8 @@ def test_home_opens_on_bhopal_then_around_then_three_sections():
     assert order == sorted(order) and home.count("<section") == 5
     assert '<link rel="canonical" href="https://livable.today/">' in home and '<a class="on" href="./" aria-current="page">Around</a>' in home
     # the same versions of Around's scripts as every other Around page
-    scripts = r'<script src="(?:\.\./)?(\S+\?v=\d+)" defer'
-    assert re.findall(scripts, home) == re.findall(scripts, (ROOT / "frontend" / "nearme.html").read_text(encoding="utf-8"))
+    scripts = r'<script src="(?:\.\./)?(\S+\?v=\w+)" defer'
+    assert re.findall(scripts, home.split("</head>")[0]) == re.findall(scripts, (ROOT / "frontend" / "nearme.html").read_text(encoding="utf-8"))
 
 
 def test_home_script_matches_city_memory():
@@ -68,7 +70,52 @@ def test_first_paint_is_the_finished_page():
     # the scripts sit in the head and hold the first paint; at the end of the body they made the page jump on slow phones
     page = build.build()["fix/water.html"]
     head, body = page.split("</head>")
-    assert head.count(' defer blocking="render"></script>') == 7 and "nearme.js" not in body
+    assert head.count(' defer blocking="render"></script>') == 8 and "nearme.js" not in body
+
+
+def around_pages():
+    return {n: t for n, t in build.build().items() if n.startswith(("index.html", "nearme.html", "nearme/", "fix/"))}
+
+
+def test_every_around_page_names_its_files_by_their_contents():
+    for name, page in around_pages().items():
+        files = re.findall(r'(?:src|href)="(?:\.\./)*([\w/-]+\.(?:js|css))(\?v=(\w+))?"', page)
+        assert len(files) >= 9, name
+        for f, _, mark in files:
+            assert mark == hashlib.sha256((ROOT / "frontend" / f).read_bytes()).hexdigest()[:10], (name, f)
+
+
+def test_a_page_carries_only_its_own_city():
+    for name, page in around_pages().items():
+        city = name.split("/")[1][:-5] if name.startswith("nearme/") else "bhopal"
+        assert re.findall(r'src="(?:\.\./)*nearme-data/(\w+)\.js', page) == [city], name
+        assert "styles.css" not in page and "fonts/inter-tight-latin-ext" not in page
+
+
+def test_around_stylesheet_drops_only_what_no_page_mentions():
+    css = ".a,.b:not(.gone){x:1}.gone{x:1}/* .a{} */@media (min-width:1px){.gone{x:1}#c.a{x:2}}@media print{.gone{x:1}}@keyframes k{to{x:1}}@keyframes dead{to{x:1}}p:is(.gone,.a){animation:k}[data-x=\"1.a\"]{y:.5}"
+    out = build.around_css(css, 'class="a b" id="c"').split("*/\n", 1)[1]
+    assert re.sub(r"\s", "", out) == '.a,.b:not(.gone){x:1}@media(min-width:1px){#c.a{x:2}}@keyframesk{to{x:1}}p:is(.gone,.a){animation:k}[data-x="1.a"]{y:.5}'
+
+
+def test_home_page_stays_under_150_kb():
+    # everything the phone fetches on a first visit, as Cloudflare sends it, before the live news and air readings
+    site, home = ROOT / "frontend", (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+    text = ["index.html", *re.findall(r'(?:src|href)="([\w/-]+\.(?:js|css))\?', home), "sky.js", "sky-worker.js"]
+    size = sum(len(gzip.compress((site / f).read_bytes(), 6)) for f in text)
+    size += sum((site / f"fonts/inter-tight-{f}.woff2").stat().st_size for f in ("latin", "rupee"))
+    assert size < 150_000, size
+
+
+def test_offline_copy_lists_files_that_exist():
+    # one missing file and the browser saves nothing at all
+    sw = build.build()["sw.js"]
+    around, reel = (re.findall(r"['\"]([^'\"]+)['\"]", re.search(rf"const {k}=\[(.*?)\];", sw, re.S)[1]) for k in ("AROUND", "REEL"))
+    for f in around + reel:
+        f = f.split("?")[0]
+        assert f == "./" or (ROOT / "frontend" / f).is_file() or (ROOT / "frontend" / f"{f}.html").is_file(), f
+    assert {"./", "fonts/inter-tight-latin.woff2"} < set(around) and any(f.startswith("nearme-data/bhopal.js?v=") for f in around)
+    assert re.search(r"const V='livable-[0-9a-f]{10}'", sw)
 
 
 def test_timeline_is_in_the_page_itself():

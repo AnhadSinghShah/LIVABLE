@@ -163,7 +163,7 @@ def _places() -> dict[str, dict[str, re.Pattern]]:
         words.setdefault(p["name"], []).extend(p["words"])
     for row in _read_js("nearme-areas.js", "window.LIVABLE_AREAS=")["bhopal"]["colonies"]["list"]:
         words.setdefault(row[0], []).extend([row[0], *row[1].split("|")])
-    for row in around()["cities"]["bhopal"]["wards"]["list"]:
+    for row in around()["wards"]["list"]:
         if row[3]:
             words.setdefault(row[2].split(" · ")[0], []).extend(row[3].split("|"))
     out = {"Bhopal": words, "Dehradun": {k: v.split("|") for k, v in DEHRADUN_PLACES.items()}}
@@ -174,8 +174,8 @@ def _places() -> dict[str, dict[str, re.Pattern]]:
 
 @lru_cache(maxsize=1)
 def around() -> dict:
-    """Around's contacts (frontend/nearme-data.js)."""
-    return _read_js("nearme-data.js", "\nwindow.LIVABLE_NEARME=")
+    """Around's contacts for Bhopal (frontend/nearme-data/bhopal.js)."""
+    return _read_js("nearme-data/bhopal.js", "cities.bhopal,\n", "\n);")
 
 
 _NUMBERED = re.compile(r"\b(ward|zone)\s*(?:no\.?|number)?\s*-?(\d{1,2})\b|(वार्ड|जोन|ज़ोन)\s*(?:क्रमांक|नंबर)?\s*-?(\d{1,2})(?!\d)", re.I)

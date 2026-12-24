@@ -89,7 +89,8 @@ def test_a_number_a_service_prints_is_in_the_sourced_contacts():
 
 
 def test_authority_names_and_numbers_are_stored_once():
-    assert '"guides"' not in (ROOT / "frontend/nearme-data.js").read_text(encoding="utf-8")
+    for name in ("nearme-data.js", "nearme-data/bhopal.js"):
+        assert '"guides"' not in (ROOT / "frontend" / name).read_text(encoding="utf-8")
     raw = (ROOT / "frontend/bhopal/services.json").read_text(encoding="utf-8")
     assert raw.count('"n": "155304"') == raw.count('"n": "1912"') == 1
 

@@ -1,5 +1,5 @@
 /* Around (called Near Me until December 2026; file names and addresses keep it): one need in, one answer out.
-   Every number comes from nearme-data.js; nothing here writes, guesses or ranks a contact.
+   Every number comes from nearme-data.js and the city's own file, nearme-data/<city>.js; nothing here writes, guesses or ranks a contact.
    Sent to LIVABLE's database: only a count, "this number was tapped / worked / did not work". Never the words typed, who tapped, or where they are. */
 'use strict';
 document.documentElement.classList.add('js');
@@ -248,6 +248,8 @@ function answer(n,C,words,also,days,risk){
 // ---------- my area: who answers for it, what the news says about it, what the city still owes. Only for a city with a ward list.
 const load={};
 const script=(f,k)=>load[f]||(load[f]=new Promise((ok,no)=>{if(window[k])return ok(window[k]);const s=document.createElement('script');s.src=BASE+f;s.onload=()=>ok(window[k]);s.onerror=()=>{delete load[f];s.remove();no(new Error(f))};document.head.append(s)}));
+// a page carries its own city's numbers; another city's are fetched when asked for
+const withCity=c=>D.cities[c].services?Promise.resolve():script(`nearme-data/${c}.js`);
 const wardRow=C=>ward&&C.wards?C.wards.list.find(x=>x[0]===+ward):null;
 const wardName=w=>w[2].split(' · ')[0];
 const areaTitle=C=>{const w=wardRow(C);return place&&place.label?place.label:w?`${L('Ward','वार्ड')} ${w[0]}, ${wardName(w)}`:zoneName(area)};
@@ -402,7 +404,8 @@ const show=()=>{scrollTo(0,0);const h=$('arRead');if(h)h.focus({preventScroll:tr
 addEventListener('popstate',e=>{if(!(e.state&&e.state.on))home()});
 function go(c){
  if(PAGE&&!/\/nearme\//.test(location.pathname)){const r=pick||(q.length>2&&(lookup(D.cities[city]).need||{}).id);location.href=BASE+'nearme/'+c+(r?'?need='+r:'');return} // the home page is always Bhopal
- city=c;mine=false;keep.set('livable-city',c);history.replaceState(history.state,'',PAGE?c:'#'+c);render()}
+ withCity(c).then(()=>{city=c;mine=false;keep.set('livable-city',c);history.replaceState(history.state,'',PAGE?c:'#'+c);render()},
+  ()=>{$('nmCity').value=city;$('arMsg').textContent=L('Could not load that city. Check your connection.','वह शहर नहीं खुल सका। इंटरनेट देखें।')})}
 // kept in this browser only. at: what N.place() found, or null when the zone was picked from the list or the area is being changed
 function setArea(z,at){typed=false;pickedFor=q;
  keep.set('livable-place-'+city,at?at.label.replace(/^PIN /,''):'');keep.set('livable-zone-'+city,at?at.zone:z);keep.set('livable-ward-'+city,at&&!at.label?String(at.wards[0]):'');
@@ -480,6 +483,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
 const fallback=box.innerHTML;
 const start=()=>{try{render()}catch(err){main.classList.add('doc');main.classList.remove('ar-on');box.innerHTML=fallback;console.error('Around could not draw the search; showing the plain list.',err)}};
-addEventListener('hashchange',()=>{const c=location.hash.slice(1).split('/')[0];if(!PAGE&&D.cities[c]&&c!==city){city=c;start()}});
-start();
+addEventListener('hashchange',()=>{const c=location.hash.slice(1).split('/')[0];if(!PAGE&&D.cities[c]&&c!==city)withCity(c).then(()=>{city=c;start()},()=>{})});
+if(D.cities[city].services)start();else withCity(city).then(start,()=>{city='bhopal';start()}); // only /nearme, which carries Bhopal, can open on another city
 })();

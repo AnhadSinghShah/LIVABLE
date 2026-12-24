@@ -83,7 +83,7 @@ HEAD = """/* Which wards a Bhopal colony or PIN code falls in. Written by backen
    and 1 when part of it is outside the city's wards.
    PIN codes: All India Pincode Boundary, Department of Posts, data.gov.in, Government Open Data License - India. Each row: wards, and 1 when
    part of the PIN is outside the city's wards.
-   Wards: Bhopal_wards.geojson by DataMeet (CC BY-SA 2.5 IN), older than the 2022 ward-to-zone list in nearme-data.js.
+   Wards: Bhopal_wards.geojson by DataMeet (CC BY-SA 2.5 IN), older than the 2022 ward-to-zone list in nearme-data/bhopal.js.
    A ward is listed when it holds at least 5% of the colony or PIN (or, for a PIN, when the PIN covers 5% of the ward). More than one ward
    means "crosses wards: ask first". A colony that is not here is "not confirmed": never add one without an outline. */
 'use strict';

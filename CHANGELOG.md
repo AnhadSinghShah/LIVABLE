@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-24 — Around: speed and offline (Part 7 of 10)
+
+- The Around home page is 139 KB on a first visit, down from 237 KB, before the live news and air readings (about 27 KB more). An answer page such as `/fix/water` is 110 KB, down from 121 KB.
+- Largest saving: the ₹ sign alone made phones fetch a 90 KB font file. It now has its own 1 KB file, on every LIVABLE page.
+- Contacts are one file per city in `nearme-data/`. A page loads only its own city; choosing another fetches it, and says so if it cannot.
+- Around has its own stylesheet, `around.css`, cut from `styles.css` by the build script. `styles.css` stays the only one edited by hand.
+- After one visit Around opens with no network: tiles, numbers, search and answers. News, air readings and headlines near an area still need a connection and are never saved, so old records cannot appear as current.
+- File versions (`?v=`) are written by `build_site_pages.py` from each file's contents.
+- Deleted: the hand-typed version dates, the shared 71 KB stylesheet from Around's pages, the other five cities' contacts from Bhopal's pages.
+
 ## 2026-12-24 — Around: what happens after the call (Part 6 of 10)
 
 - "Did the call work? No" shows the next number, then the CM Helpline (181) with "Keep the complaint number".

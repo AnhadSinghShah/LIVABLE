@@ -1,6 +1,6 @@
 # LIVABLE public website (`frontend/`)
 
-A static site with no build step and no server of its own: `index.html` (the home page: Bhopal hero, Around, today, conditions; written by hand with `home.css` and `home.js`, only its contact list is generated), `city.html` (City memory, the home page until 23 December 2026), `styles.css`,
+A static site with no server of its own. Its files are committed as served; after an edit to Around, `backend/scripts/build_site_pages.py` rewrites the parts it generates: `index.html` (the home page: Bhopal hero, Around, today, conditions; written by hand with `home.css` and `home.js`, only its contact list is generated), `city.html` (City memory, the home page until 23 December 2026), `styles.css`,
 `app.js`, `sky.js` (painted city skies; `PHOTO`/`PHOTO_CREDIT` can swap in a photograph; Bhopal uses one), `hero.js` (half a screen high; the moving layer and parallax over the hero; decoration, not data), `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows
@@ -22,7 +22,7 @@ A static site with no build step and no server of its own: `index.html` (the hom
 - **City map** (`#map`, `map.js`, shapes and place names in `map-data.js`): Bhopal wards shaded by how many recent headlines name a
   place there, and air stations. Places no ward is named after, and services, are points from OpenStreetMap in `map-places.js`. Rules at the top of each data file, checked by `backend/tests/test_map.py`.
 - **Latest news** and **Search**, both from `search_documents` (see `docs/search-api.md`).
-- **Around**, formerly Near Me (`nearme.html`, `nearme.js`, search rules in `nearme-needs.js`, data in `nearme-data.js`, who handles what in `bhopal/services.json`, colonies and PIN codes in `nearme-areas.js`): official contacts for public services per city, with source, date checked and label; no paid listings. Rules at the top of the data file, checked by `backend/tests/test_nearme_data.py`. See `docs/near-me.md`. After editing `nearme.html` or the data, run `python backend/scripts/build_site_pages.py` to rebuild the per-city pages (`nearme/<city>.html`) and `sitemap.xml`. Its scripts sit in the head with `blocking="render"`, so the first paint is the finished page.
+- **Around**, formerly Near Me (`nearme.html`, `nearme.js`, search rules in `nearme-needs.js`, data in `nearme-data.js` and one file per city in `nearme-data/`, styles in the generated `around.css`, who handles what in `bhopal/services.json`, colonies and PIN codes in `nearme-areas.js`): official contacts for public services per city, with source, date checked and label; no paid listings. Rules at the top of the data file, checked by `backend/tests/test_nearme_data.py`. See `docs/near-me.md`. After editing `nearme.html` or the data, run `python backend/scripts/build_site_pages.py` to rebuild the per-city pages (`nearme/<city>.html`) and `sitemap.xml`. Its scripts sit in the head with `blocking="render"`, so the first paint is the finished page.
 - **City memory** (`memory.html`, data in `memory-data.js`, written into the page by `build_site_pages.py`, no script): hand-researched dated timelines with
   sources, what is unresolved, and RTI questions addressed to named offices. One timeline so far: Bhopal's Upper Lake.
   Rules for adding entries are at the top of `memory-data.js` and checked by `backend/tests/test_memory_data.py`.

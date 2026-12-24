@@ -2,7 +2,7 @@
 
   uv run python scripts/recheck_numbers.py recheck.md     needs DATABASE_URL
 The file is shown in a public place, so it holds no counts and no officer's name: a few anonymous taps are a reason to call, not proof.
-An empty list writes an empty file. A number LIVABLE has called ("calls" in nearme-data.js) returns only for answers given after that day.
+An empty list writes an empty file. A number LIVABLE has called ("calls" in nearme-data/<city>.js) returns only for answers given after that day.
 """
 import datetime
 import re
@@ -53,7 +53,7 @@ def report(rows, data, day):
     return "\n".join([
         f"In the {DAYS} days to {site.day(day.isoformat())}, more people told Around that these numbers did not work than that they did. "
         "The answers are anonymous and unchecked, so this is a list to call, not proof that a number is dead. Worst first.", "", *lines, "",
-        "After calling one, add its row to `calls` in `frontend/nearme-data.js` (the rule is at the top of that file). It then leaves this list.", ""])
+        "After calling one, add its row to `calls` in `frontend/nearme-data/bhopal.js` (the rule is at the top of `nearme-data.js`). It then leaves this list.", ""])
 
 
 def main(out):

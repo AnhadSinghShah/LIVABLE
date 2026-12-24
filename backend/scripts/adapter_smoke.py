@@ -4,6 +4,7 @@ Usage: python scripts/adapter_smoke.py SLUG...   (all adapters when no slug is g
 """
 
 import gzip
+import re
 import sys
 
 from livable.fetch import HttpFetcher, check_robots
@@ -24,6 +25,9 @@ for slug in sys.argv[1:] or ADAPTERS:
             desks = sum(city_desk(d.url) is not None for d in docs)
             print(f"{slug}: HTTP {r.status}, {len(docs)} kept, {dated} dated, {desks} from a city desk, "
                   f"{len(body) // 1024} KB ({len(gzip.compress(body)) // 1024} KB stored), languages {sorted({d.language for d in docs})}")
+            kept = {d.url for d in docs}
+            missed = [u for u in re.findall(r"https?://[^\s<\]]+", body.decode("utf-8", "replace")) if re.search("bhopal|dehradun", u) and u not in kept]
+            print(f"  left out though the address names a city: {len(missed)}", *missed[:4], sep="\n    ")
             failed += not docs
         except Exception as exc:
             failed += 1

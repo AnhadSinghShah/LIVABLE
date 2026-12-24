@@ -677,7 +677,7 @@ def build():
     files["sitemap.xml"] = sitemap(data)
     files["nearme.html"] = template
     pages = "".join(t for n, t in files.items() if n.startswith(("index.html", "nearme", "fix/", "hi/fix/")))
-    scripts = "".join((FRONTEND / f).read_text(encoding="utf-8") for f in ("nearme.js", "nearme-needs.js", "nearme-ads.js", "home.js", "hero.js", "sky.js", "reel-cards.js"))
+    scripts = "".join((FRONTEND / f).read_text(encoding="utf-8") for f in ("nearme.js", "nearme-needs.js", "nearme-ads.js", "home.js", "hero.js", "sky.js", "reel-cards.js", "pill.js"))
     files["around.css"] = around_css((FRONTEND / "styles.css").read_text(encoding="utf-8"), pages + scripts)
     stamp(files)
     files["sw.js"] = service_worker((FRONTEND / "sw.js").read_text(encoding="utf-8"), files["index.html"])

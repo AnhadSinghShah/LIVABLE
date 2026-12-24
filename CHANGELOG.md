@@ -4,7 +4,7 @@
 
 - Every page now shows Around in its header at every width. Below 1261px, 83 pages hid it with the rest of the menu; the reel and the "page not found" page never had it. They now carry the same "← Around" pill as City memory.
 - On City memory, the reel and Around's own pages, the pill opens the chosen city's Around page; for Bhopal, the home page.
-- Pressing the pill gives a small animation: it dips and its arrow slips left and returns. Off for people who ask their device for less motion.
+- The pill turns blush and its arrow nudges left when pointed at. Pressing it sends the arrow out of the left side, and the next page waits 0.45 seconds for that (`pill.js`): the first version ran while the page was already changing, so nobody saw it. Only the colour changes for people who ask their device for less motion.
 - Phone numbers are grouped for reading (1800 233 0014, 0755 255 6812, 94244 99806). Links still dial the plain digits, and screen readers read a tapped number digit by digit. Short codes such as 155304 stay whole.
 - "Got a complaint number? Save it" is a button.
 - Fixed: City memory scrolled sideways between 721 and about 800px wide after the pill was added.

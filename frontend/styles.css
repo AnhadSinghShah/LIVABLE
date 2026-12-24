@@ -1040,3 +1040,10 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .toaround:focus-visible{outline:2px solid var(--iv);outline-offset:2px}
 @media(min-width:1261px){.toaround:has(+.nav:not(.slide)){display:none}}
 @media(max-width:720px){.hd .bar{gap:8px}.toaround{padding:0 10px;gap:4px;font-size:13px}} /* leaves the city tabs room on phones */
+/* pressed: the pill dips and its arrow slips off to the left and comes back. Focus keeps it running after a quick tap, while the next page loads */
+@media(prefers-reduced-motion:no-preference){
+.toaround{transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}
+.toaround:active{transform:scale(.94);transition-duration:.08s}
+.toaround:active span,.toaround:focus:not(:focus-visible) span{animation:goBack .38s cubic-bezier(.3,.7,.3,1)}
+@keyframes goBack{45%{transform:translateX(-9px);opacity:0}46%{transform:translateX(9px);opacity:0}100%{transform:none;opacity:1}}
+}

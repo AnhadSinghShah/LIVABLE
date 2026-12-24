@@ -627,3 +627,7 @@ html:not(.js) .ld::before,html:not(.js) .ld::after{content:none}
 @media(min-width:1261px){.toaround:has(+.nav:not(.slide)){display:none}}
 @media(max-width:720px){.hd .bar{gap:8px}
 .toaround{padding:0 10px;gap:4px;font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.toaround{transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}
+.toaround:active{transform:scale(.94);transition-duration:.08s}
+.toaround:active span,.toaround:focus:not(:focus-visible) span{animation:goBack .38s cubic-bezier(.3,.7,.3,1)}
+@keyframes goBack{45%{transform:translateX(-9px);opacity:0}46%{transform:translateX(9px);opacity:0}100%{transform:none;opacity:1}}}

@@ -12,7 +12,7 @@ def visible_text(html: str) -> str:
 
 
 def test_no_empty_dates_in_static_html():
-    for page in list(FRONTEND.glob("*.html")) + list(FRONTEND.glob("nearme/*.html")) + list(FRONTEND.glob("fix/*.html")):
+    for page in list(FRONTEND.glob("*.html")) + list(FRONTEND.glob("nearme/*.html")) + list(FRONTEND.glob("fix/*.html")) + list(FRONTEND.glob("bhopal/*.html")):
         text = visible_text(page.read_text(encoding="utf-8"))
         bad = re.findall(r".{0,40}\b(?:on|checked|published|updated)\s+[.·,]", text)
         assert not bad, f"{page.name}: empty date in {bad}"

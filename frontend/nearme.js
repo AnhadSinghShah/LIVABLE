@@ -24,10 +24,11 @@ const PAGE=document.body.dataset.city||''; // set on the home page, the answer p
 // Names of official pages, colonies and offices with no Hindi in the data stay as printed. The choice stays in this browser.
 const L=(en,h)=>hi?h:en,T=(o,k)=>hi&&o[k+'_hi']||o[k];
 const keep={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
-let hi=keep.get('livable-lang')==='hi';
+const HI=document.documentElement.lang==='hi'; // a Hindi page (hi/fix/<need>) opens in Hindi whatever was chosen before
+let hi=HI||keep.get('livable-lang')==='hi';
 let city=PAGE||location.hash.slice(1).split('/')[0],q=(new URLSearchParams(location.search).get('q')||'').slice(0,80);
 const BASE=document.body.dataset.base||'',NEED0=new URLSearchParams(location.search).get('need')||document.body.dataset.need||''; // ?need=water: a shared answer opens on the answer
-const OWN=document.body.dataset.need||'',H1=$('nmTitle').textContent,SUB=($('nmSub')||{}).textContent; // an answer page's own need and heading
+const OWN=document.body.dataset.need||'',SUB=HI?'Hindi, Hinglish or English. One need, one official number in Bhopal.':($('nmSub')||{}).textContent; // an answer page's own need
 let pick=(byId(NEED0)||{}).id||'',all=false,mine=false,area='',ward='',place=null,typed=false,pickedFor=null,one=''; // one: the office picked when several could answer
 if(!D.cities[city])city=keep.get('livable-city');
 if(!D.cities[city])city=CITIES[0];
@@ -214,7 +215,7 @@ const shareText=(n,P)=>{const who=(P.callFor||'').replace(/[.।]$/,'').replace(
  P.call?L(`Call ${P.call.n} (${who})`,`कॉल करें: ${P.call.n} (${who})`):P.who,
  P.z?`${L('Zone:','ज़ोन:')} ${place||ward?L('likely ','संभावित '):''}${zoneName(P.z.area)}`:P.zoned?L('Zone: not needed for this number','ज़ोन: इस नंबर के लिए ज़रूरी नहीं'):'',
  P.from||P.srcs[0]?`${L('Source:','स्रोत:')} ${(P.from||P.srcs[0]).url}`:'',
- `${L('Next steps:','आगे के कदम:')} https://livable.today/${city==='bhopal'&&D.cities.bhopal.guides.some(g=>g.id===n.id)?`fix/${n.id}`:`nearme/${city}?need=${n.id}`}`].filter(Boolean).join('\n')};
+ `${L('Next steps:','आगे के कदम:')} https://livable.today/${city==='bhopal'&&D.cities.bhopal.guides.some(g=>g.id===n.id)?`${L('','hi/')}fix/${n.id}`:`nearme/${city}?need=${n.id}`}`].filter(Boolean).join('\n')};
 // One need, one answer, one tap: danger first, then the one number to call. Everything that explains or proves it is under "How we know".
 function answer(n,C,words,also,days,risk){
  const P=plan(n,C,words),id=n.id,x=C.next,cov=cover(P,C);
@@ -334,7 +335,7 @@ const SAY={water:['Paani nahi aaya','No water'],garbage:['Kachra nahi utha','Gar
 const DESKS=()=>L('Shop, café or property','दुकान, कैफे या प्रॉपर्टी');
 const TONE=['lav','mint','','','lav','mint'];
 // a need with its own page (fix/<need>) is a link, so search engines and "open in new tab" find it; a plain tap still answers here
-const needEl=(id,cls,html)=>(D.cities[city].guides||[]).some(g=>g.id===id)?`<a class="${cls}" href="${BASE}fix/${id}" data-g="${id}">${html}</a>`:`<button type="button" class="${cls}" data-g="${id}">${html}</button>`;
+const needEl=(id,cls,html)=>(D.cities[city].guides||[]).some(g=>g.id===id)?`<a class="${cls}" href="${BASE}${L('','hi/')}fix/${id}" data-g="${id}">${html}</a>`:`<button type="button" class="${cls}" data-g="${id}">${html}</button>`;
 const pills=ids=>ids.map(id=>needEl(id,'btn',esc(L(byId(id).say,byId(id).name_hi)))).join('');
 const tiles=()=>`<ul class="ar-tiles">${TILES.map((id,i)=>`<li>${needEl(id,`pn ${TONE[i]}`,`<b>${L(SAY[id][0],SAY_HI[id])}</b><span>${L(SAY[id][1],esc(byId(id).name_hi))}</span>`)}</li>`).join('')}</ul>
  <div class="ar-pills" role="group" aria-label="${DESKS()}"><span>${DESKS()}</span>${pills(DESK)}</div>
@@ -370,7 +371,7 @@ function render(){
  ${C.wards?`<datalist id="arWl">${C.wards.list.map(x=>`<option value="${x[0]} · ${esc(x[2])}">`).join('')}${((AREAS[city]||{}).colonies||{list:[]}).list.map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist>`:''}
  <div id="nmRes" class="ar-res"></div>
  <p class="ar-foot"><button type="button" class="linkb" id="arAll">${ALL(C)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>${L('Add to home screen','होम स्क्रीन पर रखें')}</button>${IOS()?`<span>${IOS()}</span>`:''}<span>${L('Copied by hand from official pages. No one can buy a place among the official numbers.','आधिकारिक पेजों से हाथ से लिखा गया। आधिकारिक नंबरों में कोई पैसे देकर जगह नहीं ले सकता।')} <a href="${BASE}methodology#around">${L('How this list is made','यह सूची कैसे बनी')}</a></span></p>
- ${city===PAGE?`<details class="tdf ar-text"><summary>${L('Full list with steps and sources','पूरी सूची, कदम और स्रोत (अंग्रेज़ी में)')}</summary>${fallback}</details>`:''}`; // search engines read the page after this script, so the written list stays
+ ${city===PAGE?`<details class="tdf ar-text"><summary>${L('Full list with steps and sources',HI?'पूरी जानकारी, कदम और स्रोत':'पूरी सूची, कदम और स्रोत (अंग्रेज़ी में)')}</summary>${fallback}</details>`:''}`; // search engines read the page after this script, so the written list stays
  results()}
 // Nothing matched: say so, and give a next step. "Not the corporation's job" is said only of papers another office issues by law.
 const DANGER=()=>`${L('In danger?','खतरा है?')} <a href="tel:112">${callTo('112')}</a>${L('.','।')}`;
@@ -385,7 +386,7 @@ function results(){
  // An area picked while those words are on screen is the newer answer, so it wins until the words change.
  if(r&&!pick&&q!==pickedFor&&(r.area||r.at)){place=r.area||!r.at.label?null:r.at;area=r.area||r.at.zone;ward=!r.area&&r.at.wards.length===1?String(r.at.wards[0]):'';typed=true}else if(typed){typed=false;recall()}
  main.classList.toggle('ar-on',on);
- const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);$('nmTitle').textContent=own?L(H1,`${byId(OWN).name_hi}, ${cityName(city)}`):PAGE&&!('home' in document.body.dataset)?L(`Who to call in ${C.name}`,`${cityName(city)} में किसे कॉल करें`):L('What’s wrong?','क्या समस्या है?');
+ const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);$('nmTitle').textContent=own?L(`${C.guides.find(g=>g.id===OWN).title} in ${C.name}`,`${byId(OWN).name_hi}, ${cityName(city)}`):PAGE&&!('home' in document.body.dataset)?L(`Who to call in ${C.name}`,`${cityName(city)} में किसे कॉल करें`):L('What’s wrong?','क्या समस्या है?');
  const byName=r&&r.hits.length>0,pinTo=r&&/^\d{6}$/.test(q)&&pinCity(q),other=r&&(r.other||pinTo&&pinTo!==city&&pinTo);
  const html=mine?areaPage(C):all?allNumbers(C):!r?'':
   (other?`<p><button type="button" class="btn iv" data-city="${other}">${L(`Show this for ${esc(D.cities[other].name)}`,`${esc(cityName(other))} के लिए दिखाएं`)}</button></p>`:'')+

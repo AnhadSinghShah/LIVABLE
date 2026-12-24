@@ -93,3 +93,10 @@ def test_whatsapp_sends_problem_number_zone_and_source_and_no_ward():
     assert text[1] == f"Call {number} (Water works and sewage, assistant engineer)" and text[2] == "Zone: likely Zone 6" and text[3] == f"Source: {zone6['src']['url']}"
     assert not re.search(r"ward|48\b", "\n".join(text[:3]), re.I)
     assert shared("show('no water')", HINDI)[:2] == ["पानी की सप्लाई, भोपाल", "कॉल करें: 155304 (BMC हेल्प)"]
+
+
+def test_a_hindi_page_opens_in_hindi_and_shares_and_links_hindi_pages():
+    page = "document.documentElement.lang='hi';document.body.dataset.need='water'"
+    hi, en = see("[els.nmTitle.textContent+els.nm.innerHTML+els.nmRes.innerHTML,(press({id:'arLang'}),els.nmTitle.textContent+els.nm.innerHTML)]", page)
+    assert "पानी की सप्लाई, भोपाल" in hi and "अभी यह करें" in hi and 'href="hi/fix/garbage"' in hi and "livable.today%2Fhi%2Ffix%2Fwater" in hi
+    assert "Water shortage or no supply in Bhopal" in en and 'href="fix/garbage"' in en

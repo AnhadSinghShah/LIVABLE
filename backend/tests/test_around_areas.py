@@ -83,7 +83,7 @@ const S=process.argv[1],els={},store={},on={};
 const el=()=>({dataset:{},value:'',innerHTML:'',textContent:'',classList:{add(){},remove(){},toggle(){},contains:()=>false},setAttribute(){},focus(){},remove(){},querySelector:()=>null,
  addEventListener(k,f){on[k]=f}});
 const set=(k,v)=>Object.defineProperty(globalThis,k,{value:v,configurable:true,writable:true});
-set('window',globalThis);set('document',{documentElement:el(),body:{dataset:{home:'',city:'bhopal',base:''}},addEventListener(){},getElementById:i=>els[i]||(els[i]=el())});
+set('window',globalThis);set('document',{documentElement:el(),body:{dataset:{home:'',city:'bhopal',base:''}},addEventListener(){},getElementById:i=>els[i]||(els[i]=el()),querySelectorAll:()=>[]});
 set('location',{search:'',hash:'',hostname:'test',protocol:'http:',pathname:'/'});set('history',{state:null,pushState(){},replaceState(){}});
 set('localStorage',{getItem:k=>store[k]||null,setItem(k,v){store[k]=v},removeItem(k){delete store[k]}});set('navigator',{userAgent:''});set('scrollTo',()=>{});set('addEventListener',()=>{});
 for(const f of ['nearme-data','nearme-data/bhopal','nearme-services','nearme-areas','nearme-needs','nearme-ads'])require(S+'/'+f+'.js');

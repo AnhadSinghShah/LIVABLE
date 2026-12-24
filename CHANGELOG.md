@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-25 — Around: one tap away everywhere
+
+- Every page now shows Around in its header at every width. Below 1261px, 83 pages hid it with the rest of the menu; the reel and the "page not found" page never had it. They now carry the same "← Around" pill as City memory.
+- On City memory, the reel and Around's own pages, the pill opens the chosen city's Around page; for Bhopal, the home page.
+- Phone numbers are grouped for reading (1800 233 0014, 0755 255 6812, 94244 99806). Links still dial the plain digits, and screen readers read a tapped number digit by digit. Short codes such as 155304 stay whole.
+- "Got a complaint number? Save it" is a button.
+- Fixed: City memory scrolled sideways between 721 and about 800px wide after the pill was added.
+- Limits: on small phones the city tabs on City memory show about one city at a time and must be swiped. The pill is covered while City memory's search field is open on a phone.
+- Deleted: the empty "Ad space" box. Nothing is shown until an ad is sold.
+
 ## 2026-12-24 — Bhopal power cuts, today and tomorrow
 
 - New page `/bhopal/power-cuts`: the newspapers' daily lists of planned power cuts, sorted by the day of the cut, with a WhatsApp button and who to call. A reason to come back daily. Linked from the City memory buttons, the sitemap and `/llms.txt`.

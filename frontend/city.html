@@ -30,14 +30,14 @@
 <body>
 <nav aria-label="Skip">
 <a class="sr skip" href="#main">Skip to content</a>
-<a class="sr skip" href="./">Go to Around</a>
+<a class="sr skip" data-around href="./">Go to Around</a>
 <a class="sr skip" href="#news">Skip to news</a>
 </nav>
 
 <header class="hd">
  <div class="bar">
   <a class="brand" href="./" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
-  <a class="toaround" href="./"><span aria-hidden="true">←</span> Around</a>
+  <a class="toaround" data-around href="./"><span aria-hidden="true">←</span> Around</a>
   <nav class="nav slide" aria-label="Main">
    <a href="#today">Pulse</a>
    <a href="#reps">Representatives</a>
@@ -60,7 +60,7 @@
   <div class="more" id="more">
    <button type="button" class="ib" id="moreb" aria-expanded="false" aria-controls="morem" aria-label="All sections"><svg class="i-d" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg><svg class="i-x" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
    <nav class="morem" id="morem" aria-label="All sections">
-    <a href="./">Around: fix a problem</a>
+    <a data-around href="./">Around: fix a problem</a>
     <hr>
     <a href="#swipe">Swipe through today</a>
     <a href="#today">Pulse</a>
@@ -93,7 +93,7 @@
   <div class="hbot" id="hbot">
    <h1 class="hword" id="h-hero"><span class="sr">LIVABLE: </span><span id="hcity">Bhopal</span><sup><a href="#pic" aria-label="About this picture">*</a></sup></h1>
    <div class="hside">
-    <p><b>City memory: the record behind <a href="./">Around</a>.</b><span class="hlong">What is published about <span id="hname">Bhopal</span>, kept in one place, with a source and a date for everything.</span></p>
+    <p><b>City memory: the record behind <a data-around href="./">Around</a>.</b><span class="hlong">What is published about <span id="hname">Bhopal</span>, kept in one place, with a source and a date for everything.</span></p>
     <p class="hfact hide" id="hfact"></p>
     <p class="early hide" id="early">Early coverage: fewer sources so far, and no local-language papers yet.</p>
     <div class="hacts"><a class="btn iv" id="heroSwipe" href="reel">Swipe through today<span class="arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a><a class="tl" href="#today">See what changed</a></div>

@@ -2,6 +2,7 @@
 import html
 import json
 import re
+import subprocess
 from urllib.parse import unquote
 
 from test_around_areas import browse
@@ -100,3 +101,25 @@ def test_a_hindi_page_opens_in_hindi_and_shares_and_links_hindi_pages():
     hi, en = see("[els.nmTitle.textContent+els.nm.innerHTML+els.nmRes.innerHTML,(press({id:'arLang'}),els.nmTitle.textContent+els.nm.innerHTML)]", page)
     assert "पानी की सप्लाई, भोपाल" in hi and "अभी यह करें" in hi and 'href="hi/fix/garbage"' in hi and "livable.today%2Fhi%2Ffix%2Fwater" in hi
     assert "Water shortage or no supply in Bhopal" in en and 'href="fix/garbage"' in en
+
+
+def test_numbers_are_grouped_for_the_eye_and_dialled_as_plain_digits():
+    want = {"18002330014": "1800 233 0014", "0755-2556812": "0755 255 6812", "9424499806": "94244 99806", "155304": "155304", "112": "112",
+            "1800117118": "1800 117 118", "180018041111": "1800 1804 1111", "080-25591362": "080 2559 1362", "+91-755-2701222": "+91 755 270 1222", "+91- 011 2616 5060": "+91 11 2616 5060", "24107000": "2410 7000"}
+    assert {n: build.num(n) for n in want} == want
+    # the page's own list groups every number in the data the same way
+    js = (build.FRONTEND / "nearme.js").read_text(encoding="utf-8")
+    part = js[js.index("const GROUP="):js.index("const say=")]
+    found = {p["n"] for c in DATA["cities"].values() for s in c["services"] + DATA["national"] for p in s["phones"]} | set(want)
+    out = subprocess.run(["node", "-e", part + f"console.log(JSON.stringify({json.dumps(sorted(found))}.map(num)))"], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [build.num(n) for n in sorted(found)]
+    page = see("show('no water')")
+    assert 'href="tel:18002330014" data-need="water" aria-label="Call 1 8 0 0 2 3 3 0 0 1 4">1800 233 0014</a>' in page
+    assert 'aria-label="Call 1 5 5 3 0 4">Call 155304</a>' in page
+    assert not re.search(r'href="tel:[^"]*[^\d+"]', page)
+
+
+def test_no_empty_ad_box_and_saving_a_complaint_number_is_a_button():
+    page = see("show('no water')")
+    assert "ar-ad" not in page and "Ad space" not in page
+    assert '<summary class="btn">${L(\'Got a complaint number? Save it\'' in (build.FRONTEND / "nearme.js").read_text(encoding="utf-8")

@@ -30,3 +30,13 @@ def test_loading_text_has_no_script_fallback():
         html = page.read_text(encoding="utf-8")
         for m in re.finditer(r">(Loading[^<]*)<", html):
             assert 'class="jsl"' in html[max(0, m.start() - 20):m.start() + 1], f"{page.name}: bare '{m.group(1)}' with no fallback"
+
+
+def test_every_page_header_keeps_around_one_tap_away():
+    """Under 1261px the menu is hidden, so each header carries the Around pill; the home page shows its menu at every width instead."""
+    pages = [p for p in FRONTEND.rglob("*.html") if not p.name.startswith("google") and p != FRONTEND / "index.html"]
+    assert len(pages) > 80
+    for p in pages:
+        header = re.search(r"<header.*?</header>", p.read_text(encoding="utf-8"), re.S)[0]
+        assert header.count('class="toaround"') == 1, p
+    assert "(max-width:1260px){.hd .nav{display:flex" in (FRONTEND / "home.css").read_text(encoding="utf-8")

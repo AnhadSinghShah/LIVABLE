@@ -119,7 +119,7 @@ def services_page(s, data):
         who = s["authorities"][x["authority"]]
         call = x.get("call") or next((p["n"] for p in who.get("phones", [])), "")
         name = f'<a href="../fix/{x["need"]}">{esc(x["name"])}</a>' if x["need"] in pages else esc(x["name"])
-        link = f'<br><a href="tel:{call}">{call}</a>' if call else ""
+        link = f'<br>{phone_a({"n": call})}' if call else ""
         ask = "Ask " if x["status"] == "unknown" else ""
         srcs = ", ".join(f'<a href="{esc(s["sources"][k]["url"])}">{esc(s["sources"][k]["name"])}</a>, checked {day(s["sources"][k]["checked"])}' for k in x["sources"])
         rows.append(f'  <tr id="{x["code"].lower()}"><td>{name}<br><span lang="hi">{esc(x["name_hi"])}</span></td>'
@@ -148,6 +148,22 @@ def tel(p):
     return re.sub(r"[^\d+]", "", p.get("tel") or p["n"])
 
 
+# How a number is grouped for reading; the same list as GROUP in nearme.js (tests/test_around_card.py compares them)
+GROUP = [(r"(1800)(\d{4})(\d{4})", r"\1 \2 \3"), (r"(1800)(\d{3})(\d{3,4})", r"\1 \2 \3"), (r"([6-9]\d{4})(\d{5})", r"\1 \2"),
+         (r"(0(?:11|22|80))(\d{4})(\d{4})", r"\1 \2 \3"), (r"(0\d{3})(\d{3})(\d{4})", r"\1 \2 \3"),
+         (r"910?(11|22|80)(\d{4})(\d{4})", r"+91 \1 \2 \3"), (r"910?(\d{3})(\d{3})(\d{4})", r"+91 \1 \2 \3"), (r"(\d{4})(\d{4})", r"\1 \2")]
+
+
+def num(n):
+    d = re.sub(r"\D", "", n)
+    return next((m.expand(to) for pat, to in GROUP if (m := re.fullmatch(pat, d))), n)
+
+
+def phone_a(p):
+    """A number to tap: grouped for the eye, plain digits for the phone, digit by digit for a screen reader."""
+    return f'<a href="tel:{esc(tel(p))}" aria-label="{" ".join(re.sub(r"[^0-9]", "", p["n"]))}">{esc(num(p["n"]))}</a>'
+
+
 def called(p, calls, hi=False):
     """When LIVABLE last called this number ("calls" in nearme-data/<city>.js), or nothing."""
     c = calls.get(tel(p))
@@ -157,7 +173,7 @@ def called(p, calls, hi=False):
 
 
 def phone_html(p, calls):
-    return f'<a href="tel:{esc(tel(p))}">{esc(p["n"])}</a> ({esc(p["label"])}{called(p, calls)})'
+    return f'{phone_a(p)} ({esc(p["label"])}{called(p, calls)})'
 
 
 def guides_html(city, guides, link=None, calls={}):
@@ -307,7 +323,7 @@ def fix_page_hi(template, data, g):
     p, calls = g["phones"][0], data["cities"]["bhopal"].get("calls", {})
     head, say = TITLES_HI[g["id"]]
     path = f"hi/fix/{g['id']}"
-    phones = ", ".join(f'<a href="tel:{esc(tel(x))}">{esc(x["n"])}</a> ({esc(x["label_hi"])}{called(x, calls, True)})' for x in g["phones"])
+    phones = ", ".join(f'{phone_a(x)} ({esc(x["label_hi"])}{called(x, calls, True)})' for x in g["phones"])
     srcs = ", ".join(f'<a href="{esc(x["url"])}">{esc(x["name"])}</a>' for x in g["src"])
     body = f""" <h2>भोपाल में यह किसका काम है</h2>
  <ul class="nm-pre">
@@ -349,7 +365,7 @@ def zone_page(data, areas, s, hi):
     people = []
     for p in s["phones"]:
         role, name = re.fullmatch(r"(.*?), (.*)", p["label"]) and re.split(r", (?=श्री|श्रीमती|सुश्री|डॉ)", p["label"], maxsplit=1)
-        people.append(f'<tr><td>{esc(t(role, ROLE_HI[role]))}</td><td lang="hi">{esc(name)}</td><td><a href="tel:{esc(tel(p))}">{esc(p["n"])}</a>{called(p, calls, hi)}</td></tr>')
+        people.append(f'<tr><td>{esc(t(role, ROLE_HI[role]))}</td><td lang="hi">{esc(name)}</td><td>{phone_a(p)}{called(p, calls, hi)}</td></tr>')
     wards = ", ".join(f'<a href="{up2}councillors#ward-{x[0]}">{x[0]} {esc(t(x[2], hindi_part(x[2]) or x[2]))}</a>' for x in mine)
 
     def split(rows):  # (all in this zone, partly in it), from [name, wards, 1 if part lies outside the city's wards]
@@ -375,7 +391,7 @@ def zone_page(data, areas, s, hi):
   <tbody>{"".join(people)}</tbody>
  </table>
  <h2>{t("Nobody answers?", "कोई नहीं उठाता?")}</h2>
- <p>{t("Call the city-wide number,", "पूरे शहर का नंबर:")} <a href="tel:155304">155304</a>{t(f'. Still not fixed? Call the CM Helpline, <a href="tel:{x["n"]}">{x["n"]}</a>, open {x["hours"]}.', f'। फिर भी ठीक न हो तो सीएम हेल्पलाइन: <a href="tel:{x["n"]}">{x["n"]}</a>, {x["hours_hi"]}।')}</p>
+ <p>{t("Call the city-wide number,", "पूरे शहर का नंबर:")} <a href="tel:155304" aria-label="1 5 5 3 0 4">155304</a>{t(f'. Still not fixed? Call the CM Helpline, {phone_a(x)}, open {x["hours"]}.', f'। फिर भी ठीक न हो तो सीएम हेल्पलाइन: {phone_a(x)}, {x["hours_hi"]}।')}</p>
  <h2>{t("Address", "पता")}</h2>
  <p>{esc(s["address"]) or t("LIVABLE hasn’t found this yet. The corporation’s directory prints names and numbers for zone offices, but no address. Call before you go.", "LIVABLE को यह अभी नहीं मिला। निगम की डायरेक्टरी में ज़ोन दफ्तरों के नाम और नंबर हैं, पता नहीं। जाने से पहले कॉल करें।")}</p>
  <h2>{t("Wards", "वार्ड")}</h2>
@@ -511,11 +527,11 @@ def bhopal_lists(data):
         n = int(s["area"].split()[1])
         p = s["phones"][0]
         wards = ", ".join(f'<a href="councillors#ward-{x[0]}">{x[0]} {esc(x[2])}</a>' for x in w["list"] if x[1] == n)
-        blocks.append(f' <h2 id="zone-{n}"><a href="zone-{n}">Zone {n}</a></h2>\n <p>{esc(p["label"])}: <a href="tel:{esc(tel(p))}">{esc(p["n"])}</a>{called(p, b.get("calls", {}))}</p>\n <p>Likely wards: {wards}.</p>')
+        blocks.append(f' <h2 id="zone-{n}"><a href="zone-{n}">Zone {n}</a></h2>\n <p>{esc(p["label"])}: {phone_a(p)}{called(p, b.get("calls", {}))}</p>\n <p>Likely wards: {wards}.</p>')
     src, seen = zones[0]["src"], min(s["checked"] for s in zones)
     offices = f""" <h1>Bhopal nagar nigam zone office numbers</h1>
  <p class="lede">All 21 zones of Bhopal Municipal Corporation (नगर निगम). Open a zone for its garbage and water officers, colonies and PIN codes.</p>
- <p>Not sure of your zone? Find your ward in <a href="councillors">the ward list</a>, or call the city-wide number, <a href="tel:155304">155304</a>.</p>
+ <p>Not sure of your zone? Find your ward in <a href="councillors">the ward list</a>, or call the city-wide number, <a href="tel:155304" aria-label="1 5 5 3 0 4">155304</a>.</p>
 {chr(10).join(blocks)}
  <h2>Where this comes from</h2>
  <p>Names and numbers: <a href="{esc(src["url"])}">{esc(src["name"])}</a>. {LABELS[zones[0]["label"]]}, checked {day(seen)}. A number LIVABLE has called shows the date beside it.</p>
@@ -531,11 +547,11 @@ def bhopal_lists(data):
 def power_cuts_page(data):
     """Today's and tomorrow's newspaper lists, filled in by power-cuts.js; who to call is written in the page."""
     [g] = [g for g in data["cities"]["bhopal"]["guides"] if g["id"] == "power"]
-    phones = " or ".join(f'<a href="tel:{esc(tel(p))}">{esc(p["n"])}</a>' for p in g["phones"])
+    phones = " or ".join(phone_a(p) for p in g["phones"])
     share = quote(f"Bhopal power cuts, today and tomorrow (bijli kab jayegi): {SITE}/bhopal/power-cuts")
     body = f""" <h1>Bhopal power cuts: today and tomorrow</h1>
  <p class="lede">Which areas have a planned power cut (बिजली कटौती), as the newspapers list them. Open a list to see every area and its hours.</p>
- <div id="cuts" class="ar" aria-live="polite"><p>The lists load here. If they do not, call <a href="tel:1912">1912</a>.</p></div>
+ <div id="cuts" class="ar" aria-live="polite"><p>The lists load here. If they do not, call <a href="tel:1912" aria-label="1 9 1 2">1912</a>.</p></div>
  <p><a class="btn" href="https://wa.me/?text={share}" target="_blank" rel="noopener">Share on WhatsApp</a></p>
  <h2>Power gone, and your area is not listed?</h2>
  <p>Call {phones}, the power company’s complaint numbers. Keep your bill or consumer number handy. <a href="../fix/power">What to do if it is not fixed</a>.</p>

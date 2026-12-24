@@ -2,7 +2,7 @@
 the contact list inside the home page (index.html), one page per Bhopal answer (fix/<need>), one per city (nearme/<city>),
 Bhopal's councillor and zone office lists (bhopal/) and the timeline inside memory.html.
 
-Run after editing frontend/nearme.html, bhopal/services.json, nearme-data.js, representatives-data.js, memory-data.js, about.html (the shell of the bhopal/ lists) or the page list below:
+Run after editing frontend/nearme.html, bhopal/services.json, nearme-data.js or nearme-data/, styles.css, any script Around loads, representatives-data.js, memory-data.js, about.html (the shell of the bhopal/ lists) or the page list below:
     python backend/scripts/build_site_pages.py
 backend/tests/test_site_pages.py fails when the committed files are out of date.
 
@@ -10,6 +10,7 @@ Each Around page is nearme.html with the city's own title, description, address 
 entries written into the HTML, so a crawler sees them without running JavaScript. nearme.js then
 draws the interactive page over it, exactly as on nearme.html.
 """
+import hashlib
 import html
 import json
 import re
@@ -43,6 +44,8 @@ PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/correctio
 def load_data():
     text = (FRONTEND / "nearme-data.js").read_text(encoding="utf-8")
     data = json.loads(text.split("\nwindow.LIVABLE_NEARME=", 1)[1].rsplit(";", 1)[0])
+    for k, c in data["cities"].items():
+        c |= json.loads((FRONTEND / f"nearme-data/{k}.js").read_text(encoding="utf-8").split(f"cities.{k},\n", 1)[1].rsplit("\n);", 1)[0])
     answers = write_answers(load_services())
     data["cities"]["bhopal"]["guides"] = [g for g in answers if not g.get("everywhere")]
     data["guides"] = [g for g in answers if g.get("everywhere")]
@@ -127,7 +130,7 @@ def tel(p):
 
 
 def called(p, calls):
-    """When LIVABLE last called this number ("calls" in nearme-data.js), or nothing."""
+    """When LIVABLE last called this number ("calls" in nearme-data/<city>.js), or nothing."""
     c = calls.get(tel(p))
     return f', last called by LIVABLE {day(c["called"])}, {"answered" if c["answered"] else "nobody answered"}' if c else ""
 
@@ -200,6 +203,7 @@ def page(template, data, city, path, title, desc, body, sub="", need="", h1=""):
     s = s.replace("One need, one official number.", f"One need, one official number in {esc(name)}.{sub}", 1)
     if h1:
         s = s.replace('<h1 id="nmTitle">What’s wrong?</h1>', f'<h1 id="nmTitle">{esc(h1)}</h1>', 1)
+    s = s.replace("nearme-data/bhopal.js", f"nearme-data/{city}.js")
     if city != "bhopal":  # the record it links to is Bhopal's
         s = re.sub(r' <section class="ar-home ar-mem".*?</section>\n', "", s, flags=re.S)
     s, n = re.subn(r'<div id="nm">.*?</div>', lambda _: f'<div id="nm">\n{body}\n</div>', s, count=1, flags=re.S)
@@ -372,6 +376,55 @@ def sitemap(data):
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
 
 
+def around_css(css, used):
+    """The rules of styles.css whose classes and ids Around's pages and scripts mention. styles.css stays the one place to edit."""
+    words = set(re.findall(r"[\w-]+", used))
+
+    def mentioned(sel):
+        while (bare := re.sub(r":(?:not|is|has|where)\([^()]*\)", "", sel)) != sel:  # what is inside them may be missing without the rule being dead
+            sel = bare
+        return all(n in words for n in re.findall(r"[.#]([A-Za-z_][\w-]*)", re.sub(r"\[[^]]*\]|\d\.\d+", "", sel)))
+
+    def keep(block):
+        out, i = [], 0
+        while (j := block.find("{", i)) >= 0:
+            depth, k = 1, j + 1
+            while depth:
+                depth += {"{": 1, "}": -1}.get(block[k], 0)
+                k += 1
+            sel, body, i = block[i:j].strip(), block[j + 1:k - 1], k
+            if sel.startswith(("@media", "@supports")):
+                body = keep(body)
+            elif not sel.startswith("@"):
+                sel = ",".join(x for x in re.split(r",(?![^(]*\))", sel) if mentioned(x))
+            if sel and body:
+                out.append(f"{sel}{{{body.strip()}}}")
+        return "\n".join(out)
+
+    css = keep(re.sub(r"/\*.*?\*/", "", css, flags=re.S))
+    css = re.sub(r"@keyframes ([\w-]+)\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}\n?", lambda m: m[0] if css.count(m[1]) > 1 else "", css)
+    return f"/* Cut from styles.css by backend/scripts/build_site_pages.py: only what Around uses. Do not edit. */\n{css}\n"
+
+
+def stamp(files):
+    """Each script and stylesheet address ends in a mark made from the file's own contents, so a changed file is always fetched and an unchanged one never is."""
+    def mark(m):
+        name = m[3]
+        text = files[name] if name in files else (FRONTEND / name).read_text(encoding="utf-8")
+        return f'{m[1]}{m[2]}{name}?v={hashlib.sha256(text.encode()).hexdigest()[:10]}"'
+    for name, text in files.items():
+        if name.startswith(("index.html", "nearme.html", "nearme/", "fix/")):
+            files[name] = re.sub(r'((?:src|href)=")((?:\.\./)*)([\w/-]+\.(?:js|css))(?:\?v=\w+)?"', mark, text)
+
+
+def service_worker(text, home):
+    """sw.js with the list of files Around needs offline, and a cache name that changes when any of them does."""
+    files = ["./", *re.findall(r'(?:src|href)="([\w/-]+\.(?:js|css)\?v=\w+)"', home), "sky-worker.js", "around.webmanifest", "icon.svg", "icon-192.png",
+             "fonts/inter-tight-latin.woff2", "fonts/inter-tight-rupee.woff2"]
+    text = re.sub(r"const AROUND=\[.*?\];", lambda _: f"const AROUND={json.dumps(files, separators=(',', ':'))};", text, count=1, flags=re.S)
+    return re.sub(r"const V='[^']*'", "const V='livable-" + hashlib.sha256((re.sub(r"const V='[^']*'", "", text) + home).encode()).hexdigest()[:10] + "'", text, count=1)
+
+
 def build():
     data = load_data()
     template = (FRONTEND / "nearme.html").read_text(encoding="utf-8")
@@ -384,6 +437,12 @@ def build():
     files["bhopal/services.html"] = services_page(services, data)
     files["memory.html"] = memory_page((FRONTEND / "memory.html").read_text(encoding="utf-8"))
     files["sitemap.xml"] = sitemap(data)
+    files["nearme.html"] = template
+    pages = "".join(t for n, t in files.items() if n.startswith(("index.html", "nearme", "fix/")))
+    scripts = "".join((FRONTEND / f).read_text(encoding="utf-8") for f in ("nearme.js", "nearme-needs.js", "nearme-ads.js", "home.js", "hero.js", "sky.js", "reel-cards.js"))
+    files["around.css"] = around_css((FRONTEND / "styles.css").read_text(encoding="utf-8"), pages + scripts)
+    stamp(files)
+    files["sw.js"] = service_worker((FRONTEND / "sw.js").read_text(encoding="utf-8"), files["index.html"])
     return files
 
 

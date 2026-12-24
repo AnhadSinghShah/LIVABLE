@@ -99,6 +99,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED IN CODE, starts after the migration runs: answered and missed searches, first answers and return visits; public answer rate from 100 searches.
 - NOT YET: own domain, a paying sponsor, the "very disappointed" survey, a commercially licensed translation model, a rate limit on counts.
 - IMPLEMENTED: `/bhopal/councillors` (85 wards) and `/bhopal/zones` (21 zone offices) as plain pages for search.
+- IMPLEMENTED 2026-12-24: Around opens with no network after one visit, and its home page is under 150 KB before live news and air readings. PENDING: a check on a real phone.
 
 ## Added 2026-12-23, Telegram-only since 2026-12-24 (private story radar)
 - IMPLEMENTED: 3-source check, score out of 10, safety blocks, one Telegram message per story, updates as replies. For the owner only; see docs/radar.md.

@@ -1,0 +1,52 @@
+name: complaints
+# 9 am: the day's new complaints go to each department's official address. Night: photos past their date are deleted, and the public counts are made.
+# Does nothing until its secrets are set (docs/complaints.md, "Set up by hand"). This log is public: the programs print counts only.
+on:
+  schedule:
+    # GitHub may run these late or skip one, so the morning has five. Each department still gets one email a day.
+    - cron: "30 3 * * *"   # 09:00 India time
+    - cron: "55 3 * * *"
+    - cron: "25 4 * * *"
+    - cron: "25 5 * * *"
+    - cron: "25 7 * * *"
+    - cron: "20 19 * * *"  # 00:50 India time
+    - cron: "20 21 * * *"
+  workflow_dispatch:
+    inputs:
+      job:
+        type: choice
+        options: [daily, nightly]
+        default: daily
+
+concurrency:
+  group: complaints
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      JOB: ${{ inputs.job || ((github.event.schedule == '20 19 * * *' || github.event.schedule == '20 21 * * *') && 'nightly' || 'daily') }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SUPABASE_URL: https://zmpjzdvcmwggvpdovdzw.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      MAIL_FROM: ${{ secrets.MAIL_FROM }}
+      MAIL_REPLY_TO: ${{ secrets.MAIL_REPLY_TO }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - id: cfg
+        run: if [ -n "$DATABASE_URL" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "DATABASE_URL is not set; skipping."; fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@v5
+        if: steps.cfg.outputs.ready == 'true'
+      - if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        run: uv venv && uv pip install -e ".[push]" && uv run livable-civic "$JOB"

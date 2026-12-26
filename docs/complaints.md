@@ -41,8 +41,8 @@ Migration 0032. Tables sit in the private schema `civic`, which the hosted REST 
 
 | Kept | Where | Until |
 |---|---|---|
-| City, kind of problem, the one line typed, area, PIN, ward, dates, status | `civic.complaints` | Kept. Only city, kind, PIN, ward, zone, dates, status, me-too count and an approved place name are public (`public_complaints`) |
-| A name, if typed | `civic.complaints.name` | Removed with the photos |
+| City, kind of problem, area, PIN, ward, dates, status | `civic.complaints` | Kept. Only city, kind, PIN, ward, zone, dates, status, me-too count and an approved place name are public (`public_complaints`) |
+| The line typed, a name if typed, an official number if added | `civic.complaints` | Removed with the photos |
 | Two or three photos | private bucket `complaints` | 90 days after the complaint closes |
 | A scramble of the secret on the reporter's phone | `civic.complaints.owner` | Kept; it proves who may mark it fixed |
 | A scramble of a random mark the phone made up | `civic.phones`, not linked to any complaint | 3 days |
@@ -74,3 +74,12 @@ A line that may name a person or has an abusive word is held for the owner. It i
 - **Clocks:** the helpline's limits run from the day the helpline took the complaint, a department's from the day the department did. An email from LIVABLE starts neither, so without an official number the page suggests checking after 3 days, and an RTI after 15, both labelled LIVABLE's suggestion.
 - **Fixed** needs an after-photo from the phone that complained and the owner's approval.
 - **Browser messages** carry no content; the browser shows a fixed line and opens `/track`. An iPhone needs LIVABLE on the home screen first.
+
+## Sending
+
+`.github/workflows/complaints.yml` runs `livable-civic daily` in the morning and `livable-civic nightly` after midnight. Code: `backend/livable/civic`.
+
+- A department gets at most one email a day, and only on a day with something new. `civic.sends` records it, and the email service refuses the same day's email twice.
+- A department with no official address gets nothing; the tracking page offers the CM Helpline and ready text. So does one whose official page stopped showing its address (the nightly channel check).
+- GitHub can start a job late. The morning has five start times, so the email may arrive after 9.
+- Replies come to the reply address and a person reads them: on `/admin`, add the department's number or mark that it says the work is done.

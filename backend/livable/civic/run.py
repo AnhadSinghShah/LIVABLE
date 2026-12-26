@@ -1,0 +1,58 @@
+"""livable-civic daily | nightly. Settings come from the environment; .github/workflows/complaints.yml runs it."""
+import os
+import sys
+
+import httpx
+import psycopg
+
+from livable.civic import channels, digest, nightly, today
+from livable.civic.outside import Mail, OutsideError, Photos, Push
+from livable.migrate import database_url
+from livable.radar.telegram import Telegram
+
+env = os.environ.get
+
+
+def photos(http):
+    return Photos(env("SUPABASE_URL"), env("SUPABASE_SECRET_KEY"), http) if env("SUPABASE_URL") and env("SUPABASE_SECRET_KEY") else None
+
+
+def tell(http, text):
+    if env("TELEGRAM_BOT_TOKEN") and env("TELEGRAM_CHAT_ID"):
+        Telegram(env("TELEGRAM_BOT_TOKEN"), env("TELEGRAM_CHAT_ID"), http).send(text)
+
+
+def mail(http):
+    return Mail(env("RESEND_API_KEY"), env("MAIL_FROM"), env("MAIL_REPLY_TO"), http) if env("RESEND_API_KEY") and env("MAIL_FROM") and env("MAIL_REPLY_TO") else None
+
+
+def daily(conn, http):
+    store, post, n = photos(http), mail(http), {"failed": 0}
+    if store and post:
+        n = digest.run(conn, channels(), store, post, today())
+        held = conn.execute("SELECT count(*) FROM civic.complaints WHERE hold IS NOT NULL AND status NOT IN ('uploading', 'removed', 'fixed')").fetchone()[0]
+        print(n, "held:", held)
+        if n["sent"] or n["failed"]:
+            tell(http, f"Complaints: {n['complaints']} sent to {n['sent']} departments. {n['failed']} departments failed and will be tried again. {held} waiting for you: https://livable.today/admin")
+    else:
+        print("The email keys are not set yet; nothing is sent.")
+    if env("VAPID_PRIVATE_KEY") and env("MAIL_REPLY_TO"):
+        print("browsers told:", digest.tell_browsers(conn, Push(env("VAPID_PRIVATE_KEY"), f"mailto:{env('MAIL_REPLY_TO')}", http)))
+    return n["failed"]
+
+
+def night(conn, http):
+    print(nightly.tidy(conn, photos(http)))
+
+
+def main():
+    job = {"daily": daily, "nightly": night}[sys.argv[1]]
+    with psycopg.connect(database_url()) as conn, httpx.Client(timeout=60) as http:
+        try:
+            sys.exit(1 if job(conn, http) else 0)
+        except OutsideError as exc:
+            sys.exit(str(exc))
+
+
+if __name__ == "__main__":
+    main()

@@ -10,11 +10,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "cryptography>=43"]
 translate = ["ctranslate2>=4", "huggingface_hub", "transformers>=4.40,<5", "sentencepiece"]
 # Install torch first from https://download.pytorch.org/whl/cpu to keep it small.
 indictrans = ["torch", "transformers>=4.40,<5", "sentencepiece", "IndicTransToolkit"]
 archive = ["pyarrow>=15"]
+push = ["cryptography>=43"]
 
 [project.scripts]
 livable-migrate = "livable.migrate:main"
@@ -22,6 +23,7 @@ livable-ingest = "livable.ingest:main"
 livable-translate = "livable.translate:main"
 livable-archive = "livable.archive.cli:main"
 livable-radar = "livable.radar.run:main"
+livable-civic = "livable.civic.run:main"
 
 [build-system]
 requires = ["hatchling"]

@@ -5,7 +5,7 @@ import sys
 import httpx
 import psycopg
 
-from livable.civic import channels, digest, nightly, today
+from livable.civic import channels, digest, letters, nightly, receipts, today
 from livable.civic.outside import Mail, OutsideError, Photos, Push
 from livable.migrate import database_url
 from livable.radar.telegram import Telegram
@@ -34,14 +34,20 @@ def daily(conn, http):
         print(n, "held:", held)
         if n["sent"] or n["failed"]:
             tell(http, f"Complaints: {n['complaints']} sent to {n['sent']} departments. {n['failed']} departments failed and will be tried again. {held} waiting for you: https://livable.today/admin")
+        m = letters.monthly(conn, channels(), post, today())
+        print(m)
+        n["failed"] += m["months_failed"]
     else:
         print("The email keys are not set yet; nothing is sent.")
+    if env("TELEGRAM_BOT_TOKEN"):
+        print("weekly list:", letters.weekly(conn, channels(), lambda text: tell(http, text), today()))
     if env("VAPID_PRIVATE_KEY") and env("MAIL_REPLY_TO"):
         print("browsers told:", digest.tell_browsers(conn, Push(env("VAPID_PRIVATE_KEY"), f"mailto:{env('MAIL_REPLY_TO')}", http)))
     return n["failed"]
 
 
 def night(conn, http):
+    print(receipts.make(conn, channels(), today()))
     print(nightly.tidy(conn, photos(http)))
 
 

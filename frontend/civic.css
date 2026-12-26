@@ -47,3 +47,14 @@
 .cv input[type=date]{color-scheme:dark}
 .cv-cards{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.cv-cards .pn{gap:10px;margin:0}.cv-cards h3{font-size:22px}
 .cv-shot input:focus-visible,.cv label:has(+input:focus-visible){outline:2px solid var(--iv);outline-offset:3px}
+/* what's not working, the counts, the monthly report */
+#wkBody{display:grid;gap:18px}.cv-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cv-bar .scope{margin:0}.cv-bar p{flex:0 1 170px}.cv-bar .cv-in{height:44px;border-radius:999px;font-size:16px}
+.cv-none{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cv-cards h4{margin:0;font-weight:500;font-size:19px;line-height:1.3}#wkNews h3{margin-bottom:12px;font-size:26px}
+.cv-days b{font-weight:500;font-size:22px;letter-spacing:-.02em}
+.cv-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:16px;margin:0}.cv-counts div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px}.cv-counts dt{font-size:14px;line-height:1.35}.cv-counts dd{margin:0;font-size:32px;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.cv-depts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#mr{display:grid;gap:14px}.cv-sheet{overflow-x:auto}.cv-table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.cv-table th,.cv-table td{padding:10px 12px 10px 0;border-bottom:1px solid var(--ld);text-align:left;vertical-align:bottom}.cv-table thead th{font-weight:400;font-size:13px;color:var(--mut);line-height:1.3}.cv-table tbody th{font-weight:500;white-space:nowrap}
+.cv-top10{margin:0;padding-left:22px}.cv-top10 li{margin:8px 0;color:inherit}.cv-print{display:none}
+.cv-ward{margin-top:6px}.cv-ward summary{cursor:pointer;color:var(--blush);min-height:32px;white-space:normal}
+@media print{.cv-noprint,.hd,footer,.skip{display:none!important}.cv-print{display:block}body,.cv .pn,.cv .pn.dkp{background:#fff!important;color:#000!important}.cv .pn{border:1px solid #999;break-inside:avoid}.cv *{color:#000!important}.cv-table th,.cv-table td{border-color:#999}}

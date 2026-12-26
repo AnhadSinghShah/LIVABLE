@@ -500,6 +500,12 @@ def list_page(path, title, desc, body):
     return head(s, title, desc, f"{SITE}/{path}")
 
 
+def with_civic(page):
+    """The councillors page also shows what is open in each ward (wards.js), once complaints are open."""
+    tags = "".join(f'<script src="../{f}" defer></script>\n' for f in ("config.js", "channels.js", "civic.js", "wards.js"))
+    return page.replace("</head>", f'<link rel="stylesheet" href="../civic.css">\n{tags}</head>', 1)
+
+
 def councillors():
     """[(English, Hindi)] in ward order, the corporation's list page, and the day it was checked."""
     text = (FRONTEND / "representatives-data.js").read_text(encoding="utf-8")
@@ -549,8 +555,8 @@ def bhopal_lists(data):
  <p>Names and numbers: <a href="{esc(src["url"])}">{esc(src["name"])}</a>. {LABELS[zones[0]["label"]]}, checked {day(seen)}. A number LIVABLE has called shows the date beside it.</p>
  <p>{zone_note}</p>"""
     return {
-        "bhopal/councillors.html": list_page("bhopal/councillors", "Bhopal ward councillor (parshad) list: all 85 wards · LIVABLE",
-                                             "Who is the parshad of your ward in Bhopal? All 85 nagar nigam councillors by ward number, in English and Hindi, with the source and date.", people),
+        "bhopal/councillors.html": with_civic(list_page("bhopal/councillors", "Bhopal ward councillor (parshad) list: all 85 wards · LIVABLE",
+                                             "Who is the parshad of your ward in Bhopal? All 85 nagar nigam councillors by ward number, in English and Hindi, with the source and date.", people)),
         "bhopal/zones.html": list_page("bhopal/zones", "Bhopal nagar nigam zone office numbers: all 21 zones · LIVABLE",
                                        "Phone numbers for all 21 Bhopal nagar nigam zones, with the likely wards of each, from the corporation’s own directory.", offices),
     }

@@ -33,4 +33,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(
  for(const x of document.querySelectorAll('[data-who]'))x.setAttribute('aria-pressed',x===b);load(false)});
 $('#corrMore').addEventListener('click',()=>load(true));
 load(false);
+// finished months of complaint counts that came out different (public_receipt_changes); the part stays hidden while there are none
+const SAY={open:'open',new:'new',fixed:'fixed',median:'median days to fix',late_of:'official limits ended',late:'not fixed within the limit',disputed:'“done” but not fixed',longest:'longest open, days'},PLACE={city:'whole city',dept:'department',zone:'zone',ward:'ward',pin:'PIN'};
+if(CFG.supabaseUrl)fetch(CFG.supabaseUrl+'/rest/v1/public_receipt_changes?order=id.desc&limit=100',{headers:{apikey:CFG.supabaseAnonKey}}).then(r=>r.ok?r.json():[]).then(rows=>{if(!rows.length)return;
+ $('#cnt').innerHTML=rows.map(r=>`<li class="it"><h3><a href="/report/${esc(r.city)}/${esc(r.month.slice(0,7))}">${esc(r.city[0].toUpperCase()+r.city.slice(1))}, ${esc(r.month.slice(0,7))}, ${esc(PLACE[r.scope])} ${esc(r.scope_id.toUpperCase())}</a></h3><p class="ex">${Object.keys(r.became).map(k=>`${esc(SAY[k]||k)}: ${esc(r.was[k]??'none')} → <b>${esc(r.became[k]??'none')}</b>`).join('; ')}</p><div class="meta"><time>${esc(r.on_day)}</time></div></li>`).join('');$('#counts').hidden=false}).catch(()=>{});
 })();

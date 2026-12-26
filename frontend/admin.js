@@ -1,0 +1,44 @@
+/* /admin: the owner's private desk (docs/complaints.md, "The desk"). This file holds no secret and decides nothing: the database checks the login on every call.
+   The login lasts an hour and stays in this tab only. Photos are read with the login itself, so no link to one ever exists. */
+'use strict';
+document.documentElement.classList.add('js');
+(()=>{
+const X=window.LIVABLE_CIVIC,{esc,CFG}=X,box=document.getElementById('ad');X.hi=false;let rows=[],one='';
+const REASONS={false:'It does not match the photo',same:'Same problem already here',private:'Shows or names a private person',abuse:'Abusive words or photo',not_civic:'No city department can fix it'};
+const tab={get:()=>{try{return sessionStorage.getItem('livable-desk')}catch(e){return null}},set:v=>{try{v?sessionStorage.setItem('livable-desk',v):sessionStorage.removeItem('livable-desk')}catch(e){}}};
+const auth=v=>{X.auth=v?{Authorization:'Bearer '+v}:null;tab.set(v)};
+const say=(t,bad)=>{const m=document.getElementById('adMsg');if(m){m.textContent=t;m.className=bad?'cv-flag':''}};
+const wrong=e=>/JWT|not_admin|permission denied/i.test(e.message)?'This login may not open the desk, or it has run out. Sign in again.':X.wrong(e);
+function login(t=''){auth('');box.innerHTML=`<form class="pn dkp cv-login" id="adIn"><p><label for="adE">Email</label><input class="cv-in" id="adE" type="email" autocomplete="username" required></p><p><label for="adP">Password</label><input class="cv-in" id="adP" type="password" autocomplete="current-password" required></p><button class="btn iv">Sign in</button><p id="adMsg" role="status" class="${t?'cv-flag':''}">${esc(t)}</p></form>`}
+async function enter(e){e.preventDefault();say('Signing in…');let r,j;
+ try{r=await fetch(CFG.supabaseUrl+'/auth/v1/token?grant_type=password',{method:'POST',credentials:'omit',headers:{apikey:CFG.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('adE').value.trim(),password:document.getElementById('adP').value})});j=await r.json()}catch(x){return say('Could not reach LIVABLE. Try again.',true)}
+ if(!r.ok||!j.access_token)return say(r.status===429?'Too many tries. Wait a few minutes.':'Wrong email or password.',true);auth(j.access_token);load()}
+const btn=(c,a,t,iv)=>`<button type="button" class="btn${iv?' iv':''}" data-c="${esc(c.code)}" data-a="${a}">${t}</button>`;
+const pic=(n,t)=>n?`<figure><img alt="${t}" data-photo="${esc(n)}"><figcaption class="small">${t}</figcaption></figure>`:'';
+function card(c){const d=X.dept(c.city,c.need),off=d.email.status==='official',open=!['fixed','removed'].includes(c.status),id=esc(c.code);
+ return `<li class="pn dkp cv-desk" id="${id}"><h3>${X.need(c.need)}, ${X.cityName(c.city)}</h3><p>${X.place(c)}${c.zone?` · Zone ${+c.zone}`:''} · ${X.daysText(X.days(c.made_on,X.today()))} · ${+c.metoo} me too</p>
+ <p>${c.emptied_on?'What was typed and the photos are deleted.':`“${esc(c.what)}”${c.name?` <span class="small">Name given: ${esc(c.name)}</span>`:''}`}</p>
+ <p class="small"><a href="/track/${id}">${id}</a> · ${esc(c.status)} · ${c.sent_on?`sent ${X.day(c.sent_on)}`:c.hold?'not sent':off?`goes to ${esc(d.short)} in the next 9 am email`:`no official address for ${esc(d.short)}, nothing is sent`}${c.closed_on?` · department said done ${X.day(c.closed_on)}`:''}${c.official_no?` · official number ${esc(c.official_no)}`:''}</p>
+ ${c.hold?`<p class="cv-flag"><b>On hold:</b> ${esc(c.hold)}. It is not sent until you release it.</p>`:''}${c.reports.map(r=>`<p class="cv-flag"><b>Reported ${X.day(r.on)}:</b> ${esc(r.why)}</p>`).join('')}
+ ${c.emptied_on?'':`<div class="cv-pics">${pic(c.photo,'The problem')}${pic(c.place,'The place')}${pic(c.after,'After, sent '+X.day(c.after_on))}</div>`}
+ <div class="ar-more">${open&&c.after?btn(c,'fixed','Approve: it is fixed',1)+btn(c,'refuse','Refuse the after-photo'):''}${open?(c.hold?btn(c,'release','Release'):c.sent_on?'':btn(c,'hold','Hold')):''}${c.reports.length?btn(c,'reports_done','Report checked, keep it'):''}</div>
+ ${open&&!c.area_ok&&!c.emptied_on?`<form data-c="${id}" data-a="area" class="cv-row"><label for="ar${id}">Place name to show in public. Only a locality, never a person or a house.</label><input class="cv-in" id="ar${id}" name="note" maxlength="60" required value="${esc(c.area)}"><button class="btn">Show this name</button></form>`:''}
+ ${c.status==='removed'?'':`<details><summary>More</summary>${open?`<form data-c="${id}" data-a="number" class="cv-row"><label for="no${id}">Official number</label><input class="cv-in" id="no${id}" name="note" maxlength="40" required><label for="to${id}">Given by</label><select class="cv-in" id="to${id}" name="to"><option value="dept">${esc(d.short)}</option><option value="cm">CM Helpline</option></select><label for="on${id}">On</label><input class="cv-in" id="on${id}" name="on" type="date" min="${esc(c.made_on)}" max="${X.today()}" required><button class="btn">Add number</button></form>
+ <form data-c="${id}" data-a="dept_closed" class="cv-row"><label for="dc${id}">The department told LIVABLE it is done, on</label><input class="cv-in" id="dc${id}" name="on" type="date" min="${esc(c.made_on)}" max="${X.today()}" required><button class="btn">Mark “department says done”</button></form>`:''}
+ <form data-c="${id}" data-a="remove" class="cv-row"><label for="rm${id}">Remove it for good. The reason is shown on its page, and it leaves the counts.</label><select class="cv-in" id="rm${id}" name="note" required><option value="">Choose a reason</option>${Object.entries(REASONS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="btn">Remove</button></form></details>`}</li>`}
+const seen={};
+async function photos(){for(const i of box.querySelectorAll('[data-photo]')){const n=i.dataset.photo;i.removeAttribute('data-photo');
+ try{seen[n]=seen[n]||await(async()=>{const r=await fetch(`${CFG.supabaseUrl}/storage/v1/object/authenticated/complaints/${n}`,{credentials:'omit',headers:{apikey:CFG.supabaseAnonKey,...X.auth}});if(!r.ok)throw 0;const b=await r.blob();return new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(new Blob([b],{type:'image/jpeg'}))})})();i.src=seen[n]}catch(e){i.alt+=': could not be opened'}}}
+function draw(ch){const need=c=>c.hold||c.after||c.reports.length||(!c.area_ok&&!c.emptied_on),a=rows.filter(need),b=rows.filter(c=>!need(c)),list=(t,l,none)=>`<section><h2>${t} (${l.length})</h2>${l.length?`<ul class="cv-cards">${l.map(card).join('')}</ul>`:`<p>${none}</p>`}</section>`;
+ box.innerHTML=`<form class="cv-row" id="adFind"><label for="adQ">Find by code</label><input class="cv-in" id="adQ" value="${esc(one)}" placeholder="LIV-BPL-…" autocapitalize="characters" autocomplete="off"><button class="btn">Find</button><button type="button" class="btn" id="adAll">Show the queue</button><button type="button" class="btn" id="adOut">Sign out</button></form><p id="adMsg" role="status"></p>
+ ${ch.length?`<section class="pn mint"><h2>Official pages to look at</h2><ul>${ch.map(k=>`<li>${X.src(k.city,k.source)||esc(k.source)}: ${esc(k.state)} since ${X.day(k.since)}</li>`).join('')}</ul></section>`:''}
+ ${one?list('Found',rows,'No complaint has this code.'):list('Needs you',a,'Nothing needs you.')+list('Not sent yet',b,'Nothing is waiting.')}${rows.length>=200?'<p>Only the first 200 are shown.</p>':''}`;photos()}
+async function load(msg){try{const r=await X.rpc('complaint_admin_queue',{p_code:one||null});rows=r.complaints;draw(r.channels);say(msg||'')}catch(e){/JWT|not_admin|permission denied/i.test(e.message)?login(wrong(e)):box.querySelector('#adMsg')?say(wrong(e),true):login(wrong(e))}}
+async function act(code,a,f={}){const all=box.querySelectorAll('button');all.forEach(b=>b.disabled=true);try{await X.rpc('complaint_admin_do',{p_code:code,p_act:a,p_note:f.note||null,p_to:f.to||null,p_on:f.on||null});await load(`${code}: done.`)}catch(e){all.forEach(b=>b.disabled=false);say(wrong(e),true)}}
+box.addEventListener('submit',e=>{const f=e.target;if(f.id==='adIn')return enter(e);e.preventDefault();if(f.id==='adFind'){one=f.elements.adQ.value.trim().toUpperCase();return load()}
+ // removing cannot be undone: the second press does it
+ const b=f.querySelector('button');if(f.dataset.a==='remove'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Press again to remove for good';return}
+ act(f.dataset.c,f.dataset.a,Object.fromEntries(new FormData(f)))});
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='adOut'){fetch(CFG.supabaseUrl+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:CFG.supabaseAnonKey,...X.auth}}).catch(()=>{});rows=[];one='';login()}else if(b.id==='adAll'){one='';load()}else if(b.dataset.a)act(b.dataset.c,b.dataset.a)});
+if(tab.get()){auth(tab.get());load()}else login();
+})();

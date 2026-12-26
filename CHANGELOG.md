@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 — Complaints, step 7: the owner's desk
+
+- `/admin`: sign in to see new complaints with their photos, hold or remove one before the 9 am email, approve place names and "fixed" photos, answer abuse reports, and add what a department replied.
+- A login alone opens nothing: its id must be on a list only the owner can fill. The database checks this on every call, photos included.
+- A removed complaint shows one of five fixed reasons on its page, never free text.
+- `docs/complaints.md` has the steps to do by hand before opening the form.
+
 ## 2026-12-26 — Complaints, step 6: public accountability
 
 - Know your city has "What's not working": open complaints (words only, never a photo), the month's counts, and civic stories from the news with outlet and date. Hidden until the form is open.

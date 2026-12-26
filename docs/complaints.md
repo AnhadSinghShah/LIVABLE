@@ -95,3 +95,37 @@ A line that may name a person or has an abusive word is held for the owner. It i
 - The news cards come from `civic_news(city)`: stories with the public label for two or more independent outlets, 60 days back. They do not come from the private radar: which stories it picked must not show in public (`test_radar.py` guards this). Stories about crime, a death or an injury are left out by their label and by a word list, which can miss one.
 
 Letters (`livable/civic/letters.py`): the monthly email goes out in the first 10 days, once, to each department with an official address. **No councillor gets one**: no official email for any councillor has been found, so there is no address to send to. The weekly list goes to the owner's own Telegram, Monday to Wednesday, once.
+
+## The desk
+
+`frontend/admin.html` and `admin.js`, migration 0035. The page holds no secret: `complaint_admin()` checks in the database that the signed-in id is in `civic.admins`, on every call and every photo. The login lasts an hour and stays in one tab. Photos are read with the login itself, so no link to them is made.
+
+- **Needs you:** on hold, an after-photo to judge, an abuse report, or a place name not known yet. Until its name is approved a complaint is public with its PIN only. The known names are Bhopal's; every Dehradun place name needs approving once.
+- **Not sent yet:** what the next 9 am email will carry, and what has no official address.
+- Removing is final. The page shows one of five fixed reasons and the photos and text go the same night.
+
+## Set up by hand
+
+Nothing below can be done by code in this repository. Do it in this order; the form stays closed until the last step.
+
+1. **Merge** the seven pull requests in order. The next collection run applies migrations 0031 to 0035.
+2. **Photo storage.** Supabase, Storage: check that a bucket `complaints` exists and is **private**, with two policies, "complaint photos in" and "complaint photos for the owner". If either is missing, run `SELECT civic.open_bucket(); SELECT civic.open_bucket_admin();` in the SQL editor.
+3. **Your login.** Supabase, Authentication, Users: add one user with your email and a long password that you use nowhere else. Turn off new sign-ups in the Authentication settings. Copy the user's id and run `INSERT INTO civic.admins VALUES ('<that id>');` in the SQL editor. Open `/admin` and sign in.
+4. **Email.** Make an account at resend.com, add the domain `livable.today`, and put the DNS records it shows into Cloudflare. Wait until it says verified. Its free plan allowed 100 emails a day when this was written.
+5. **A reply address** that you read, for example `complaints@livable.today` through Cloudflare Email Routing. Departments answer there.
+6. **GitHub secrets** (repository settings, Secrets and variables, Actions):
+
+   | Name | What |
+   |---|---|
+   | `RESEND_API_KEY` | a sending-only key from Resend |
+   | `MAIL_FROM` | `LIVABLE <complaints@livable.today>` |
+   | `MAIL_REPLY_TO` | the address from step 5 |
+   | `SUPABASE_SECRET_KEY` | the secret key (`sb_secret_…`) from Supabase, API keys. Never in the site's files |
+   | `VAPID_PRIVATE_KEY` | the private half from step 7 |
+
+   `DATABASE_URL`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are already used by other jobs.
+7. **Browser messages** (optional). Run `npx web-push generate-vapid-keys` on your computer. The private key goes in the secret above, the public key in `pushKey` in `frontend/config.js`.
+8. **Try it.** Open `/report?try` on your phone and send one real complaint. It is real: at 9 am the department gets it, unless you hold or remove it on `/admin`.
+9. **Open it.** Set `reportOpen: true` in `frontend/config.js`, and take `noindex` out of `report.html`, `track.html` and `month.html`.
+
+Before step 9, please also have the Hindi read by someone fluent, and tell the departments that these emails will come: none has agreed to anything yet.

@@ -1,0 +1,251 @@
+{
+ "about": "Where a Bhopal complaint goes: each department’s official complaint email, WhatsApp and website, and the next step when nothing happens.",
+ "city": "bhopal",
+ "rules": [
+  "Only official government pages. An address nobody has printed on one is left out, never guessed.",
+  "status official: an official page prints this address for this office. LIVABLE sends complaints to these only. likely: official, but the page does not say it is for these complaints or this area. unknown: none found; nothing is sent.",
+  "says: what the page says about the address, in LIVABLE’s words. find: what the nightly check (backend/scripts/check_channels.py) looks for on the source page. by_hand: the page is drawn by a script or needs a form, so a person re-reads it.",
+  "limit: an official time limit, only where an official page states one for this kind of complaint. from helpline: it counts from the day the CM Helpline takes the complaint. from dept: from the day the department’s own system takes it. Neither starts with an email from LIVABLE.",
+  "check_days is LIVABLE’s suggestion, not an official rule.",
+  "A need that is not listed is not taken by the complaint form."
+ ],
+ "check_days": 3,
+ "sources": {
+  "bmc_home": {
+   "name": "Bhopal Municipal Corporation website, top of every page",
+   "url": "https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html",
+   "checked": "2026-12-26",
+   "by_hand": true
+  },
+  "district_bmc": {
+   "name": "District Bhopal, Bhopal Municipal Corporation",
+   "url": "https://bhopal.nic.in/en/public-utility/bhopal-municipal-corporation",
+   "checked": "2026-12-26",
+   "find": [
+    "commoffice@bmconline.gov.in"
+   ]
+  },
+  "mpcz_contact": {
+   "name": "MPCZ, Contact Details",
+   "url": "https://portal.mpcz.in/web/contact-us/",
+   "checked": "2026-12-26",
+   "find": [
+    "secitybhopal@gmail.com",
+    "917552551222"
+   ]
+  },
+  "mpcz_home": {
+   "name": "MPCZ website, home page",
+   "url": "https://portal.mpcz.in/web/",
+   "checked": "2026-12-26",
+   "find": [
+    "registerComplaint"
+   ]
+  },
+  "cm_home": {
+   "name": "CM Helpline, Government of Madhya Pradesh",
+   "url": "https://cmhelpline.mp.gov.in/",
+   "checked": "2026-12-26",
+   "find": [
+    "VerifyOTPBeforeOnlineComplaint"
+   ]
+  },
+  "cm_contact": {
+   "name": "CM Helpline, Contact us",
+   "url": "https://cmhelpline.mp.gov.in/ContactUs.aspx",
+   "checked": "2026-12-26",
+   "find": [
+    "181",
+    "cmhelpline@mp.gov.in"
+   ]
+  },
+  "cm_faq": {
+   "name": "CM Helpline, questions and answers (Hindi)",
+   "url": "https://cmhelpline.mp.gov.in/faq-hindi.html",
+   "checked": "2026-12-26",
+   "find": [
+    "181",
+    "7 से लेकर 30 दिन"
+   ]
+  },
+  "cm_limits": {
+   "name": "CM Helpline, kinds of complaint and their time limits",
+   "url": "https://cmhelpline.mp.gov.in/MIS/samayseema.aspx",
+   "checked": "2026-12-26",
+   "by_hand": true
+  }
+ },
+ "departments": {
+  "bmc": {
+   "name": "Bhopal Municipal Corporation",
+   "name_hi": "नगर पालिक निगम, भोपाल",
+   "short": "BMC",
+   "email": {
+    "status": "official",
+    "to": "support@bmconline.gov.in",
+    "source": "bmc_home",
+    "says": "Printed beside the corporation’s Help numbers. The page does not say which complaints it takes."
+   },
+   "other_email": {
+    "status": "likely",
+    "to": "commoffice@bmconline.gov.in",
+    "source": "district_bmc",
+    "says": "The corporation’s email on the district website; by its name, the Commissioner’s office. Not described as a complaint address."
+   },
+   "whatsapp": {
+    "status": "unknown"
+   },
+   "portal": {
+    "status": "unknown"
+   }
+  },
+  "mpcz": {
+   "name": "Madhya Pradesh Madhya Kshetra Vidyut Vitaran Co. Ltd (MPCZ)",
+   "name_hi": "मध्य प्रदेश मध्य क्षेत्र विद्युत वितरण कंपनी",
+   "short": "MPCZ",
+   "short_hi": "MPCZ, बिजली कंपनी",
+   "email": {
+    "status": "official",
+    "to": "secitybhopal@gmail.com",
+    "source": "mpcz_contact",
+    "says": "Printed for the City Circle Bhopal office. The page does not call it a complaint address."
+   },
+   "whatsapp": {
+    "status": "official",
+    "to": "07552551222",
+    "source": "mpcz_contact",
+    "says": "The company’s WhatsApp number."
+   },
+   "portal": {
+    "status": "official",
+    "to": "https://services.mpcz.in/Consumer/#/IsamparkApp/registerComplaint",
+    "source": "mpcz_home",
+    "says": "“Register Complaint” on the company’s home page."
+   }
+  }
+ },
+ "needs": {
+  "water": {
+   "dept": "bmc",
+   "status": "official",
+   "limit": {
+    "days": 15,
+    "from": "helpline",
+    "source": "cm_limits",
+    "row": "पेयजल एवं नवीन जल कनेक्शन से संबंधित",
+    "says": "The first officer’s limit for this kind of complaint. If it is not settled it moves up through officers with 7, 15 and 7 more days."
+   }
+  },
+  "water_dirty": {
+   "dept": "bmc",
+   "status": "likely",
+   "limit": {
+    "days": 2,
+    "from": "helpline",
+    "source": "cm_limits",
+    "row": "दूषित/गन्दा/केमिकलयुक्त/बदबूदार/खराब/सीवेज वाला पानी/मटमैला/कीचड़ वाला अशुद्ध पेयजल प्राप्त होने संबंधी",
+    "says": "The first officer’s limit for this kind of complaint. If it is not settled it moves up through officers with 2, 2 and 2 more days."
+   }
+  },
+  "sewage": {
+   "dept": "bmc",
+   "status": "official",
+   "limit": {
+    "days": 7,
+    "from": "helpline",
+    "source": "cm_limits",
+    "row": "सीवेज / गटर से संबंधित समस्त प्रकार की",
+    "says": "The first officer’s limit for this kind of complaint. If it is not settled it moves up through officers with 7, 15 and 7 more days."
+   }
+  },
+  "garbage": {
+   "dept": "bmc",
+   "status": "official",
+   "limit": {
+    "days": 7,
+    "from": "helpline",
+    "source": "cm_limits",
+    "row": "नाली- नाला , सडक सार्वजनिक स्थल आदि की साफ सफाई / कचरा निपटान/शौचालय निर्माण से संबंधित समस्त",
+    "says": "The first officer’s limit for this kind of complaint. If it is not settled it moves up through officers with 7, 15 and 7 more days."
+   }
+  },
+  "drainage": {
+   "dept": "bmc",
+   "status": "official"
+  },
+  "roads": {
+   "dept": "bmc",
+   "status": "likely",
+   "limit": {
+    "days": 15,
+    "from": "helpline",
+    "source": "cm_limits",
+    "row": "सडक मरम्मत से संबंधित समस्त",
+    "says": "The first officer’s limit for this kind of complaint. If it is not settled it moves up through officers with 7, 15 and 7 more days."
+   }
+  },
+  "streetlight": {
+   "dept": "bmc",
+   "status": "official",
+   "limit": {
+    "days": 7,
+    "from": "helpline",
+    "source": "cm_limits",
+    "row": "सार्वजनिक स्थलों पर स्ट्रीट लाईट से संबंधित",
+    "says": "The first officer’s limit for this kind of complaint. If it is not settled it moves up through officers with 7, 15 and 7 more days."
+   }
+  },
+  "power": {
+   "dept": "mpcz",
+   "status": "official",
+   "limit": {
+    "days": 10,
+    "from": "helpline",
+    "source": "cm_limits",
+    "row": "बिजली न आने / वोल्टेज से संबंधित",
+    "says": "The first officer’s limit for this kind of complaint. If it is not settled it moves up through officers with 7, 15 and 7 more days."
+   }
+  },
+  "animals": {
+   "dept": "bmc",
+   "status": "official",
+   "limit": {
+    "days": 7,
+    "from": "helpline",
+    "source": "cm_limits",
+    "row": "सार्वजनिक स्थलों पर आवारा पशुओं से संबंधित",
+    "says": "The first officer’s limit for this kind of complaint. If it is not settled it moves up through officers with 7, 15 and 7 more days."
+   }
+  },
+  "other": {
+   "dept": "bmc",
+   "status": "official"
+  },
+  "municipal": {
+   "dept": "bmc",
+   "status": "official"
+  }
+ },
+ "escalation": {
+  "name": "CM Helpline",
+  "name_hi": "सीएम हेल्पलाइन",
+  "phone": "181",
+  "status": "official",
+  "source": "cm_faq",
+  "hours": "7 am to 11 pm",
+  "hours_hi": "सुबह 7 से रात 11 बजे तक",
+  "portal": {
+   "status": "official",
+   "to": "https://cmhelpline.mp.gov.in/Public/VerifyOTPBeforeOnlineComplaint.aspx",
+   "source": "cm_home",
+   "says": "“शिकायत / मांग सुझाव दर्ज करें” on the home page. It asks for a one-time code on your phone."
+  },
+  "track": "https://cmhelpline.mp.gov.in/grievance-status.aspx",
+  "email": {
+   "status": "official",
+   "to": "cmhelpline@mp.gov.in",
+   "source": "cm_contact",
+   "says": "The helpline’s email on its contact page."
+  }
+ }
+}

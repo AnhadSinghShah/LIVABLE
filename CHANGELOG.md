@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 — Complaints, step 1: where a complaint may go
+
+- New `channels.json` for Bhopal and Dehradun: each department's official complaint email, WhatsApp and website, the CM Helpline (181, 1905), and official time limits, each with its source and date. What was not found is marked unknown and left empty.
+- Every night a private check looks for each address on its official page and tells the owner on Telegram when one goes. The result never goes in a public issue.
+- Migration 0031: a private table for what the check found.
+- Nothing on the site changes yet. How it works and what is still unknown: `docs/complaints.md`.
+
 ## 2026-12-25 — City memory is now called Know your city
 
 - Every menu, heading, footer, page title and description says "Know your city". On Hindi pages, and when Around is switched to Hindi, it says "अपने शहर को जानिए".

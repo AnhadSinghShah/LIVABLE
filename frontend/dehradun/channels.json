@@ -1,0 +1,223 @@
+{
+ "about": "Where a Dehradun complaint goes: each department’s official complaint email, WhatsApp and website, and the next step when nothing happens.",
+ "city": "dehradun",
+ "rules": [
+  "Only official government pages. An address nobody has printed on one is left out, never guessed.",
+  "status official: an official page prints this address for this office. LIVABLE sends complaints to these only. likely: official, but the page does not say it is for these complaints or this area. unknown: none found; nothing is sent.",
+  "says: what the page says about the address, in LIVABLE’s words. find: what the nightly check (backend/scripts/check_channels.py) looks for on the source page. by_hand: the page is drawn by a script or needs a form, so a person re-reads it.",
+  "limit: an official time limit, only where an official page states one for this kind of complaint. from helpline: it counts from the day the CM Helpline takes the complaint. from dept: from the day the department’s own system takes it. Neither starts with an email from LIVABLE.",
+  "check_days is LIVABLE’s suggestion, not an official rule.",
+  "A need that is not listed is not taken by the complaint form."
+ ],
+ "check_days": 3,
+ "sources": {
+  "nnd_contact": {
+   "name": "Nagar Nigam Dehradun, Contact us",
+   "url": "https://nndehradun.uk.gov.in/contact-us/",
+   "checked": "2026-12-26",
+   "find": [
+    "nagarnigam.ddn@gmail.com"
+   ]
+  },
+  "nnd_home": {
+   "name": "Nagar Nigam Dehradun website, home page",
+   "url": "https://nndehradun.uk.gov.in/",
+   "checked": "2026-12-26",
+   "find": [
+    "18001804571",
+    "7817939719"
+   ]
+  },
+  "nnd_services": {
+   "name": "Nagar Nigam Dehradun, Services",
+   "url": "https://nndehradun.uk.gov.in/services/",
+   "checked": "2026-12-26",
+   "find": [
+    "Light Complaint",
+    "Drainage Complaint"
+   ]
+  },
+  "ujs_home": {
+   "name": "Uttarakhand Jal Sansthan website, home page",
+   "url": "https://ujs.uk.gov.in/",
+   "checked": "2026-12-26",
+   "find": [
+    "Consumercomplaintform",
+    "1916"
+   ]
+  },
+  "ujs_contact": {
+   "name": "Uttarakhand Jal Sansthan, Contact us",
+   "url": "https://ujs.uk.gov.in/contact-us/",
+   "checked": "2026-12-26",
+   "find": [
+    "seurban-ujs-uk@nic.in"
+   ]
+  },
+  "upcl_home": {
+   "name": "UPCL website, home page",
+   "url": "https://upcl.uk.gov.in/",
+   "checked": "2026-12-26",
+   "find": [
+    "customercare@upcl.org",
+    "1912"
+   ]
+  },
+  "upcl_procedure": {
+   "name": "UPCL, Complaint Handling Procedures of UERC Regulations, 2022 (7 Dec 2023)",
+   "url": "https://cdnbbsr.s3waas.gov.in/s303412aef4dcdee4f934f7bf599f89783/uploads/2025/05/202505172027273159.pdf",
+   "checked": "2026-12-26",
+   "by_hand": true
+  },
+  "cm_about": {
+   "name": "CM Helpline, Government of Uttarakhand, About us",
+   "url": "https://cmhelpline.uk.gov.in/about-us",
+   "checked": "2026-12-26",
+   "find": [
+    "1905"
+   ]
+  },
+  "cm_home": {
+   "name": "CM Helpline, Government of Uttarakhand",
+   "url": "https://cmhelpline.uk.gov.in/",
+   "checked": "2026-12-26",
+   "find": [
+    "cm-helpline@uk.gov.in"
+   ]
+  }
+ },
+ "departments": {
+  "nnd": {
+   "name": "Nagar Nigam Dehradun",
+   "name_hi": "नगर निगम देहरादून",
+   "short": "Nagar Nigam Dehradun",
+   "short_hi": "नगर निगम देहरादून",
+   "email": {
+    "status": "official",
+    "to": "nagarnigam.ddn@gmail.com",
+    "source": "nnd_contact",
+    "says": "The corporation’s only printed email; the contact person is the Municipal Commissioner. Not described as a complaint address."
+   },
+   "whatsapp": {
+    "status": "unknown"
+   },
+   "portal": {
+    "status": "unknown"
+   }
+  },
+  "ujs": {
+   "name": "Uttarakhand Jal Sansthan",
+   "name_hi": "उत्तराखंड जल संस्थान",
+   "short": "Jal Sansthan",
+   "short_hi": "जल संस्थान",
+   "email": {
+    "status": "likely",
+    "to": "seurban-ujs-uk@nic.in",
+    "source": "ujs_contact",
+    "says": "Printed for the Superintending Engineer, Urban. The page does not say it takes complaints or covers all of Dehradun."
+   },
+   "whatsapp": {
+    "status": "unknown"
+   },
+   "portal": {
+    "status": "official",
+    "to": "https://ujsmis.uk.gov.in/Boundry/CRM/Consumercomplaintform.aspx",
+    "source": "ujs_home",
+    "says": "“Online Complaint” on the home page."
+   }
+  },
+  "upcl": {
+   "name": "Uttarakhand Power Corporation Limited (UPCL)",
+   "name_hi": "उत्तराखंड पावर कॉर्पोरेशन लिमिटेड (UPCL)",
+   "short": "UPCL",
+   "short_hi": "UPCL, बिजली कंपनी",
+   "email": {
+    "status": "official",
+    "to": "customercare@upcl.org",
+    "source": "upcl_home",
+    "says": "Customer care email on the home page."
+   },
+   "whatsapp": {
+    "status": "unknown"
+   },
+   "portal": {
+    "status": "official",
+    "to": "https://www.upcl.org/wss/login",
+    "source": "upcl_home",
+    "says": "“Complaint Registration” in the website’s menu."
+   }
+  }
+ },
+ "needs": {
+  "water": {
+   "dept": "ujs",
+   "status": "official"
+  },
+  "water_dirty": {
+   "dept": "ujs",
+   "status": "likely"
+  },
+  "sewage": {
+   "dept": "ujs",
+   "status": "likely"
+  },
+  "garbage": {
+   "dept": "nnd",
+   "status": "official"
+  },
+  "drainage": {
+   "dept": "nnd",
+   "status": "official"
+  },
+  "roads": {
+   "dept": "nnd",
+   "status": "likely"
+  },
+  "streetlight": {
+   "dept": "nnd",
+   "status": "official"
+  },
+  "power": {
+   "dept": "upcl",
+   "status": "official",
+   "limit": {
+    "days": 1,
+    "from": "dept",
+    "source": "upcl_procedure",
+    "row": "Restoration of supply, urban areas: 4 hours for a blown fuse, 6 for a broken service line, 12 for a line fault, 24 for a burnt transformer",
+    "says": "The longest of these limits, 24 hours, for faults up to the transformer. A failed substation has longer."
+   }
+  },
+  "animals": {
+   "dept": "nnd",
+   "status": "official"
+  },
+  "other": {
+   "dept": "nnd",
+   "status": "likely"
+  },
+  "municipal": {
+   "dept": "nnd",
+   "status": "likely"
+  }
+ },
+ "escalation": {
+  "name": "CM Helpline",
+  "name_hi": "सीएम हेल्पलाइन",
+  "phone": "1905",
+  "status": "official",
+  "source": "cm_about",
+  "portal": {
+   "status": "official",
+   "to": "https://cmhelpline.uk.gov.in/",
+   "source": "cm_home",
+   "says": "The helpline’s own website. The page LIVABLE read does not explain how to file online, so calling is the sure way."
+  },
+  "email": {
+   "status": "official",
+   "to": "cm-helpline@uk.gov.in",
+   "source": "cm_home",
+   "says": "The website says this replaced the helpline’s old Gmail address."
+  }
+ }
+}

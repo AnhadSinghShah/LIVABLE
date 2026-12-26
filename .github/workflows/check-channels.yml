@@ -1,0 +1,35 @@
+name: check-channels
+# Every night, checks that each complaint address in frontend/<city>/channels.json is still printed on its official page.
+# This log is public: the program prints counts only, and the details go to the owner's private Telegram.
+on:
+  schedule:
+    - cron: "40 19 * * *"   # 01:10 India time; GitHub may run it late
+  workflow_dispatch:
+
+concurrency:
+  group: check-channels
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - id: cfg
+        run: |
+          if [ -n "$DATABASE_URL" ] && [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "A secret is not set yet; skipping."; fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@v5
+        if: steps.cfg.outputs.ready == 'true'
+      - name: Check every channel's page
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        run: uv venv && uv pip install -e . && uv run python scripts/check_channels.py

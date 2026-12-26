@@ -21,7 +21,7 @@ const num=n=>{const d=String(n).replace(/\D/g,''),g=GROUP.find(([re])=>re.test(d
 const say=n=>String(n).replace(/\D/g,'').split('').join(' '); // for screen readers, digit by digit
 if(!D||!D.cities||!N){if(box.querySelector('.state'))box.innerHTML='<p class="state">The directory could not be loaded.</p>';return} // a city page keeps its plain list
 D.cities.bhopal.guides=S.guides.filter(g=>!g.everywhere);D.guides=S.guides.filter(g=>g.everywhere);
-const {find,split,byId,waited,risky,notCity}=N;
+const {find,split,byId,waited,risky,notCity,RTI,RTI_SRC}=N;
 const $=id=>document.getElementById(id);
 const CITIES=Object.keys(D.cities);
 const PAGE=document.body.dataset.city||''; // set on the home page, the answer pages (fix/<need>.html) and the city pages (nearme/<city>.html)
@@ -163,10 +163,6 @@ const cover=(P,C)=>{
    <label for="nmGZ">${L('Or pick your zone','या अपना ज़ोन चुनें')}</label><select id="nmGZ"><option value="">${L('Zone','ज़ोन')}</option>${zones.map(a=>`<option value="${esc(a)}"${a===area?' selected':''}>${esc(zoneName(a))}</option>`).join('')}</select></details>`:''}
  </section>`};
 
-const RTI={
- en:(w,o,c,on,no)=>`To,\nThe Public Information Officer,\n${o}, ${c}\n\nSubject: Request for information under the Right to Information Act, 2005\n\nI complained about: ${w}\nPlace: [YOUR FULL ADDRESS OR THE EXACT SPOT]\nDate of complaint: ${on||'[DATE]'}\nComplaint number: ${no||'[NUMBER YOU WERE GIVEN]'}\n\nPlease give me:\n1. The action taken on this complaint so far, with dates.\n2. The designation of the officer responsible for it.\n3. The time limit your rules set for this kind of complaint, with a copy of the rule.\n4. The reason for any delay, as recorded in the file.\n\nFee: [CHECK THE FEE AND HOW TO PAY IT WITH THE OFFICE]\n\n[YOUR NAME]\n[ADDRESS FOR THE REPLY]\n[DATE]`,
- hi:(w,o,c,on,no)=>`सेवा में,\nलोक सूचना अधिकारी,\n${o}, ${c}\n\nविषय: सूचना का अधिकार अधिनियम, 2005 के तहत जानकारी\n\nमेरी शिकायत: ${w}\nस्थान: [पूरा पता या सही जगह]\nशिकायत की तारीख: ${on||'[तारीख]'}\nशिकायत क्रमांक: ${no||'[जो नंबर मिला]'}\n\nकृपया यह जानकारी दें:\n1. इस शिकायत पर अब तक क्या कार्रवाई हुई, तारीख सहित।\n2. इसके लिए जिम्मेदार अधिकारी का पद।\n3. ऐसी शिकायत के लिए नियमों में तय समय सीमा, नियम की प्रति सहित।\n4. देरी का कारण, जैसा फाइल में दर्ज है।\n\nशुल्क: [राशि और भुगतान का तरीका कार्यालय से पूछें]\n\n[आपका नाम]\n[जवाब के लिए पता]\n[तारीख]`};
-const RTI_SRC={name:'RTI Act 2005, sections 6 and 7',url:'https://www.indembarg.gov.in/images/RTI-Act.pdf'};
 const waitedFor=d=>L(`waiting ${d} ${d===1?'day':'days'}`,`${d} दिन से इंतज़ार`);
 // private power companies may not answer RTI requests, and a letter needs one office to go to
 const writes=P=>!P.choose&&!/BSES|Tata/i.test(P.who);

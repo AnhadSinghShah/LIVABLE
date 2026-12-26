@@ -34,7 +34,7 @@ def test_loading_text_has_no_script_fallback():
 
 def test_every_page_header_keeps_around_one_tap_away():
     """Under 1261px the menu is hidden, so each header carries the Around pill; the home page shows its menu at every width instead."""
-    pages = [p for p in FRONTEND.rglob("*.html") if not p.name.startswith("google") and p != FRONTEND / "index.html"]
+    pages = [p for p in FRONTEND.rglob("*.html") if not p.name.startswith("google") and p not in (FRONTEND / "index.html", FRONTEND / "pitch.html")]  # pitch.html is a stand-alone demo
     assert len(pages) > 80
     for p in pages:
         header = re.search(r"<header.*?</header>", p.read_text(encoding="utf-8"), re.S)[0]

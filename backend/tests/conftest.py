@@ -19,6 +19,7 @@ def conn():
         c.execute("DROP SCHEMA public CASCADE")
         c.execute("DROP SCHEMA IF EXISTS radar CASCADE")
         c.execute("DROP SCHEMA IF EXISTS civic CASCADE")
+        c.execute("DROP SCHEMA IF EXISTS storage CASCADE")
         c.execute("CREATE SCHEMA public")
         c.execute("DROP EXTENSION IF EXISTS postgis CASCADE")
         c.execute("DROP EXTENSION IF EXISTS vector CASCADE")

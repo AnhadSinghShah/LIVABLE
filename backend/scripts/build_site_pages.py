@@ -109,6 +109,17 @@ def services_js(s):
             f"window.LIVABLE_SERVICES={json.dumps({'needs': needs, 'guides': short}, ensure_ascii=False, separators=(',', ':'))};\n")
 
 
+def channels_js():
+    """Where a complaint goes, for the complaint pages. "rules", "find" and the like are for people and the nightly check, so they stay in channels.json."""
+    out = {}
+    for city in ("bhopal", "dehradun"):
+        c = json.loads((FRONTEND / city / "channels.json").read_text(encoding="utf-8"))
+        out[city] = {k: c[k] for k in ("departments", "needs", "escalation", "check_days")}
+        out[city]["sources"] = {k: {x: v[x] for x in ("name", "url", "checked")} for k, v in c["sources"].items()}
+    return ("/* Built from bhopal/channels.json and dehradun/channels.json by backend/scripts/build_site_pages.py. Do not edit. */\n"
+            f"window.LIVABLE_CHANNELS={json.dumps(out, ensure_ascii=False, separators=(',', ':'))};\n")
+
+
 STATUS = {"official": "An official page says so", "likely": "Likely", "unknown": "Not known yet"}
 
 
@@ -673,6 +684,7 @@ def build():
     files["llms.txt"] = llms(data)
     services = load_services()
     files["nearme-services.js"] = services_js(services)
+    files["channels.js"] = channels_js()
     files["bhopal/services.html"] = services_page(services, data)
     files["memory.html"] = memory_page((FRONTEND / "memory.html").read_text(encoding="utf-8"))
     files["sitemap.xml"] = sitemap(data)

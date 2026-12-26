@@ -1,0 +1,56 @@
+/* Shared by the complaint pages: report, track, the city's open problems, the monthly report and admin (docs/complaints.md).
+   What stays on this phone: "livable-mine", the complaints sent from here with the secret that lets this phone say "fixed", and "livable-device",
+   a random mark made here, sent only to hold the limits (one complaint in 3 days, one "me too"). LIVABLE's database keeps a scramble of it, not the mark. */
+'use strict';
+(()=>{
+const CFG=window.LIVABLE_CONFIG||{},CH=window.LIVABLE_CHANNELS||{},SV=(window.LIVABLE_SERVICES||{needs:{}}).needs;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keep={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const X={hi:keep.get('livable-lang')==='hi',esc,keep,CFG,CH};
+const L=X.L=(en,h)=>X.hi?h:en,T=X.T=(o,k)=>X.hi&&o[k+'_hi']||o[k];
+X.flip=()=>{X.hi=!X.hi;keep.set('livable-lang',X.hi?'hi':'')};
+X.langBtn=()=>`<button type="button" class="btn" id="cvLang" lang="${L('hi','en')}">${L('हिंदी','English')}</button>`;
+X.today=()=>new Date(Date.now()+198e5).toISOString().slice(0,10); // the date in India
+X.day=v=>/^\d{4}-\d\d-\d\d/.test(v||'')?new Intl.DateTimeFormat(L('en-IN','hi-IN'),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(Date.parse(v.slice(0,10))):esc(v);
+X.days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+X.daysText=n=>n<1?L('today','आज'):n===1?L('1 day','1 दिन'):`${n} ${L('days','दिन')}`;
+X.safe=u=>/^https:\/\//i.test(u||'')?u:'';
+X.link=(u,t)=>X.safe(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
+X.cityName=c=>c==='dehradun'?L('Dehradun','देहरादून'):L('Bhopal','भोपाल');
+// what each kind of complaint is called on a public card
+const SAY={water:['No water','पानी नहीं आ रहा'],water_dirty:['Dirty water in the tap','नल में गंदा पानी'],sewage:['Sewer overflowing','सीवर उफन रहा है'],garbage:['Garbage piled up','कचरा जमा है'],drainage:['Water standing on the road','सड़क पर पानी भरा है'],
+ roads:['Broken road','सड़क टूटी है'],streetlight:['Street light not working','स्ट्रीट लाइट बंद है'],power:['Power supply problem','बिजली की समस्या'],animals:['Stray animals','आवारा जानवर'],other:['Public space problem','सार्वजनिक जगह की समस्या'],municipal:['Municipal problem','नगर निगम की समस्या']};
+X.needs=Object.keys(SAY);X.need=n=>SAY[n]?L(...SAY[n]):esc(n);
+X.dept=(city,need)=>{const c=CH[city],n=c&&c.needs[need];return n?{id:n.dept,...c.departments[n.dept],...{sure:n.status,limit:n.limit}}:null};
+X.src=(city,id)=>{const s=(CH[city]||{sources:{}}).sources[id];return s?`${X.link(s.url,s.name)}, ${L('checked','जांचा:')} ${X.day(s.checked)}`:''};
+X.place=c=>[c.area&&esc(c.area).replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCase()),esc(c.pin),c.ward&&`${L('Ward','वार्ड')} ${+c.ward}`].filter(Boolean).join(' · ');
+X.rpc=async(f,b)=>{let r;
+ try{r=await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${f}`,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000),headers:{apikey:CFG.supabaseAnonKey,'Content-Type':'application/json',...X.auth},body:JSON.stringify(b)})}catch(e){throw new Error('network')}
+ const t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok)throw new Error(j&&j.message||'network');return j};
+// the public view, read with ordinary filters: {city:'eq.bhopal', order:'days.desc'}
+X.list=async q=>{const u=new URL(CFG.supabaseUrl+'/rest/v1/public_complaints');for(const [k,v] of Object.entries(q))u.searchParams.set(k,v);
+ const r=await fetch(u,{headers:{apikey:CFG.supabaseAnonKey},credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error('network');return r.json()};
+// A photo goes to the private bucket under the random name the database gave. "Already there" means an earlier try got through.
+X.send=async(name,blob)=>{let r;
+ try{r=await fetch(`${CFG.supabaseUrl}/storage/v1/object/complaints/${name}`,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(90000),headers:{apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+CFG.supabaseAnonKey,'Content-Type':'image/jpeg','x-upsert':'false'},body:blob})}catch(e){throw new Error('network')}
+ if(!r.ok&&!/duplicate|already exists/i.test(await r.text()))throw new Error('upload')};
+X.device=()=>{let d=keep.get('livable-device');if(!/^[0-9a-f]{64}$/.test(d)){d=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');keep.set('livable-device',d)}return d};
+X.mine=()=>{try{return JSON.parse(keep.get('livable-mine')||'[]').filter(c=>c&&/^LIV-/.test(c.code))}catch(e){return []}};
+X.save=c=>{keep.set('livable-mine',JSON.stringify([c,...X.mine().filter(x=>x.code!==c.code)]));return X.mine().some(x=>x.code===c.code)};
+X.drop=code=>{const l=X.mine().filter(x=>x.code!==code);keep.set('livable-mine',l.length?JSON.stringify(l):'')};
+X.owner=code=>(X.mine().find(x=>x.code===code)||{}).owner||null;
+X.tidy=t=>String(t).replace(/[०-९]/g,d=>d.charCodeAt(0)-0x966).replace(/[^\s@]+@[^\s@]+/g,L('[removed]','[हटाया]')).replace(/\+?\d(?:[\s().-]*\d){7,}/g,L('[removed]','[हटाया]')).replace(/\s+/g,' ').trim(); // phone numbers and emails; the database does it again
+X.wrong=e=>({too_soon:L('This phone sent a complaint in the last 3 days. One phone can send one every 3 days. You can still say “me too” on other complaints.','इस फ़ोन से पिछले 3 दिन में एक शिकायत जा चुकी है। एक फ़ोन से 3 दिन में एक ही शिकायत भेजी जा सकती है। दूसरी शिकायतों पर “मैं भी” बता सकते हैं।'),
+ busy:L('Too many from this connection today. Try again tomorrow, or on another network.','इस कनेक्शन से आज बहुत ज़्यादा भेजा जा चुका है। कल या किसी दूसरे नेटवर्क से कोशिश करें।'),
+ same_photo:L('This photo is already on a recent complaint. Take a new one.','यह फ़ोटो पहले से एक हाल की शिकायत में है। नई फ़ोटो लें।'),bad_form:L('Something in the form is not right. Check the area and PIN code.','फ़ॉर्म में कुछ ठीक नहीं है। इलाका और पिन कोड देखें।'),
+ photo_missing:L('A photo did not arrive. Try again.','एक फ़ोटो नहीं पहुंची। फिर कोशिश करें।'),not_found:L('No complaint has this code.','इस कोड की कोई शिकायत नहीं है।'),not_yours:L('Only the phone that sent this complaint can do that.','यह सिर्फ वही फ़ोन कर सकता है जिससे शिकायत भेजी गई थी।'),
+ closed:L('This complaint is closed.','यह शिकायत बंद हो चुकी है।'),upload:L('A photo could not be sent. Try again.','एक फ़ोटो नहीं भेजी जा सकी। फिर कोशिश करें।'),
+ blurry:L('Photo is blurry, please retake.','फ़ोटो धुंधली है, फिर से लें।'),small:L('Photo is too small. Use the camera.','फ़ोटो बहुत छोटी है। कैमरे से लें।'),unreadable:L('This photo could not be read. Take a new one.','यह फ़ोटो नहीं खुल सकी। नई लें।')}
+ [e.message]||L('Could not reach LIVABLE. Check your connection and try again.','LIVABLE तक नहीं पहुंच सके। इंटरनेट देखें और फिर कोशिश करें।'));
+X.wa=t=>`https://wa.me/?text=${encodeURIComponent(t)}`;
+X.url=code=>`https://livable.today/track/${code}`;
+X.copy=(b,t)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent=L('Copied','कॉपी हो गया')},()=>{b.textContent=t});
+X.open=!!CFG.reportOpen||/[?&]try\b/.test(location.search)||keep.get('livable-try')==='1'; // closed to the public until config.js opens it; ?try lets the owner test the real thing
+if(/[?&]try\b/.test(location.search))keep.set('livable-try','1');
+window.LIVABLE_CIVIC=X;
+})();

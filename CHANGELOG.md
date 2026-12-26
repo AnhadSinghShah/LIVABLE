@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-26 — Complaints, step 3: the form
+
+- `/report` in English and Hindi: two photos, one line, area and PIN. Around's reader picks the office; when unsure it asks. Emergencies show 112, 100, 101 and 108 and the form steps aside.
+- On the phone, before sending: blurry, tiny or repeated photos are refused; the photo is redrawn and every camera note (place, time, model) is cut; phone numbers and emails typed are removed.
+- Closed to the public (`reportOpen` in `config.js`). `/report?try` opens it on one device for testing. When open, Around answers show "Not fixed for days? Report it".
+- Privacy page: what is stored for a photo complaint, what never is, and for how long.
+
+## 2026-12-26 — Complaints, step 2: storage and limits
+
+- Migration 0032: private tables for complaints, their history, "me too", abuse reports and browser messages; one public view with no typed text, photo, name or secret in it; a private photo bucket that takes uploads only where one is expected.
+- The database itself enforces one complaint per phone in 3 days, 50 a day per connection, one "me too" per phone, and no repeated photo.
+- `around_allow` now shares its connection scramble with complaints. What it does has not changed.
+- Nothing on the site uses this yet.
+
 ## 2026-12-26 — Complaints, step 1: where a complaint may go
 
 - New `channels.json` for Bhopal and Dehradun: each department's official complaint email, WhatsApp and website, the CM Helpline (181, 1905), and official time limits, each with its source and date. What was not found is marked unknown and left empty.

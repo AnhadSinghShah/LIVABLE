@@ -215,6 +215,10 @@ function ad(place){
   <p class="ar-more">${a.phone?`<a class="btn" href="tel:${esc(tel({n:a.phone}))}" data-need="ad">${L(`Call ${esc(a.by)}`,`${esc(a.by)} को कॉल करें`)}</a>`:''}${safe(a.url)?`<a class="btn" href="${esc(safe(a.url))}" target="_blank" rel="sponsored noopener">${L(`Visit ${esc(host(a.url))}`,esc(host(a.url)))}</a>`:''}</p>
   <details class="ar-why"><summary>${L('Why this ad?','यह विज्ञापन क्यों?')}</summary><p>${L(`It is shown to everyone who opens this page for ${esc(D.cities[city].name)}, not because of who you are. LIVABLE has not checked this business. Paying never changes an official number or its place.`,`यह ${esc(cityName(city))} का यह पेज खोलने वाले हर व्यक्ति को दिखता है, आपकी पहचान की वजह से नहीं। LIVABLE ने इस कारोबार की जांच नहीं की है। पैसे देने से कोई आधिकारिक नंबर या उसकी जगह नहीं बदलती।`)}</p></details></aside>`}
 
+// The complaint form, for the kinds of problem channels.json knows an office for. Closed until config.js opens it.
+const REPORT=['water','water_dirty','sewage','garbage','drainage','roads','streetlight','power','animals','other','municipal'];
+const report=n=>CFG.reportOpen&&['bhopal','dehradun'].includes(city)&&REPORT.includes(n.id)?`<section class="pn mint ar-report"><h3>${L('Not fixed for days?','कई दिन से ठीक नहीं हुआ?')}</h3><p>${L('Two photos and one line. LIVABLE sends it to the department and counts the days in public.','दो फ़ोटो और एक लाइन। LIVABLE इसे विभाग को भेजता है और सबके सामने दिन गिनता है।')}</p><p><a class="btn ink" href="${BASE}report?city=${city}&need=${n.id}">${L('Report it','शिकायत करें')}</a></p></section>`:'';
+
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // What a neighbour needs: the problem, the number on the card, the zone it is for, where the number was printed, and this answer. Never the ward or colony.
 const shareText=(n,P)=>{const who=(P.callFor||'').replace(/[.।]$/,'').replace(P.z?/, [^,]*\d+$/:/$^/,'');return [`${T(n,'name')}, ${cityName(city)}`,
@@ -246,6 +250,7 @@ function answer(n,C,words,also,days,risk){
   ${P.desk&&!P.call?'':after(n,C,P,days)}
  </div>
  ${P.call?`<section class="pn dkp ar-work" data-need="${id}" data-n="${esc(tel(P.call))}" data-next="${esc((P.others[0]||!P.hosp&&C.next||{n:''}).n)}"${P.hosp||P.desk?' data-short':''}><h3>${L('Did the call work?','क्या कॉल से काम हुआ?')}</h3><p><button type="button" class="btn" data-w="worked">${L('Yes','हां')}</button> <button type="button" class="btn" data-w="failed">${L('No','नहीं')}</button></p></section>`:''}
+ ${report(n)}
  ${keptCards(id)}
  <p class="ar-more"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(shareText(n,P))}" target="_blank" rel="noopener">${L('Share on WhatsApp','WhatsApp पर भेजें')}</a></p>
  <details class="ar-know"><summary>${lab(P.label)} <span>${L('Checked','जांचा:')} ${day(P.checked)}${due(P.checked)} · <u>${L('How we know','हमें कैसे पता')}</u></span></summary>

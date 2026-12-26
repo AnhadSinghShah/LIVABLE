@@ -57,3 +57,12 @@ Limits, enforced in the database: one complaint per phone in 3 days, 50 a day pe
 **Known limits.** Clearing the browser makes a phone new again. The picture check trusts the value the page sends, so a script could lie about it. Both only get someone past a courtesy limit; the 50 a day cap and the owner's review still stand.
 
 A line that may name a person or has an abusive word is held for the owner. It is counted publicly, without its text, like any other.
+
+## The form
+
+`frontend/report.html`, `report.js` (the form), `photo.js` (photo checks), `civic.js` (shared by all complaint pages), `channels.js` (built from the two `channels.json`).
+
+- **Blur:** the sharpest ninth of the photo, judged as if its brightest part were white, so a dark street is not called blurry. The limit was set on five crops of one Bhopal photograph (sharp 555 and up, blurred 45 and down, limit 60). It has not been tried on real complaints: look at it again after the first 50.
+- **Same photo:** a 64-mark dHash; 5 or fewer differences is the same picture.
+- **Camera notes:** the photo is redrawn on a canvas and saved again, at most 1600 px. Any note part left in the file is then cut, because some browsers add their own.
+- **Switch:** `reportOpen` in `config.js`. `/report?try` opens the form on one device while it is false.

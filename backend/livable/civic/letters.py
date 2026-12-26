@@ -28,7 +28,7 @@ def monthly_letter(city: str, dept: dict, n: dict, month: datetime.date) -> tupl
     html = (f"<div lang='hi' style='font:15px/1.5 Arial,sans-serif;color:#111;max-width:680px'><p>{escape(intro_hi)}</p><p lang='en'>{escape(intro_en)}</p><table cellpadding='6' style='border-collapse:collapse;width:100%'>"
             + "".join(f"<tr style='border-top:1px solid #bbb'><td>{k}</td><td><b>{v}</b></td></tr>" for k, v in facts) + f"</table><p><a href='{url}'>{url}</a></p><p>{end_hi}</p><p lang='en'>{end_en}</p></div>")
     text = "\n\n".join([intro_hi, intro_en, "\n".join(f"{k}: {v}" for k, v in facts), url, end_hi, end_en])
-    return f"LIVABLE: {m_en}, {en}, {dept['short']} | {m_hi} के आंकड़े", html, text
+    return f"LIVABLE Fix It: {m_en}, {en}, {dept['short']} | {m_hi} के आंकड़े", html, text
 
 
 def monthly(conn, data: dict, mail, today: datetime.date) -> dict:
@@ -72,8 +72,8 @@ def weekly(conn, data: dict, send, today: datetime.date) -> int:
     for i, r in enumerate(rows, 1):
         dept = data[r["city"]]["departments"][data[r["city"]]["needs"][r["need"]]["dept"]]["short"]
         told = f"sent to {dept} {r['sent_on']:%d %b}" if r["sent_on"] else f"not sent to {dept}"
-        lines.append(f"{i}. {NEED[r['need']][0]}, {place(r)}, {CITY[r['city']][0]}: {r['days']} days, {r['metoo']} others reported it too, {told}{', marked closed by department and later reported still open' if r['closed_on'] else ''}\nhttps://livable.today/track/{r['code']}")
-    send("Open the longest this week. Numbers are LIVABLE’s own count today; check the page again before you post.\n\n" + "\n\n".join(lines))
+        lines.append(f"{i}. {NEED[r['need']][0]}, {place(r)}, {CITY[r['city']][0]}, waiting for {dept}: {r['days']} days, {r['metoo']} others reported it too, {told}{', marked closed by department and later reported still open' if r['closed_on'] else ''}\nhttps://livable.today/track/{r['code']}")
+    send("Fix It: open the longest this week. Numbers are LIVABLE’s own count today; check the page again before you post.\n\n" + "\n\n".join(lines))
     conn.execute("INSERT INTO civic.sends (kind, period, city, dept, sent_to, codes, sent_at) VALUES ('week', %s, '', '', 'owner', %s, now())", (monday, [r["code"] for r in rows]))
     conn.commit()
     return len(rows)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — Complaints are now "Fix It"
+
+- One name on every page, email and message, in English on the Hindi pages too. Subline: "Report it. Track it. Make them fix it."
+- Every card and tracking page names the department that has to fix it, for example "Waiting for BMC Sanitation", and says when it has not been sent to them yet.
+
 ## 2026-12-26 — Complaints: BMC Sanitation is its own department
 
 - Garbage complaints go to "BMC Sanitation", apart from the rest of BMC, with its own counts. Its email is unknown, so nothing is emailed and the page offers CM Helpline 181. The general BMC address is not used instead.

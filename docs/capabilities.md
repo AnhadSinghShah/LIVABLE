@@ -110,7 +110,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - REMOVED: the voice mode of 2026-12-23 and Ask Liv, with its AI service and daily limit. The screen-reader fixes made with them stay: skip links, story list, heading order, focus, contrast.
 - PENDING: Hindi labels outside Around, an official ward to MLA list.
 
-## Added 2026-12-26 (photo complaints, "What's not working")
+## Added 2026-12-26 (photo complaints, "Fix It")
 - IMPLEMENTED IN CODE, closed to the public until the steps in docs/complaints.md are done: photo complaint form, tracking page, daily email to departments with an official address, the city section, nightly public counts, monthly report, councillor page counts, and the owner's desk at `/admin`.
 - PILOT, in code: Bhopal only, email for garbage only, the owner's approval before anything is sent, 20 complaints before a ward or department has figures. Dehradun says "Coming soon".
 - NOT TRIED YET: a real email, browser message or photo on the live services, the form on real phones, the blur limit on real complaints, and the Hindi with a fluent reader.

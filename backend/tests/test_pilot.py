@@ -292,3 +292,32 @@ def test_10_dehradun_says_coming_soon_everywhere():
     assert "reportCities:['bhopal']" in read("config.js") and node("require('./config.js');" + CARD + "return [X.on('bhopal'),X.on('dehradun')]") == [True, False]
     assert "Coming soon in" in read("report.js") and "Coming soon" in read("working.js") and "X.on(city)" in read("month.js") and "reportCities.includes(city)" in read("nearme.js")
     assert json.loads(read("dehradun/channels.json"))["sending"] == []
+
+
+# The name, and whose job it is
+def test_the_feature_is_called_fix_it_in_both_languages():
+    en, hi = node(CARD + "const a=[X.NAME,X.sub()];X.flip();return [a,[X.NAME,X.sub()]]")
+    assert en[0] == hi[0] == '<span lang="en">Fix It</span>' and en[1] == "Report it. Track it. Make them fix it." and hi[1] != en[1]
+    for f in ("city.html", "report.html", "track.html", "month.html", "admin.html", "privacy.html", "methodology.html", "pill.js", "sw.js", "month.js", "nearme.js"):
+        assert "Fix It" in read(f), f
+    for f in SITE.glob("*.*"):
+        if f.suffix in (".html", ".js"):
+            assert "What’s not working" not in f.read_text(encoding="utf-8"), f.name
+
+
+def test_every_card_and_track_page_names_the_department():
+    both = "require('./channels.js');" + CARD
+    waits = lambda **c: node(both + f"return X.waits({json.dumps({'city': 'bhopal', 'need': 'garbage', 'status': 'registered'} | c)})")  # noqa: E731
+    assert waits(status="sent", sent_on="2026-12-22") == "Waiting for BMC Sanitation"
+    assert waits() == "Waiting for BMC Sanitation. Not sent to them yet"  # nobody official has it, so the wait is not put on them alone
+    assert waits(status="fixed") == "Responsible department: BMC Sanitation" and waits(status="closed", closed_on="2026-12-25") == "Marked closed by BMC Sanitation, not confirmed"
+    data = channels()
+    for city, d in data.items():
+        for need, v in d["needs"].items():
+            said = waits(city=city, need=need)
+            assert d["departments"][v["dept"]]["short"] in said and ("likely" in said) == (v["status"] == "likely"), (city, need)
+    assert "Waiting for BMC Sanitation" in node(both + "return X.card({code:'LIV-BPL-7K4M9Q',city:'bhopal',need:'garbage',pin:'462042',days:5,metoo:0,status:'sent',sent_on:'2026-12-22'})")
+    p = text(page(**SENT))
+    assert "LIVABLE tracks this. BMC Sanitation has to fix it." in p and "Waiting for BMC Sanitation" in p and "का इंतज़ार" in page(hi=True, **SENT)
+    for f in ("month.js", "wards.js", "admin.js", "report.js", "track.js"):
+        assert "X.waits(" in read(f), f

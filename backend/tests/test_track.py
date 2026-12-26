@@ -67,7 +67,7 @@ def test_fixed_says_who_confirmed_it_and_offers_no_more_steps():
 def test_every_word_is_hindi_in_hindi():
     for change in ({}, SENT, CM | {"official_on": "2026-12-16", "mine": True}, {"city": "dehradun", "need": "power", "ward": None, "zone": None}):
         html = re.sub(r'<a [^>]*href="https?://(?!wa\.me)[^>]*>.*?</a>', " ", page(hi=True, **change), flags=re.S)  # official pages keep their printed names
-        words = set(re.findall(r"[A-Za-z]{2,}", re.sub(r"\S+@\S+|LIV-\S+", " ", text(html)))) - set("LIVABLE BMC MPCZ UPCL RTI English WhatsApp Kolar".split())
+        words = set(re.findall(r"[A-Za-z]{2,}", re.sub(r"\S+@\S+|LIV-\S+", " ", text(html)))) - set("LIVABLE BMC MPCZ UPCL RTI English WhatsApp Kolar Fix It".split())
         assert not words, words
 
 

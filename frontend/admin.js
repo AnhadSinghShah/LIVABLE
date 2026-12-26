@@ -16,7 +16,7 @@ async function enter(e){e.preventDefault();say('Signing in…');let r,j;
 const btn=(c,a,t,iv)=>`<button type="button" class="btn${iv?' iv':''}" data-c="${esc(c.code)}" data-a="${a}">${t}</button>`;
 const pic=(n,t)=>n?`<figure><img alt="${t}" data-photo="${esc(n)}"><figcaption class="small">${t}</figcaption></figure>`:'';
 function card(c){const d=X.dept(c.city,c.need),fixed=c.status==='fixed',gone=c.status==='removed',open=!fixed&&!gone,id=esc(c.code);
- return `<article class="pn dkp cv-desk" id="${id}"><h2>${X.need(c.need)}, ${X.cityName(c.city)}</h2><p>${X.place(c)}${c.zone?` · Zone ${+c.zone}`:''} · ${X.daysText(X.days(c.made_on,X.today()))} · ${+c.metoo} me too</p>
+ return `<article class="pn dkp cv-desk" id="${id}"><h2>${X.need(c.need)}, ${X.cityName(c.city)}</h2><p>${X.waits(c)}</p><p>${X.place(c)}${c.zone?` · Zone ${+c.zone}`:''} · ${X.daysText(X.days(c.made_on,X.today()))} · ${+c.metoo} me too</p>
  ${c.emptied_on?'':`<div class="cv-pics">${pic(c.photo,'The problem')}${pic(c.place,'The place')}${pic(c.after,'After, sent '+X.day(c.after_on))}</div>`}
  <p>${c.emptied_on?'What was typed and the photos are deleted.':`“${esc(c.what)}”${c.name?` <span class="small">Name given: ${esc(c.name)}</span>`:''}`}</p>
  ${c.hold?`<p class="cv-flag"><b>On hold:</b> ${esc(c.hold)}. It is not sent until you approve it.</p>`:''}${c.burst_on?`<p class="cv-flag"><b>Burst:</b> 10 or more actions within an hour, ${X.day(c.burst_on)}. ${+c.metoo} me too, ${+c.fix_taps} “Fixed”.</p>`:''}${c.reports.map(r=>`<p class="cv-flag"><b>Reported ${X.day(r.on)}:</b> ${esc(r.why)}</p>`).join('')}

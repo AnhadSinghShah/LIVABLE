@@ -39,7 +39,7 @@ def letter(city: str, dept: dict, new: list, old: list, day: datetime.date) -> t
     """(subject, html, text). Hindi first in the body, then English; the same facts in both."""
     en, hi = CITY[city]
     n = len(new)
-    subject = f"LIVABLE: {n} new civic complaint{'s' if n > 1 else ''}, {en}, {d(day)} | {n} नई शिकायत"
+    subject = f"LIVABLE Fix It: {n} new civic complaint{'s' if n > 1 else ''}, {en}, {d(day)} | {n} नई शिकायत"
     intro_hi = f"महोदय/महोदया, {hi} के नागरिकों ने LIVABLE पर {dept['name_hi']} से जुड़ी {n} नई शिकायत दर्ज की है। कृपया इन्हें देखें। हर शिकायत की दो फ़ोटो साथ लगी हैं, समस्या की और जगह की। फ़ोटो पर शिकायत का कोड लिखा है।"
     intro_en = f"Dear Sir or Madam, residents of {en} have registered {n} new complaint{'s' if n > 1 else ''} with LIVABLE that concern{'' if n > 1 else 's'} {dept['name']}. Please look into {'them' if n > 1 else 'it'}. Two photos of each are attached, one of the problem and one of the place, marked with its code."
     ask_hi = "अगर आप इसका शिकायत नंबर दें या बताएं कि काम हो गया, तो इसी ईमेल का जवाब दें और कोड लिखें। LIVABLE उसे शिकायत के पेज पर दिखाएगा।"

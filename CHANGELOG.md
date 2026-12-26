@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — Fix It pitch demo
+
+- `/pitch`: a stand-alone demo to show people. Click a photo, get a receipt in the Instagram design, track it to "fixed". Sample data only; it has no connection to the database and sends nothing. Not linked from the site and marked noindex.
+- When a complaint is fixed, tap its receipt to crumple it and throw it at a dry-waste bin. The bin has opinions.
+
 ## 2026-12-26 — Complaints are now "Fix It"
 
 - One name on every page, email and message, in English on the Hindi pages too. Subline: "Report it. Track it. Make them fix it."

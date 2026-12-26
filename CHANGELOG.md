@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-26 — Complaints: the Bhopal pilot
+
+- Only garbage complaints are emailed, to BMC. The list is `sending` in each city's `channels.json`. Every other kind points to CM Helpline 181 with ready text.
+- Every open complaint shows "Get an official complaint number: file on 181" first, and says LIVABLE's email starts no official time limit.
+- The email goes at 6:30 pm with approved complaints only, photos attached (at most 300 KB, code written on them). Photo links are gone.
+- `/admin` shows one complaint per screen with Approve, Hold, Remove and the number waiting.
+- Three end states, counted apart: fixed (resident-confirmed), closed by department (not confirmed), no update. Two devices can confirm a fix. "Is it fixed?" browser reminders on the check day and 7 days later.
+- No ward, zone, PIN or department figures below 20 complaints in the month.
+- 3 votes a day per connection on one complaint; 10 actions in an hour go to the owner.
+- Neutral wording, a methodology line and a right of reply under every set of counts.
+- Privacy page: what the hosts' server logs hold and for how long. Neither host lets it be shortened.
+- Dehradun says "Coming soon".
+
 ## 2026-12-26 — Complaints, step 7: the owner's desk
 
 - `/admin`: sign in to see new complaints with their photos, hold or remove one before the 9 am email, approve place names and "fixed" photos, answer abuse reports, and add what a department replied.

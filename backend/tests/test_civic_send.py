@@ -1,26 +1,35 @@
 """The daily email, browser messages and the nightly tidy-up (livable/civic). No test reaches the network: every service is a stand-in."""
 import base64
 import datetime
+import io
 import json
 import re
 
 import httpx
 import pytest
 from complaint_db import Visitor, db, roles  # noqa: F401 fixtures
+from PIL import Image
 from test_report_form import node
 
 from livable.civic import NEED, channels, digest, nightly
-from livable.civic.outside import Mail, OutsideError, Photos, Push, camera_notes
+from livable.civic.outside import Mail, OutsideError, Photos, Push
 
 DAY = datetime.date(2026, 12, 26)
-CLEAN = b"\xff\xd8\xff\xe0\x00\x04ab\xff\xda\x00\x02xx"
-GPS = b"\xff\xd8\xff\xe1\x00\x06Exif\xff\xda\x00\x02xx"
+
+
+def jpeg(side=(800, 600)):
+    """A noisy picture, the hardest kind to make small, with a camera note in it."""
+    Image.effect_noise(side, 90).convert("RGB").save(b := io.BytesIO(), "JPEG", quality=95, comment=b"GPS 23.25 77.41")
+    return b.getvalue()
+
+
+PHOTO = jpeg()
 
 
 class World:
     """Supabase's photo store and the email service, as the code sees them."""
 
-    def __init__(self, photo=CLEAN, mail_status=200, mail_body="{}"):
+    def __init__(self, photo=PHOTO, mail_status=200, mail_body="{}"):
         self.mails, self.deleted, self.photo, self.mail_status, self.mail_body, self.keys = [], [], photo, mail_status, mail_body, []
         self.http = httpx.Client(transport=httpx.MockTransport(self.answer))
         self.photos, self.mail = Photos("https://p.test", "sb_secret_x", self.http), Mail("re_x", "LIVABLE <c@livable.today>", "reply@livable.today", self.http)
@@ -34,10 +43,6 @@ class World:
         assert r.headers["apikey"] == "sb_secret_x" and "authorization" not in r.headers
         if r.method == "DELETE":
             self.deleted += json.loads(r.content)["prefixes"]
-        elif "/sign/" in r.url.path:
-            b = json.loads(r.content)
-            assert b["expiresIn"] == 30 * 86400
-            return httpx.Response(200, json=[{"path": p, "signedURL": f"/object/sign/complaints/{p}?token=t"} for p in b["paths"]])
         else:
             return httpx.Response(200, content=self.photo)
         return httpx.Response(200, json=[])
@@ -49,8 +54,15 @@ def one(db, sql, *a):  # noqa: F811
     return r
 
 
+def every_kind():
+    return {c: d | {"sending": list(d["needs"])} for c, d in channels().items()}
+
+
 def send(db, w, day=DAY):  # noqa: F811
-    return digest.run(db, channels(), w.photos, w.mail, day)
+    """Everything not on hold is approved and every kind of complaint is on. test_pilot.py has the owner's review and the pilot's own list."""
+    db.execute("UPDATE civic.complaints SET approved_on = civic.today() WHERE hold IS NULL")
+    db.commit()
+    return digest.run(db, every_kind(), w.photos, w.mail, day)
 
 
 def test_only_official_addresses_get_an_email(db):  # noqa: F811
@@ -75,7 +87,7 @@ def test_the_email_is_complete_bilingual_and_safe(db):  # noqa: F811
     m = w.mails[0]
     for part in (a, "Garbage piled up", "कचरा जमा है", "Kolar, 462042, Ward 80, Zone 18", "Asha", "Days open", "https://livable.today/track/" + a, "not a government website", "सरकारी वेबसाइट नहीं"):
         assert part in m["html"] and part in m["text"], part
-    assert m["html"].count("/object/sign/complaints/") == 2 and "&lt;b&gt;" in m["html"] and "<b>5" not in m["html"]
+    assert [f["filename"] for f in m["attachments"]] == [f"{a}-problem.jpg", f"{a}-place.jpg"] and "&lt;b&gt;" in m["html"] and "<b>5" not in m["html"]
     assert m["reply_to"] == "reply@livable.today" and m["from"].endswith("@livable.today>") and re.search("[ऀ-ॿ]", m["subject"])
 
 
@@ -86,7 +98,7 @@ def test_one_email_a_day_and_the_timeline_says_when(db):  # noqa: F811
     Visitor(db, "49.36.1.2").file()
     assert send(db, w)["sent"] == 0 and len(w.mails) == 1  # a later run the same day
     assert send(db, w, DAY + datetime.timedelta(1))["sent"] == 1
-    assert "still open: 1" in w.mails[1]["text"] and code in w.mails[1]["text"] and w.mails[1]["text"].count("Photo of the problem") == 1
+    assert "still open: 1" in w.mails[1]["text"] and code in w.mails[1]["text"] and w.mails[1]["text"].count("problem.jpg") == 1
     t = Visitor(db).call("complaint_track", code)
     sent = [e for e in t["events"] if e["kind"] == "sent"]
     assert t["status"] == "sent" and sent[0]["note"] == {"dept": "bmc", "to": "support@bmconline.gov.in", "by": "email"}
@@ -97,29 +109,25 @@ def test_a_failed_email_is_not_called_sent_and_is_tried_again_once(db):  # noqa:
     code, _ = Visitor(db).file()
     out = send(db, World(mail_status=500))
     assert out["failed"] == 1 and Visitor(db).call("complaint_track", code)["status"] == "registered"
-    # the service got the first try after all: same key, new links, so it answers 409 and nobody is written to twice
+    # the service got the first try after all: same key, new text, so it answers 409 and nobody is written to twice
     again = World(mail_status=409, mail_body='{"name":"invalid_idempotent_request"}')
     assert send(db, again)["sent"] == 1 and not again.mails and again.keys == ["digest-2026-12-26-bhopal-bmc"]
     with pytest.raises(OutsideError, match="HTTP 409"):
         World(mail_status=409, mail_body='{"name":"concurrent_idempotent_requests"}').mail.send("a@b", "s", "h", "t", "k")
 
 
-def test_held_complaints_and_photos_with_camera_notes_wait_for_the_owner(db):  # noqa: F811
+def test_held_complaints_and_unreadable_photos_wait_for_the_owner(db):  # noqa: F811
     Visitor(db).file(what="Padosi Sharma ne kachra phenka")
     code, _ = Visitor(db, "49.36.1.2").file(need="power")
-    w = World(photo=GPS)
+    w = World(photo=b"not a picture")
     assert send(db, w)["sent"] == 0 and not w.mails
-    assert one(db, "SELECT hold FROM civic.complaints WHERE code = %s", code)[0] == "photo has camera notes"
+    assert one(db, "SELECT hold, approved_on FROM civic.complaints WHERE code = %s", code) == ("photo missing or unreadable", None)
 
 
 def test_an_address_that_left_its_page_gets_nothing(db):  # noqa: F811
     Visitor(db).file()
     db.execute("INSERT INTO civic.channel_checks (city, source, state, since) VALUES ('bhopal', 'bmc_home', 'changed', civic.today())")
     assert send(db, World()) == {"sent": 0, "complaints": 0, "no_channel": 1, "failed": 0}
-
-
-def test_camera_notes_are_seen():
-    assert [camera_notes(x) for x in (CLEAN, GPS, b"PNG", b"\xff\xd8\xff\xfe\x00\x04hi\xff\xda")] == [False, True, True, True]
 
 
 def test_ninety_days_after_closing_everything_private_is_gone_and_the_count_stays(db):  # noqa: F811

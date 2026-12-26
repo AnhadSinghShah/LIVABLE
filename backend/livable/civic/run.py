@@ -30,10 +30,10 @@ def daily(conn, http):
     store, post, n = photos(http), mail(http), {"failed": 0}
     if store and post:
         n = digest.run(conn, channels(), store, post, today())
-        held = conn.execute("SELECT count(*) FROM civic.complaints WHERE hold IS NOT NULL AND status NOT IN ('uploading', 'removed', 'fixed')").fetchone()[0]
-        print(n, "held:", held)
+        waiting = conn.execute("SELECT count(*) FROM civic.complaints WHERE approved_on IS NULL AND hold IS DISTINCT FROM 'held by you' AND emptied_on IS NULL AND status NOT IN ('uploading', 'removed', 'fixed')").fetchone()[0]
+        print(n, "waiting:", waiting)
         if n["sent"] or n["failed"]:
-            tell(http, f"Complaints: {n['complaints']} sent to {n['sent']} departments. {n['failed']} departments failed and will be tried again. {held} waiting for you: https://livable.today/admin")
+            tell(http, f"Complaints: {n['complaints']} sent to {n['sent']} departments. {n['failed']} departments failed and will be tried again. {waiting} waiting for your review: https://livable.today/admin")
         m = letters.monthly(conn, channels(), post, today())
         print(m)
         n["failed"] += m["months_failed"]
@@ -41,6 +41,7 @@ def daily(conn, http):
         print("The email keys are not set yet; nothing is sent.")
     if env("TELEGRAM_BOT_TOKEN"):
         print("weekly list:", letters.weekly(conn, channels(), lambda text: tell(http, text), today()))
+    print("reminders:", nightly.remind(conn, channels()))
     if env("VAPID_PRIVATE_KEY") and env("MAIL_REPLY_TO"):
         print("browsers told:", digest.tell_browsers(conn, Push(env("VAPID_PRIVATE_KEY"), f"mailto:{env('MAIL_REPLY_TO')}", http)))
     return n["failed"]

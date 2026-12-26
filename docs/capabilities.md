@@ -112,6 +112,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 
 ## Added 2026-12-26 (photo complaints, "What's not working")
 - IMPLEMENTED IN CODE, closed to the public until the steps in docs/complaints.md are done: photo complaint form, tracking page, daily email to departments with an official address, the city section, nightly public counts, monthly report, councillor page counts, and the owner's desk at `/admin`.
+- PILOT, in code: Bhopal only, email for garbage only, the owner's approval before anything is sent, 20 complaints before a ward or department has figures. Dehradun says "Coming soon".
 - NOT TRIED YET: a real email, browser message or photo on the live services, the form on real phones, the blur limit on real complaints, and the Hindi with a fluent reader.
 - PENDING, by phone or visit: official WhatsApp numbers for BMC, Nagar Nigam Dehradun, Jal Sansthan and UPCL; an official complaint email for Jal Sansthan; official councillor emails. Until then those get nothing from LIVABLE.
 - NOT POSSIBLE YET: Dehradun by ward (no boundaries in LIVABLE).

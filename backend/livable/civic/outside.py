@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import time
 from urllib.parse import urlsplit
@@ -34,34 +35,32 @@ class Photos:
     def read(self, name: str) -> bytes:
         return _ask(self._client, "photo", "GET", f"{self._url}/storage/v1/object/{BUCKET}/{name}", headers=self._head).content
 
-    def links(self, names: list[str], days: int) -> dict[str, str]:
-        if not names:
-            return {}
-        rows = _ask(self._client, "photo links", "POST", f"{self._url}/storage/v1/object/sign/{BUCKET}", headers=self._head, json={"expiresIn": days * 86400, "paths": names}).json()
-        if any(not r.get("signedURL") for r in rows):
-            raise OutsideError("photo links: a photo is missing")
-        return {r["path"]: f"{self._url}/storage/v1{r['signedURL']}" for r in rows}
-
     def delete(self, names: list[str]) -> None:
         for i in range(0, len(names), 100):
             _ask(self._client, "photo delete", "DELETE", f"{self._url}/storage/v1/object/{BUCKET}", headers=self._head, json={"prefixes": names[i:i + 100]})
 
 
-def camera_notes(photo: bytes) -> bool:
-    """True when a JPEG still carries anything a camera writes beside the picture, or is not a JPEG. The phone cuts these (photo.js); this is for a sender who skipped the page."""
-    if photo[:2] != b"\xff\xd8":
-        return True
-    i = 2
-    while i + 4 <= len(photo):
-        if photo[i] != 0xFF:
-            return True
-        marker = photo[i + 1]
-        if marker == 0xDA:
-            return False
-        if 0xE1 <= marker <= 0xEF and marker != 0xEE or marker == 0xFE:
-            return True
-        i += 2 + int.from_bytes(photo[i + 2:i + 4], "big")
-    return True
+def stamped(photo: bytes, code: str, most: int) -> bytes:
+    """The photo as it goes in an email: at most `most` bytes, the complaint's code written across the bottom, and nothing a camera noted. ValueError when it is not a picture."""
+    from PIL import Image, ImageDraw, ImageFont
+    try:
+        im = Image.open(io.BytesIO(photo))
+        im.load()
+    except (OSError, Image.DecompressionBombError) as exc:
+        raise ValueError("not a picture") from exc
+    im = im.convert("RGB")
+    im.info = {}  # Pillow would copy a camera's comment into the new file
+    for side in (1280, 1024, 800, 640, 480):
+        im.thumbnail((side, side))
+        out = im.copy()
+        draw, bar = ImageDraw.Draw(out), max(22, out.width // 18)
+        draw.rectangle((0, out.height - bar, out.width, out.height), fill="black")
+        draw.text((bar // 3, out.height - bar // 2), f"{code}  LIVABLE", fill="white", font=ImageFont.load_default(bar * 0.62), anchor="lm")
+        for quality in (80, 65, 50):
+            out.save(b := io.BytesIO(), "JPEG", quality=quality)
+            if b.tell() <= most:
+                return b.getvalue()
+    return b.getvalue()
 
 
 class Mail:
@@ -70,13 +69,14 @@ class Mail:
     def __init__(self, key: str, sender: str, reply_to: str, client: httpx.Client) -> None:
         self._key, self._sender, self._reply, self._client = key, sender, reply_to, client
 
-    def send(self, to: str, subject: str, html: str, text: str, once: str) -> None:
+    def send(self, to: str, subject: str, html: str, text: str, once: str, files: dict[str, bytes] | None = None) -> None:
         try:
             r = self._client.post("https://api.resend.com/emails", headers={"Authorization": f"Bearer {self._key}", "Idempotency-Key": once},
-                                  json={"from": self._sender, "to": [to], "reply_to": self._reply, "subject": subject, "html": html, "text": text})
+                                  json={"from": self._sender, "to": [to], "reply_to": self._reply, "subject": subject, "html": html, "text": text,
+                                        "attachments": [{"filename": n, "content": base64.b64encode(b).decode(), "content_type": "image/jpeg"} for n, b in (files or {}).items()]})
         except httpx.HTTPError as exc:
             raise OutsideError(f"email: {type(exc).__name__}") from None
-        # the photo links differ on a second try, so the service answers "same key, other text": the first try did go out
+        # a day counted, or a complaint approved, since the first try changes the text, so the service answers "same key, other text": the first try did go out
         if r.status_code == 409 and "invalid_idempotent_request" in r.text:
             return
         if r.status_code >= 400:

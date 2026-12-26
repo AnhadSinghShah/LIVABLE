@@ -29,14 +29,14 @@ def text(html):
 
 def test_it_never_says_the_government_has_it_without_an_official_number():
     new, sent = text(page()), text(page(**SENT))
-    assert "Registered with LIVABLE" in new and "Sent to" not in new and "next morning list" in new
+    assert "Registered with LIVABLE" in new and "Sent to BMC" not in new and "6:30 pm list" in new
     assert "Sent to BMC , done 22 Dec 2026, by email to support@bmconline.gov.in" in sent and "Official number" not in sent
     assert "Official number from CM Helpline" in text(page(**CM, official_on="2026-12-23"))
 
 
 def test_no_official_channel_means_nothing_sent_and_the_helpline_shown():
     ddn = page(city="dehradun", need="water", pin="248001", ward=None, zone=None)
-    assert "No official channel yet for Jal Sansthan" in ddn and 'href="tel:1905"' in ddn and "Text to read out or paste" in ddn and "Sent to" not in ddn
+    assert "no official complaint email for Jal Sansthan" in ddn and 'href="tel:1905"' in ddn and "Text to read out or paste" in ddn and "Sent to" not in ddn
     assert "seurban" not in ddn  # the "likely" address is not offered either
 
 
@@ -50,7 +50,7 @@ def test_the_official_clock_needs_an_official_number_and_names_its_source():
 
 
 def test_only_the_phone_that_sent_it_can_act():
-    assert "data-act" not in page() and "tkAfter" not in page() and "Still not fixed (me too)" in page()
+    assert "data-act" not in page() and "tkAfter" not in page() and "Still open (me too)" in page() and "tkNum" not in page()
     mine = page(mine=True)
     assert 'data-act="still_open"' in mine and 'data-act="dept_closed"' in mine and 'type="file"' in mine and "me too)" not in mine
     waiting = text(page(mine=True, after_on="2026-12-25"))

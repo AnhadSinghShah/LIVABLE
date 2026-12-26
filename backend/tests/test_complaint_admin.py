@@ -64,7 +64,7 @@ def test_only_the_owners_login_gets_in(db, desk):  # noqa: F811
                 who.sql(sql)
 
 
-def test_held_or_removed_before_nine_is_never_sent(db, desk):  # noqa: F811
+def test_held_or_removed_before_the_email_is_never_sent(db, desk):  # noqa: F811
     v = [Visitor(db, f"49.36.1.{n}") for n in range(3)]
     a, b, c = (x.file(need=n)[0] for x, n in zip(v, ("garbage", "garbage", "roads")))
     desk.do(a, "hold")
@@ -76,7 +76,7 @@ def test_held_or_removed_before_nine_is_never_sent(db, desk):  # noqa: F811
     assert t["status"] == "removed" and t["events"][0]["note"] == {"reason": "private"} and Visitor(db).sql("SELECT code FROM public_complaints WHERE code = %s", (b,)) == []
     with pytest.raises(psycopg.errors.RaiseException, match="bad_form"):
         desk.do(a, "remove", p_note="Sharma ji lied")  # never free text in public
-    desk.do(a, "release")
+    desk.do(a, "approve")
     assert one(db, "SELECT hold FROM civic.complaints WHERE code = %s", a)[0] is None
 
 
@@ -112,8 +112,8 @@ def test_the_departments_word_and_number(db, desk):  # noqa: F811
     desk.do(code, "number", p_note="BMC/77", p_to="dept", p_on=today)
     desk.do(code, "dept_closed", p_on=today)
     t = Visitor(db).call("complaint_track", code)
-    assert (t["official_to"], t["official_no"], t["closed_on"]) == ("dept", "…", str(today)) and t["status"] != "fixed"
-    assert {"by": "dept"} in [e["note"] for e in t["events"]]
+    assert (t["official_to"], t["official_no"], t["closed_on"]) == ("dept", "…", str(today)) and t["status"] == "closed"
+    assert {"by": "dept", "date": str(today)} in [e["note"] for e in t["events"]]
     with pytest.raises(psycopg.errors.RaiseException, match="bad_form"):
         desk.do(code, "number", p_note="<b>", p_to="dept", p_on=today)
 
@@ -124,7 +124,7 @@ def test_abuse_reports_reach_the_desk_and_leave_when_checked(db, desk):  # noqa:
     assert desk.queue() == []
     Visitor(db).call("complaint_abuse", code, "fake photo")
     assert [r["why"] for r in desk.queue()[0]["reports"]] == ["fake photo"]
-    desk.do(code, "reports_done")
+    desk.do(code, "checked")
     assert desk.queue() == [] and desk.queue(code.lower())[0]["code"] == code
 
 

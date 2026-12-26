@@ -1,4 +1,5 @@
-"""The 9 am email: one per department per day, to its official address only, with that department's new complaints and how many are still open."""
+"""The 6:30 pm email: one per department per day, to its official address only, with the complaints the owner approved, their photos attached, and how many are still open.
+Only the kinds of complaint listed under "sending" in the city's channels.json go out."""
 from __future__ import annotations
 
 import datetime
@@ -7,9 +8,10 @@ from html import escape
 from psycopg.types.json import Jsonb
 
 from livable.civic import CITY, NEED, OPEN, address, needs_of
-from livable.civic.outside import OutsideError, camera_notes
+from livable.civic.outside import OutsideError, stamped
 
-LINK_DAYS = 30
+PHOTO_MOST = 300_000  # bytes, each
+EMAIL_MOST = 15_000_000  # bytes of photos in one email; a Gmail inbox takes 25 MB, and an attachment grows by a third on the way
 OLD_ROWS = 25
 
 
@@ -29,13 +31,17 @@ def rows(conn, city: str, needs: list[str], where: str, args=()):
     return [dict(zip(names, r)) for r in cur]
 
 
-def letter(city: str, dept: dict, new: list, old: list, links: dict, day: datetime.date) -> tuple[str, str, str]:
+def names(code: str) -> tuple[str, str]:
+    return f"{code}-problem.jpg", f"{code}-place.jpg"
+
+
+def letter(city: str, dept: dict, new: list, old: list, day: datetime.date) -> tuple[str, str, str]:
     """(subject, html, text). Hindi first in the body, then English; the same facts in both."""
     en, hi = CITY[city]
     n = len(new)
     subject = f"LIVABLE: {n} new civic complaint{'s' if n > 1 else ''}, {en}, {d(day)} | {n} नई शिकायत"
-    intro_hi = f"महोदय/महोदया, {hi} के नागरिकों ने LIVABLE पर {dept['name_hi']} से जुड़ी {n} नई शिकायत दर्ज की है। कृपया इन्हें देखें। हर शिकायत के साथ समस्या और जगह की फ़ोटो है। लिंक {LINK_DAYS} दिन चलेंगे।"
-    intro_en = f"Dear Sir or Madam, residents of {en} have registered {n} new complaint{'s' if n > 1 else ''} with LIVABLE that concern{'' if n > 1 else 's'} {dept['name']}. Please look into {'them' if n > 1 else 'it'}. Each has a photo of the problem and one of the place. The links work for {LINK_DAYS} days."
+    intro_hi = f"महोदय/महोदया, {hi} के नागरिकों ने LIVABLE पर {dept['name_hi']} से जुड़ी {n} नई शिकायत दर्ज की है। कृपया इन्हें देखें। हर शिकायत की दो फ़ोटो साथ लगी हैं, समस्या की और जगह की। फ़ोटो पर शिकायत का कोड लिखा है।"
+    intro_en = f"Dear Sir or Madam, residents of {en} have registered {n} new complaint{'s' if n > 1 else ''} with LIVABLE that concern{'' if n > 1 else 's'} {dept['name']}. Please look into {'them' if n > 1 else 'it'}. Two photos of each are attached, one of the problem and one of the place, marked with its code."
     ask_hi = "अगर आप इसका शिकायत नंबर दें या बताएं कि काम हो गया, तो इसी ईमेल का जवाब दें और कोड लिखें। LIVABLE उसे शिकायत के पेज पर दिखाएगा।"
     ask_en = "To give a complaint number, or to say the work is done, reply to this email with the code. LIVABLE will show it on the complaint’s page."
     who_hi = "LIVABLE नागरिकों की एक स्वतंत्र परियोजना है, सरकारी वेबसाइट नहीं। यह पता आपकी आधिकारिक वेबसाइट से लिया गया है। अगर शिकायतें किसी दूसरे पते पर भेजनी हों, तो कृपया बताएं।"
@@ -46,9 +52,9 @@ def letter(city: str, dept: dict, new: list, old: list, links: dict, day: dateti
         url = f"https://livable.today/track/{r['code']}"
         facts = [("कोड / Code", r["code"]), ("समस्या / Problem", f"{nh} / {ne}"), ("विवरण / Details", r["what"]), ("जगह / Place", place(r)), ("तारीख / Date", d(r["made_on"])),
                  ("कितने दिन से / Days open", str(r["days"])), ("और कितनों ने कहा / Others who said the same", str(r["metoo"]))] + ([("नाम / Name", r["name"])] if r["name"] else [])
-        pics = [("समस्या की फ़ोटो / Photo of the problem", links[r["photo"]]), ("जगह की फ़ोटो / Photo of the place", links[r["photo_place"]])]
-        h.append("<table cellpadding='6' style='border-collapse:collapse;border-top:2px solid #111;margin:0 0 18px;width:100%'>" + "".join(f"<tr><td style='color:#555;width:38%;vertical-align:top'>{k}</td><td>{escape(v)}</td></tr>" for k, v in facts)
-                 + f"<tr><td colspan='2'>{' &nbsp; '.join(f'<a href={chr(34)}{escape(u)}{chr(34)}>{k}</a>' for k, u in pics)} &nbsp; <a href='{url}'>{url}</a></td></tr></table>")
+        pics = [("फ़ोटो / Photos", ", ".join(names(r["code"])))]
+        h.append("<table cellpadding='6' style='border-collapse:collapse;border-top:2px solid #111;margin:0 0 18px;width:100%'>" + "".join(f"<tr><td style='color:#555;width:38%;vertical-align:top'>{k}</td><td>{escape(v)}</td></tr>" for k, v in [*facts, *pics])
+                 + f"<tr><td colspan='2'><a href='{url}'>{url}</a></td></tr></table>")
         t.append("\n".join(f"{k}: {v}" for k, v in [*facts, *pics, ("पेज / Page", url)]))
     more = ""
     if old:
@@ -61,22 +67,21 @@ def letter(city: str, dept: dict, new: list, old: list, links: dict, day: dateti
     return subject, html, "\n\n".join([intro_hi, intro_en, *t, ask_hi, ask_en, who_hi, who_en])
 
 
-def clean(conn, photos, new: list) -> list:
-    """Only complaints whose photos are there and carry no camera notes. The rest wait for the owner; none is sent with a stranger's location in it."""
-    good = []
+def attach(conn, photos, new: list) -> tuple[list, dict[str, bytes]]:
+    """The complaints whose two photos can be sent, and the files. One whose photo is missing or unreadable goes back to the owner."""
+    good, files, most = [], {}, min(PHOTO_MOST, EMAIL_MOST // (2 * len(new)))
     for r in new:
         try:
-            why = "photo has camera notes" if any(camera_notes(photos.read(r[k])) for k in ("photo", "photo_place")) else None
-        except OutsideError as exc:
-            if "HTTP 40" not in str(exc):
+            pair = [stamped(photos.read(r[k]), r["code"], most) for k in ("photo", "photo_place")]
+        except (OutsideError, ValueError) as exc:
+            if isinstance(exc, OutsideError) and "HTTP 40" not in str(exc):
                 raise
-            why = "photo missing"
-        if why:
-            conn.execute("UPDATE civic.complaints SET hold = %s WHERE id = %s", (why, r["id"]))
+            conn.execute("UPDATE civic.complaints SET hold = 'photo missing or unreadable', approved_on = NULL WHERE id = %s", (r["id"],))
             conn.commit()
         else:
             good.append(r)
-    return good
+            files.update(zip(names(r["code"]), pair))
+    return good, files
 
 
 def run(conn, data: dict, photos, mail, day: datetime.date) -> dict:
@@ -84,23 +89,28 @@ def run(conn, data: dict, photos, mail, day: datetime.date) -> dict:
     out = {"sent": 0, "complaints": 0, "no_channel": 0, "failed": 0}
     for city, c in data.items():
         for dept, about in c["departments"].items():
-            needs = needs_of(c, dept)
-            if conn.execute("SELECT 1 FROM civic.sends WHERE kind = 'digest' AND period = %s AND city = %s AND dept = %s AND sent_at IS NOT NULL", (day, city, dept)).fetchone():
+            needs = [n for n in needs_of(c, dept) if n in c["sending"]]
+            if not needs or conn.execute("SELECT 1 FROM civic.sends WHERE kind = 'digest' AND period = %s AND city = %s AND dept = %s AND sent_at IS NOT NULL", (day, city, dept)).fetchone():
                 continue
-            new = rows(conn, city, needs, "sent_on IS NULL AND hold IS NULL AND status IN ('registered', 'escalated', 'no_update')")
+            new = rows(conn, city, needs, "approved_on IS NOT NULL AND emptied_on IS NULL AND sent_on IS NULL AND hold IS NULL AND status IN ('registered', 'escalated', 'no_update')")
             to = address(conn, city, c, dept)
             if not new or not to:
                 out["no_channel"] += len(new) if not to else 0
                 continue
             try:
-                if not (new := clean(conn, photos, new)):
+                # a second try today carries the same complaints as the first, which may have arrived; any approved since wait for tomorrow
+                tried = conn.execute("SELECT codes FROM civic.sends WHERE kind = 'digest' AND period = %s AND city = %s AND dept = %s", (day, city, dept)).fetchone()
+                new = [r for r in new if not tried or r["code"] in tried[0]]
+                if not new:
+                    continue
+                new, files = attach(conn, photos, new)
+                if not new:
                     continue
                 old = rows(conn, city, needs, "sent_on IS NOT NULL AND status = ANY(%s)", (list(OPEN),))
-                links = photos.links([r[k] for r in new for k in ("photo", "photo_place")], LINK_DAYS)
                 conn.execute("""INSERT INTO civic.sends (kind, period, city, dept, sent_to, codes) VALUES ('digest', %s, %s, %s, %s, %s)
                                 ON CONFLICT (kind, period, city, dept) DO UPDATE SET codes = excluded.codes""", (day, city, dept, to, [r["code"] for r in new]))
                 conn.commit()
-                mail.send(to, *letter(city, about, new, old, links, day), once=f"digest-{day}-{city}-{dept}")
+                mail.send(to, *letter(city, about, new, old, day), once=f"digest-{day}-{city}-{dept}", files=files)
             except OutsideError as exc:
                 conn.rollback()
                 print(f"one department not sent: {exc}")

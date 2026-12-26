@@ -114,7 +114,7 @@ def channels_js():
     out = {}
     for city in ("bhopal", "dehradun"):
         c = json.loads((FRONTEND / city / "channels.json").read_text(encoding="utf-8"))
-        out[city] = {k: c[k] for k in ("departments", "needs", "escalation", "check_days")}
+        out[city] = {k: c[k] for k in ("departments", "needs", "escalation", "check_days", "sending")}
         out[city]["sources"] = {k: {x: v[x] for x in ("name", "url", "checked")} for k, v in c["sources"].items()}
     return ("/* Built from bhopal/channels.json and dehradun/channels.json by backend/scripts/build_site_pages.py. Do not edit. */\n"
             f"window.LIVABLE_CHANNELS={json.dumps(out, ensure_ascii=False, separators=(',', ':'))};\n")

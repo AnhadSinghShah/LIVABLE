@@ -7,8 +7,10 @@
   "says: what the page says about the address, in LIVABLE’s words. find: what the nightly check (backend/scripts/check_channels.py) looks for on the source page. by_hand: the page is drawn by a script or needs a form, so a person re-reads it.",
   "limit: an official time limit, only where an official page states one for this kind of complaint. from helpline: it counts from the day the CM Helpline takes the complaint. from dept: from the day the department’s own system takes it. Neither starts with an email from LIVABLE.",
   "check_days is LIVABLE’s suggestion, not an official rule.",
-  "A need that is not listed is not taken by the complaint form."
+  "A need that is not listed is not taken by the complaint form.",
+  "sending: the kinds of complaint LIVABLE emails. Add a name from needs here to start sending it; its department must have an official email. Everything else shows the CM Helpline. Run backend/scripts/build_site_pages.py after a change."
  ],
+ "sending": ["garbage"],
  "check_days": 3,
  "sources": {
   "bmc_home": {

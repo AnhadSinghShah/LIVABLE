@@ -15,6 +15,11 @@
 /README.md
   X-Robots-Tag: noindex
 
+# The owner's desk: not for search engines, and never kept by a browser or a cache in between.
+/admin
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
 # Font files never change under the same name; let browsers keep them for a year.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

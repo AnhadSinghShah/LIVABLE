@@ -4,15 +4,19 @@ Bhopal and Dehradun. Built in steps; this page grows with them. Nothing is offer
 
 ## Where a complaint goes
 
-`frontend/<city>/channels.json` holds each department's official channels, which department takes which need, the next step (CM Helpline) and official time limits. The rules are at its top. LIVABLE sends to `official` email addresses only.
+`frontend/<city>/channels.json` holds each department's official channels, which department takes which need, the next step (CM Helpline) and official time limits. The rules are at its top. LIVABLE sends to `official` email addresses only, and only the kinds of complaint listed in that file's `sending`.
+
+**The pilot.** Bhopal's `sending` is `["garbage"]`, so only sanitation complaints to BMC are emailed. Every other kind can still be reported, tracked and counted, and its page offers CM Helpline 181 with ready text. To add a kind, put its name from `needs` in the list (for example `"streetlight"`) and run `python scripts/build_site_pages.py`. Nothing changes by itself after 3 weeks. Complaints of the new kind that are approved, still open and not yet sent go in the next email, old ones too.
+
+**Dehradun is off** through `reportCities` in `frontend/config.js`, and its pages say "Coming soon". Its channels file already has official emails, so the switch is separate. Only the pages are closed: the database would still take a Dehradun complaint sent by a script, and it would wait for approval and never be emailed.
 
 | City | Department | Email | WhatsApp | Website | Sent by LIVABLE? |
 |---|---|---|---|---|---|
-| Bhopal | Municipal Corporation (BMC) | support@bmconline.gov.in, official | unknown | unknown | Yes |
-| Bhopal | MPCZ, power | secitybhopal@gmail.com, official | 0755 255 1222, official | Register Complaint, official | Yes |
-| Dehradun | Nagar Nigam | nagarnigam.ddn@gmail.com, official | unknown | unknown | Yes |
+| Bhopal | Municipal Corporation (BMC) | support@bmconline.gov.in, official | unknown | unknown | Garbage only |
+| Bhopal | MPCZ, power | secitybhopal@gmail.com, official | 0755 255 1222, official | Register Complaint, official | Not in the pilot |
+| Dehradun | Nagar Nigam | nagarnigam.ddn@gmail.com, official | unknown | unknown | Off |
 | Dehradun | Jal Sansthan, water | seurban-ujs-uk@nic.in, likely | unknown | Online Complaint, official | No |
-| Dehradun | UPCL, power | customercare@upcl.org, official | unknown | Complaint Registration, official | Yes |
+| Dehradun | UPCL, power | customercare@upcl.org, official | unknown | Complaint Registration, official | Off |
 
 "Official" means an official page prints the address for that office. None of these pages promises that the address takes complaints. A call to each office is the way to find out.
 
@@ -43,20 +47,33 @@ Migration 0032. Tables sit in the private schema `civic`, which the hosted REST 
 |---|---|---|
 | City, kind of problem, area, PIN, ward, dates, status | `civic.complaints` | Kept. Only city, kind, PIN, ward, zone, dates, status, me-too count and an approved place name are public (`public_complaints`) |
 | The line typed, a name if typed, an official number if added | `civic.complaints` | Removed with the photos |
-| Two or three photos | private bucket `complaints` | 90 days after the complaint closes |
+| Two or three photos | private bucket `complaints` | 90 days after it is fixed or marked closed, or 150 days with no news |
 | A scramble of the secret on the reporter's phone | `civic.complaints.owner` | Kept; it proves who may mark it fixed |
 | A scramble of a random mark the phone made up | `civic.phones`, not linked to any complaint | 3 days |
 | The same mark mixed with the code, for a "me too" | `civic.metoo` | Kept as the count |
+| The same for a "Fixed" tap | `civic.fixvotes` | Until somebody says it is still open |
+| The time of each action on a complaint, nothing else | `civic.acts` | 1 hour |
 | A scramble of the connection, new salt every day | `around_seen` | 1 day |
 | A browser's message address, only if someone asks to be told | `civic.pushes` | Until the complaint closes |
 
-Never stored: internet address, phone number, email, account, device or browser details.
+Never stored by LIVABLE: internet address, phone number, email, account, device or browser details. The hosts keep their own logs, see below.
 
-Limits, enforced in the database: one complaint per phone in 3 days, 50 a day per connection, one "me too" per phone per complaint, the same photo refused for 90 days.
+Limits, enforced in the database: one complaint per phone in 3 days, 50 a day per connection, one "me too" per phone per complaint, the same photo refused for 90 days, and 3 me-too or "fixed" votes a day from one connection on one complaint. Ten actions on a complaint within an hour put it in the owner's queue; it stays public and counted.
 
-**Known limits.** Clearing the browser makes a phone new again. The picture check trusts the value the page sends, so a script could lie about it. Both only get someone past a courtesy limit; the 50 a day cap and the owner's review still stand.
+**Known limits.** Clearing the browser makes a phone new again. The picture check trusts the value the page sends, so a script could lie about it. Both only get someone past a courtesy limit; the 50 a day cap and the owner's review still stand. Two browsers on one phone count as two devices, so one person can still confirm a fix; the desk can undo it.
 
-A line that may name a person or has an abusive word is held for the owner. It is counted publicly, without its text, like any other.
+A line that may name a person or has an abusive word is marked for the owner. It is counted publicly, without its text, like any other.
+
+### Server logs of the hosts
+
+Checked on 26 December 2026. Nothing could be shortened, so nothing was changed.
+
+| Host | What its logs hold | Kept | Setting to shorten |
+|---|---|---|---|
+| Cloudflare (Free plan, checked in the account) | Sampled requests with internet address and page | Up to 31 days | None. Checked: no log export is set up |
+| Supabase (plan not checked) | API, login, storage and database logs; API logs hold the internet address | 1 day on Free, 7 on Pro, 28 on Team, up to 90 on Enterprise | None. The shortest is the Free plan |
+
+One thing to check by hand in Supabase, Database Settings: "Log connections" should be off. Sources: [Supabase logs](https://supabase.com/docs/guides/observability/logs), [Supabase pricing](https://supabase.com/pricing), [Cloudflare security analytics](https://developers.cloudflare.com/waf/analytics/security-analytics/).
 
 ## The form
 
@@ -72,26 +89,70 @@ A line that may name a person or has an abusive word is held for the owner. It i
 `frontend/track.html` and `track.js`; `frontend/_redirects` sends every `/track/<code>` to it.
 
 - **Clocks:** the helpline's limits run from the day the helpline took the complaint, a department's from the day the department did. An email from LIVABLE starts neither, so without an official number the page suggests checking after 3 days, and an RTI after 15, both labelled LIVABLE's suggestion.
-- **Fixed** needs an after-photo from the phone that complained and the owner's approval.
+- **181 first.** Until a CM Helpline number is there, every open complaint shows "Get an official complaint number" above everything else, with the text to use and, on the reporter's phone, a place for the number.
+- **Three end states.** "Fixed (resident-confirmed)" needs an after-photo the owner approves, or a "Fixed" tap from two devices. "Closed by department (not confirmed)" is the department's word alone. "No update" is 60 quiet days and is never counted as not fixed. Anyone saying "still open" clears earlier "Fixed" taps.
+- **Reminder.** People who asked for browser messages get "Is it fixed?" on the check day and once more 7 days later.
 - **Browser messages** carry no content; the browser shows a fixed line and opens `/track`. An iPhone needs LIVABLE on the home screen first.
 
 ## Sending
 
-`.github/workflows/complaints.yml` runs `livable-civic daily` in the morning and `livable-civic nightly` after midnight. Code: `backend/livable/civic`.
+`.github/workflows/complaints.yml` runs `livable-civic daily` in the evening and `livable-civic nightly` after midnight. Code: `backend/livable/civic`.
 
+- 6:30 pm: the complaints the owner approved, of the kinds in `sending`. One nobody approved waits for the next day.
+- Both photos are attached, each at most 300 KB with the complaint's code written on it. With more than 25 complaints in one email each photo gets a smaller share of 15 MB. No link to a photo exists.
 - A department gets at most one email a day, and only on a day with something new. `civic.sends` records it, and the email service refuses the same day's email twice.
 - A department with no official address gets nothing; the tracking page offers the CM Helpline and ready text. So does one whose official page stopped showing its address (the nightly channel check).
-- GitHub can start a job late. The morning has five start times, so the email may arrive after 9.
-- Replies come to the reply address and a person reads them: on `/admin`, add the department's number or mark that it says the work is done.
+- GitHub can start a job late. The evening has five start times, so the email may arrive after 6:30.
+- Replies come to the reply address and a person reads them: on `/admin`, add the department's number or mark that it closed the complaint.
 
 ## The counts
 
 `livable/civic/receipts.py` makes them every night from the raw records into `civic.receipts` (one row per month and city, department, zone, ward or PIN). The rules are in its first lines and, in plain words, in `methodology.html#complaints`. `tests/test_civic_counts.py` checks them against records with answers worked out by hand.
 
 - The current month changes nightly. The last three finished months are counted again each night; a difference is written to `civic.receipt_changes` and shows on the Corrections page.
+- A ward, zone, PIN or department has public figures only for a month with 20 or more new complaints; `public_receipts` itself gives none below that. The monthly email and the weekly Telegram list follow the same rule.
+- Every set of counts carries a line on how it is made and one inviting corrections. Set `correctionsEmail` in `frontend/config.js` once you have such an address; until then it links to the Corrections page.
 - Read in public through `public_receipts` and `public_receipt_changes`. They hold no code, typed text, name or photo.
 - Shown on `city.html` (`working.js`), `/report/<city>/<yyyy-mm>` (`month.js`) and the councillors page (`wards.js`). All three stay empty until `reportOpen`.
 - Dehradun has no ward boundaries in LIVABLE, so its places are PIN codes and it has no "most improved ward".
 - The news cards come from `civic_news(city)`: stories with the public label for two or more independent outlets, 60 days back. They do not come from the private radar: which stories it picked must not show in public (`test_radar.py` guards this). Stories about crime, a death or an injury are left out by their label and by a word list, which can miss one.
 
-Letters (`livable/civic/letters.py`): the monthly email goes out in the first 10 days, once, to each department with an official address. **No councillor gets one**: no official email for any councillor has been found, so there is no address to send to. The weekly list goes to the owner's own Telegram, Monday to Wednesday, once.
+Letters (`livable/civic/letters.py`): the monthly email goes out in the first 10 days, once, to each department LIVABLE sends to that had 20 or more complaints. **No councillor gets one**: no official email for any councillor has been found, so there is no address to send to. The weekly list goes to the owner's own Telegram, Monday to Wednesday, once.
+
+## The desk
+
+`frontend/admin.html` and `admin.js`, migration 0035. The page holds no secret: `complaint_admin()` checks in the database that the signed-in id is in `civic.admins`, on every call and every photo. The login lasts an hour and stays in one tab. Photos are read with the login itself, so no link to them is made.
+
+One complaint on each screen, both photos, and **Approve**, **Hold** and **Remove**. The number at the top is how many wait: not yet approved, an after-photo to judge, a burst, or an abuse report.
+
+- **Approve** puts a garbage complaint in the next 6:30 pm email. Other kinds are not emailed; approving takes them off the list.
+- **Hold** keeps it out of the email and out of the count until you approve it. "Held" lists them.
+- **Undo "fixed"** is there when you find a fixed complaint by its code.
+- Until a place name is approved a complaint is public with its PIN only. The known names are Bhopal's.
+- Removing is final. The page shows one of five fixed reasons and the photos and text go the same night.
+
+## Set up by hand
+
+Nothing below can be done by code in this repository. Do it in this order; the form stays closed until the last step.
+
+1. **Merge** the open pull requests in order. The next collection run applies the migrations up to 0036.
+2. **Photo storage.** Supabase, Storage: check that a bucket `complaints` exists and is **private**, with two policies, "complaint photos in" and "complaint photos for the owner". If either is missing, run `SELECT civic.open_bucket(); SELECT civic.open_bucket_admin();` in the SQL editor.
+3. **Your login.** Supabase, Authentication, Users: add one user with your email and a long password that you use nowhere else. Turn off new sign-ups in the Authentication settings. Copy the user's id and run `INSERT INTO civic.admins VALUES ('<that id>');` in the SQL editor. Open `/admin` and sign in.
+4. **Email.** Make an account at resend.com, add the domain `livable.today`, and put the DNS records it shows into Cloudflare. Wait until it says verified. Its free plan allowed 100 emails a day when this was written.
+5. **A reply address** that you read, for example `complaints@livable.today` through Cloudflare Email Routing. Departments answer there.
+6. **GitHub secrets** (repository settings, Secrets and variables, Actions):
+
+   | Name | What |
+   |---|---|
+   | `RESEND_API_KEY` | a sending-only key from Resend |
+   | `MAIL_FROM` | `LIVABLE <complaints@livable.today>` |
+   | `MAIL_REPLY_TO` | the address from step 5 |
+   | `SUPABASE_SECRET_KEY` | the secret key (`sb_secret_…`) from Supabase, API keys. Never in the site's files |
+   | `VAPID_PRIVATE_KEY` | the private half from step 7 |
+
+   `DATABASE_URL`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are already used by other jobs.
+7. **Browser messages** (optional). Run `npx web-push generate-vapid-keys` on your computer. The private key goes in the secret above, the public key in `pushKey` in `frontend/config.js`.
+8. **Try it.** Open `/report?try` on your phone and send one real complaint. It is real: if it is garbage and you approve it on `/admin`, BMC gets it at 6:30 pm.
+9. **Open it.** Set `reportOpen: true` in `frontend/config.js`, and take `noindex` out of `report.html`, `track.html` and `month.html`.
+
+Before step 9, please also have the Hindi read by someone fluent, and tell the departments that these emails will come: none has agreed to anything yet.

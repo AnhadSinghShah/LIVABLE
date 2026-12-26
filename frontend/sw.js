@@ -2,8 +2,8 @@
    Database answers are never cached: stale public records would be shown as current.
    V and AROUND are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-a89da32d00';
-const AROUND=["./","around.css?v=e19f92de03","home.css?v=a863c611e1","config.js?v=4531b9f96c","nearme-data.js?v=595dd574a7","nearme-data/bhopal.js?v=8019a4928f","nearme-services.js?v=8c38b86be2","nearme-areas.js?v=09fa0eceeb","nearme-needs.js?v=721a97341f","nearme-ads.js?v=973907d030","nearme.js?v=e27a8d7155","sky.js?v=7d3e596dae","reel-cards.js?v=dbdb146d28","hero.js?v=ed575bc0c9","home.js?v=3dc3af645b","sky-worker.js","around.webmanifest","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2"];
+const V='livable-f5ab74efb3';
+const AROUND=["./","around.css?v=5039eb0fd8","home.css?v=a863c611e1","config.js?v=8c26f881a9","nearme-data.js?v=595dd574a7","nearme-data/bhopal.js?v=8019a4928f","nearme-services.js?v=8c38b86be2","nearme-areas.js?v=09fa0eceeb","nearme-needs.js?v=3856dfa5fb","nearme-ads.js?v=973907d030","nearme.js?v=77ea189a0d","sky.js?v=7d3e596dae","reel-cards.js?v=dbdb146d28","hero.js?v=ed575bc0c9","pill.js?v=0683415185","home.js?v=3dc3af645b","sky-worker.js","around.webmanifest","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2"];
 const REEL=['reel','reel.css','reel.js','reel-cards.js','sky.js','sky-worker.js','config.js','manifest.webmanifest','icon.svg','icon-192.png','fonts/inter-tight-latin.woff2'];
 // Only what this phone opened is saved: Around with the page and city on screen, the reel, or both.
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -23,3 +23,6 @@ self.addEventListener('fetch',e=>{
  // a file whose address carries the mark of its contents (?v=) cannot be out of date, so the saved copy is used at once
  e.respondWith(/^\?v=[0-9a-f]{10}$/.test(u.search)?caches.match(e.request).then(r=>r||net()):net());
 });
+// "Tell me when it changes" (track.js). The message carries nothing about the complaint, so the browser's maker learns nothing from it.
+self.addEventListener('push',e=>e.waitUntil(self.registration.showNotification('LIVABLE',{body:'Your complaint has an update. आपकी शिकायत में बदलाव हुआ है।',icon:'/icon-192.png',tag:'complaint',data:'/track'})));
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.openWindow(e.notification.data||'/track'))});

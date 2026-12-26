@@ -7,5 +7,6 @@
 window.LIVABLE_CONFIG={
  supabaseUrl:'https://zmpjzdvcmwggvpdovdzw.supabase.co',
  supabaseAnonKey:'sb_publishable_WBhp8ZDYloyJBWSKtMhkDg_7TAcFRi6',
+ pushKey:'', // the public half of the Web Push key pair; empty hides "Tell me when it changes"
  reportOpen:false // true opens the complaint form to everyone; docs/complaints.md lists what must be ready first
 };

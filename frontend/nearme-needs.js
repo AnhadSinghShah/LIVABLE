@@ -118,5 +118,10 @@ function place(text,C,A={}){
  for(const c of (A.colonies||{list:[]}).list)look([c[0],...c[1].split('|')],()=>({...made(c[0],c[2],'colony',c[4]),osm:c[3]}));
  for(const w of W)look([...w[2].split(' · '),...w[3].split('|')],()=>made(w[2].split(' · ')[0],[w[0]],'name'));
  return best&&best()}
-root.LIVABLE_NEEDS={NEEDS,find,place,waited,risky,notCity,split,byId:id=>NEEDS.find(n=>n.id===id)};
+// The letter for when an office does not act; told: what, office, city, then the date and number of a saved complaint. Used by Around and by the tracking page.
+const RTI={
+ en:(w,o,c,on,no)=>`To,\nThe Public Information Officer,\n${o}, ${c}\n\nSubject: Request for information under the Right to Information Act, 2005\n\nI complained about: ${w}\nPlace: [YOUR FULL ADDRESS OR THE EXACT SPOT]\nDate of complaint: ${on||'[DATE]'}\nComplaint number: ${no||'[NUMBER YOU WERE GIVEN]'}\n\nPlease give me:\n1. The action taken on this complaint so far, with dates.\n2. The designation of the officer responsible for it.\n3. The time limit your rules set for this kind of complaint, with a copy of the rule.\n4. The reason for any delay, as recorded in the file.\n\nFee: [CHECK THE FEE AND HOW TO PAY IT WITH THE OFFICE]\n\n[YOUR NAME]\n[ADDRESS FOR THE REPLY]\n[DATE]`,
+ hi:(w,o,c,on,no)=>`सेवा में,\nलोक सूचना अधिकारी,\n${o}, ${c}\n\nविषय: सूचना का अधिकार अधिनियम, 2005 के तहत जानकारी\n\nमेरी शिकायत: ${w}\nस्थान: [पूरा पता या सही जगह]\nशिकायत की तारीख: ${on||'[तारीख]'}\nशिकायत क्रमांक: ${no||'[जो नंबर मिला]'}\n\nकृपया यह जानकारी दें:\n1. इस शिकायत पर अब तक क्या कार्रवाई हुई, तारीख सहित।\n2. इसके लिए जिम्मेदार अधिकारी का पद।\n3. ऐसी शिकायत के लिए नियमों में तय समय सीमा, नियम की प्रति सहित।\n4. देरी का कारण, जैसा फाइल में दर्ज है।\n\nशुल्क: [राशि और भुगतान का तरीका कार्यालय से पूछें]\n\n[आपका नाम]\n[जवाब के लिए पता]\n[तारीख]`};
+const RTI_SRC={name:'RTI Act 2005, sections 6 and 7',url:'https://www.indembarg.gov.in/images/RTI-Act.pdf'};
+root.LIVABLE_NEEDS={NEEDS,RTI,RTI_SRC,find,place,waited,risky,notCity,split,byId:id=>NEEDS.find(n=>n.id===id)};
 })(typeof window==='undefined'?globalThis:window);

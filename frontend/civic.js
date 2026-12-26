@@ -20,7 +20,7 @@ X.cityName=c=>c==='dehradun'?L('Dehradun','देहरादून'):L('Bhopal'
 // what each kind of complaint is called on a public card
 const SAY={water:['No water','पानी नहीं आ रहा'],water_dirty:['Dirty water in the tap','नल में गंदा पानी'],sewage:['Sewer overflowing','सीवर उफन रहा है'],garbage:['Garbage piled up','कचरा जमा है'],drainage:['Water standing on the road','सड़क पर पानी भरा है'],
  roads:['Broken road','सड़क टूटी है'],streetlight:['Street light not working','स्ट्रीट लाइट बंद है'],power:['Power supply problem','बिजली की समस्या'],animals:['Stray animals','आवारा जानवर'],other:['Public space problem','सार्वजनिक जगह की समस्या'],municipal:['Municipal problem','नगर निगम की समस्या']};
-X.needs=Object.keys(SAY);X.need=n=>SAY[n]?L(...SAY[n]):esc(n);
+X.needs=Object.keys(SAY);X.need=n=>SAY[n]?L(...SAY[n]):esc(n);X.needIn=(n,l)=>SAY[n][l==='hi'?1:0];
 X.dept=(city,need)=>{const c=CH[city],n=c&&c.needs[need];return n?{id:n.dept,...c.departments[n.dept],...{sure:n.status,limit:n.limit}}:null};
 X.src=(city,id)=>{const s=(CH[city]||{sources:{}}).sources[id];return s?`${X.link(s.url,s.name)}, ${L('checked','जांचा:')} ${X.day(s.checked)}`:''};
 X.place=c=>[c.area&&esc(c.area).replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCase()),esc(c.pin),c.ward&&`${L('Ward','वार्ड')} ${+c.ward}`].filter(Boolean).join(' · ');

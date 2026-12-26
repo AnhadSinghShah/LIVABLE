@@ -24,7 +24,7 @@ function calls(n){const C=D.cities[city],s=D.national.find(x=>x.id==='erss-112')
 function office(){const r=F.what.length>2?read(F.what):{};
  if(!F.picked)F.need=r.need||'';
  const e=$('cvOffice'),go=$('cvGo'),d=F.need&&X.dept(city,F.need);
- const html=r.urgent?calls(r.urgent):r.other&&!F.picked?`<p>${L(`LIVABLE’s form does not take “${esc(X.T(r.other,'name'))}”.`,`LIVABLE का फ़ॉर्म “${esc(X.T(r.other,'name'))}” नहीं लेता।`)} <a href="nearme/${city}?need=${r.other.id}">${L('See who to call','किसे कॉल करें, देखें')}</a></p>${tiles()}`
+ const html=r.urgent?calls(r.urgent):r.other&&!F.picked?`<p>${L(`LIVABLE’s form does not take “${esc(X.T(r.other,'name'))}”.`,`LIVABLE का फ़ॉर्म “${esc(X.T(r.other,'name'))}” नहीं लेता।`)} <a href="/nearme/${city}?need=${r.other.id}">${L('See who to call','किसे कॉल करें, देखें')}</a></p>${tiles()}`
   :F.need?`${N.risky(F.what)?`<p class="cv-warn">${L('Could someone get hurt? Call','किसी को चोट लग सकती है? कॉल करें')} <a class="btn" href="tel:112">112</a> ${L('first.','')}</p>`:''}<p class="ar-read"><span class="pill">${X.need(F.need)}</span> <span>${L('goes to','जाएगी:')} ${esc(X.T(d,'short'))}${d.sure==='official'?'':L(' (likely)',' (संभावित)')}</span> <button type="button" class="btn" data-need="">${L('Change','बदलें')}</button></p>`
   :F.what.length>2||F.picked===null?`<p id="cvAsk">${L('Which one is it?','इनमें से क्या है?')}</p>${tiles()}`:'';
  if(e.dataset.h!==html){e.innerHTML=html;e.dataset.h=html}
@@ -47,7 +47,7 @@ function draw(){
  $('rpL').textContent=L('Two photos and one line. LIVABLE sends it to the department and counts the days in public until it is fixed.','दो फ़ोटो और एक लाइन। LIVABLE इसे विभाग को भेजता है और ठीक होने तक सबके सामने दिन गिनता है।');
  if(!X.open){box.innerHTML=`<p class="ar-row">${X.langBtn()}</p><section class="pn dkp"><h2>${L('Not open yet','अभी शुरू नहीं हुआ')}</h2><p>${L('This form is built and being tested. Until it opens, Around has the official number for your problem.','यह फ़ॉर्म बन चुका है और जांचा जा रहा है। शुरू होने तक Around पर आपकी समस्या का आधिकारिक नंबर है।')}</p><p><a class="btn iv" href="./">${L('Open Around','Around खोलें')}</a></p></section>`;return}
  box.innerHTML=`<div class="ar-row">${X.langBtn()}<label class="sr" for="cvCity">${L('City','शहर')}</label><select id="cvCity">${CITIES.map(c=>`<option value="${c}"${c===city?' selected':''}>${X.cityName(c)}</option>`).join('')}</select><a class="btn ar-112s cv-112" href="tel:112">${L('Emergency 112','इमरजेंसी 112')}</a></div>
- ${last&&X.days(last.on,X.today())<3?`<section class="pn dkp"><p>${X.wrong({message:'too_soon'})}</p><p><a class="btn" href="track">${L('My complaints','मेरी शिकायतें')}</a></p></section>`:''}
+ ${last&&X.days(last.on,X.today())<3?`<section class="pn dkp"><p>${X.wrong({message:'too_soon'})}</p><p><a class="btn" href="/track">${L('My complaints','मेरी शिकायतें')}</a></p></section>`:''}
  <form id="cvForm" novalidate>
   <section class="pn dkp">${num(1,L('Two photos','दो फ़ोटो'))}<div class="cv-shots">${shot('photo',L('The problem','समस्या'),L('Show it clearly.','साफ दिखाएं।'))}${shot('place',L('The place','जगह'),L('A shop, gate or landmark nearby, so they can find it.','पास की दुकान, गेट या कोई पहचान, ताकि वे पहुंच सकें।'))}</div>
    <p class="small">${L('Only the department and LIVABLE’s owner see your photos. They are never public. Location and phone details are removed on this phone, before sending. Try to keep people’s faces out.','फ़ोटो सिर्फ विभाग और LIVABLE के मालिक देखते हैं। ये कभी सार्वजनिक नहीं होतीं। लोकेशन और फ़ोन की जानकारी भेजने से पहले इसी फ़ोन पर हटा दी जाती है। लोगों के चेहरे न आएं तो अच्छा।')}</p></section>
@@ -59,7 +59,7 @@ function draw(){
    <p id="cvNameP"${F.named?'':' hidden'}><label for="cvName">${L('Name. Never shown publicly.','नाम। कभी सार्वजनिक नहीं होगा।')}</label><input class="cv-in" id="cvName" maxlength="60" autocomplete="name" value="${esc(F.name)}"></p></fieldset>
   <p class="cv-msg cv-end" id="m_all" role="alert"></p>
   <button class="btn iv cv-go" id="cvGo">${L('Send the complaint','शिकायत भेजें')}</button>
-  <p class="small">${L('LIVABLE is not the government. One phone can send one complaint every 3 days.','LIVABLE सरकार नहीं है। एक फ़ोन से 3 दिन में एक शिकायत भेजी जा सकती है।')} <a href="privacy#complaints">${L('What is stored','क्या रखा जाता है')}</a></p></form>`;
+  <p class="small">${L('LIVABLE is not the government. One phone can send one complaint every 3 days.','LIVABLE सरकार नहीं है। एक फ़ोन से 3 दिन में एक शिकायत भेजी जा सकती है।')} <a href="/privacy#complaints">${L('What is stored','क्या रखा जाता है')}</a></p></form>`;
  for(const k in F.shots)thumb(k);office();ward()}
 function thumb(k){const s=F.shots[k],d=box.querySelector(`[for=f_${k}]`);d.querySelectorAll('canvas').forEach(c=>c.remove());if(!s)return;
  s.canvas.setAttribute('role','img');s.canvas.setAttribute('aria-label',L('Your photo','आपकी फ़ोटो'));d.prepend(s.canvas);d.querySelector('.btn').textContent=L('Change photo','फ़ोटो बदलें')}
@@ -85,7 +85,7 @@ async function go(){if(busy||!check())return;busy=true;const b=$('cvGo'),step=t=
   step(L('Sending photo 1 of 2…','फ़ोटो 1 भेज रहे हैं, कुल 2…'));await X.send(ticket.photo,F.shots.photo.blob);
   step(L('Sending photo 2 of 2…','फ़ोटो 2 भेज रहे हैं, कुल 2…'));await X.send(ticket.place,F.shots.place.blob);
   await X.rpc('complaint_done',{p_code:ticket.code,p_owner:ticket.owner,p_device:X.device()});
-  done({code:ticket.code,owner:ticket.owner,city,need:F.need,area:F.area,pin:F.pin,on:X.today()})
+  done({code:ticket.code,owner:ticket.owner,city,need:F.need,area:F.area,pin:F.pin,what:F.what,on:X.today()})
  }catch(e){if(['not_found','bad_form','same_photo','upload'].includes(e.message))ticket=null;busy=false;b.disabled=false;b.textContent=L('Try again','फिर कोशिश करें');say('m_all',X.wrong(e))}}
 function done(c){const kept=X.save(c),d=X.dept(c.city,c.need),mail=d.email.status==='official';
  const text=[`${X.need(c.need)}, ${c.area}, ${c.pin}`,`${L('LIVABLE complaint','LIVABLE शिकायत')}: ${c.code}`,L('Same problem? Say “me too”:','आपके यहाँ भी यही समस्या? “मैं भी” बताएं:'),X.url(c.code)].join('\n');
@@ -94,7 +94,7 @@ function done(c){const kept=X.save(c),d=X.dept(c.city,c.need),mail=d.email.statu
   <p class="ar-more"><a class="btn ink" href="${X.wa(text)}" target="_blank" rel="noopener">${L('Share on WhatsApp','WhatsApp पर भेजें')}</a><button type="button" class="btn" id="cvCopy">${L('Copy the code','कोड कॉपी करें')}</button></p></section>
   <section class="pn dkp"><h2>${L('What happens next','आगे क्या होगा')}</h2><p>${mail?L(`LIVABLE emails it to ${esc(d.short)} in the next morning list, around 9 am. The tracking page shows the date it went.`,`LIVABLE इसे अगली सुबह लगभग 9 बजे की सूची में ${esc(X.T(d,'short'))} को ईमेल करेगा। भेजने की तारीख ट्रैकिंग पेज पर दिखेगी।`)
    :L(`LIVABLE has no official complaint email for ${esc(d.short)} yet, so it cannot send this one. The tracking page has the text and number to file it yourself.`,`${esc(X.T(d,'short'))} का आधिकारिक शिकायत ईमेल LIVABLE के पास अभी नहीं है, इसलिए यह भेजी नहीं जा सकती। खुद दर्ज करने का नंबर और लिखा हुआ संदेश ट्रैकिंग पेज पर है।`)}</p>
-  <p>${L('This is registered with LIVABLE, not with the government. An official number makes it stronger, and you can add one on the tracking page.','यह LIVABLE के पास दर्ज है, सरकार के पास नहीं। सरकारी शिकायत नंबर से बात मज़बूत होती है, उसे ट्रैकिंग पेज पर जोड़ सकते हैं।')}</p><p><a class="btn iv" href="track?code=${c.code}">${L('Track it','ट्रैक करें')}</a></p></section>`;
+  <p>${L('This is registered with LIVABLE, not with the government. An official number makes it stronger, and you can add one on the tracking page.','यह LIVABLE के पास दर्ज है, सरकार के पास नहीं। सरकारी शिकायत नंबर से बात मज़बूत होती है, उसे ट्रैकिंग पेज पर जोड़ सकते हैं।')}</p><p><a class="btn iv" href="/track/${c.code}">${L('Track it','ट्रैक करें')}</a></p></section>`;
  $('cvCopy').onclick=e=>X.copy(e.target,c.code);scrollTo(0,0);$('cvDone').focus({preventScroll:true})}
 
 box.addEventListener('submit',e=>{e.preventDefault();go()});

@@ -187,3 +187,7 @@ p{margin:0}
 html:not(.js) .jsl,.js .njs{display:none}
 
 .beta{font-size:10px;line-height:1;opacity:.8;vertical-align:4px}
+/* "My complaints", on every page once this phone has sent one (pill.js) */
+.mycp{position:fixed;z-index:40;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#f1bdb4;color:#141210;font-size:15px;font-weight:500;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.mycp:focus-visible{outline:2px solid #ece6d9;outline-offset:3px}
+@media print{.mycp{display:none}}

@@ -66,3 +66,11 @@ A line that may name a person or has an abusive word is held for the owner. It i
 - **Same photo:** a 64-mark dHash; 5 or fewer differences is the same picture.
 - **Camera notes:** the photo is redrawn on a canvas and saved again, at most 1600 px. Any note part left in the file is then cut, because some browsers add their own.
 - **Switch:** `reportOpen` in `config.js`. `/report?try` opens the form on one device while it is false.
+
+## Tracking
+
+`frontend/track.html` and `track.js`; `frontend/_redirects` sends every `/track/<code>` to it.
+
+- **Clocks:** the helpline's limits run from the day the helpline took the complaint, a department's from the day the department did. An email from LIVABLE starts neither, so without an official number the page suggests checking after 3 days, and an RTI after 15, both labelled LIVABLE's suggestion.
+- **Fixed** needs an after-photo from the phone that complained and the owner's approval.
+- **Browser messages** carry no content; the browser shows a fixed line and opens `/track`. An iPhone needs LIVABLE on the home screen first.

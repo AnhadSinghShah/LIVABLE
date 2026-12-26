@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26 — Complaints, step 4: tracking
+
+- `/track/<code>` follows one complaint like an order: registered, sent (with the date and address), waiting, is it fixed, CM Helpline, RTI draft. Anyone with the link can read it and say "me too"; only the phone that sent it can say "fixed" (with a photo), "not fixed", or add an official number.
+- An official time limit is shown only once an official office has taken the complaint, with its source. Otherwise the page says "LIVABLE's suggestion, not an official rule".
+- "My complaints" on every page, once this phone has sent one.
+- "Tell me when it changes" by browser message, hidden until a push key is set.
+- The RTI letter moved from `nearme.js` to `nearme-needs.js`, so both pages use the same one.
+
 ## 2026-12-26 — Complaints, step 3: the form
 
 - `/report` in English and Hindi: two photos, one line, area and PIN. Around's reader picks the office; when unsure it asks. Emergencies show 112, 100, 101 and 108 and the form steps aside.

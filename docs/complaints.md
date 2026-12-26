@@ -34,3 +34,26 @@ Bhopal and Dehradun. Built in steps; this page grows with them. Nothing is offer
 ### The nightly check
 
 `check-channels.yml` runs `backend/scripts/check_channels.py`: it opens each source page and looks for the address. Changes go to the owner's private Telegram, once. BMC's site is drawn by a script and two other pages need a person, so those are due for a re-read after 90 days.
+
+## What is stored, and what is not
+
+Migration 0032. Tables sit in the private schema `civic`, which the hosted REST layer does not serve, with row-level security on as a second lock.
+
+| Kept | Where | Until |
+|---|---|---|
+| City, kind of problem, the one line typed, area, PIN, ward, dates, status | `civic.complaints` | Kept. Only city, kind, PIN, ward, zone, dates, status, me-too count and an approved place name are public (`public_complaints`) |
+| A name, if typed | `civic.complaints.name` | Removed with the photos |
+| Two or three photos | private bucket `complaints` | 90 days after the complaint closes |
+| A scramble of the secret on the reporter's phone | `civic.complaints.owner` | Kept; it proves who may mark it fixed |
+| A scramble of a random mark the phone made up | `civic.phones`, not linked to any complaint | 3 days |
+| The same mark mixed with the code, for a "me too" | `civic.metoo` | Kept as the count |
+| A scramble of the connection, new salt every day | `around_seen` | 1 day |
+| A browser's message address, only if someone asks to be told | `civic.pushes` | Until the complaint closes |
+
+Never stored: internet address, phone number, email, account, device or browser details.
+
+Limits, enforced in the database: one complaint per phone in 3 days, 50 a day per connection, one "me too" per phone per complaint, the same photo refused for 90 days.
+
+**Known limits.** Clearing the browser makes a phone new again. The picture check trusts the value the page sends, so a script could lie about it. Both only get someone past a courtesy limit; the 50 a day cap and the owner's review still stand.
+
+A line that may name a person or has an abusive word is held for the owner. It is counted publicly, without its text, like any other.

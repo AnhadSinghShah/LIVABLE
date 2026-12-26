@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26 — Complaints: BMC Sanitation is its own department
+
+- Garbage complaints go to "BMC Sanitation", apart from the rest of BMC, with its own counts. Its email is unknown, so nothing is emailed and the page offers CM Helpline 181. The general BMC address is not used instead.
+
 ## 2026-12-26 — Complaints: the Bhopal pilot
 
 - Only garbage complaints are emailed, to BMC. The list is `sending` in each city's `channels.json`. Every other kind points to CM Helpline 181 with ready text.

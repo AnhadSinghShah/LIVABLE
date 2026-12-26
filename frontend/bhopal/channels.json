@@ -101,6 +101,21 @@
     "status": "unknown"
    }
   },
+  "bmc_sanitation": {
+   "name": "Bhopal Municipal Corporation, Sanitation",
+   "name_hi": "नगर पालिक निगम भोपाल, सफाई शाखा",
+   "short": "BMC Sanitation",
+   "short_hi": "BMC सफाई शाखा",
+   "email": {
+    "status": "unknown"
+   },
+   "whatsapp": {
+    "status": "unknown"
+   },
+   "portal": {
+    "status": "unknown"
+   }
+  },
   "mpcz": {
    "name": "Madhya Pradesh Madhya Kshetra Vidyut Vitaran Co. Ltd (MPCZ)",
    "name_hi": "मध्य प्रदेश मध्य क्षेत्र विद्युत वितरण कंपनी",
@@ -161,7 +176,7 @@
    }
   },
   "garbage": {
-   "dept": "bmc",
+   "dept": "bmc_sanitation",
    "status": "official",
    "limit": {
     "days": 7,

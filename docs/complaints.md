@@ -6,13 +6,14 @@ Bhopal and Dehradun. Built in steps; this page grows with them. Nothing is offer
 
 `frontend/<city>/channels.json` holds each department's official channels, which department takes which need, the next step (CM Helpline) and official time limits. The rules are at its top. LIVABLE sends to `official` email addresses only, and only the kinds of complaint listed in that file's `sending`.
 
-**The pilot.** Bhopal's `sending` is `["garbage"]`, so only sanitation complaints to BMC are emailed. Every other kind can still be reported, tracked and counted, and its page offers CM Helpline 181 with ready text. To add a kind, put its name from `needs` in the list (for example `"streetlight"`) and run `python scripts/build_site_pages.py`. Nothing changes by itself after 3 weeks. Complaints of the new kind that are approved, still open and not yet sent go in the next email, old ones too.
+**The pilot.** Bhopal's `sending` is `["garbage"]`, so only garbage complaints may be emailed. They belong to BMC Sanitation, a department of its own here, and it has no address yet: **nothing is emailed until one is confirmed**, and garbage points to 181 like the rest. The general BMC address is not used in its place, because its page does not say it takes complaints and a call on 26 December 2026 did not reach the right person. When the right office gives an address, put it in `departments.bmc_sanitation.email` with the page that prints it. An address given only by phone has no page to check; ask for it in writing first. Every other kind can still be reported, tracked and counted, and its page offers CM Helpline 181 with ready text. To add a kind, put its name from `needs` in the list (for example `"streetlight"`) and run `python scripts/build_site_pages.py`. Nothing changes by itself after 3 weeks. Complaints of the new kind that are approved, still open and not yet sent go in the next email, old ones too.
 
 **Dehradun is off** through `reportCities` in `frontend/config.js`, and its pages say "Coming soon". Its channels file already has official emails, so the switch is separate. Only the pages are closed: the database would still take a Dehradun complaint sent by a script, and it would wait for approval and never be emailed.
 
 | City | Department | Email | WhatsApp | Website | Sent by LIVABLE? |
 |---|---|---|---|---|---|
-| Bhopal | Municipal Corporation (BMC) | support@bmconline.gov.in, official | unknown | unknown | Garbage only |
+| Bhopal | BMC Sanitation, garbage only | unknown | unknown | unknown | In the pilot, waiting for an address |
+| Bhopal | Municipal Corporation (BMC), everything else it does | support@bmconline.gov.in, official | unknown | unknown | Not in the pilot |
 | Bhopal | MPCZ, power | secitybhopal@gmail.com, official | 0755 255 1222, official | Register Complaint, official | Not in the pilot |
 | Dehradun | Nagar Nigam | nagarnigam.ddn@gmail.com, official | unknown | unknown | Off |
 | Dehradun | Jal Sansthan, water | seurban-ujs-uk@nic.in, likely | unknown | Online Complaint, official | No |
@@ -28,6 +29,7 @@ Bhopal and Dehradun. Built in steps; this page grows with them. Nothing is offer
 
 ### Still unknown
 
+- The office and email for garbage complaints at BMC Sanitation.
 - WhatsApp: BMC, Nagar Nigam Dehradun, Jal Sansthan, UPCL.
 - Online complaint page: BMC, Nagar Nigam Dehradun.
 - Jal Sansthan: an email that takes complaints for the whole city.
@@ -152,7 +154,7 @@ Nothing below can be done by code in this repository. Do it in this order; the f
 
    `DATABASE_URL`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are already used by other jobs.
 7. **Browser messages** (optional). Run `npx web-push generate-vapid-keys` on your computer. The private key goes in the secret above, the public key in `pushKey` in `frontend/config.js`.
-8. **Try it.** Open `/report?try` on your phone and send one real complaint. It is real: if it is garbage and you approve it on `/admin`, BMC gets it at 6:30 pm.
+8. **Try it.** Open `/report?try` on your phone and send one real complaint. It is real: if it is garbage and you approve it on `/admin`, BMC Sanitation gets it at 6:30 pm, once it has an address.
 9. **Open it.** Set `reportOpen: true` in `frontend/config.js`, and take `noindex` out of `report.html`, `track.html` and `month.html`.
 
 Before step 9, please also have the Hindi read by someone fluent, and tell the departments that these emails will come: none has agreed to anything yet.

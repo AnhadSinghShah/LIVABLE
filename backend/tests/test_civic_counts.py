@@ -5,7 +5,7 @@ import httpx
 import psycopg
 import pytest
 from complaint_db import Visitor, db, roles  # noqa: F401 fixtures
-from test_civic_send import World, one, send
+from test_civic_send import World, confirmed, one, send
 from test_radar import add
 from test_report_form import SITE, node
 
@@ -121,19 +121,19 @@ def test_monthly_email_once_to_official_addresses_only(db):  # noqa: F811
     file20(db, "power")  # an official address, but not in the pilot
     receipts.make(db, channels(), D(12, 1))
     w = World()
-    assert letters.monthly(db, channels(), w.mail, D(12, 1)) == {"months_sent": 1, "months_failed": 0}
-    assert letters.monthly(db, channels(), w.mail, D(12, 2))["months_sent"] == 0
+    assert letters.monthly(db, confirmed(), w.mail, D(12, 1)) == {"months_sent": 1, "months_failed": 0}
+    assert letters.monthly(db, confirmed(), w.mail, D(12, 2))["months_sent"] == 0
     m = w.mails[0]
-    assert m["to"] == ["support@bmconline.gov.in"] and "नवंबर 2026" in m["subject"] and "https://livable.today/report/bhopal/2026-11" in m["text"]
+    assert m["to"] == ["sanitation@example.gov.in"] and "नवंबर 2026" in m["subject"] and "https://livable.today/report/bhopal/2026-11" in m["text"]
     assert "Open at the end of the month: 20" in m["text"] and "official time limit" not in m["text"]  # no limit ended, so none is claimed
 
 
 def test_a_failed_monthly_email_is_tried_again(db):  # noqa: F811
     file20(db)
     receipts.make(db, channels(), D(12, 1))
-    assert letters.monthly(db, channels(), World(mail_status=500).mail, D(12, 1))["months_failed"] == 1
-    assert letters.monthly(db, channels(), World().mail, D(12, 2))["months_sent"] == 1
-    assert letters.monthly(db, channels(), World().mail, D(12, 25)) == {"months_sent": 0, "months_failed": 0}
+    assert letters.monthly(db, confirmed(), World(mail_status=500).mail, D(12, 1))["months_failed"] == 1
+    assert letters.monthly(db, confirmed(), World().mail, D(12, 2))["months_sent"] == 1
+    assert letters.monthly(db, confirmed(), World().mail, D(12, 25)) == {"months_sent": 0, "months_failed": 0}
 
 
 def test_weekly_list_is_ten_longest_once_with_real_numbers(db):  # noqa: F811

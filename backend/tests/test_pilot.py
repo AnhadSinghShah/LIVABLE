@@ -10,7 +10,7 @@ import pytest
 from complaint_db import Visitor, db, roles  # noqa: F401 fixtures
 from PIL import Image
 from test_civic_counts import CARD, END, NOV, D, file20, row
-from test_civic_send import DAY, World, jpeg, one
+from test_civic_send import DAY, World, confirmed, jpeg, one
 from test_complaint_admin import after, desk  # noqa: F401 fixture
 from test_report_form import SITE, node
 from test_track import CM, SENT, page, text
@@ -27,7 +27,7 @@ def read(name):
 
 
 def go(db, w=None, day=DAY):  # noqa: F811
-    return digest.run(db, channels(), (w or World()).photos, (w or World()).mail, day)
+    return digest.run(db, confirmed(), (w or World()).photos, (w or World()).mail, day)
 
 
 def dev(n):
@@ -40,19 +40,30 @@ def refused(why, f, *a, **k):
 
 
 # 1. only the listed kinds are emailed; the rest are counted and pointed to 181
-def test_1_only_garbage_to_bmc_is_emailed(db, desk):  # noqa: F811
-    c = channels()
-    assert c["bhopal"]["sending"] == ["garbage"] and c["bhopal"]["needs"]["garbage"]["dept"] == "bmc" and c["dehradun"]["sending"] == []
+def test_1_only_garbage_to_bmc_sanitation_is_emailed(db, desk):  # noqa: F811
+    c = confirmed()
+    assert c["bhopal"]["sending"] == ["garbage"] and c["bhopal"]["needs"]["garbage"]["dept"] == "bmc_sanitation" and c["dehradun"]["sending"] == []
     codes = {n: Visitor(db, f"49.36.3.{i}").file(need=n)[0] for i, n in enumerate(("garbage", "power", "roads", "streetlight"))}
     for code in codes.values():
         desk.do(code, "approve")
     w = World()
-    assert go(db, w)["complaints"] == 1 and [m["to"] for m in w.mails] == [["support@bmconline.gov.in"]]
+    assert go(db, w)["complaints"] == 1 and [m["to"] for m in w.mails] == [["sanitation@example.gov.in"]]
     assert codes["garbage"] in w.mails[0]["text"] and not any(codes[n] in w.mails[0]["text"] for n in ("power", "roads", "streetlight"))
     assert len(Visitor(db).sql("SELECT code FROM public_complaints")) == 4  # every kind is still taken, tracked and counted
     # adding a kind to the list is all it takes
     more = {k: v | {"sending": ["garbage", "roads"]} for k, v in c.items() if k == "bhopal"}
     assert digest.run(db, more, w.photos, w.mail, DAY + TICK)["complaints"] == 1 and codes["roads"] in w.mails[1]["text"]
+
+
+def test_1_sanitation_is_its_own_department_and_gets_nothing_until_it_has_an_address(db, desk):  # noqa: F811
+    d = channels()["bhopal"]
+    assert d["departments"]["bmc_sanitation"]["email"] == {"status": "unknown"} and [n for n, v in d["needs"].items() if v["dept"] == "bmc_sanitation"] == ["garbage"]
+    code, _ = Visitor(db).file()
+    desk.do(code, "approve")
+    w = World()
+    assert digest.run(db, channels(), w.photos, w.mail, DAY)["sent"] == 0 and not w.mails  # never the general BMC address instead
+    p = text(page())
+    assert "no official complaint email for BMC Sanitation" in p and "File on CM Helpline 181 to get an official number" in p and "6:30 pm list" not in p
 
 
 def test_1_every_other_kind_points_to_181_with_ready_text():
@@ -190,10 +201,10 @@ def test_6_no_figures_below_twenty(db):  # noqa: F811
     w, said = World(), []
     receipts.make(db, channels(), D(12, 1))
     assert look() == {"city": True, "dept": False, "zone": False, "ward": False, "pin": False}
-    assert letters.monthly(db, channels(), w.mail, D(12, 1))["months_sent"] == 0
+    assert letters.monthly(db, confirmed(), w.mail, D(12, 1))["months_sent"] == 0
     db.execute("UPDATE civic.complaints SET made_on = %s WHERE code = %s", (D(11, 10), codes[0]))
     receipts.make(db, channels(), D(12, 1))
-    assert set(look().values()) == {True} and letters.monthly(db, channels(), w.mail, D(12, 1))["months_sent"] == 1
+    assert set(look().values()) == {True} and letters.monthly(db, confirmed(), w.mail, D(12, 1))["months_sent"] == 1
     # the private Telegram list: 19 in the last 30 days is silence
     db.execute("UPDATE civic.complaints SET made_on = %s", (D(12, 10),))
     db.execute("UPDATE civic.complaints SET made_on = %s WHERE code = %s", (D(10, 1), codes[0]))

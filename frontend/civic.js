@@ -27,8 +27,8 @@ X.place=c=>[c.area&&esc(c.area).replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCas
 X.rpc=async(f,b)=>{let r;
  try{r=await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${f}`,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000),headers:{apikey:CFG.supabaseAnonKey,'Content-Type':'application/json',...X.auth},body:JSON.stringify(b)})}catch(e){throw new Error('network')}
  const t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok)throw new Error(j&&j.message||'network');return j};
-// the public view, read with ordinary filters: {city:'eq.bhopal', order:'days.desc'}
-X.list=async q=>{const u=new URL(CFG.supabaseUrl+'/rest/v1/public_complaints');for(const [k,v] of Object.entries(q))u.searchParams.set(k,v);
+// a public view, read with ordinary filters: {city:'eq.bhopal', order:'days.desc'}
+X.list=async(q,view='public_complaints')=>{const u=new URL(CFG.supabaseUrl+'/rest/v1/'+view);for(const [k,v] of Object.entries(q))u.searchParams.set(k,v);
  const r=await fetch(u,{headers:{apikey:CFG.supabaseAnonKey},credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error('network');return r.json()};
 // A photo goes to the private bucket under the random name the database gave. "Already there" means an earlier try got through.
 X.send=async(name,blob)=>{let r;
@@ -40,6 +40,14 @@ X.save=c=>{keep.set('livable-mine',JSON.stringify([c,...X.mine().filter(x=>x.cod
 X.drop=code=>{const l=X.mine().filter(x=>x.code!==code);keep.set('livable-mine',l.length?JSON.stringify(l):'')};
 X.owner=code=>(X.mine().find(x=>x.code===code)||{}).owner||null;
 X.tidy=t=>String(t).replace(/[०-९]/g,d=>d.charCodeAt(0)-0x966).replace(/[^\s@]+@[^\s@]+/g,L('[removed]','[हटाया]')).replace(/\+?\d(?:[\s().-]*\d){7,}/g,L('[removed]','[हटाया]')).replace(/\s+/g,' ').trim(); // phone numbers and emails; the database does it again
+// one complaint as everyone sees it: words only, never a photo or what the person typed
+X.card=c=>`<li class="pn dkp cv-card"><h3><a href="/track/${esc(c.code)}">${X.need(c.need)}</a></h3><p>${X.place(c)}</p><p class="cv-days"><b>${c.days<1?L('Today','आज'):X.daysText(c.days)}</b>${c.metoo?` · ${L(`${c.metoo} ${c.metoo===1?'says':'say'} not fixed`,`${c.metoo} लोग कहते हैं ठीक नहीं`)}`:''}${c.closed_on&&c.status!=='fixed'?` · ${L('department says done','विभाग कहता है हो गया')}`:''}</p><p class="small"><a href="/track/${esc(c.code)}">${L('Me too, or follow it','मैं भी, या नज़र रखें')}</a> · <a href="/track/${esc(c.code)}#abuse">${L('Report abuse','गलत इस्तेमाल बताएं')}</a></p></li>`;
+// the monthly counts (public_receipts), in words
+X.month=m=>new Intl.DateTimeFormat(L('en-IN','hi-IN'),{month:'long',year:'numeric',timeZone:'UTC'}).format(Date.parse(m));
+X.counts=(n,over)=>[[over?L('Open when the month ended','महीने के अंत में खुली'):L('Open now','अभी खुली'),n.open],[L('New','नई'),n.new],[L('Fixed, confirmed by the resident','ठीक, नागरिक ने पुष्टि की'),n.fixed],[L('Median days to fix','ठीक होने में मध्यिका दिन'),n.median??'–'],
+ ...(n.late_of?[[L('Fixed within the official limit','आधिकारिक सीमा में ठीक'),`${n.late_of-n.late} / ${n.late_of}, ${Math.round(100*(n.late_of-n.late)/n.late_of)}%`]]:[]),[L('Department says done, residents say not fixed','विभाग कहता है हो गया, नागरिक कहते हैं नहीं'),n.disputed]];
+X.tiles=(n,over)=>`<dl class="cv-counts">${X.counts(n,over).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+X.how=()=>`<a href="/methodology#complaints">${L('How this is counted','यह कैसे गिना जाता है')}</a>`;
 X.wrong=e=>({too_soon:L('This phone sent a complaint in the last 3 days. One phone can send one every 3 days. You can still say “me too” on other complaints.','इस फ़ोन से पिछले 3 दिन में एक शिकायत जा चुकी है। एक फ़ोन से 3 दिन में एक ही शिकायत भेजी जा सकती है। दूसरी शिकायतों पर “मैं भी” बता सकते हैं।'),
  busy:L('Too many from this connection today. Try again tomorrow, or on another network.','इस कनेक्शन से आज बहुत ज़्यादा भेजा जा चुका है। कल या किसी दूसरे नेटवर्क से कोशिश करें।'),
  same_photo:L('This photo is already on a recent complaint. Take a new one.','यह फ़ोटो पहले से एक हाल की शिकायत में है। नई फ़ोटो लें।'),bad_form:L('Something in the form is not right. Check the area and PIN code.','फ़ॉर्म में कुछ ठीक नहीं है। इलाका और पिन कोड देखें।'),

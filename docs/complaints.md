@@ -83,3 +83,15 @@ A line that may name a person or has an abusive word is held for the owner. It i
 - A department with no official address gets nothing; the tracking page offers the CM Helpline and ready text. So does one whose official page stopped showing its address (the nightly channel check).
 - GitHub can start a job late. The morning has five start times, so the email may arrive after 9.
 - Replies come to the reply address and a person reads them: on `/admin`, add the department's number or mark that it says the work is done.
+
+## The counts
+
+`livable/civic/receipts.py` makes them every night from the raw records into `civic.receipts` (one row per month and city, department, zone, ward or PIN). The rules are in its first lines and, in plain words, in `methodology.html#complaints`. `tests/test_civic_counts.py` checks them against records with answers worked out by hand.
+
+- The current month changes nightly. The last three finished months are counted again each night; a difference is written to `civic.receipt_changes` and shows on the Corrections page.
+- Read in public through `public_receipts` and `public_receipt_changes`. They hold no code, typed text, name or photo.
+- Shown on `city.html` (`working.js`), `/report/<city>/<yyyy-mm>` (`month.js`) and the councillors page (`wards.js`). All three stay empty until `reportOpen`.
+- Dehradun has no ward boundaries in LIVABLE, so its places are PIN codes and it has no "most improved ward".
+- The news cards come from `civic_news(city)`: stories with the public label for two or more independent outlets, 60 days back. They do not come from the private radar: which stories it picked must not show in public (`test_radar.py` guards this). Stories about crime, a death or an injury are left out by their label and by a word list, which can miss one.
+
+Letters (`livable/civic/letters.py`): the monthly email goes out in the first 10 days, once, to each department with an official address. **No councillor gets one**: no official email for any councillor has been found, so there is no address to send to. The weekly list goes to the owner's own Telegram, Monday to Wednesday, once.

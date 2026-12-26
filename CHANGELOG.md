@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26 — Complaints, step 6: public accountability
+
+- Know your city has "What's not working": open complaints (words only, never a photo), the month's counts, and civic stories from the news with outlet and date. Hidden until the form is open.
+- Every night the counts are made from LIVABLE's own records for the city, each department, zone, ward and PIN: open, new, fixed, median days, official limits missed, and "done" that residents deny. The method is on the Methodology page.
+- A finished month that later comes out different is corrected, and the change is listed on Corrections.
+- `/report/<city>/<yyyy-mm>`: a printable monthly report with the ten longest open and the most improved ward. The councillors page shows what is open in each ward.
+- Monthly email to each department with its own numbers, official addresses only. Weekly Telegram list of the ten longest ignored, to the owner only.
+
 ## 2026-12-26 — Complaints, step 5: the daily email and the nightly tidy-up
 
 - 9 am: one email per department with its new complaints (Hindi and English, photo links that last 30 days) and a list of those still open. Only to an address marked "official" whose page still shows it. The date and address then appear on the tracking page.

@@ -79,7 +79,7 @@ async function load(){
  document.documentElement.lang=L('en','hi');
  if(!code)return mine();
  $('tkT').textContent=code;box.innerHTML=`<p class="state">${L('Loading…','खुल रहा है…')}</p>`;
- try{t=await X.rpc('complaint_track',{p_code:code,p_owner:X.owner(code)});code=t.code;one()}
+ try{t=await X.rpc('complaint_track',{p_code:code,p_owner:X.owner(code)});code=t.code;one();if(location.hash==='#abuse'&&$('tkBad'))$('tkBad').click()}
  catch(e){box.innerHTML=`<p class="ar-row">${X.langBtn()}</p><p role="alert">${X.wrong(e)}</p>${e.message==='not_found'?lists():`<p><button type="button" class="btn iv" id="tkRe">${L('Try again','फिर कोशिश करें')}</button></p>`}`}}
 const act=async(f,b,ok,then)=>{const m=$('tkMsg');try{const r=await X.rpc(f,b);if(then)then();said=ok;await load();said='';const n=$('tkMsg');if(n)n.scrollIntoView({block:'center'});return r}catch(e){m.textContent=X.wrong(e);m.scrollIntoView({block:'center'})}};
 const mine1=o=>({p_code:code,p_owner:X.owner(code),...o});

@@ -1,2 +1,4 @@
 # One page answers for every complaint: /track/LIV-BPL-7K4M9Q
 /track/* /track 200
+# One page answers for every monthly report: /report/bhopal/2027-01
+/report/:city/:month /month 200

@@ -174,7 +174,7 @@ CARD = "require('./civic.js');const X=LIVABLE_CIVIC;"
 
 
 def test_a_card_has_words_only_and_every_language():
-    c = '{code:"LIV-BPL-7K4M9Q",need:"garbage",area:"Kolar <b>",pin:"462042",ward:80,zone:18,days:5,metoo:12,status:"sent"}'
+    c = '{city:"bhopal",code:"LIV-BPL-7K4M9Q",need:"garbage",area:"Kolar <b>",pin:"462042",ward:80,zone:18,days:5,metoo:12,status:"sent"}'
     en, hi = node(CARD + f"const a=X.card({c});X.flip();return [a,X.card({c})]")
     for part in ("Garbage piled up", "462042", "5 days", "12 others reported it too", "/track/LIV-BPL-7K4M9Q#abuse"):
         assert part in en

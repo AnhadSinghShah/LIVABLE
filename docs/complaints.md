@@ -1,4 +1,6 @@
-# What's not working: photo complaints, tracking and public accountability
+# Fix It: photo complaints, tracking and public accountability
+
+**Name.** The feature is called "Fix It" on every page, in English on the Hindi pages too. Subline: "Report it. Track it. Make them fix it." LIVABLE tracks and the department fixes, so every card and tracking page names the responsible department (`X.waits` in `civic.js`), says when it is only the likely one, and says when nobody has sent it to them yet.
 
 Bhopal and Dehradun. Built in steps; this page grows with them. Nothing is offered to visitors until `reportOpen` in `frontend/config.js` is `true`.
 

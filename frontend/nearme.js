@@ -213,7 +213,7 @@ function ad(place){
 
 // The complaint form, for the kinds of problem channels.json knows an office for. Closed until config.js opens it.
 const REPORT=['water','water_dirty','sewage','garbage','drainage','roads','streetlight','power','animals','other','municipal'];
-const report=n=>CFG.reportOpen&&CFG.reportCities.includes(city)&&REPORT.includes(n.id)?`<section class="pn mint ar-report"><h3>${L('Not fixed for days?','कई दिन से ठीक नहीं हुआ?')}</h3><p>${L('Two photos and one line. LIVABLE counts the days in public and helps you get an official number.','दो फ़ोटो और एक लाइन। LIVABLE सबके सामने दिन गिनता है और सरकारी नंबर लेने में मदद करता है।')}</p><p><a class="btn ink" href="${BASE}report?city=${city}&need=${n.id}">${L('Report it','शिकायत करें')}</a></p></section>`:'';
+const report=n=>CFG.reportOpen&&CFG.reportCities.includes(city)&&REPORT.includes(n.id)?`<section class="pn mint ar-report"><p><span class="pill" lang="en">Fix It</span></p><h3>${L('Not fixed for days?','कई दिन से ठीक नहीं हुआ?')}</h3><p>${L('Two photos and one line. LIVABLE counts the days in public until the department fixes it, and helps you get an official number.','दो फ़ोटो और एक लाइन। LIVABLE विभाग के ठीक करने तक सबके सामने दिन गिनता है और सरकारी नंबर लेने में मदद करता है।')}</p><p><a class="btn ink" href="${BASE}report?city=${city}&need=${n.id}">${L('Report it','शिकायत करें')}</a></p></section>`:'';
 
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // What a neighbour needs: the problem, the number on the card, the zone it is for, where the number was printed, and this answer. Never the ward or colony.

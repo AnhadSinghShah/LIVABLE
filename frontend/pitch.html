@@ -41,12 +41,16 @@ h1{font:400 clamp(112px,15vw,190px)/.88 C,Impact,sans-serif;text-transform:upper
 .two{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}.two .cam{height:auto;aspect-ratio:4/3;width:100%}
 fieldset{border:0;padding:0;margin-bottom:22px}legend,label{display:block;margin-bottom:8px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{margin:0}.chips input{position:absolute;opacity:0}.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #58544C;border-radius:999px;cursor:pointer}.chips :checked+span{background:var(--iv);color:#111110}.chips :focus-visible+span{outline:3px solid var(--blush);outline-offset:3px}
 input[type=text]{width:100%;min-height:50px;padding:0 16px;margin-bottom:18px;border:1px solid #58544C;border-radius:14px;background:#161614;color:var(--iv);font:500 17px S,Arial}.err{color:var(--blush);min-height:1.5em}
-.slot{max-width:460px;margin:auto}.slot::before{content:"";display:block;height:14px;border-radius:9px;background:#000;border:2px solid #3A3834;position:relative;z-index:2}.out{overflow:hidden;margin-top:-8px;padding:0 30px}.out .r{margin:auto}.print .r{animation:pr 2.6s steps(26) both}@keyframes pr{from{transform:translateY(-100%)}}
+.slot{max-width:460px;margin:auto}.slot::before{content:"";display:block;height:14px;border-radius:9px;background:#000;border:2px solid #3A3834;position:relative;z-index:2}.out{overflow:hidden;margin-top:-8px;padding:0 30px}.out .r{margin:auto}.print .r{animation:pr 2.6s 1.3s steps(26) both}.feed{max-width:260px;margin:auto;overflow:hidden;animation:fh .35s 1.25s ease-in both}.feed img{display:block;width:100%;height:180px;object-fit:cover;border:9px solid #FFFDF6;border-bottom-width:26px;animation:fd 1.05s .2s steps(14) both}@keyframes fd{to{transform:translateY(100%)}}@keyframes fh{from{height:180px}to{height:0}}
+.job{text-align:center;font:400 34px/1 C,Impact,sans-serif;text-transform:uppercase;margin-bottom:16px}.done .r{cursor:pointer;animation:wig 2.4s 1s infinite}@keyframes wig{0%,84%,100%{transform:none}88%{transform:rotate(-1.2deg)}92%{transform:rotate(1.2deg)}96%{transform:rotate(-.7deg)}}
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:var(--bg);color:var(--iv);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}dialog canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:20px;right:20px;top:max(64px,7vh);text-align:center;pointer-events:none}.cap b{display:block;font:400 clamp(38px,6.4vh,68px)/.95 C,Impact,sans-serif;text-transform:uppercase;max-width:15em;margin:auto}.cap span{display:block;margin-top:10px;font-size:18px}
+.act{position:absolute;left:16px;right:16px;bottom:max(22px,3vh);display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#cx{position:absolute;right:12px;top:10px;z-index:1}@keyframes pr{from{transform:translateY(-100%)}}
 .side h1{margin-bottom:12px}.side .go{margin:20px 0}.next{border:1px dashed #58544C;border-radius:18px;padding:18px;margin-top:26px}.next p{margin-bottom:12px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:800px){.hero,.two,.steps{grid-template-columns:1fr}.hero{min-height:0;padding-top:16px}.steps{margin:50px 0}.out{padding:0}header{gap:0 18px}header .logo{width:100%}}
 @media(pointer:coarse){.cam:has(video){height:36vh}}
-@media(prefers-reduced-motion:reduce){.print .r{animation:none}}
+@media(prefers-reduced-motion:reduce){.print .r,.done .r{animation:none}.feed{display:none}}
 </style>
 </head>
 <body>
@@ -54,6 +58,7 @@ input[type=text]{width:100%;min-height:50px;padding:0 16px;margin-bottom:18px;bo
 <header><a class="logo" href="#home">LIVABLE<b>*</b></a><a href="#snap">Click a photo</a><a href="#mine">My receipts</a><a href="#city">Bhopal board</a></header>
 <main id="m" tabindex="-1"></main>
 <input class="vh" id="cap" type="file" accept="image/*" capture="environment" aria-label="Take a photo" tabindex="-1">
+<dialog id="dl" aria-label="Crush the receipt"><canvas id="cv" aria-hidden="true"></canvas><button type="button" id="cx">Close</button><div class="cap" role="status"><b id="c1"></b><span id="c2"></span></div><div class="act" id="ac"></div></dialog>
 <p class="vh" id="say" role="status"></p>
 <script>
 'use strict';
@@ -106,15 +111,85 @@ function form(){M.innerHTML=`<h1 class="s" style="margin-bottom:20px">What and w
 let fresh='';
 function show(no){const c=find(no);if(!c)return mine('We don’t have that number in this demo.');const n=c.on.length,p=fresh===no;fresh='';
  const head=n===1?'Complaint registered.':fixed(c)?'Fixed.':c.again?'Still open.':n===4?'Is it really fixed?':'Tracking.';
- const next=fixed(c)?`<p>It took ${nd(days(c))}. The board has counted it as fixed.</p>`:n===4&&!c.again?`<p>${esc(dep(c))} marked it closed. Go and look, then tell us.</p><div class="go" style="margin:0"><button class="main" data-a="yes">Yes, it’s fixed</button><button data-a="no">No, it’s still there</button></div>`:c.again?`<p>You said it’s still there, so the days keep counting.</p><button data-a="yes">It’s fixed now</button>`:`<p class="mut">For the demo: move time forward to see the next update.</p><button data-a="next">Show the next update</button>`;
- M.innerHTML=`<div class="two"><div class="slot${p?' print':''}"><div class="out">${receipt(c)}</div></div><div class="side"><h1 class="s">${head}</h1><p>${n===1?`This is your receipt. Keep the number and you can check it any time.`:`Waiting for ${esc(dep(c))}: ${nd(days(c))}.`.replace(/^Waiting.*/,s=>fixed(c)?'Residents close it here, not the department.':s)}</p><div class="go"><button type="button" id="sv">Save the receipt</button><a class="btn" href="#city">See it on the board</a></div><p class="mut" style="font-size:15px">Your photo stays private. The saved copy leaves it out.</p><p class="err" id="er" role="alert"></p><div class="next">${next}</div></div></div>`;
- focus();$('#sv').onclick=()=>png(c);M.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='no'){c.shift+=1;c.again=at(c)}else{c.shift+=a==='yes'?1:n===3?6:1;c.on.push(at(c));if(a==='yes')c.again=0}save();show(no);$('#say').textContent='Receipt updated'})}
+ const next=fixed(c)?`<p>It took ${nd(days(c))}. The board has counted it as fixed.</p><button class="main" type="button" id="cr">Crush the receipt</button>`:n===4&&!c.again?`<p>${esc(dep(c))} marked it closed. Go and look, then tell us.</p><div class="go" style="margin:0"><button class="main" data-a="yes">Yes, it’s fixed</button><button data-a="no">No, it’s still there</button></div>`:c.again?`<p>You said it’s still there, so the days keep counting.</p><button data-a="yes">It’s fixed now</button>`:`<p class="mut">For the demo: move time forward to see the next update.</p><button data-a="next">Show the next update</button>`;
+ M.innerHTML=`<div class="two"><div class="slotw${fixed(c)?' done':''}">${fixed(c)?'<p class="job">Job done. Tap to crush it.</p>':''}${p?`<div class="feed" aria-hidden="true"><img src="${c.photo}" alt=""></div>`:''}<div class="slot${p?' print':''}"><div class="out">${receipt(c)}</div></div></div><div class="side"><h1 class="s">${head}</h1><p>${n===1?`This is your receipt. Keep the number and you can check it any time.`:`Waiting for ${esc(dep(c))}: ${nd(days(c))}.`.replace(/^Waiting.*/,s=>fixed(c)?'Residents close it here, not the department.':s)}</p><div class="go"><button type="button" id="sv">Save the receipt</button><a class="btn" href="#city">See it on the board</a></div><p class="mut" style="font-size:15px">Your photo stays private. The saved copy leaves it out.</p><p class="err" id="er" role="alert"></p><div class="next">${next}</div></div></div>`;
+ focus();$('#sv').onclick=()=>png(c);if(fixed(c))$('#cr').onclick=$('.done .r').onclick=()=>crush(c);M.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='no'){c.shift+=1;c.again=at(c)}else{c.shift+=a==='yes'?1:n===3?6:1;c.on.push(at(c));if(a==='yes')c.again=0}save();show(no);$('#say').textContent='Receipt updated'})}
 function mine(msg){const l=db.filter(c=>c.mine).reverse();M.innerHTML=`<h1 class="s" style="margin-bottom:18px">My receipts</h1><form style="max-width:460px"><label for="no">Have a number? Track it</label><input type="text" id="no" placeholder="LIV-BPL-" autocomplete="off"><button class="main">Track</button><p class="err" id="er" role="alert" style="margin-top:10px">${msg||''}</p></form>${l.length?`<div class="board">${l.map(c=>`<article class="r"><h3>${esc(P[c.p].n)}</h3><small>${c.no}</small><hr><div class="k" style="margin-bottom:6px"><span>${fixed(c)?'FIXED IN':'STILL OPEN'}</span><span>${nd(days(c)).toUpperCase()}</span></div><div class="k"><span>${esc(dep(c))}</span><a class="btn" href="#r/${c.no}">Open</a></div></article>`).join('')}</div>`:'<p>No receipts yet. <a href="#snap">Click your first photo</a>.</p>'}`;
  $('form').onsubmit=e=>{e.preventDefault();const v=$('#no').value.trim().toUpperCase(),c=find(v);if(c)location.hash='r/'+c.no;else $('#er').textContent=v?'We don’t have that number in this demo.':'Type the number on your receipt.'}}
-// receipt to PNG: the same HTML and CSS drawn through an SVG image
-function png(c){const box=document.createElement('div');box.style.cssText='position:absolute;left:-999px;width:400px';box.innerHTML=receipt(c,false);document.body.append(box);const h=Math.ceil(box.firstChild.offsetHeight)+40,x=new XMLSerializer().serializeToString(box.firstChild);box.remove();
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="${h*3}" viewBox="0 0 440 ${h}"><rect width="440" height="${h}" fill="#0B0B0A"/><foreignObject x="20" y="20" width="400" height="${h}"><style xmlns="http://www.w3.org/1999/xhtml">${$('#css').textContent.replace(/&/g,'&amp;').replace(/</g,'&lt;')}.vh{display:none}</style>${x}</foreignObject></svg>`;
- const i=new Image(),fail=()=>{$('#er').textContent='This browser can’t save it. Take a screenshot instead.'};i.onerror=fail;i.onload=()=>setTimeout(()=>{try{const k=document.createElement('canvas');k.width=1320;k.height=h*3;k.getContext('2d').drawImage(i,0,0);k.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=c.no+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)},'image/png')}catch(e){fail()}},150);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+// a receipt as an image: the same HTML and CSS drawn through an SVG image
+function art(c,photo,pad){const box=document.createElement('div');box.style.cssText='position:absolute;left:-999px;width:400px';box.innerHTML=receipt(c,photo);document.body.append(box);const h=Math.ceil(box.firstChild.offsetHeight)+2*pad,w=400+2*pad,x=new XMLSerializer().serializeToString(box.firstChild);box.remove();
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*3}" height="${h*3}" viewBox="0 0 ${w} ${h}">${pad?`<rect width="${w}" height="${h}" fill="#0B0B0A"/>`:''}<foreignObject x="${pad}" y="${pad}" width="400" height="${h}"><style xmlns="http://www.w3.org/1999/xhtml">${$('#css').textContent.replace(/&/g,'&amp;').replace(/</g,'&lt;')}.vh{display:none}</style>${x}</foreignObject></svg>`;
+ return new Promise((ok,no)=>{const i=new Image();i.onerror=no;i.onload=()=>setTimeout(()=>{const k=document.createElement('canvas');k.width=w*3;k.height=h*3;k.getContext('2d').drawImage(i,0,0);ok(k)},150);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+const png=c=>art(c,false,20).then(k=>k.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=c.no+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)},'image/png')).catch(()=>{$('#er').textContent='This browser can’t save it. Take a screenshot instead.'});
+
+/* The crush. One canvas: the receipt is a mesh that folds into a ball, then a dry-waste bin with opinions. */
+const CALL={garbage:'garbage',roads:'road',streetlight:'streetlight',water_dirty:'water',sewage:'sewage',animals:'stray animals'};
+let au;const snd=(type,f0,f1,ms,vol,delay=0)=>{try{au=au||new AudioContext();const t=au.currentTime+delay/1e3,e=t+ms/1e3,g=au.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,e);g.connect(au.destination);let o;
+ if(type==='noise'){const b=au.createBuffer(1,au.sampleRate*ms/1e3,au.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()<.12?Math.random()*2-1:0;o=au.createBufferSource();o.buffer=b;const q=au.createBiquadFilter();q.type='highpass';q.frequency.value=f0;o.connect(q);q.connect(g)}
+ else{o=au.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,e);o.connect(g)}o.start(t);o.stop(e)}catch(e){}};
+const paper=()=>snd('noise',1400,0,420,.5),buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const dl=$('#dl'),cv=$('#cv');let run=0;$('#cx').onclick=()=>dl.close();dl.onclose=()=>{run++;$('#ac').innerHTML=''};
+async function crush(c){const me=++run,on=()=>me===run&&dl.open,say=(a,b='')=>{$('#c1').textContent=a;$('#c2').textContent=b},still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ dl.showModal();say('');$('#ac').innerHTML='';
+ let tex;try{tex=await art(c,true,0)}catch(e){tex=document.createElement('canvas');tex.width=1200;tex.height=2000;const g=tex.getContext('2d');g.fillStyle='#FDF6DD';g.fillRect(0,0,1200,2000)}if(!on())return;
+ const W=cv.clientWidth,H=cv.clientHeight,D=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');cv.width=W*D;cv.height=H*D;
+ const k=Math.min((W-48)/tex.width,(H-250)/tex.height),w=tex.width*k,h=tex.height*k,cx=W/2,cy=H/2+20,R=Math.min(74,W*.19),FL=H*.76,K=Math.min(1.6,W/280,H/500);
+ const small=document.createElement('canvas');small.width=w*D;small.height=h*D;small.getContext('2d').drawImage(tex,0,0,small.width,small.height);
+ // mesh: each point has a flat place and a place in the ball
+ const NX=9,NY=14,rnd=(a,b)=>a+Math.random()*(b-a),pts=[],tri=[];
+ for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX*2-1,v=j/NY*2-1,edge=i%NX===0||j%NY===0,a=Math.atan2(v,u)+rnd(-.7,.7),q=R*(edge?rnd(.82,1.06):rnd(.1,.9));pts.push({sx:i/NX*w,sy:j/NY*h,x0:cx-w/2+i/NX*w,y0:cy-h/2+j/NY*h,x1:cx+Math.cos(a)*q,y1:cy+Math.sin(a)*q,w1:rnd(-1,1),w2:rnd(-1,1)})}
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,d=a+NX+1,e=d+1;(Math.random()<.5?[[a,b,d],[b,e,d]]:[[a,b,e],[a,e,d]]).forEach(t=>tri.push({t,l:rnd(-1,1),z:Math.random()}))}tri.sort((a,b)=>a.z-b.z);
+ const mesh=(g,m,dx=0,dy=0)=>{const f=Math.min(1,m*1.1),wob=Math.sin(Math.min(1,m)*Math.PI)*w*.1,P=pts.map(p=>[p.x0+(p.x1-p.x0)*f+p.w1*wob+dx,p.y0+(p.y1-p.y0)*f+p.w2*wob+dy]);
+  for(const {t,l} of tri){const [A,B,C]=t.map(i=>pts[i]),[a,b,d]=t.map(i=>P[i]),n=(B.sx-A.sx)*(C.sy-A.sy)-(C.sx-A.sx)*(B.sy-A.sy),m1=((b[0]-a[0])*(C.sy-A.sy)-(d[0]-a[0])*(B.sy-A.sy))/n,m2=((b[1]-a[1])*(C.sy-A.sy)-(d[1]-a[1])*(B.sy-A.sy))/n,m3=((d[0]-a[0])*(B.sx-A.sx)-(b[0]-a[0])*(C.sx-A.sx))/n,m4=((d[1]-a[1])*(B.sx-A.sx)-(b[1]-a[1])*(C.sx-A.sx))/n;
+   g.save();g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...d);g.closePath();g.fillStyle=g.strokeStyle='#FDF6DD';g.lineWidth=1;g.fill();g.stroke();g.clip();g.transform(m1,m2,m3,m4,a[0]-m1*A.sx-m3*A.sy,a[1]-m2*A.sx-m4*A.sy);g.drawImage(small,0,0,w,h);g.restore();
+   if(m>0){const q=Math.min(1,m*1.6)*Math.abs(l)*(l<0?.42:.5);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...d);g.closePath();g.fillStyle=l<0?`rgba(60,44,24,${q})`:`rgba(255,253,244,${q})`;g.fill();g.strokeStyle=`rgba(70,54,30,${.25*Math.min(1,m)})`;g.lineWidth=.6;g.stroke()}}};
+ const S={m:0,ball:null,bin:null,bits:[]};let ballPic;
+ const bin=b=>{const bw=104,bh=132,ink='#1F1D1B';g.save();g.translate(b.x,FL+(b.y||0));g.scale(K,K);
+  const st=Math.sin(b.walk||0);g.strokeStyle='#ECE6D9';g.lineWidth=6;g.lineCap='round';[[-24,st],[24,-st]].forEach(([x,q])=>{g.beginPath();g.moveTo(x,-26);g.lineTo(x+q*13,-4-Math.max(0,q)*10);g.lineTo(x+q*13-11,-4-Math.max(0,q)*10);g.stroke()});
+  g.translate(0,-22);g.rotate(b.rot||0);g.scale(b.sx||1,b.sy||1);g.lineWidth=4;g.strokeStyle=ink;
+  g.fillStyle='#8FA9C9';g.beginPath();g.moveTo(-bw/2+10,0);g.lineTo(-bw/2,-bh);g.lineTo(bw/2,-bh);g.lineTo(bw/2-10,0);g.closePath();g.fill();g.stroke();
+  g.fillStyle=ink;g.font='700 13px G,monospace';g.textAlign='center';g.fillText('DRY WASTE',0,-18);
+  // face
+  [[-19],[19]].forEach(([x])=>{g.fillStyle='#FFFDF6';g.beginPath();g.ellipse(x,-92,14,b.blink?2:14-(b.mad||0)*4,0,0,7);g.fill();g.lineWidth=3;g.stroke();if(!b.blink){g.fillStyle=ink;g.beginPath();g.arc(x+(b.lx||0)*6,-92+(b.ly||0)*6,5.5,0,7);g.fill()}});
+  if(b.mad){g.lineWidth=5;g.beginPath();g.moveTo(-36,-114);g.lineTo(-8,-114+13*b.mad);g.moveTo(36,-114);g.lineTo(8,-114+13*b.mad);g.stroke()}
+  g.lineWidth=4;g.beginPath();if(b.happy)g.arc(0,-62,17,.25,Math.PI-.25);else if(b.mad){g.moveTo(-13,-52);g.lineTo(13,-52)}else g.arc(0,-56,6,0,7);g.stroke();
+  // lid, hinged on the right
+  g.save();g.translate(bw/2+4,-bh);g.rotate(b.lid||0);g.fillStyle='#6F8BAF';g.beginPath();g.roundRect(-bw-10,-15,bw+14,15,5);g.fill();g.stroke();g.beginPath();g.roundRect(-bw/2-18,-25,30,10,4);g.fill();g.stroke();g.restore();g.restore()};
+ const draw=()=>{g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);if(S.bin){g.strokeStyle='#58544C';g.lineWidth=2;g.beginPath();g.moveTo(0,FL+2);g.lineTo(W,FL+2);g.stroke()}
+  if(S.bin&&S.front!==false)bin(S.bin);if(!ballPic)mesh(g,S.m);else if(S.ball){const b=S.ball;g.save();g.translate(b.x,b.y);g.rotate(b.a||0);const z=b.r/R*R*2.6;g.drawImage(ballPic,-z/2,-z/2,z,z);g.restore()}
+  S.bits.forEach(b=>{g.save();g.translate(b.x,b.y);g.rotate(b.a);g.fillStyle='#FDF6DD';g.fillRect(-4,-6,8,12);g.restore()})};
+ const tw=(ms,f)=>new Promise(ok=>{const t0=performance.now();const step=()=>{if(!on())return;const t=Math.min(1,(performance.now()-t0)/ms);f(t);draw();t<1?requestAnimationFrame(step):ok()};step()});
+ const wait=ms=>tw(ms,()=>{}),out=t=>1-(1-t)**3,back=t=>1+2.7*(t-1)**3+1.7*(t-1)**2,mix=(a,b,t)=>a+(b-a)*t;
+ const tap=label=>new Promise(ok=>{const b=document.createElement('button');b.className='main';b.textContent=label;$('#ac').replaceChildren(b);b.focus({preventScroll:true});dl.onclick=e=>{if(e.target.id==='cx')return;dl.onclick=null;$('#ac').innerHTML='';ok()}});
+ const end=secs=>{say('We also think about the environment.',`It was a digital receipt. Trees saved: 0.`);const l=document.createElement('span');l.textContent=`This litter was picked up in ${secs} seconds. The ${CALL[c.p]} took ${nd(days(c))}.`;$('#c2').append(document.createElement('br'),l);
+  $('#ac').innerHTML='<button class="main" type="button" id="ag">Crush it again</button><button type="button" id="dg">Dig it out of the bin</button>';$('#ag').onclick=()=>crush(c);$('#dg').onclick=()=>dl.close();$('#ag').focus({preventScroll:true})};
+ const makeBall=()=>{const z=R*2.6;ballPic=document.createElement('canvas');ballPic.width=ballPic.height=z*D;const q=ballPic.getContext('2d');q.scale(D,D);mesh(q,1,z/2-cx,z/2-cy)};
+ if(still){makeBall();S.bin={x:cx,happy:1};draw();return end(1)}
+ const squeeze=async(a,b)=>{paper();buzz(60);await tw(330,t=>{S.m=mix(a,b,back(t))})};
+ await tw(1,()=>{});await squeeze(0,.22);say('That’s it?',`It waited ${nd(days(c))}. Harder.`);await tap('Harder');
+ await squeeze(.22,.5);say('I can still read it.','Angrier.');await tap('Angrier');
+ paper();snd('noise',900,0,500,.6,120);buzz([80,40,120]);await tw(420,t=>{S.m=mix(.5,1,back(t))});makeBall();S.ball={x:cx,y:cy,r:R,a:0};say('Beautiful.');await wait(700);
+ // the bin walks in
+ const BX=W/2+Math.min(W*.25,210),HX=W/2-Math.min(W*.3,260),r=30*K;S.bin={x:W+90*K,lx:-1,walk:0};
+ const step=(b,x0,x1,ms)=>{let n=0;return tw(ms,t=>{b.x=mix(x0,x1,t);b.walk=t*ms/70;b.rot=Math.sin(b.walk)*.06;b.y=-Math.abs(Math.sin(b.walk))*5;if(Math.floor(b.walk/Math.PI)>n){n++;snd('triangle',190,90,60,.25)}}).then(()=>{b.y=b.rot=b.walk=0})};
+ say('Oh. The bin is here.');$('#ac').innerHTML='';await Promise.all([step(S.bin,W+90*K,BX,1500),tw(900,t=>{t=out(t);S.ball.x=mix(cx,HX,t);S.ball.y=mix(cy,FL-r,t);S.ball.r=mix(R,r,t);S.ball.a=-3*t})]);
+ await tw(200,t=>{S.bin.lid=1.9*out(t)});say('Throw it in.','No pressure. The bin is watching.');await tap('Throw it');const t0=performance.now();say('');
+ // always hits the rim
+ const rimX=BX-58*K,rimY=FL-162*K,miss=mix(HX,BX,.32),fly=(x0,y0,x1,y1,up,ms)=>tw(ms,t=>{S.ball.x=mix(x0,x1,t);S.ball.y=mix(y0,y1,t)-up*4*t*(1-t);S.ball.a+=.16;S.bin.ly=(S.ball.y-(FL-110*K))/200;S.bin.lx=-1});
+ snd('sine',300,700,300,.12);await fly(HX,FL-r,rimX,rimY,Math.min(120,H*.14),620);snd('sine',520,120,380,.4);buzz(90);
+ await fly(rimX,rimY,mix(rimX,miss,.6),FL-r,46,460);snd('triangle',160,80,70,.3);await fly(S.ball.x,FL-r,miss,FL-r,24,300);S.bin.ly=.6;S.bin.lx=-1;
+ say('Missed.');await wait(900);S.bin.lx=0;S.bin.ly=0;await tw(250,t=>{S.bin.mad=t;S.bin.lid=1.9*(1-t)});snd('triangle',120,70,120,.3);say('Littering?','On a complaint website?');await wait(1500);
+ S.bin.blink=1;await wait(130);S.bin.blink=0;await wait(600);say('Fine.','I’ll pick it up myself.');S.bin.lx=-1;S.bin.ly=.6;await step(S.bin,BX,miss+66*K,900);
+ // eats it
+ await tw(220,t=>{S.bin.lid=2.1*out(t);S.bin.rot=-.3*t});const bx=S.ball.x;await tw(420,t=>{S.ball.x=mix(bx,miss+36*K,t);S.ball.y=mix(FL-r,FL-150*K,t)-90*4*t*(1-t)*.7;S.ball.a-=.2;S.ball.r=mix(r,18*K,t)});S.ball=null;const secs=((performance.now()-t0)/1e3).toFixed(1);
+ await tw(120,t=>{S.bin.lid=2.1*(1-t);S.bin.rot=-.3*(1-t)});snd('triangle',140,60,90,.4);say('');S.bin.lx=0;S.bin.ly=-.4;
+ for(let i=0;i<4;i++){paper();await tw(230,t=>{const q=Math.sin(t*Math.PI);S.bin.sy=1-.16*q;S.bin.sx=1+.13*q})}
+ snd('sine',420,90,220,.35);await tw(260,t=>{const q=Math.sin(t*Math.PI);S.bin.sy=1+.14*q;S.bin.sx=1-.08*q});S.bin.mad=0;await wait(650);
+ // burp
+ say('Burrrp.');for(let i=0;i<7;i++)snd('sawtooth',105-i*6+(i%2)*22,70,95,.3,i*75);buzz([40,30,40,30,120]);S.bits=Array.from({length:9},()=>({x:S.bin.x-10,y:FL-160*K,vx:rnd(-3.4,2.4),vy:rnd(-7,-3),a:rnd(0,6)}));
+ await tw(1100,t=>{const q=Math.max(0,1-t*1.7);S.bin.lid=1.1*q+Math.sin(t*50)*.12*q;S.bin.sx=1+Math.sin(t*40)*.05*q;S.bits.forEach(b=>{if(b.y<FL-5){b.x+=b.vx;b.y+=b.vy;b.vy+=.28;b.a+=.1}else b.y=FL-4})});
+ S.bin.sx=S.bin.sy=1;S.bin.lid=0;S.bin.happy=1;const x=S.bin.x;await tw(400,t=>{S.bin.x=mix(x,W/2,out(t))});end(secs);
+ while(on()){await wait(2200);S.bin.blink=1;await wait(120);S.bin.blink=0}}
 const SAMPLE=`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="675" viewBox="0 0 900 675"><rect width="900" height="675" fill="#b9c3c4"/><rect y="150" width="900" height="260" fill="#c9b99c"/><path d="M0 150h900v16H0zM150 166v244M420 166v244M690 166v244" stroke="#a89878" stroke-width="5" fill="#a89878"/><rect y="410" width="900" height="265" fill="#77736c"/><rect y="404" width="900" height="26" fill="#a5a099"/><ellipse cx="440" cy="560" rx="350" ry="46" fill="#5a564f"/><g stroke="#2a2724" stroke-width="4"><path d="M130 555q20-150 120-150t130 150z" fill="#33312f"/><path d="M330 560q10-210 130-215t150 215z" fill="#494642"/><path d="M560 560q15-130 105-130t120 130z" fill="#2e3b45"/><path d="M225 405l12-32 22 4 8 30zM440 346l8-36 28 2 4 34zM650 431l10-28 22 4 4 26z" fill="#3a3734"/><path d="M280 520l90-34 34 62-96 26z" fill="#b48f5e"/><path d="M500 575l14-66 34-4 8 70z" fill="#8fb3a4"/><path d="M180 585l60-22 16 26-54 14z" fill="#e6e0d2"/><circle cx="720" cy="582" r="17" fill="#b0524a"/><path d="M590 590l54-12 8 18-52 10z" fill="#e6e0d2"/></g></svg>`;
 document.addEventListener('click',e=>{if(TOUCH&&e.target.closest('a[href="#snap"]'))CAP.click();const b=e.target.closest('[data-too]');if(!b)return;const c=find(b.dataset.too);c.too++;c.did=1;save();b.disabled=true;b.textContent='Counted';b.previousElementSibling.textContent=c.too+' me too'});
 const focus=()=>{scrollTo(0,0);M.focus({preventScroll:true})};

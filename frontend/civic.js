@@ -32,7 +32,7 @@ X.list=async q=>{const u=new URL(CFG.supabaseUrl+'/rest/v1/public_complaints');f
  const r=await fetch(u,{headers:{apikey:CFG.supabaseAnonKey},credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error('network');return r.json()};
 // A photo goes to the private bucket under the random name the database gave. "Already there" means an earlier try got through.
 X.send=async(name,blob)=>{let r;
- try{r=await fetch(`${CFG.supabaseUrl}/storage/v1/object/complaints/${name}`,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(90000),headers:{apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+CFG.supabaseAnonKey,'Content-Type':'image/jpeg','x-upsert':'false'},body:blob})}catch(e){throw new Error('network')}
+ try{r=await fetch(`${CFG.supabaseUrl}/storage/v1/object/complaints/${name}`,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(90000),headers:{apikey:CFG.supabaseAnonKey,'Content-Type':'image/jpeg','x-upsert':'false'},body:blob})}catch(e){throw new Error('network')}
  if(!r.ok&&!/duplicate|already exists/i.test(await r.text()))throw new Error('upload')};
 X.device=()=>{let d=keep.get('livable-device');if(!/^[0-9a-f]{64}$/.test(d)){d=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');keep.set('livable-device',d)}return d};
 X.mine=()=>{try{return JSON.parse(keep.get('livable-mine')||'[]').filter(c=>c&&/^LIV-/.test(c.code))}catch(e){return []}};

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26 — Complaints, step 5: the daily email and the nightly tidy-up
+
+- 9 am: one email per department with its new complaints (Hindi and English, photo links that last 30 days) and a list of those still open. Only to an address marked "official" whose page still shows it. The date and address then appear on the tracking page.
+- A photo that still carries camera notes, or a complaint on hold, waits for the owner and is not sent.
+- Night: photos, the typed line, names and official numbers are deleted 90 days after a complaint closes; 60 quiet days is marked "no update" and stays open; unfinished uploads go after a day.
+- Browser messages to people who asked, with nothing in them.
+- Nothing is sent until the keys are set (docs/complaints.md).
+
 ## 2026-12-26 — Complaints, step 4: tracking
 
 - `/track/<code>` follows one complaint like an order: registered, sent (with the date and address), waiting, is it fixed, CM Helpline, RTI draft. Anyone with the link can read it and say "me too"; only the phone that sent it can say "fixed" (with a photo), "not fixed", or add an official number.

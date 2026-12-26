@@ -54,8 +54,15 @@ def one(db, sql, *a):  # noqa: F811
     return r
 
 
+def confirmed():
+    """The real channels, as they will be once BMC Sanitation has an address: none is known yet, so nothing real can be sent."""
+    c = channels()
+    c["bhopal"]["departments"]["bmc_sanitation"]["email"] = {"status": "official", "to": "sanitation@example.gov.in", "source": "bmc_home", "says": "test"}
+    return c
+
+
 def every_kind():
-    return {c: d | {"sending": list(d["needs"])} for c, d in channels().items()}
+    return {c: d | {"sending": list(d["needs"])} for c, d in confirmed().items()}
 
 
 def send(db, w, day=DAY):  # noqa: F811
@@ -73,9 +80,9 @@ def test_only_official_addresses_get_an_email(db):  # noqa: F811
     water, _ = v(4).file(city="dehradun", need="water", area="Rajpur Road", pin="248001")
     w = World()
     out = send(db, w)
-    official = {d["email"]["to"] for c in channels().values() for d in c["departments"].values() if d["email"]["status"] == "official"}
+    official = {d["email"]["to"] for c in confirmed().values() for d in c["departments"].values() if d["email"]["status"] == "official"}
     assert out == {"sent": 3, "complaints": 3, "no_channel": 1, "failed": 0}
-    assert sorted(m["to"][0] for m in w.mails) == ["nagarnigam.ddn@gmail.com", "secitybhopal@gmail.com", "support@bmconline.gov.in"] and {m["to"][0] for m in w.mails} <= official
+    assert sorted(m["to"][0] for m in w.mails) == ["nagarnigam.ddn@gmail.com", "sanitation@example.gov.in", "secitybhopal@gmail.com"] and {m["to"][0] for m in w.mails} <= official
     assert v(4).call("complaint_track", water)["status"] == "registered" and "seurban" not in json.dumps(w.mails)
 
 
@@ -101,7 +108,7 @@ def test_one_email_a_day_and_the_timeline_says_when(db):  # noqa: F811
     assert "still open: 1" in w.mails[1]["text"] and code in w.mails[1]["text"] and w.mails[1]["text"].count("problem.jpg") == 1
     t = Visitor(db).call("complaint_track", code)
     sent = [e for e in t["events"] if e["kind"] == "sent"]
-    assert t["status"] == "sent" and sent[0]["note"] == {"dept": "bmc", "to": "support@bmconline.gov.in", "by": "email"}
+    assert t["status"] == "sent" and sent[0]["note"] == {"dept": "bmc_sanitation", "to": "sanitation@example.gov.in", "by": "email"}
     assert one(db, "SELECT count(*) FROM civic.sends")[0] == 2
 
 
@@ -111,7 +118,7 @@ def test_a_failed_email_is_not_called_sent_and_is_tried_again_once(db):  # noqa:
     assert out["failed"] == 1 and Visitor(db).call("complaint_track", code)["status"] == "registered"
     # the service got the first try after all: same key, new text, so it answers 409 and nobody is written to twice
     again = World(mail_status=409, mail_body='{"name":"invalid_idempotent_request"}')
-    assert send(db, again)["sent"] == 1 and not again.mails and again.keys == ["digest-2026-12-26-bhopal-bmc"]
+    assert send(db, again)["sent"] == 1 and not again.mails and again.keys == ["digest-2026-12-26-bhopal-bmc_sanitation"]
     with pytest.raises(OutsideError, match="HTTP 409"):
         World(mail_status=409, mail_body='{"name":"concurrent_idempotent_requests"}').mail.send("a@b", "s", "h", "t", "k")
 

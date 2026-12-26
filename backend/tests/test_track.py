@@ -13,8 +13,10 @@ PAGE = """const E={};globalThis.document={documentElement:{classList:{add(){}}},
 globalThis.fetch=async()=>({ok:true,text:async()=>JSON.stringify(T)});globalThis.scrollTo=()=>{};for(const f of ['config','nearme-services','nearme-needs','channels','photo','civic'])require('./'+f+'.js');"""
 
 
-def page(hi=False, **change):
-    code = (PAGE + "require('./track.js');setTimeout(()=>console.log(JSON.stringify([E.tkT.textContent,E.tk.innerHTML])),30)")
+def page(hi=False, mailed=False, **change):
+    """mailed: as if BMC Sanitation had a confirmed address."""
+    give = "LIVABLE_CHANNELS.bhopal.departments.bmc_sanitation.email={status:'official',to:'x@example.gov.in',source:'bmc_home'};" if mailed else ""
+    code = (PAGE + give + "require('./track.js');setTimeout(()=>console.log(JSON.stringify([E.tkT.textContent,E.tk.innerHTML])),30)")
     head = (f"globalThis.window=globalThis;const store={{{'\"livable-lang\":\"hi\"' if hi else ''}}},T={json.dumps(T | change)};globalThis.localStorage={{getItem:k=>store[k]||null,setItem(){{}},removeItem(){{}}}};"
             "globalThis.location={search:'',pathname:'/track/LIV-BPL-7K4M9Q',hostname:'x'};const D=Date;D.now=()=>D.parse('2026-12-26T06:00:00Z');Object.defineProperty(globalThis,'navigator',{value:{userAgent:''}});")
     p = subprocess.run(["node", "-e", head + code], capture_output=True, text=True, encoding="utf-8", cwd=SITE)
@@ -28,9 +30,9 @@ def text(html):
 
 
 def test_it_never_says_the_government_has_it_without_an_official_number():
-    new, sent = text(page()), text(page(**SENT))
+    new, sent = text(page(mailed=True)), text(page(**SENT))
     assert "Registered with LIVABLE" in new and "Sent to BMC" not in new and "6:30 pm list" in new
-    assert "Sent to BMC , done 22 Dec 2026, by email to support@bmconline.gov.in" in sent and "Official number" not in sent
+    assert "Sent to BMC Sanitation , done 22 Dec 2026, by email to support@bmconline.gov.in" in sent and "Official number" not in sent
     assert "Official number from CM Helpline" in text(page(**CM, official_on="2026-12-23"))
 
 

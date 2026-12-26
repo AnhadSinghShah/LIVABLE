@@ -57,7 +57,7 @@ def test_needs_are_ones_the_search_knows_and_never_an_emergency():
             if "limit" in v:
                 assert v["limit"]["days"] > 0 and v["limit"]["source"] in d["sources"] and v["limit"]["row"] and v["limit"]["from"] in ("helpline", "dept")
     for n, v in DATA["bhopal"]["needs"].items():  # the same office as "Who fixes what"
-        assert v["dept"] in {x["authority"] for x in s["services"] if x["need"] == n}
+        assert v["dept"].split("_")[0] in {x["authority"] for x in s["services"] if x["need"] == n}
 
 
 def test_helpline_numbers():

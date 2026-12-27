@@ -30,19 +30,14 @@
   "mpcz_contact": {
    "name": "MPCZ, Contact Details",
    "url": "https://portal.mpcz.in/web/contact-us/",
-   "checked": "2026-12-26",
-   "find": [
-    "secitybhopal@gmail.com",
-    "917552551222"
-   ]
+   "checked": "2026-12-27",
+   "by_hand": true
   },
   "mpcz_home": {
    "name": "MPCZ website, home page",
    "url": "https://portal.mpcz.in/web/",
-   "checked": "2026-12-26",
-   "find": [
-    "registerComplaint"
-   ]
+   "checked": "2026-12-27",
+   "by_hand": true
   },
   "cm_home": {
    "name": "CM Helpline, Government of Madhya Pradesh",

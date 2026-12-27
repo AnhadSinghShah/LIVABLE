@@ -74,18 +74,14 @@
   "cm_about": {
    "name": "CM Helpline, Government of Uttarakhand, About us",
    "url": "https://cmhelpline.uk.gov.in/about-us",
-   "checked": "2026-12-26",
-   "find": [
-    "1905"
-   ]
+   "checked": "2026-12-27",
+   "by_hand": true
   },
   "cm_home": {
    "name": "CM Helpline, Government of Uttarakhand",
    "url": "https://cmhelpline.uk.gov.in/",
-   "checked": "2026-12-26",
-   "find": [
-    "cm-helpline@uk.gov.in"
-   ]
+   "checked": "2026-12-27",
+   "by_hand": true
   }
  },
  "departments": {

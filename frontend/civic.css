@@ -2,7 +2,7 @@
 .doc.cv{max-width:820px}
 .cv h2,.cv h3{border:0;padding:0;margin:0}.cv h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.03em;line-height:1.1}
 .cv p{margin:0}.cv .lede{margin-bottom:24px}
-.cv .pn p{color:inherit}.cv .small,.cv .pn .small{font-size:14px;line-height:1.5;color:var(--mut)}.cv .pn:not(.dkp) .small{color:inherit}
+.cv .pn p,.cv .pn li{color:inherit}.cv .small,.cv .pn .small{font-size:14px;line-height:1.5;color:var(--mut)}.cv .pn:not(.dkp) .small{color:inherit}
 .cv .pn a:not(.btn):not(.ar-big):not(.ar-call){color:inherit}
 .cv .ar-row,.cv .ar-more{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cv .btn{min-height:44px;color:inherit;border-color:currentColor}.cv .btn.iv{color:var(--ink)}.cv .btn.ink{color:var(--iv);border-color:var(--ink)}

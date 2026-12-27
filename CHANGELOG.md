@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27 — The desk: undo an approval, and readable lists
+
+- After Approve, an "Undo, put it on hold" button stands beside "done". A complaint found by its code shows "Undo approval", and "No code? Show open complaints" lists the 50 newest. A search goes up to its result, and takes a pasted link or the last six signs.
+- "Official pages to look at" was light text on a light panel. It is dark now, and says what to do.
+- The nightly address check reads `cm[dash]helpline[at]uk` as an address, so the Uttarakhand page is not wrongly called changed.
+
 ## 2026-12-27 — Fix It looks at the photo
 
 - The form refuses a photo that does not show the problem, such as a selfie, food or a screenshot. A small copy goes to Cloudflare's AI, on the account that hosts the site; Cloudflare says it does not keep it or train on it. The privacy page and the form say so. If the AI does not answer, the photo passes and the owner decides, as before.

@@ -1,6 +1,7 @@
 """The owner's desk: who gets in, what each button does, and that a login alone opens nothing."""
 import json
 import re
+import subprocess
 
 import psycopg
 import pytest
@@ -140,3 +141,10 @@ def test_the_sign_in_says_which_thing_is_wrong():
     js = (SITE / "admin.js").read_text(encoding="utf-8")
     order = [js.index(t) for t in ("r.status===429", "r.status>=500", "j.error_code==='email_not_confirmed'", "Wrong email or password.")]
     assert order == sorted(order)
+
+
+def test_the_search_takes_a_link_a_code_or_its_last_six_signs():
+    line = next(x for x in (SITE / "admin.js").read_text(encoding="utf-8").splitlines() if x.startswith("const codeIn="))
+    typed = [" https://livable.today/track/liv-bpl-c3fyw4 ", "LIV-BPL-C3FYW4", "c3fyw4", "HELD"]
+    out = subprocess.run(["node", "-e", f"{line}console.log({json.dumps(typed)}.map(codeIn).join())"], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "LIV-BPL-C3FYW4,LIV-BPL-C3FYW4,LIV-BPL-C3FYW4,HELD"

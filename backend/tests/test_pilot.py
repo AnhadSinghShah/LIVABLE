@@ -105,7 +105,7 @@ def test_3_the_email_job_starts_at_half_past_six_in_the_evening():
 
 def test_3_the_desk_shows_one_complaint_with_three_buttons():
     js = read("admin.js")
-    for part in ("card(rows[at])", "'approve','Approve'", "'hold','Hold'", ">Remove</button>", "waiting for you"):
+    for part in ("card(rows[at])", "'approve','Approve'", "'hold',c.approved_on?'Undo approval':'Hold'", ">Remove</button>", "waiting for you"):
         assert part in js
     assert ".cv-do{position:sticky;bottom:0" in read("civic.css")
 

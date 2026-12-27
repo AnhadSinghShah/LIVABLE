@@ -51,6 +51,17 @@ def test_the_official_clock_needs_an_official_number_and_names_its_source():
     assert "Complaint number: [NUMBER YOU WERE GIVEN]" in late  # another phone sees only the last digits, so they are not put in a letter
 
 
+def test_silence_is_said_from_the_record_only():
+    assert "tkSilent" not in page(days=3, made_on="2026-12-23") and "tkSilent" not in page(status="fixed", fixed_on="2026-12-26")
+    unsent = text(page())
+    assert "We are sorry it is not fixed" in unsent and "no official complaint email for BMC Sanitation" in unsent
+    assert "LIVABLE sent this" not in unsent and "No reply" not in unsent  # nobody was asked, so nobody is said to be silent
+    ours, theirs = text(page(**SENT)), text(page(**CM, official_on="2026-12-16"))
+    assert "LIVABLE sent this to BMC Sanitation on 22 Dec 2026. No reply has been recorded here." in ours and "in BMC Sanitation’s hands" in ours
+    assert "CM Helpline has had this since 16 Dec 2026" in theirs
+    assert "tkSilent" not in page(**SENT | {"closed_on": "2026-12-25"})  # the department did answer
+
+
 def test_only_the_phone_that_sent_it_can_act():
     assert "data-act" not in page() and "tkAfter" not in page() and "Still open (me too)" in page() and "tkNum" not in page()
     mine = page(mine=True)

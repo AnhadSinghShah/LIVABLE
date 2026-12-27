@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27 — Fix It: receipts, and fewer colours
+
+- Sending a complaint prints a receipt. The tracking page opens the same receipt, and the open complaints hang on a board as smaller ones.
+- Fix It uses the site's black and ivory; the coloured tiles and panels are gone.
+- A complaint still open past its check day says whose job the repair is. It says the department has not replied only when LIVABLE really sent it.
+- The code can be copied from the receipt screen.
+
 ## 2026-12-27 — Fix It is a section of its own
 
 - The menu on every page is now Around, Know your city, Fix It, then the rest. On phones a "Fix It" button sits beside "← Around".

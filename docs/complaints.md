@@ -83,6 +83,10 @@ One thing to check by hand in Supabase, Database Settings: "Log connections" sho
 
 `frontend/report.html`, `report.js` (the form), `photo.js` (photo checks), `civic.js` (shared by all complaint pages), `channels.js` (built from the two `channels.json`).
 
+- **Three screens:** what is wrong, two photos, check and send. A link with `?need=` starts at the photos. The six tiles cover every kind in the database: kinds that share a tile (No water / Dirty water) are a choice on the last screen, and "Other" is read from the typed line. The line is optional except for "Other"; left empty, the kind's name is stored.
+- **Camera:** the form opens it from a tap. Some browsers refuse a second opening without a tap, and none allows it when the page has just loaded, so a large "Open camera" area is always there.
+- **My location:** compared on the phone with the ward map and the nearest place in the site's own files. The position is never sent or stored. A ward can have several PIN codes, so the person picks one.
+- **Receipt:** the stamp says "Registered with LIVABLE, not the government". Its bars are decoration, not a scannable code.
 - **Blur:** the sharpest ninth of the photo, judged as if its brightest part were white, so a dark street is not called blurry. The limit was set on five crops of one Bhopal photograph (sharp 555 and up, blurred 45 and down, limit 60). It has not been tried on real complaints: look at it again after the first 50.
 - **Same photo:** a 64-mark dHash; 5 or fewer differences is the same picture.
 - **Camera notes:** the photo is redrawn on a canvas and saved again, at most 1600 px. Any note part left in the file is then cut, because some browsers add their own.

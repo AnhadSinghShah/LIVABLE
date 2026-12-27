@@ -129,7 +129,10 @@ async function human(){if(!window.turnstile)await add('https://challenges.cloudf
  return new Promise((ok,no)=>{const fail=()=>{no(new Error('human'));return true};turnstile.render(d,{sitekey:X.CFG.turnstileKey,action:'fixit',appearance:'interaction-only',callback:t=>{say('m_all');ok(t)},'before-interactive-callback':()=>{say('m_all',L('Tick the box to send.','भेजने के लिए बॉक्स पर टिक करें।'),1);e.scrollIntoView({block:'center'})},'error-callback':fail,'timeout-callback':fail,'unsupported-callback':fail})})}
 async function send(){if(busy||!check())return;busy=true;const b=$('cvGo'),step=t=>{b.disabled=true;b.textContent=t},what=F.what||X.need(F.need); // the database wants a line; with no note, the kind of problem is the line
  try{
-  if(!ticket){step(L('Sending…','भेज रहे हैं…'));const pass=await human();ticket=await X.rpc('complaint_new',{p_human:pass,p_city:city,p_need:F.need,p_what:what,p_area:F.area,p_pin:F.pin,p_device:X.device(),p_look:F.shots.photo.look,p_ward:F.ward||null,p_zone:zoneOf(F.ward),p_name:F.named&&F.name||null})}
+  if(!ticket){step(L('Sending…','भेज रहे हैं…'));const c={p_city:city,p_need:F.need,p_what:what,p_area:F.area,p_pin:F.pin,p_device:X.device(),p_look:F.shots.photo.look,p_ward:F.ward||null,p_zone:zoneOf(F.ward),p_name:F.named&&F.name||null};
+   const pass=await human();ticket=await X.rpc('complaint_new',{p_human:pass,...c})
+    // shortcut: a page goes live before the hourly job updates the database; remove once 0037 is applied
+    .catch(e=>{if(!/find the function/.test(e.message))throw e;return X.rpc('complaint_new',c)})}
   step(L('Sending photo 1 of 2…','फ़ोटो 1 भेज रहे हैं, कुल 2…'));await X.send(ticket.photo,F.shots.photo.blob);
   step(L('Sending photo 2 of 2…','फ़ोटो 2 भेज रहे हैं, कुल 2…'));await X.send(ticket.place,F.shots.place.blob);
   await X.rpc('complaint_done',{p_code:ticket.code,p_owner:ticket.owner,p_device:X.device()});

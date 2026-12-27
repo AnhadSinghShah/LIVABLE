@@ -2,7 +2,7 @@
 
 **Name.** The feature is called "Fix It" on every page, in English on the Hindi pages too. Subline: "Report it. Track it. Make them fix it." LIVABLE tracks and the department fixes, so every card and tracking page names the responsible department (`X.waits` in `civic.js`), says when it is only the likely one, and says when nobody has sent it to them yet.
 
-Bhopal and Dehradun. Built in steps; this page grows with them. Nothing is offered to visitors until `reportOpen` in `frontend/config.js` is `true`.
+Bhopal and Dehradun. Built in steps; this page grows with them. Open to visitors since 27 December 2026; `reportOpen: false` in `frontend/config.js` closes it.
 
 ## Where a complaint goes
 
@@ -93,7 +93,7 @@ One thing to check by hand in Supabase, Database Settings: "Log connections" sho
 - **Blur:** the sharpest ninth of the photo, judged as if its brightest part were white, so a dark street is not called blurry. The limit was set on five crops of one Bhopal photograph (sharp 555 and up, blurred 45 and down, limit 60). It has not been tried on real complaints: look at it again after the first 50.
 - **Same photo:** a 64-mark dHash; 5 or fewer differences is the same picture.
 - **Camera notes:** the photo is redrawn on a canvas and saved again, at most 1600 px. Any note part left in the file is then cut, because some browsers add their own. The server draws it again every hour, in case a script skipped the page.
-- **Switch:** `reportOpen` in `config.js`. `/report?try` opens the form on one device while it is false.
+- **Switch:** `reportOpen` in `config.js`. It is true since 27 December 2026. `/report?try` opens the form on one device while it is false.
 
 ## Tracking
 
@@ -165,6 +165,6 @@ Nothing below can be done by code in this repository. Do it in this order; the f
    `DATABASE_URL`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are already used by other jobs.
 7. **Browser messages** (optional). Run `npx web-push generate-vapid-keys` on your computer. The private key goes in the secret above, the public key in `pushKey` in `frontend/config.js`.
 8. **Try it.** Open `/report?try` on your phone and send one real complaint. It is real: if it is garbage and you approve it on `/admin`, BMC Sanitation gets it at 6:30 pm, once it has an address.
-9. **Open it.** Set `reportOpen: true` in `frontend/config.js`, and take `noindex` out of `report.html`, `track.html` and `month.html`.
+9. **Open it.** Done on 27 December 2026. That day the live database gave a ticket, the private bucket took a photo and refused one without a ticket, and no photo could be read without the login. `SUPABASE_SECRET_KEY` was set that evening, and the hourly photo job ran with it.
 
-Before step 9, please also have the Hindi read by someone fluent, and tell the departments that these emails will come: none has agreed to anything yet.
+Still open: have the Hindi read by someone fluent, and tell the departments that these emails will come: none has agreed to anything yet.

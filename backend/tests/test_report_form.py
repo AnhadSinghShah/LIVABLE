@@ -115,8 +115,8 @@ def test_contacts_typed_by_mistake_are_removed():
     assert node("require('./civic.js');return ['call 98930-12345 now','mail me@x.in','ward 48, 5 din','९८९३०१२३४५'].map(LIVABLE_CIVIC.tidy)") == ["call [removed] now", "mail [removed]", "ward 48, 5 din", "[removed]"]
 
 
-def test_the_form_is_closed_until_the_owner_opens_it():
-    assert "reportOpen:false" in (SITE / "config.js").read_text() and 'content="noindex"' in (SITE / "report.html").read_text()
+def test_one_switch_opens_and_closes_the_form():
+    assert "reportOpen:true" in (SITE / "config.js").read_text() and 'content="noindex"' not in (SITE / "report.html").read_text()  # opened by the owner on 27 Dec 2026
     assert "CFG.reportOpen&&" in (SITE / "nearme.js").read_text(encoding="utf-8")
 
 

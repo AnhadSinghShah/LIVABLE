@@ -11,7 +11,7 @@ window.LIVABLE_CONFIG={
  turnstileKey:'0x4AAAAAAHEE6_l12lh1BV0m', // Cloudflare Turnstile's public site key for Fix It; its secret is in Supabase's vault only (docs/security.md)
  reportCities:['bhopal'], // where the complaint form is offered once open; other cities say "Coming soon"
  correctionsEmail:'', // where departments write to correct a figure; while empty, pages point to the Corrections page
- reportOpen:false // true opens the complaint form to everyone; docs/complaints.md lists what must be ready first
+ reportOpen:true // false closes the complaint form and its counts again; docs/complaints.md lists what must be ready first
 };
 
 /* When a script does not fit its page (an old copy of one of them, or a file that did not arrive), the parts still saying "Loading…" say so and offer a reload.

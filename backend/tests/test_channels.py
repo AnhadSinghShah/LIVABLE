@@ -65,7 +65,7 @@ def test_helpline_numbers():
 
 
 def test_page_addresses_written_with_at_and_dot_are_read():
-    assert "a.b@nic.in" in cc.plain("<p>a.b[at]nic[dot]in</p>") and "x@y.in" in cc.plain("x (at) y (dot) in") and "a b" in cc.plain("a&nbsp;\n b")
+    assert "a.b@nic.in" in cc.plain("<p>a.b[at]nic[dot]in</p>") and "x@y.in" in cc.plain("x (at) y (dot) in") and "c-h@uk.in" in cc.plain("c[dash]h[at]uk[dot]in") and "a b" in cc.plain("a&nbsp;\n b")
 
 
 def test_the_owner_is_told_once_when_a_page_changes_and_once_when_it_is_back(conn):

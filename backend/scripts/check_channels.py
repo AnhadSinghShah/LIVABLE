@@ -28,10 +28,11 @@ def channels():
 
 
 def plain(page):
-    """The page's text and addresses, with name[at]host[dot]in read as an email address."""
+    """The page's text and addresses, with my[dash]name[at]host[dot]in read as an email address."""
     s = unquote(html.unescape(page))
     s = re.sub(r"\s*[\[(]\s*at\s*[\])]\s*", "@", s, flags=re.I)
     s = re.sub(r"\s*[\[(]\s*dot\s*[\])]\s*", ".", s, flags=re.I)
+    s = re.sub(r"\s*[\[(]\s*dash\s*[\])]\s*", "-", s, flags=re.I)
     return re.sub(r"\s+", " ", s).lower()
 
 

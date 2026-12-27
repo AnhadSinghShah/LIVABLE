@@ -41,7 +41,7 @@ Bhopal and Dehradun. Built in steps; this page grows with them. Open to visitors
 
 ### The nightly check
 
-`check-channels.yml` runs `backend/scripts/check_channels.py`: it opens each source page and looks for the address. Changes go to the owner's private Telegram, once. BMC's site is drawn by a script and two other pages need a person, so those are due for a re-read after 90 days.
+`check-channels.yml` runs `backend/scripts/check_channels.py`: it opens each source page and looks for the address. Changes go to the owner's private Telegram, once. Pages marked `by_hand` need a person: BMC's site is drawn by a script, two are not readable by a program, and the pages of MPCZ and Uttarakhand's CM Helpline did not open for GitHub's computers but do open in India (seen 27 December 2026). Those are due for a re-read after 90 days.
 
 ## What is stored, and what is not
 
@@ -140,6 +140,7 @@ One complaint on each screen, both photos, and **Approve**, **Hold** and **Remov
 
 - **Approve** puts a garbage complaint in the next 6:30 pm email. Other kinds are not emailed; approving takes them off the list.
 - **Hold** keeps it out of the email and out of the count until you approve it. "Held" lists them.
+- **Approved by mistake?** Press "Undo, put it on hold" beside "done", or find the complaint by its code (or under "No code? Show open complaints") and press "Undo approval". Both are Hold. A held complaint still shows in the public list; only Remove takes it off. An email already sent cannot be taken back.
 - **Undo "fixed"** is there when you find a fixed complaint by its code.
 - Until a place name is approved a complaint is public with its PIN only. The known names are Bhopal's.
 - Removing is final. The page shows one of five fixed reasons and the photos and text go the same night.

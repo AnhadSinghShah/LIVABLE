@@ -2,7 +2,7 @@
 the contact list inside the home page (index.html), one page per Bhopal answer (fix/<need>), one per city (nearme/<city>),
 one per zone office (bhopal/zone-<n>), Hindi twins of the answer and zone pages (hi/), llms.txt, Bhopal's councillor and zone office lists (bhopal/) and the timeline inside memory.html.
 
-Run after editing frontend/nearme.html, bhopal/services.json, nearme-data.js or nearme-data/, styles.css, any script Around loads, representatives-data.js, memory-data.js, about.html (the shell of the bhopal/ lists) or the page list below:
+Run after editing frontend/nearme.html, bhopal/services.json, nearme-data.js or nearme-data/, styles.css, any script, representatives-data.js, memory-data.js, about.html (the shell of the bhopal/ lists) or the page list below:
     python backend/scripts/build_site_pages.py
 backend/tests/test_site_pages.py fails when the committed files are out of date.
 
@@ -55,6 +55,24 @@ LABELS = {"verified": "Verified", "officially_reported": "Officially reported", 
           "citizen_submitted": "Citizen submitted", "unconfirmed": "Unconfirmed", "disputed": "Disputed", "no_public_update_found": "No public update found"}
 MON_HI = "जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर".split()
 MON = "Jan Feb Mar Apr May Jun Jul Aug Sept Oct Nov Dec".split()
+CITIES = ["bhopal", "dehradun", "delhi", "mumbai", "bengaluru", "lucknow"]
+# The scripts of each page, joined into one file in the order they run. A page names the joined file; a script not listed here stays a file of its own.
+# config.js is always its own file, first: it offers a refresh when the joined file does not arrive.
+# "-later" files are fetched once the page is on the screen (script type="later", see config.js).
+BUNDLES = {
+    **{f"around-{c}.js": ["nearme-data.js", f"nearme-data/{c}.js", "nearme-services.js", *(["nearme-areas.js"] if c == "bhopal" else []), "nearme-needs.js", "nearme-ads.js", "nearme.js"] for c in CITIES},
+    "home-later.js": ["sky.js", "reel-cards.js", "hero.js", "pill.js", "home.js"],
+    "city.js": ["sky.js", "reel-cards.js", "hero.js", "app.js"],
+    "city-later.js": ["city-numbers.js", "numbers.js", "representatives-data.js", "representatives.js", "map-data.js", "map-places.js", "map.js", "channels.js", "civic.js", "working.js", "pill.js"],
+    "report.js": ["nearme-data.js", "nearme-data/bhopal.js", "nearme-services.js", "nearme-areas.js", "nearme-needs.js", "channels.js", "photo.js", "civic.js", "report.js", "pill.js"],
+    "track.js": ["nearme-services.js", "nearme-needs.js", "channels.js", "photo.js", "civic.js", "track.js", "pill.js"],
+    "month.js": ["channels.js", "civic.js", "month.js", "pill.js"],
+    "admin.js": ["channels.js", "civic.js", "admin.js", "pill.js"],
+    "councillors.js": ["channels.js", "civic.js", "wards.js"],
+    "corrections.js": ["corrections.js", "pill.js"],
+    "reel.js": ["reel-cards.js", "sky.js", "reel.js", "pill.js"],
+    "sky-worker.js": ["sky.js", "sky-worker.js"],
+}
 PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy", "/bhopal/services", "/bhopal/councillors", "/bhopal/zones", "/bhopal/power-cuts"]
 
 
@@ -251,7 +269,7 @@ def page(template, data, city, path, title, desc, body, sub="", need="", h1="", 
     s = s.replace("One need, one official number.", f"One need, one official number in {esc(name)}.{sub}", 1)
     if h1:
         s = s.replace('<h1 id="nmTitle">What’s wrong?</h1>', f'<h1 id="nmTitle">{esc(h1)}</h1>', 1)
-    s = s.replace("nearme-data/bhopal.js", f"nearme-data/{city}.js")
+    s = re.sub(r"around-bhopal\b", f"around-{city}", s)
     if city != "bhopal":  # the record it links to is Bhopal's
         s = re.sub(r' <section class="ar-home ar-mem".*?</section>\n', "", s, flags=re.S)
     s, n = re.subn(r'<div id="nm">.*?</div>', lambda _: f'<div id="nm">\n{body}\n</div>', s, count=1, flags=re.S)
@@ -502,7 +520,7 @@ def list_page(path, title, desc, body):
 
 def with_civic(page):
     """The councillors page also shows what is open in each ward (wards.js), once complaints are open."""
-    tags = "".join(f'<script src="../{f}" defer></script>\n' for f in ("config.js", "channels.js", "civic.js", "wards.js"))
+    tags = "".join(f'<script src="../{f}" defer></script>\n' for f in ("config.js", "councillors.js"))
     return page.replace("</head>", f'<link rel="stylesheet" href="../civic.css">\n{tags}</head>', 1)
 
 
@@ -578,7 +596,7 @@ def power_cuts_page(data):
  <p>These are headlines from Free Press Journal and Nai Dunia. Each names only a few of the areas; the full list is in the article. LIVABLE has not confirmed them with the power company, and plans can change on the day. {LABELS["unconfirmed"]}.</p>"""
     s = list_page("bhopal/power-cuts", "Bhopal power cut today and tomorrow: areas and timings · LIVABLE",
                   "Planned power cuts in Bhopal today and tomorrow: the newspaper lists of areas and hours, and the official number to call, 1912.", body)
-    return s.replace("</head>", '<script src="../config.js" defer></script>\n<script src="../power-cuts.js" defer></script>\n</head>', 1)
+    return s.replace("</head>", '<link rel="preconnect" href="https://zmpjzdvcmwggvpdovdzw.supabase.co" crossorigin>\n<script src="../config.js" defer></script>\n<script src="../power-cuts.js" defer></script>\n</head>', 1)
 
 
 def sitemap(data):
@@ -661,31 +679,48 @@ def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()[:10]
 
 
-def stamp(text, files):
-    """A page's HTML with every script and stylesheet of ours marked by its own contents, so a changed file is always fetched and an unchanged one never is."""
-    def mark(m):
-        name = m[3]
-        return f'{m[1]}{m[2]}{name}?v={digest(files[name] if name in files else (FRONTEND / name).read_text(encoding="utf-8"))}"'
-    return re.sub(r'((?:src|href)=")(/|(?:\.\./)*)([\w/-]+\.(?:js|css))(?:\?v=\w+)?"', mark, text)
+def bundle(files):
+    """Returns name(x): the address in b/ of a page's script or stylesheet, shrunk and named by its contents, so that it can be kept for a year.
+    The mark is in the file's name, not after a "?": in the seconds between two deploys a phone then gets "not found", never an old file under a new address."""
+    import minify  # here, not at the top: recheck_numbers.py uses this file without it
+    done = {}
+
+    def read(x):
+        return files[x] if x in files else (FRONTEND / x).read_text(encoding="utf-8")
+
+    def name(x):
+        if x not in done:
+            stem, kind = x.rsplit(".", 1)
+            if kind == "css":
+                text = minify.string("text/css", read(x).replace("url(fonts/", "url(../fonts/"))
+            else:
+                text = "'use strict';\n" + "\n;".join(read(f) for f in BUNDLES.get(x, [x]))
+                if x == "sky-worker.js":  # the worker carries sky.js itself
+                    text = text.replace("importScripts('sky.js');", "")
+                else:  # files that scripts load themselves
+                    text = re.sub(r"'((?:nearme-data/)?[\w-]+\.(?:js|css))'", lambda m: m[0] if m[1] == "sw.js" else f"'{name(m[1])}'", text)
+                text = minify.string("application/javascript", text)
+            done[x] = f"b/{stem.replace('/', '-')}.{digest(text)}.{kind}"
+            files[done[x]] = text
+        return done[x]
+    return name
 
 
-def stamp_scripts(files):
-    """The three files that scripts load themselves: the complaint styles (working.js) and the sky's worker, which draws with the sky.js of the same deploy."""
-    def read(name):
-        return (FRONTEND / name).read_text(encoding="utf-8")
-    files["working.js"] = re.sub(r"civic\.css(\?v=\w+)?'", f"civic.css?v={digest(read('civic.css'))}'", read("working.js"))
-    sky = re.sub(r"sky-worker\.js(\?v=\w+)?'", "sky-worker.js'", read("sky.js"))
-    files["sky.js"] = sky.replace("sky-worker.js'", f"sky-worker.js?v={digest(sky + read('sky-worker.js'))}'")
+def stamp(text, name):
+    """A page's HTML with every script and stylesheet of ours at its address in b/. A page may name the plain file ("report.js"); this rewrites it."""
+    return re.sub(r'((?:src|href)=")(/|(?:\.\./)*)(?:b/)?([\w-]+)(?:\.[0-9a-f]{10})?\.(js|css)"', lambda m: f'{m[1]}{m[2]}{name(f"{m[3]}.{m[4]}")}"', text)
 
 
-def service_worker(text, home, reel, sky):
+def service_worker(text, home, reel, name):
     """sw.js with the list of files Around and the reel need offline, and a cache name that changes when any of them does."""
-    mark = re.search(r"sky-worker\.js(\?v=\w+)'", sky)[1]
-    rest = [f"sky-worker.js{mark}", f"sky.js{mark}", "icon.svg", "icon-192.png", "fonts/inter-tight-latin.woff2"]
+    rest = [name("sky-worker.js"), "icon.svg", "icon-192.png", "fonts/inter-tight-latin.woff2"]
+
     def own(page):
-        return re.findall(r'(?:src|href)="([\w/-]+\.(?:js|css)\?v=\w+)"', page)
-    for name, files in (("AROUND", ["./", *own(home), "around.webmanifest", *rest, "fonts/inter-tight-rupee.woff2"]), ("REEL", ["reel", *own(reel), "manifest.webmanifest", *rest])):
-        text = re.sub(rf"const {name}=\[.*?\];", lambda _: f"const {name}={json.dumps(files, separators=(',', ':'))};", text, count=1, flags=re.S)
+        return re.findall(r'(?:src|href)="(b/[^"]+)"', page)
+    lists = {"AROUND": ["./", *own(home), "around.webmanifest", *rest, "fonts/inter-tight-rupee.woff2"], "REEL": ["reel", *own(reel), "manifest.webmanifest", *rest],
+             "CITY": {c: name(f"around-{c}.js") for c in CITIES}}
+    for key, files in lists.items():
+        text = re.sub(rf"const {key}=.*;", lambda _: f"const {key}={json.dumps(files, separators=(',', ':'))};", text, count=1)
     return re.sub(r"const V='[^']*'", "const V='livable-" + digest(re.sub(r"const V='[^']*'", "", text) + home + reel) + "'", text, count=1)
 
 
@@ -711,19 +746,22 @@ def build():
     pages = "".join(t for n, t in files.items() if n.startswith(("index.html", "nearme", "fix/", "hi/fix/")))
     scripts = "".join((FRONTEND / f).read_text(encoding="utf-8") for f in ("nearme.js", "nearme-needs.js", "nearme-ads.js", "home.js", "hero.js", "sky.js", "reel-cards.js", "pill.js"))
     files["around.css"] = around_css((FRONTEND / "styles.css").read_text(encoding="utf-8"), pages + scripts)
-    stamp_scripts(files)
+    name = bundle(files)
     for path in FRONTEND.rglob("*.html"):  # the pages written by hand
         files.setdefault(path.relative_to(FRONTEND).as_posix(), path.read_text(encoding="utf-8"))
-    for name in files:
-        if name.endswith(".html"):
-            files[name] = stamp(files[name], files)
-    files["sw.js"] = service_worker((FRONTEND / "sw.js").read_text(encoding="utf-8"), files["index.html"], files["reel.html"], files["sky.js"])
+    for page in [f for f in files if f.endswith(".html")]:
+        files[page] = stamp(files[page], name)
+    files["sw.js"] = service_worker((FRONTEND / "sw.js").read_text(encoding="utf-8"), files["index.html"], files["reel.html"], name)
     return files
 
 
 if __name__ == "__main__":
-    for d in ("nearme", "fix", "bhopal", "hi/fix", "hi/bhopal"):
+    for d in ("nearme", "fix", "bhopal", "hi/fix", "hi/bhopal", "b"):
         (FRONTEND / d).mkdir(parents=True, exist_ok=True)
-    for name, text in build().items():
+    files = build()
+    for old in (FRONTEND / "b").iterdir():
+        if f"b/{old.name}" not in files:
+            old.unlink()
+    for name, text in files.items():
         (FRONTEND / name).write_text(text, encoding="utf-8")
         print("wrote", name)

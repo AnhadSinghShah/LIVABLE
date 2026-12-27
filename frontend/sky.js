@@ -76,7 +76,7 @@ function drawSky(cv,key,maxW,r=cv&&cv.getBoundingClientRect()){if(!cv)return;[cv
 // freezes while a sky is painted; older browsers draw it on the page as before. Each sky is drawn once per size.
 const SKYC={},skyP={};let skyW=null,skyN=0;
 function skyWorker(){if(skyW===null){skyW=false;if(typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined')try{
- skyW=new Worker('sky-worker.js?v=e39c86be50');skyW.onmessage=e=>{const p=skyP[e.data.id];delete skyP[e.data.id];if(p)e.data.bmp?p.ok(e.data.bmp):p.no(e.data.err)};
+ skyW=new Worker('sky-worker.js');skyW.onmessage=e=>{const p=skyP[e.data.id];delete skyP[e.data.id];if(p)e.data.bmp?p.ok(e.data.bmp):p.no(e.data.err)};
  skyW.onerror=()=>{skyW=false;for(const id in skyP){skyP[id].no('worker');delete skyP[id]}}}catch(e){skyW=false}}return skyW}
 function skyBitmap(key,w,h){const k=key+':'+w+'x'+h;
  return SKYC[k]||(SKYC[k]=new Promise((ok,no)=>{const wk=skyWorker();if(!wk)return no('no worker');const id=++skyN;skyP[id]={ok,no};wk.postMessage({key,w,h,id})})

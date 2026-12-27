@@ -257,7 +257,8 @@ function answer(n,C,words,also,days,risk){
 const load={};
 const script=(f,k)=>load[f]||(load[f]=new Promise((ok,no)=>{if(window[k])return ok(window[k]);const s=document.createElement('script');s.src=BASE+f;s.onload=()=>ok(window[k]);s.onerror=()=>{delete load[f];s.remove();no(new Error(f))};document.head.append(s)}));
 // a page carries its own city's numbers; another city's are fetched when asked for
-const withCity=c=>D.cities[c].services?Promise.resolve():script(`nearme-data/${c}.js`);
+const CITY={bhopal:'nearme-data/bhopal.js',dehradun:'nearme-data/dehradun.js',delhi:'nearme-data/delhi.js',mumbai:'nearme-data/mumbai.js',bengaluru:'nearme-data/bengaluru.js',lucknow:'nearme-data/lucknow.js'}; // build_site_pages.py marks these addresses
+const withCity=c=>D.cities[c].services?Promise.resolve():script(CITY[c]);
 const wardRow=C=>ward&&C.wards?C.wards.list.find(x=>x[0]===+ward):null;
 const wardName=w=>w[2].split(' · ')[0];
 const areaTitle=C=>{const w=wardRow(C);return place&&place.label?place.label:w?`${L('Ward','वार्ड')} ${w[0]}, ${wardName(w)}`:zoneName(area)};

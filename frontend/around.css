@@ -35,7 +35,8 @@ button,input,select{font:inherit;color:inherit}
 .frame canvas,.frame .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
 .frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55))}
 .hbot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;gap:28px;padding:0 clamp(18px,3vw,40px) clamp(18px,3vw,36px)}
-.hword{width:max-content;font-size:180px;font-weight:400;letter-spacing:-.065em;line-height:.8;margin:0 0 .12em -.04em;color:var(--iv)}
+.hword{width:max-content;font-size:clamp(60px,calc(36.32vw - 11.2px),260px);font-weight:400;letter-spacing:-.065em;line-height:.8;margin:0 0 .12em -.04em;color:var(--iv)}
+@media(min-width:961px){.hword{font-size:clamp(60px,calc(36.32vw - 155px),260px)}}
 .hword sup{font-size:.28em;vertical-align:top;margin-left:.04em}
 .hword sup a{color:var(--blush);text-decoration:none}
 .hside{margin-left:auto;width:350px;flex:none}
@@ -322,6 +323,8 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .hero .hword,.hero .hside{transition:opacity .8s ease .45s,translate 1s cubic-bezier(.2,.75,.25,1) .4s}
 .hero .hside{transition-delay:.65s,.6s}
 .hfact{font-size:14.5px;color:#e4ddcf;border-top:1px solid rgba(236,230,217,.22);padding-top:12px}
+.hfact{min-height:calc(12px + 4lh)}
+@media(min-width:401px) and (max-width:960px){.hfact{min-height:calc(12px + 3lh)}}
 .hfk{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--blush);margin-bottom:4px}
 @media(max-width:960px){.hero .hside{order:-1}}
 @media(max-width:720px){.hfact{font-size:14px}

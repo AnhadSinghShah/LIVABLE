@@ -42,7 +42,9 @@ button,input,select{font:inherit;color:inherit}
 .frame canvas,.frame .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
 .frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55))}
 .hbot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;gap:28px;padding:0 clamp(18px,3vw,40px) clamp(18px,3vw,36px)}
-.hword{width:max-content;font-size:180px;font-weight:400;letter-spacing:-.065em;line-height:.8;margin:0 0 .12em -.04em;color:var(--iv)}
+/* the size fitWord (app.js) works out for "Bhopal", so the word does not jump when the script runs */
+.hword{width:max-content;font-size:clamp(60px,calc(36.32vw - 11.2px),260px);font-weight:400;letter-spacing:-.065em;line-height:.8;margin:0 0 .12em -.04em;color:var(--iv)}
+@media(min-width:961px){.hword{font-size:clamp(60px,calc(36.32vw - 155px),260px)}}
 .hword sup{font-size:.28em;vertical-align:top;margin-left:.04em}
 .hword sup a{color:var(--blush);text-decoration:none}
 .hside{margin-left:auto;width:350px;flex:none}
@@ -640,6 +642,9 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .js .hero.pre #heroCv{transition-duration:.3s}
 .js .hero.pre .hword,.js .hero.pre .hside{opacity:0;translate:0 34px;transition:opacity .25s,translate .3s}
 .hfact{font-size:14.5px;color:#e4ddcf;border-top:1px solid rgba(236,230,217,.22);padding-top:12px}
+/* room for the reading before it arrives, so the headline does not move when it does */
+.hfact{min-height:calc(12px + 4lh)}
+@media(min-width:401px) and (max-width:960px){.hfact{min-height:calc(12px + 3lh)}}
 .hfk{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--blush);margin-bottom:4px}
 .hfs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:13px;color:#cfc7b8}
 .hfs a{color:inherit}

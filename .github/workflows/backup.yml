@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      TO: AnhadSinghShah/livable-backups
+      TO: AnhadSinghShah/livable-backup
       GH_TOKEN: ${{ secrets.BACKUP_TOKEN }}
     steps:
       - id: cfg

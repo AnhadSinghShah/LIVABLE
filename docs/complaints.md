@@ -124,7 +124,7 @@ One thing to check by hand in Supabase, Database Settings: "Log connections" sho
 - A ward, zone, PIN or department has public figures only for a month with 20 or more new complaints; `public_receipts` itself gives none below that. The monthly email and the weekly Telegram list follow the same rule.
 - Every set of counts carries a line on how it is made and one inviting corrections. Set `correctionsEmail` in `frontend/config.js` once you have such an address; until then it links to the Corrections page.
 - Read in public through `public_receipts` and `public_receipt_changes`. They hold no code, typed text, name or photo.
-- Shown on `city.html` (`working.js`), `/report/<city>/<yyyy-mm>` (`month.js`) and the councillors page (`wards.js`). All three stay empty until `reportOpen`.
+- Shown under the first screen of `/report` (`working.js`; Fix It is a section of its own, beside Around and Know your city), `/report/<city>/<yyyy-mm>` (`month.js`) and the councillors page (`wards.js`). All three stay empty until `reportOpen`.
 - Dehradun has no ward boundaries in LIVABLE, so its places are PIN codes and it has no "most improved ward".
 - The news cards come from `civic_news(city)`: stories with the public label for two or more independent outlets, 60 days back. They do not come from the private radar: which stories it picked must not show in public (`test_radar.py` guards this). Stories about crime, a death or an injury are left out by their label and by a word list, which can miss one.
 

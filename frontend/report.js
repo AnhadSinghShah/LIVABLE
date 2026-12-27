@@ -99,9 +99,10 @@ const three=()=>{const t=tile();return `${top(1)}<h1 id="fxH" tabindex="-1">${L(
 const opt=()=>{const e=$('cvOpt');if(e)e.textContent=F.need==='other'?L('(say what it is)','(क्या है, लिखें)'):L('(optional)','(ज़रूरी नहीं)')};
 function draw(focus){
  document.documentElement.lang=L('en','hi');document.title=L('Fix It: report a problem · LIVABLE','Fix It: समस्या की शिकायत · LIVABLE');
- if(!X.open||!X.on(city)){box.innerHTML=X.open?shut(L(`Coming soon in ${X.cityName(city)}.`,`${X.cityName(city)} में जल्द।`),L('Bhopal is first. Around has the official number for your problem.','पहले भोपाल। आपकी समस्या का आधिकारिक नंबर Around पर है।'),`/nearme/${city}`):shut(L('Not open yet.','अभी शुरू नहीं हुआ।'),L('Until then, Around has the official number for your problem.','तब तक आपकी समस्या का आधिकारिक नंबर Around पर है।'),'./');return}
+ if(!X.open||!X.on(city)){box.className='';box.innerHTML=X.open?shut(L(`Coming soon in ${X.cityName(city)}.`,`${X.cityName(city)} में जल्द।`),L('Bhopal is first. Around has the official number for your problem.','पहले भोपाल। आपकी समस्या का आधिकारिक नंबर Around पर है।'),`/nearme/${city}`):shut(L('Not open yet.','अभी शुरू नहीं हुआ।'),L('Until then, Around has the official number for your problem.','तब तक आपकी समस्या का आधिकारिक नंबर Around पर है।'),'./');return}
  if(at>1&&!F.need)at=1;if(at>2&&!(F.shots.photo&&F.shots.place))at=2;
  box.className='fx-s'+at;box.innerHTML=[one,two,three][at-1]();
+ if(at===1)document.dispatchEvent(new CustomEvent('livable:city',{detail:{city}})); // working.js, below the tiles
  if(at===2)shots();if(at===3){pics();office();opt();ward()}
  if(focus){scrollTo(0,0);$('fxH').focus({preventScroll:true})}}
 const go=n=>{at=n;history.pushState({at:n},'');draw(1)};

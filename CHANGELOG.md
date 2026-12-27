@@ -5,6 +5,7 @@
 - The form refuses a photo that does not show the problem, such as a selfie, food or a screenshot. A small copy goes to Cloudflare's AI, on the account that hosts the site; Cloudflare says it does not keep it or train on it. The privacy page and the form say so. If the AI does not answer, the photo passes and the owner decides, as before.
 - "Around" lost its arrow, and "Fix It" stands beside it on every page.
 - The news cards are gone from Fix It.
+- The desk's sign-in tells an unconfirmed login, and a login service that is down, apart from a wrong password.
 
 ## 2026-12-27 — Fix It: receipts, and fewer colours
 

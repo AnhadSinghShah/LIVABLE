@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27 — No page runs an old script
+
+- `/report?try` hung on "Loading…" after a deploy: Cloudflare tells browsers to keep scripts for 4 hours, and that page asked for them by an unchanging address.
+- Every script and stylesheet of ours, on every page, now carries a mark of its contents (`?v=`), written by `build_site_pages.py`. Before, only Around's pages did.
+- Pages are checked with the server on each visit; marked files are kept a week.
+- A page whose scripts do not fit it says "This page needs a refresh" with a button that clears the saved copies and reloads.
+- Offline, an older copy of a script is no longer used in place of a missing one.
+
 ## 2026-12-27 — Fix It form, redesigned for phones
 
 - One thing per screen: "What's wrong?" in six colour tiles, two photos, then check and send. A link from an Around answer skips the first.

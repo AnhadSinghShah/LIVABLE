@@ -3,7 +3,7 @@
 (()=>{
 const X=window.LIVABLE_CIVIC,sec=document.getElementById('working'),box=document.getElementById('wkBody');if(!X||!sec||!X.open)return;
 const {L,esc}=X;let city='',order='days.desc',at='',n=0;
-document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'civic.css'}));
+document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'civic.css?v=4dd6864248'}));
 const none=()=>`<p class="cv-none">${at?L('Nothing open here on LIVABLE.','यहाँ LIVABLE पर कुछ खुला नहीं है।'):L('No open complaints yet.','अभी कोई खुली शिकायत नहीं है।')} <a class="btn iv" href="/report?city=${city}">${L('Be the first to report a problem here','यहाँ की समस्या सबसे पहले आप बताएं')}</a></p>`;
 async function cards(){const me=++n,q={city:'eq.'+city,status:X.OPEN,order:order+',code.asc',limit:9},v=at.trim();if(/^\d{6}$/.test(v))q.pin='eq.'+v;else if(/^\d{1,2}$/.test(v))q.ward='eq.'+v;
  let h;try{const r=await X.list(q);h=r.length?`<ul class="cv-cards">${r.map(X.card).join('')}</ul>`:none()}catch(e){h=`<p class="small">${X.wrong(e)}</p>`}

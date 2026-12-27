@@ -657,23 +657,36 @@ def around_css(css, used):
     return f"/* Cut from styles.css by backend/scripts/build_site_pages.py: only what Around uses. Do not edit. */\n{css}\n"
 
 
-def stamp(files):
-    """Each script and stylesheet address ends in a mark made from the file's own contents, so a changed file is always fetched and an unchanged one never is."""
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()[:10]
+
+
+def stamp(text, files):
+    """A page's HTML with every script and stylesheet of ours marked by its own contents, so a changed file is always fetched and an unchanged one never is."""
     def mark(m):
         name = m[3]
-        text = files[name] if name in files else (FRONTEND / name).read_text(encoding="utf-8")
-        return f'{m[1]}{m[2]}{name}?v={hashlib.sha256(text.encode()).hexdigest()[:10]}"'
-    for name, text in files.items():
-        if name.startswith(("index.html", "nearme.html", "nearme/", "fix/", "hi/fix/")):
-            files[name] = re.sub(r'((?:src|href)=")((?:\.\./)*)([\w/-]+\.(?:js|css))(?:\?v=\w+)?"', mark, text)
+        return f'{m[1]}{m[2]}{name}?v={digest(files[name] if name in files else (FRONTEND / name).read_text(encoding="utf-8"))}"'
+    return re.sub(r'((?:src|href)=")(/|(?:\.\./)*)([\w/-]+\.(?:js|css))(?:\?v=\w+)?"', mark, text)
 
 
-def service_worker(text, home):
-    """sw.js with the list of files Around needs offline, and a cache name that changes when any of them does."""
-    files = ["./", *re.findall(r'(?:src|href)="([\w/-]+\.(?:js|css)\?v=\w+)"', home), "sky-worker.js", "around.webmanifest", "icon.svg", "icon-192.png",
-             "fonts/inter-tight-latin.woff2", "fonts/inter-tight-rupee.woff2"]
-    text = re.sub(r"const AROUND=\[.*?\];", lambda _: f"const AROUND={json.dumps(files, separators=(',', ':'))};", text, count=1, flags=re.S)
-    return re.sub(r"const V='[^']*'", "const V='livable-" + hashlib.sha256((re.sub(r"const V='[^']*'", "", text) + home).encode()).hexdigest()[:10] + "'", text, count=1)
+def stamp_scripts(files):
+    """The three files that scripts load themselves: the complaint styles (working.js) and the sky's worker, which draws with the sky.js of the same deploy."""
+    def read(name):
+        return (FRONTEND / name).read_text(encoding="utf-8")
+    files["working.js"] = re.sub(r"civic\.css(\?v=\w+)?'", f"civic.css?v={digest(read('civic.css'))}'", read("working.js"))
+    sky = re.sub(r"sky-worker\.js(\?v=\w+)?'", "sky-worker.js'", read("sky.js"))
+    files["sky.js"] = sky.replace("sky-worker.js'", f"sky-worker.js?v={digest(sky + read('sky-worker.js'))}'")
+
+
+def service_worker(text, home, reel, sky):
+    """sw.js with the list of files Around and the reel need offline, and a cache name that changes when any of them does."""
+    mark = re.search(r"sky-worker\.js(\?v=\w+)'", sky)[1]
+    rest = [f"sky-worker.js{mark}", f"sky.js{mark}", "icon.svg", "icon-192.png", "fonts/inter-tight-latin.woff2"]
+    def own(page):
+        return re.findall(r'(?:src|href)="([\w/-]+\.(?:js|css)\?v=\w+)"', page)
+    for name, files in (("AROUND", ["./", *own(home), "around.webmanifest", *rest, "fonts/inter-tight-rupee.woff2"]), ("REEL", ["reel", *own(reel), "manifest.webmanifest", *rest])):
+        text = re.sub(rf"const {name}=\[.*?\];", lambda _: f"const {name}={json.dumps(files, separators=(',', ':'))};", text, count=1, flags=re.S)
+    return re.sub(r"const V='[^']*'", "const V='livable-" + digest(re.sub(r"const V='[^']*'", "", text) + home + reel) + "'", text, count=1)
 
 
 def build():
@@ -698,8 +711,13 @@ def build():
     pages = "".join(t for n, t in files.items() if n.startswith(("index.html", "nearme", "fix/", "hi/fix/")))
     scripts = "".join((FRONTEND / f).read_text(encoding="utf-8") for f in ("nearme.js", "nearme-needs.js", "nearme-ads.js", "home.js", "hero.js", "sky.js", "reel-cards.js", "pill.js"))
     files["around.css"] = around_css((FRONTEND / "styles.css").read_text(encoding="utf-8"), pages + scripts)
-    stamp(files)
-    files["sw.js"] = service_worker((FRONTEND / "sw.js").read_text(encoding="utf-8"), files["index.html"])
+    stamp_scripts(files)
+    for path in FRONTEND.rglob("*.html"):  # the pages written by hand
+        files.setdefault(path.relative_to(FRONTEND).as_posix(), path.read_text(encoding="utf-8"))
+    for name in files:
+        if name.endswith(".html"):
+            files[name] = stamp(files[name], files)
+    files["sw.js"] = service_worker((FRONTEND / "sw.js").read_text(encoding="utf-8"), files["index.html"], files["reel.html"], files["sky.js"])
     return files
 
 

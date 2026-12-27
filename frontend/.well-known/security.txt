@@ -1,0 +1,5 @@
+# Found a security problem on livable.today? Please write to us before telling others. English or Hindi.
+Contact: mailto:complaints@livable.today
+Expires: 2027-12-20T00:00:00Z
+Preferred-Languages: en, hi
+Canonical: https://livable.today/.well-known/security.txt

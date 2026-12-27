@@ -2,9 +2,9 @@
    Database answers are never cached: stale public records would be shown as current.
    V, AROUND and REEL are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-ef20c8ff1a';
-const AROUND=["./","around.css?v=5039eb0fd8","home.css?v=a863c611e1","config.js?v=e078c01c80","nearme-data.js?v=595dd574a7","nearme-data/bhopal.js?v=8019a4928f","nearme-services.js?v=8c38b86be2","nearme-areas.js?v=09fa0eceeb","nearme-needs.js?v=3856dfa5fb","nearme-ads.js?v=973907d030","nearme.js?v=76dd8797a2","sky.js?v=74edde8df9","reel-cards.js?v=dbdb146d28","hero.js?v=ed575bc0c9","pill.js?v=a698c07062","home.js?v=3dc3af645b","around.webmanifest","sky-worker.js?v=e39c86be50","sky.js?v=e39c86be50","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2"];
-const REEL=["reel","reel.css?v=15facc16b7","config.js?v=e078c01c80","reel-cards.js?v=dbdb146d28","sky.js?v=74edde8df9","reel.js?v=c03d1ec17b","pill.js?v=a698c07062","manifest.webmanifest","sky-worker.js?v=e39c86be50","sky.js?v=e39c86be50","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
+const V='livable-b438e1283f';
+const AROUND=["./","around.css?v=5039eb0fd8","home.css?v=a863c611e1","config.js?v=326d662643","nearme-data.js?v=595dd574a7","nearme-data/bhopal.js?v=8019a4928f","nearme-services.js?v=8c38b86be2","nearme-areas.js?v=09fa0eceeb","nearme-needs.js?v=3856dfa5fb","nearme-ads.js?v=973907d030","nearme.js?v=76dd8797a2","sky.js?v=74edde8df9","reel-cards.js?v=dbdb146d28","hero.js?v=ed575bc0c9","pill.js?v=a698c07062","home.js?v=3dc3af645b","around.webmanifest","sky-worker.js?v=e39c86be50","sky.js?v=e39c86be50","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2"];
+const REEL=["reel","reel.css?v=15facc16b7","config.js?v=326d662643","reel-cards.js?v=dbdb146d28","sky.js?v=74edde8df9","reel.js?v=c03d1ec17b","pill.js?v=a698c07062","manifest.webmanifest","sky-worker.js?v=e39c86be50","sky.js?v=e39c86be50","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
 // Only what this phone opened is saved: Around with the page and city on screen, the reel, or both.
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const open=(await self.clients.matchAll({includeUncontrolled:true,type:'window'})).map(c=>new URL(c.url).pathname),had=u=>caches.match(u,{ignoreSearch:true});

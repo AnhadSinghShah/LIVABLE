@@ -1,0 +1,45 @@
+name: backup
+# Every Sunday: the complaint tables, without photos, go to the owner's own private repository as a release, and copies older than 4 weeks are deleted.
+# Set up and restore: docs/security.md, "Backups". This log is public, so the program prints counts only. Never an artifact here: anyone can download those.
+on:
+  schedule:
+    - cron: "10 22 * * 6"   # Sunday 03:40 India time; GitHub may run it late
+  workflow_dispatch:
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TO: AnhadSinghShah/livable-backups
+      GH_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+    steps:
+      - id: cfg
+        run: if [ -n "$GH_TOKEN" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "::warning::BACKUP_TOKEN is not set, so there is no backup (docs/security.md)."; fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        if: steps.cfg.outputs.ready == 'true'
+      - name: Copy the tables
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          [ "$(gh api "repos/$TO" --jq .private)" = "true" ] || { echo "The backup repository is missing or not private. Nothing was copied."; exit 1; }
+          uv venv && uv pip install -e . && uv run python scripts/complaints_backup.py save "$RUNNER_TEMP/complaints.zip"
+      - name: Store it, then delete copies older than 4 weeks
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          gh release create "$(date -u +%F-%H%M)" "$RUNNER_TEMP/complaints.zip" -R "$TO" --notes "Restore: docs/security.md in the livable repository"
+          old=$(date -u -d '28 days ago' +%F)
+          for tag in $(gh release list -R "$TO" --limit 100 --json tagName --jq '.[].tagName'); do
+            if [[ "$tag" < "$old" ]]; then gh release delete "$tag" -R "$TO" --yes --cleanup-tag; fi
+          done

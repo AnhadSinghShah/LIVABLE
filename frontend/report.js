@@ -93,7 +93,7 @@ const three=()=>{const t=tile();return `${top(1)}<h1 id="fxH" tabindex="-1">${L(
   <p><label for="cvWhat">${L('Note','नोट')} <span id="cvOpt"></span></label><input class="cv-in" id="cvWhat" maxlength="140" autocomplete="off" value="${esc(F.what)}" placeholder="${L('Not picked up for 5 days','5 दिन से नहीं उठा')}" aria-describedby="m_what"></p><p class="cv-msg" id="m_what" role="status"></p>
   <p class="fx-anon"><label for="cvAnon">${L('Stay anonymous','पहचान न बताएं')}</label><input type="checkbox" role="switch" id="cvAnon"${F.named?'':' checked'}></p>
   <p id="cvNameP"${F.named?'':' hidden'}><label for="cvName">${L('Name, for the department only','नाम, सिर्फ विभाग के लिए')}</label><input class="cv-in" id="cvName" maxlength="60" autocomplete="name" value="${esc(F.name)}"></p></section>
-  <div class="fx-go"><p class="cv-msg cv-end" id="m_all" role="alert"></p><button class="btn iv cv-go" id="cvGo">${L('Send','भेजें')}</button></div></form>`};
+  <div id="cvHuman"></div><div class="fx-go"><p class="cv-msg cv-end" id="m_all" role="alert"></p><button class="btn iv cv-go" id="cvGo">${L('Send','भेजें')}</button></div></form>`};
 const opt=()=>{const e=$('cvOpt');if(e)e.textContent=F.need==='other'?L('(say what it is)','(क्या है, लिखें)'):L('(optional)','(ज़रूरी नहीं)')};
 function draw(focus){
  document.documentElement.lang=L('en','hi');document.title=L('Fix It: report a problem · LIVABLE','Fix It: समस्या की शिकायत · LIVABLE');
@@ -121,9 +121,13 @@ function check(){for(const m of ['m_what','m_where','m_all'])say(m);
  if(!PIN[city].test(F.pin))return no('m_where',L(`Write a ${C} PIN code, 6 digits.`,`${C} का 6 अंकों का पिन कोड लिखें।`),'cvPin');
  if(F.what.length<3&&(F.what||F.need==='other'))return no('m_what',L('Write it in one line.','एक लाइन में लिखें।'),'cvWhat');
  return true}
+// Cloudflare Turnstile, loaded only when somebody sends: usually nothing shows, sometimes a box to tick. A pass works once, so each try asks for its own; the database checks it (0037).
+async function human(){if(!window.turnstile)await add('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit').catch(()=>{throw new Error('human_down')});
+ const e=$('cvHuman');e.textContent='';const d=e.appendChild(document.createElement('div'));
+ return new Promise((ok,no)=>{const fail=()=>{no(new Error('human'));return true};turnstile.render(d,{sitekey:X.CFG.turnstileKey,action:'fixit',appearance:'interaction-only',callback:ok,'error-callback':fail,'timeout-callback':fail,'unsupported-callback':fail})})}
 async function send(){if(busy||!check())return;busy=true;const b=$('cvGo'),step=t=>{b.disabled=true;b.textContent=t},what=F.what||X.need(F.need); // the database wants a line; with no note, the kind of problem is the line
  try{
-  if(!ticket){step(L('Sending…','भेज रहे हैं…'));ticket=await X.rpc('complaint_new',{p_city:city,p_need:F.need,p_what:what,p_area:F.area,p_pin:F.pin,p_device:X.device(),p_look:F.shots.photo.look,p_ward:F.ward||null,p_zone:zoneOf(F.ward),p_name:F.named&&F.name||null})}
+  if(!ticket){step(L('Sending…','भेज रहे हैं…'));const pass=await human();ticket=await X.rpc('complaint_new',{p_human:pass,p_city:city,p_need:F.need,p_what:what,p_area:F.area,p_pin:F.pin,p_device:X.device(),p_look:F.shots.photo.look,p_ward:F.ward||null,p_zone:zoneOf(F.ward),p_name:F.named&&F.name||null})}
   step(L('Sending photo 1 of 2…','फ़ोटो 1 भेज रहे हैं, कुल 2…'));await X.send(ticket.photo,F.shots.photo.blob);
   step(L('Sending photo 2 of 2…','फ़ोटो 2 भेज रहे हैं, कुल 2…'));await X.send(ticket.place,F.shots.place.blob);
   await X.rpc('complaint_done',{p_code:ticket.code,p_owner:ticket.owner,p_device:X.device()});

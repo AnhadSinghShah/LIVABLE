@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-27 — Security
+
+- Fix It saves a complaint only after Cloudflare Turnstile says the sender is not a bot. The database asks, not the page. **Needs the secret in Supabase's vault first** (`docs/complaints.md`); until then nothing is saved.
+- Camera and location are allowed on `/report` only.
+- Visitors could write to PostGIS's table `spatial_ref_sys`, found in the first audit and not closed by 0020. A trigger now refuses them.
+- Every new photo is opened and drawn again on the server within hours. What is not a JPEG is deleted.
+- Workflow actions are pinned to exact commits, with one Dependabot update a month.
+- A weekly backup of the complaint tables, without photos, to a private repository, and a restore script. Starts once `BACKUP_TOKEN` is set.
+- `/.well-known/security.txt`, and `docs/security.md` as a handbook: what is protected, and what to do when something goes wrong.
+- Tests fail if a secret key gets into `frontend/`, a page has no content policy, a table has no row rules, or an action is not pinned.
+
 ## 2026-12-27 — No page runs an old script
 
 - `/report?try` hung on "Loading…" after a deploy: Cloudflare tells browsers to keep scripts for 4 hours, and that page asked for them by an unchanging address.

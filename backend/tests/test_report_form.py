@@ -5,6 +5,7 @@ import queue
 import re
 import shutil
 import subprocess
+import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -134,3 +135,25 @@ def test_every_field_has_a_label_and_a_message_in_both_languages():
         code = (SITE / name).read_text(encoding="utf-8")
         for en, hi in re.findall(r"L\('((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'\)", code):
             assert not hi or hi in ("hi", "en", "hi-IN", "English") or re.search("[ऀ-ॿ]", hi), en
+
+
+def test_the_photo_is_looked_at_and_a_silent_ai_never_blocks_it():
+    """functions/photo-check.js with a stand-in AI: what it lets through, what it asks, and that no answer means no refusal."""
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    code = """import('./photo-check.mjs').then(async m=>{let said='',asked;const env={AI:{run:async(_,q)=>{asked=q;if(said==='down')throw new Error('x');return {response:said}}}};
+const go=async(q,o={},n=3)=>{const b=new Uint8Array(n);b[0]=255;b[1]=o.png?0:216;const r=await m.onRequestPost({env,request:new Request('https://livable.today/photo-check?'+q,{method:'POST',body:b,headers:{Origin:o.from||'https://livable.today','Content-Length':String(n)}})});return [r.status,(await r.json()).match]};
+const out=[];for(said of ['YES',' yes.','UNSURE','No','perhaps','','down'])out.push((await go('need=garbage&shot=photo'))[1]);said='YES';
+out.push(await go('need=garbage&shot=photo',{from:'https://a.b'}),await go('need=toString&shot=photo'),await go('need=garbage&shot=x'),await go('need=garbage&shot=photo',{png:1}),await go('need=garbage&shot=photo',{},200001));
+for(const k of process.argv[1].split(','))out.push((await go('need='+k+'&shot=place'))[1]);console.log(JSON.stringify(out))})"""
+    kinds = node("require('./civic.js');return LIVABLE_CIVIC.needs")
+    source = (SITE.parent / "functions" / "photo-check.js").read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "photo-check.mjs").write_text(source, encoding="utf-8")
+        p = subprocess.run(["node", "-e", code, ",".join(kinds)], capture_output=True, text=True, encoding="utf-8", cwd=d)
+    assert not p.returncode, p.stderr
+    out = json.loads(p.stdout)
+    assert out[:7] == ["yes", "yes", "unsure", "no", None, None, None]
+    assert [s for s, _ in out[7:12]] == [400, 400, 400, 400, 413]
+    assert out[12:] == ["yes"] * len(kinds)  # every kind the form can send is known here
+    assert "belongs(s,need,k)" in REPORT and "console" not in source  # nothing about a photo is written to a log

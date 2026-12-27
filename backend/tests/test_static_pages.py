@@ -50,11 +50,12 @@ def test_every_page_header_keeps_around_one_tap_away():
 
 
 def test_fix_it_stands_beside_around_and_know_your_city():
-    """The menu starts Around, Know your city, Fix It on every page; on phones a Fix It button sits by the Around pill. Know your city's own bar is full, so its menu carries it."""
+    """The menu starts Around, Know your city, Fix It on every page; under 1261px, where it is hidden, a Fix It button sits by the logo everywhere but on Fix It itself."""
     for p in FRONTEND.rglob("*.html"):
         html = p.read_text(encoding="utf-8")
         for menu in re.findall(r'<nav class="nav" aria-label="Main">(.*?)</nav>', html):
             assert [h.rsplit("/", 1)[-1] for h in re.findall(r'href="([^"]*)"', menu)][:4] == ["", "city", "report", "about"], p
-            assert p.name in ("index.html", "report.html") or 'class="tofix"' in html, p
+        assert p.name in ("report.html", "admin.html") or p.name.startswith("google") or 'class="tofix"' in html, p
+        assert "←</span> Around" not in html, p
     city = (FRONTEND / "city.html").read_text(encoding="utf-8")
     assert '<a href="report">Fix It' in city and "wkBody" not in city

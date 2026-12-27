@@ -12,6 +12,7 @@ const KINDS = {
   animals: 'an animal in a public place',
   other: 'a problem in a street, park, building or other public place',
 };
+KINDS.municipal = KINDS.other;
 const PLACE = 'a place that can be found again: a street, a building, a shop, a gate, a sign, a park, a wall or a landmark';
 
 export async function onRequestPost({ request, env }) {

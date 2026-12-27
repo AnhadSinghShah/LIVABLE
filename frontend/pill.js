@@ -1,4 +1,4 @@
-/* On every page: "Fix It: my complaints", when this phone has sent any, and the "← Around" pill where there is one. About the pill: the next page opened so fast that nobody saw the press animation (styles.css, reel.css), so it waits for it.
+/* On every page: "Fix It: my complaints", when this phone has sent any, and the "Around" pill where there is one. About the pill: the next page opened so fast that nobody saw the press animation (styles.css, reel.css), so it waits for it.
    A click for a new tab, or a device set to less motion, opens at once. Without this script the link still works. */
 'use strict';
 document.addEventListener('click',e=>{

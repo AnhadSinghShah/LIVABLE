@@ -1,4 +1,4 @@
-/* The photo checks of the complaint form, done on the phone before anything is sent (docs/complaints.md). No AI: arithmetic on brightness.
+/* The photo checks of the complaint form, done on the phone before anything is sent (docs/complaints.md). Arithmetic on brightness first; then Cloudflare's AI says whether it shows the problem (functions/photo-check.js).
    Pure functions take a grey picture {g: brightness 0-255, w, h}, so tests can run them without a browser (backend/tests/test_report_form.py). */
 'use strict';
 (root=>{
@@ -36,5 +36,8 @@ async function prepare(file){let bmp;
  const made=await new Promise(ok=>draw(bmp,1600).toBlob(ok,'image/jpeg',.8)),parts=made&&strip(new Uint8Array(await made.arrayBuffer()));
  if(!parts)throw new Error('unreadable');
  return {blob:new Blob(parts,{type:'image/jpeg'}),look:look(p),canvas:small}}
-root.LIVABLE_PHOTO={sharp,blurry,look,apart,same,strip,prepare,LIMIT};
+// Does the photo show this kind of problem ('photo') or a place ('place')? 'yes', 'unsure', 'no', or null when nobody could look: then it passes, and the owner decides.
+async function belongs(s,need,shot){try{const b=await new Promise(ok=>s.canvas.toBlob(ok,'image/jpeg',.75));
+ return (await (await fetch(`/photo-check?need=${need}&shot=${shot}`,{method:'POST',credentials:'omit',headers:{'Content-Type':'image/jpeg'},body:b,signal:AbortSignal.timeout(12000)})).json()).match}catch(e){return null}}
+root.LIVABLE_PHOTO={belongs,sharp,blurry,look,apart,same,strip,prepare,LIMIT};
 })(typeof window==='undefined'?globalThis:window);

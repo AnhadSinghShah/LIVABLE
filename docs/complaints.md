@@ -92,6 +92,7 @@ One thing to check by hand in Supabase, Database Settings: "Log connections" sho
 - **Receipt:** one receipt after sending, on the tracking page and, smaller, on the board of open complaints. It says "Registered with LIVABLE, not the government". Its bars are decoration, not a scannable code.
 - **No reply:** past the day to check, the tracking page says who must do the repair and that LIVABLE is sorry. "LIVABLE sent this" and "No reply" appear only when an email or an official number is on record; otherwise it says why nothing was sent.
 - **Blur:** the sharpest ninth of the photo, judged as if its brightest part were white, so a dark street is not called blurry. The limit was set on five crops of one Bhopal photograph (sharp 555 and up, blurred 45 and down, limit 60). It has not been tried on real complaints: look at it again after the first 50.
+- **What is in the photo:** `functions/photo-check.js`, a Cloudflare Pages Function on the same account, shows a copy of at most 500 px to Cloudflare's AI (Gemma 4) with the kind of problem. "No" (a selfie, food, a screenshot) refuses the photo; "unsure" passes with a hint; no answer within 12 seconds, or the day's free amount used up, passes too, because the owner still looks at every complaint. It can be wrong both ways, and a script can skip it. Cloudflare says it neither keeps nor trains on these photos. The after-photo is checked only for being a place.
 - **Same photo:** a 64-mark dHash; 5 or fewer differences is the same picture.
 - **Camera notes:** the photo is redrawn on a canvas and saved again, at most 1600 px. Any note part left in the file is then cut, because some browsers add their own. The server draws it again every hour, in case a script skipped the page.
 - **Switch:** `reportOpen` in `config.js`. It is true since 27 December 2026. `/report?try` opens the form on one device while it is false.
@@ -127,7 +128,7 @@ One thing to check by hand in Supabase, Database Settings: "Log connections" sho
 - Read in public through `public_receipts` and `public_receipt_changes`. They hold no code, typed text, name or photo.
 - Shown under the first screen of `/report` (`working.js`; Fix It is a section of its own, beside Around and Know your city), `/report/<city>/<yyyy-mm>` (`month.js`) and the councillors page (`wards.js`). All three stay empty until `reportOpen`.
 - Dehradun has no ward boundaries in LIVABLE, so its places are PIN codes and it has no "most improved ward".
-- The news cards come from `civic_news(city)`: stories with the public label for two or more independent outlets, 60 days back. They do not come from the private radar: which stories it picked must not show in public (`test_radar.py` guards this). Stories about crime, a death or an injury are left out by their label and by a word list, which can miss one.
+- Fix It shows no news cards since 27 December 2026. The database function `civic_news(city)` is still there, unused.
 
 Letters (`livable/civic/letters.py`): the monthly email goes out in the first 10 days, once, to each department LIVABLE sends to that had 20 or more complaints. **No councillor gets one**: no official email for any councillor has been found, so there is no address to send to. The weekly list goes to the owner's own Telegram, Monday to Wednesday, once.
 

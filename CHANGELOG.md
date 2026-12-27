@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Fix It is open in Bhopal
+
+- `reportOpen` is true: the form, tracking, the counts on "Know your city", the monthly report and the link under each Around answer are public. Dehradun says "Coming soon".
+- Nothing is emailed yet: BMC Sanitation has no known address, so each receipt says it was not sent and offers CM Helpline 181.
+
 ## 2026-12-27 — Security
 
 - Fix It saves a complaint only after Cloudflare Turnstile says the sender is not a bot. The database asks, not the page. **Needs the secret in Supabase's vault first** (`docs/complaints.md`); until then nothing is saved.

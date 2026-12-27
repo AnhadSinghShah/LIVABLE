@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Fix It is a section of its own
+
+- The menu on every page is now Around, Know your city, Fix It, then the rest. On phones a "Fix It" button sits beside "← Around".
+- The open complaints, the news stories and the month's counts moved from Know your city to Fix It, under the first screen. "My complaints" is there too.
+
 ## 2026-12-27 — Fix It is open in Bhopal
 
 - `reportOpen` is true: the form, tracking, the counts on "Know your city", the monthly report and the link under each Around answer are public. Dehradun says "Coming soon".

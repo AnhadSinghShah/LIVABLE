@@ -1042,8 +1042,10 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 /* Around stays one tap away at every width: a pill by the logo, except where the menu beside it already shows Around */
 .toaround{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--iv);color:#141210;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
 .toaround:focus-visible{outline:2px solid var(--iv);outline-offset:2px}
-@media(min-width:1261px){.toaround:has(+.nav:not(.slide)){display:none}}
-@media(max-width:720px){.hd .bar{gap:8px}.toaround{padding:0 10px;gap:4px;font-size:13px}} /* leaves the city tabs room on phones */
+@media(min-width:1261px){.toaround:has(~.nav:not(.slide)),.tofix:has(~.nav:not(.slide)){display:none}}
+.tofix{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--iv);color:var(--iv);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}@media(max-width:1440px){.tofix:has(~.nav.slide){display:none}} /* Know your city's bar is full; its menu has Fix It */
+.tofix:hover,.tofix:active{background:var(--blush);border-color:var(--blush);color:var(--ink)}
+@media(max-width:720px){.hd .bar{gap:8px}.toaround,.tofix{padding:0 10px;gap:4px;font-size:13px}} /* leaves the city tabs room on phones */
 /* pointed at: blush, and the arrow keeps nudging left. Pressed: the arrow draws back and shoots out of the left side (pill.js waits for it). Less motion: the colour only */
 .toaround{overflow:hidden;transition:background .2s,transform .25s cubic-bezier(.2,.9,.3,1.4)}
 .toaround:active,.toaround.go{background:var(--blush)}

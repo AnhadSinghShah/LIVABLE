@@ -1,4 +1,4 @@
-"""livable-civic daily | nightly. Settings come from the environment; .github/workflows/complaints.yml runs it."""
+"""livable-civic daily | nightly | photos. Settings come from the environment; .github/workflows/complaints.yml runs it."""
 import os
 import sys
 
@@ -6,6 +6,7 @@ import httpx
 import psycopg
 
 from livable.civic import channels, digest, letters, nightly, receipts, today
+from livable.civic import photos as photo_check
 from livable.civic.outside import Mail, OutsideError, Photos, Push
 from livable.migrate import database_url
 from livable.radar.telegram import Telegram
@@ -26,7 +27,15 @@ def mail(http):
     return Mail(env("RESEND_API_KEY"), env("MAIL_FROM"), env("MAIL_REPLY_TO"), http) if env("RESEND_API_KEY") and env("MAIL_FROM") and env("MAIL_REPLY_TO") else None
 
 
+def look(conn, http):
+    store = photos(http)
+    n = photo_check.check(conn, store) if store else {"photos_failed": 0}
+    print(n)
+    return n["photos_failed"]
+
+
 def daily(conn, http):
+    look(conn, http)
     store, post, n = photos(http), mail(http), {"failed": 0}
     if store and post:
         n = digest.run(conn, channels(), store, post, today())
@@ -53,7 +62,7 @@ def night(conn, http):
 
 
 def main():
-    job = {"daily": daily, "nightly": night}[sys.argv[1]]
+    job = {"daily": daily, "nightly": night, "photos": look}[sys.argv[1]]
     with psycopg.connect(database_url()) as conn, httpx.Client(timeout=60) as http:
         try:
             sys.exit(1 if job(conn, http) else 0)

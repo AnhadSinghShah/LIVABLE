@@ -1,5 +1,5 @@
 name: complaints
-# 6:30 pm: complaints the owner approved go to each department in the pilot, at its official address. Night: photos past their date are deleted, and the public counts are made.
+# 6:30 pm: complaints the owner approved go to each department in the pilot, at its official address. Night: photos past their date are deleted, and the public counts are made. Every hour: new photos are opened and drawn again without camera notes.
 # Does nothing until its secrets are set (docs/complaints.md, "Set up by hand"). This log is public: the programs print counts only.
 on:
   schedule:
@@ -11,11 +11,12 @@ on:
     - cron: "55 15 * * *"
     - cron: "20 19 * * *"  # 00:50 India time
     - cron: "20 21 * * *"
+    - cron: "40 * * * *"   # away from the others: GitHub keeps only the newest waiting run
   workflow_dispatch:
     inputs:
       job:
         type: choice
-        options: [daily, nightly]
+        options: [daily, nightly, photos]
         default: daily
 
 concurrency:
@@ -30,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      JOB: ${{ inputs.job || ((github.event.schedule == '20 19 * * *' || github.event.schedule == '20 21 * * *') && 'nightly' || 'daily') }}
+      JOB: ${{ inputs.job || ((github.event.schedule == '20 19 * * *' || github.event.schedule == '20 21 * * *') && 'nightly' || (github.event.schedule == '40 * * * *' && 'photos') || 'daily') }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       SUPABASE_URL: https://zmpjzdvcmwggvpdovdzw.supabase.co
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
@@ -43,9 +44,9 @@ jobs:
     steps:
       - id: cfg
         run: if [ -n "$DATABASE_URL" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "DATABASE_URL is not set; skipping."; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: steps.cfg.outputs.ready == 'true'
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         if: steps.cfg.outputs.ready == 'true'
       - if: steps.cfg.outputs.ready == 'true'
         working-directory: backend

@@ -1,0 +1,10 @@
+# Workflow actions are pinned to exact commits, so they never change by themselves. Once a month Dependabot opens one pull request with the newer ones.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

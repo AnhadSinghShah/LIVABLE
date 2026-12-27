@@ -35,21 +35,37 @@ class Photos:
     def read(self, name: str) -> bytes:
         return _ask(self._client, "photo", "GET", f"{self._url}/storage/v1/object/{BUCKET}/{name}", headers=self._head).content
 
+    def write(self, name: str, photo: bytes) -> None:
+        _ask(self._client, "photo write", "PUT", f"{self._url}/storage/v1/object/{BUCKET}/{name}", headers=self._head | {"Content-Type": "image/jpeg"}, content=photo)
+
     def delete(self, names: list[str]) -> None:
         for i in range(0, len(names), 100):
             _ask(self._client, "photo delete", "DELETE", f"{self._url}/storage/v1/object/{BUCKET}", headers=self._head, json={"prefixes": names[i:i + 100]})
 
 
+def opened(photo: bytes):
+    """The picture alone, the right way up, without anything a camera noted. ValueError when it is not a JPEG."""
+    from PIL import Image, ImageOps
+    try:
+        im = ImageOps.exif_transpose(Image.open(io.BytesIO(photo), formats=["JPEG"])).convert("RGB")
+    except (OSError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise ValueError("not a picture") from exc
+    im.info = {}  # Pillow would copy a camera's comment into the new file
+    return im
+
+
+def clean(photo: bytes) -> bytes:
+    """The photo as it stays in the private bucket: drawn again, at most 1600 px like the page makes it."""
+    im = opened(photo)
+    im.thumbnail((1600, 1600))
+    im.save(b := io.BytesIO(), "JPEG", quality=85)
+    return b.getvalue()
+
+
 def stamped(photo: bytes, code: str, most: int) -> bytes:
     """The photo as it goes in an email: at most `most` bytes, the complaint's code written across the bottom, and nothing a camera noted. ValueError when it is not a picture."""
-    from PIL import Image, ImageDraw, ImageFont
-    try:
-        im = Image.open(io.BytesIO(photo))
-        im.load()
-    except (OSError, Image.DecompressionBombError) as exc:
-        raise ValueError("not a picture") from exc
-    im = im.convert("RGB")
-    im.info = {}  # Pillow would copy a camera's comment into the new file
+    from PIL import ImageDraw, ImageFont
+    im = opened(photo)
     for side in (1280, 1024, 800, 640, 480):
         im.thumbnail((side, side))
         out = im.copy()

@@ -58,11 +58,14 @@ Migration 0032. Tables sit in the private schema `civic`, which the hosted REST 
 | The same for a "Fixed" tap | `civic.fixvotes` | Until somebody says it is still open |
 | The time of each action on a complaint, nothing else | `civic.acts` | 1 hour |
 | A scramble of the connection, new salt every day | `around_seen` | 1 day |
+| The name of a photo the server has drawn again | `civic.photo_checks` | Until the photo is deleted |
 | A browser's message address, only if someone asks to be told | `civic.pushes` | Until the complaint closes |
 
 Never stored by LIVABLE: internet address, phone number, email, account, device or browser details. The hosts keep their own logs, see below.
 
 Limits, enforced in the database: one complaint per phone in 3 days, 50 a day per connection, one "me too" per phone per complaint, the same photo refused for 90 days, and 3 me-too or "fixed" votes a day from one connection on one complaint. Ten actions on a complaint within an hour put it in the owner's queue; it stays public and counted.
+
+Before a complaint is saved, Cloudflare Turnstile must say the sender is not a bot, see [security.md](security.md). Weekly backups are described there too; they keep typed text for up to about five weeks after it is deleted here.
 
 **Known limits.** Clearing the browser makes a phone new again. The picture check trusts the value the page sends, so a script could lie about it. Both only get someone past a courtesy limit; the 50 a day cap and the owner's review still stand. Two browsers on one phone count as two devices, so one person can still confirm a fix; the desk can undo it.
 
@@ -89,7 +92,7 @@ One thing to check by hand in Supabase, Database Settings: "Log connections" sho
 - **Receipt:** the stamp says "Registered with LIVABLE, not the government". Its bars are decoration, not a scannable code.
 - **Blur:** the sharpest ninth of the photo, judged as if its brightest part were white, so a dark street is not called blurry. The limit was set on five crops of one Bhopal photograph (sharp 555 and up, blurred 45 and down, limit 60). It has not been tried on real complaints: look at it again after the first 50.
 - **Same photo:** a 64-mark dHash; 5 or fewer differences is the same picture.
-- **Camera notes:** the photo is redrawn on a canvas and saved again, at most 1600 px. Any note part left in the file is then cut, because some browsers add their own.
+- **Camera notes:** the photo is redrawn on a canvas and saved again, at most 1600 px. Any note part left in the file is then cut, because some browsers add their own. The server draws it again every hour, in case a script skipped the page.
 - **Switch:** `reportOpen` in `config.js`. `/report?try` opens the form on one device while it is false.
 
 ## Tracking
@@ -143,8 +146,9 @@ One complaint on each screen, both photos, and **Approve**, **Hold** and **Remov
 
 Nothing below can be done by code in this repository. Do it in this order; the form stays closed until the last step.
 
-1. **Merge** the open pull requests in order. The next collection run applies the migrations up to 0036.
+1. **Merge** the open pull requests in order. The next collection run applies the migrations up to 0037.
 2. **Photo storage.** Supabase, Storage: check that a bucket `complaints` exists and is **private**, with two policies, "complaint photos in" and "complaint photos for the owner". If either is missing, run `SELECT civic.open_bucket(); SELECT civic.open_bucket_admin();` in the SQL editor.
+   **Bot check.** Cloudflare, Turnstile, "LIVABLE Fix It": copy the secret key. In the SQL editor run `SELECT vault.create_secret('<the secret>', 'turnstile_secret');`. Until this is done Fix It refuses every complaint, `/report?try` too.
 3. **Your login.** Supabase, Authentication, Users: add one user with your email and a long password that you use nowhere else. Turn off new sign-ups in the Authentication settings. Copy the user's id and run `INSERT INTO civic.admins VALUES ('<that id>');` in the SQL editor. Open `/admin` and sign in.
 4. **Email.** Make an account at resend.com, add the domain `livable.today`, and put the DNS records it shows into Cloudflare. Wait until it says verified. Its free plan allowed 100 emails a day when this was written.
 5. **A reply address** that you read, for example `complaints@livable.today` through Cloudflare Email Routing. Departments answer there.

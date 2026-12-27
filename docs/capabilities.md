@@ -117,3 +117,9 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - NOT TRIED YET: a real email, browser message or photo on the live services, the form on real phones, the blur limit on real complaints, and the Hindi with a fluent reader.
 - PENDING, by phone or visit: official WhatsApp numbers for BMC, Nagar Nigam Dehradun, Jal Sansthan and UPCL; an official complaint email for Jal Sansthan; official councillor emails. Until then those get nothing from LIVABLE.
 - NOT POSSIBLE YET: Dehradun by ward (no boundaries in LIVABLE).
+
+## Added 2026-12-27 (security)
+- IMPLEMENTED IN CODE: bot check on Fix It, camera and location on `/report` only, server photo clean-up, pinned actions, weekly backup and restore, security.txt.
+- NOT TRIED YET on the live services: the bot check from Supabase, the photo clean-up, the backup.
+- PENDING, by hand: Turnstile secret, `BACKUP_TOKEN` and its private repository, DMARC record, GitHub alerts (`docs/security.md`).
+- NOT DONE: exact versions for Python packages, branch protection on `main`, a bot check on "me too" and "Fixed".

@@ -28,6 +28,8 @@ def tidy(conn, photos) -> dict:
             SELECT 1 FROM civic.complaints c WHERE c.emptied_on IS NULL AND o.name IN (c.photo || '.jpg', c.photo_place || '.jpg', c.photo_after || '.jpg'))""")]
         photos.delete(gone)
         out["photos_deleted"] = len(gone)
+        conn.execute("DELETE FROM civic.photo_checks k WHERE NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'complaints' AND o.name = k.name)")
+        conn.commit()
     return out
 
 

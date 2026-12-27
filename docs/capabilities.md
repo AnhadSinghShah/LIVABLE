@@ -111,7 +111,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - PENDING: Hindi labels outside Around, an official ward to MLA list.
 
 ## Added 2026-12-26 (photo complaints, "Fix It")
-- IMPLEMENTED IN CODE, closed to the public until the steps in docs/complaints.md are done: photo complaint form, tracking page, daily email to departments with an official address, the city section, nightly public counts, monthly report, councillor page counts, and the owner's desk at `/admin`.
+- OPEN IN BHOPAL since 2026-12-27 (emails, browser messages and photo deletion wait for the keys in docs/complaints.md): photo complaint form, tracking page, daily email to departments with an official address, the city section, nightly public counts, monthly report, councillor page counts, and the owner's desk at `/admin`.
 - IMPLEMENTED IN CODE 2026-12-27: the form as three phone screens and a stamp receipt; area and PIN from "Use my location", worked out on the phone.
 - PILOT, in code: Bhopal only, email for garbage only, the owner's approval before anything is sent, 20 complaints before a ward or department has figures. Dehradun says "Coming soon".
 - NOT TRIED YET: a real email, browser message or photo on the live services, the form on real phones, the blur limit on real complaints, and the Hindi with a fluent reader.

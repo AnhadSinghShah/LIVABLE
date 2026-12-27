@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Fix It is open in Bhopal
+
+- `reportOpen` is true: the form, tracking, the counts on "Know your city", the monthly report and the link under each Around answer are public. Dehradun says "Coming soon".
+- Nothing is emailed yet: BMC Sanitation has no known address, so each receipt says it was not sent and offers CM Helpline 181.
+
 ## 2026-12-27 — No page runs an old script
 
 - `/report?try` hung on "Loading…" after a deploy: Cloudflare tells browsers to keep scripts for 4 hours, and that page asked for them by an unchanging address.

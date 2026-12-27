@@ -10,7 +10,7 @@ window.LIVABLE_CONFIG={
  pushKey:'', // the public half of the Web Push key pair; empty hides "Tell me when it changes"
  reportCities:['bhopal'], // where the complaint form is offered once open; other cities say "Coming soon"
  correctionsEmail:'', // where departments write to correct a figure; while empty, pages point to the Corrections page
- reportOpen:false // true opens the complaint form to everyone; docs/complaints.md lists what must be ready first
+ reportOpen:true // false closes the complaint form and its counts again; docs/complaints.md lists what must be ready first
 };
 
 /* When a script does not fit its page (an old copy of one of them, or a file that did not arrive), the parts still saying "Loading…" say so and offer a reload.

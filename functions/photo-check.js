@@ -8,7 +8,7 @@ const KINDS = {
   water: 'a water supply problem: a tap, pipe, tank, pump, meter, bucket or leak',
   water_dirty: 'dirty water, or a tap, bucket, bottle or glass with water',
   streetlight: 'a street light, a pole, a street, a building or any outdoor place, by day or in the dark', // wide on purpose: a light that is off is a dark photo
-  power: 'wires, a pole, a transformer, a meter, a switchboard, a street or any dark place',
+  power: 'wires, a pole, a transformer, a meter, a switchboard, a street, a building or any place, by day or in the dark',
   animals: 'an animal in a public place',
   other: 'a problem in a street, park, building or other public place',
 };

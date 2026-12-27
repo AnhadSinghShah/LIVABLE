@@ -11,6 +11,15 @@
 - `/.well-known/security.txt`, and `docs/security.md` as a handbook: what is protected, and what to do when something goes wrong.
 - Tests fail if a secret key gets into `frontend/`, a page has no content policy, a table has no row rules, or an action is not pinned.
 
+## 2026-12-27 — Fewer, smaller files on slow phones
+
+- Each page's scripts are joined into one file and shrunk when the pages are built (`BUNDLES` in `build_site_pages.py`). The home page asked for 13 of our own scripts and now asks for 3; Know your city went from 16 to 3; Fix It from 12 to 2.
+- What is below the first screen (swipe cards, numbers, representatives, map) and the moving picture and pill are fetched once the page is on the screen. Around's search and 112 come first.
+- A Bhopal page no longer loads Dehradun's numbers. Fix It fetches them when the city is Dehradun.
+- Scripts and styles live in `/b/` with a mark of their contents in the file's name, not after a `?`, and are kept for a year. In the seconds between two deploys a phone gets "not found" and the refresh message, never an old file under a new address. This replaces the `?v=` marks and the one-week rule below.
+- Pages that ask the database at once open that connection early.
+- The headline at the top is there from the first frame and no longer moves. On Know your city it used to appear, fade out and slide back in; that opening now plays only when you change city.
+
 ## 2026-12-27 — No page runs an old script
 
 - `/report?try` hung on "Loading…" after a deploy: Cloudflare tells browsers to keep scripts for 4 hours, and that page asked for them by an unchanging address.

@@ -26,7 +26,7 @@ def test_city_pages_carry_their_city_and_entries():
     for city, c in data["cities"].items():
         page = files[f"nearme/{city}.html"]
         assert f'<link rel="canonical" href="https://livable.today/nearme/{city}">' in page
-        assert f'data-city="{city}"' in page and 'href="../around.css' in page and 'src="../nearme.js' in page
+        assert f'data-city="{city}"' in page and 'href="../b/around.' in page and f'src="../b/around-{city}.' in page
         for s in c["services"]:
             assert build.esc(s["name"]) in page, s["id"]
         # the other cities are Beta: their pages stay open but are not offered to search engines yet
@@ -40,7 +40,7 @@ def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
     assert 'href="city#news"' in home and '"@type": "WebSite"' in home and "What’s wrong?" not in (ROOT / "frontend" / "city.html").read_text(encoding="utf-8")
     for g in data["cities"]["bhopal"]["guides"]:
         page = files[f"fix/{g['id']}.html"]
-        assert f'data-need="{g["id"]}"' in page and 'src="../nearme.js' in page and f"https://livable.today/fix/{g['id']}</loc>" in files["sitemap.xml"]
+        assert f'data-need="{g["id"]}"' in page and 'src="../b/around-bhopal.' in page and f"https://livable.today/fix/{g['id']}</loc>" in files["sitemap.xml"]
         assert f'<title>{build.TITLES[g["id"]][0]}: {g["phones"][0]["n"]}' in page and build.esc(g["aka"]) in page
         assert f'<h1 id="nmTitle">{build.esc(g["title"])} in Bhopal</h1>' in page
         assert f'href="fix/{g["id"]}"' in home and f'href="../fix/{g["id"]}"' in files["nearme/bhopal.html"]
@@ -52,7 +52,7 @@ def test_home_opens_on_bhopal_then_around_then_three_sections():
     assert order == sorted(order) and home.count("<section") == 5
     assert '<link rel="canonical" href="https://livable.today/">' in home and '<a class="on" href="./" aria-current="page">Around</a>' in home
     # the same versions of Around's scripts as every other Around page
-    scripts = r'<script src="(?:\.\./)?(\S+\?v=\w+)" defer'
+    scripts = r'<script src="(b/\S+)" defer'
     assert re.findall(scripts, home.split("</head>")[0]) == re.findall(scripts, (ROOT / "frontend" / "nearme.html").read_text(encoding="utf-8"))
 
 
@@ -73,29 +73,63 @@ def test_first_paint_is_the_finished_page():
     # the scripts sit in the head and hold the first paint; at the end of the body they made the page jump on slow phones
     page = build.build()["fix/water.html"]
     head, body = page.split("</head>")
-    assert head.count(' defer blocking="render"></script>') == 8 and "nearme.js" not in body
+    assert head.count(' defer blocking="render"></script>') == 2 and "around-bhopal" in head and "around-bhopal" not in body
 
 
 def around_pages():
     return {n: t for n, t in build.build().items() if n.startswith(("index.html", "nearme.html", "nearme/", "fix/", "hi/fix/"))}
 
 
+def scripts_and_styles(page):
+    """Every script and stylesheet of ours that a page names, as written."""
+    tags = re.findall(r"<script[^>]*\bsrc=[^>]*>|<link[^>]*\brel=\"stylesheet\"[^>]*>", page)
+    return [x for x in (re.search(r'(?:src|href)="([^"]+)"', t)[1] for t in tags) if not x.startswith("https://")]
+
+
 def test_every_page_names_its_files_by_their_contents():
     # an unmarked script is kept by phones and runs, old, in a new page: /report stuck on "Loading…" on 27 Dec 2026
     site = ROOT / "frontend"
     for path in site.rglob("*.html"):
-        for f, _, mark in re.findall(r'(?:src|href)="(?!https?:)(?:/|(?:\.\./)*)([^"?]+\.(?:js|css))(\?v=(\w+))?"', path.read_text(encoding="utf-8")):
-            assert mark == hashlib.sha256((site / f).read_bytes()).hexdigest()[:10], (path.name, f)
+        for address in scripts_and_styles(path.read_text(encoding="utf-8")):
+            f = re.fullmatch(r"(?:/|(?:\.\./)*)(b/[\w-]+\.([0-9a-f]{10})\.(?:js|css))", address)
+            assert f, f"{path.name}: {address} has no version mark: run python backend/scripts/build_site_pages.py"
+            assert f[2] == hashlib.sha256((site / f[1]).read_bytes()).hexdigest()[:10], (path.name, address)
     # files that scripts load themselves
-    for path in site.rglob("*.js"):
-        for call in re.findall(r"(?:new Worker|importScripts)\(([^)]*)\)|href:'([^']*\.css[^']*)'", path.read_text(encoding="utf-8")):
-            assert "?v=" in "".join(call) or "location.search" in "".join(call), (path.name, call)
+    for path in (x for x in (site / "b").glob("*.js") if not x.name.startswith("sky-worker.")):  # the worker holds sky.js but starts no worker
+        for f in re.findall(r"""["'`]([^"'`\s]+\.(?:js|css))["'`]""", path.read_text(encoding="utf-8")):
+            assert f.lstrip("/") == "sw.js" or re.fullmatch(r"b/[\w-]+\.[0-9a-f]{10}\.(?:js|css)", f) and (site / f).is_file(), (path.name, f)
+
+
+def test_no_old_copies_are_left_behind():
+    assert {f"b/{p.name}" for p in (ROOT / "frontend" / "b").iterdir()} == {n for n in build.build() if n.startswith("b/")}
 
 
 def test_a_changed_script_changes_its_address():
-    page = '<script src="/report.js?v=0000000000" defer></script><link rel="stylesheet" href="../civic.css"><script src="https://a.b/c.js"></script>'
-    one, two = (build.stamp(page, {"report.js": t, "civic.css": "a{}"}) for t in ("old", "new"))
-    assert one != two and one == build.stamp(one, {"report.js": "old", "civic.css": "a{}"}) and '<script src="https://a.b/c.js">' in one
+    page = '<script src="/report.js" defer></script><link rel="stylesheet" href="../b/civic.0000000000.css"><script src="https://a.b/c.js"></script>'
+    one, two = (build.stamp(page, build.bundle({"report.js": f"window.x={t}", "civic.css": "a{x:1}"})) for t in (1, 2))
+    assert one != two and one == build.stamp(one, build.bundle({"report.js": "window.x=1", "civic.css": "a{x:1}"})) and '<script src="https://a.b/c.js">' in one
+    assert re.search(r'href="\.\./b/civic\.[0-9a-f]{10}\.css"', one)
+
+
+def test_each_page_loads_few_scripts_and_only_its_own():
+    for path in (ROOT / "frontend").rglob("*.html"):
+        page = path.read_text(encoding="utf-8")
+        scripts = [x for x in scripts_and_styles(page) if x.endswith(".js")]
+        later = re.findall(r'<script type="later" src="([^"]+)"', page)
+        assert len(scripts) - len(later) <= (3 if path.name in ("power-cuts.html", "councillors.html") else 2) and len(later) <= 1, (path.name, scripts)
+    assert not [n for n in build.BUNDLES if n != "around-dehradun.js" and "nearme-data/dehradun.js" in build.BUNDLES[n]]
+    # Around's search and 112 come first; the swipe cards, the moving picture and the pill wait until the page is on the screen
+    home = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert re.search(r'<script type="later" src="b/home-later\.', home) and "nearme.js" in build.BUNDLES["around-bhopal.js"]
+    assert {"reel-cards.js", "hero.js", "pill.js", "home.js"} <= set(build.BUNDLES["home-later.js"])
+
+
+def test_pages_that_ask_the_database_at_once_open_the_connection_early():
+    # not /report and /admin: they ask only after someone types, and the browser drops an unused connection within seconds
+    site = ROOT / "frontend"
+    host = re.search(r"supabaseUrl:'([^']+)'", (site / "config.js").read_text(encoding="utf-8"))[1]
+    for name in ("index", "nearme", "nearme/delhi", "fix/water", "hi/fix/water", "city", "reel", "track", "month", "corrections", "bhopal/power-cuts"):
+        assert f'<link rel="preconnect" href="{host}" crossorigin>' in (site / f"{name}.html").read_text(encoding="utf-8"), name
 
 
 def test_cache_rules():
@@ -109,13 +143,13 @@ def test_cache_rules():
     for path, r in rules.items():  # Cloudflare joins the values of every rule that fits, so each one drops the page rule first
         own = [i for i, x in enumerate(r) if x.startswith("Cache-Control")]
         assert path == "/*" or not own or r.index("! Cache-Control") < own[0], path
-    assert "Cache-Control: public, max-age=604800" in rules["/*.js"] and "Cache-Control: no-cache" in rules["/sw.js"]
+    assert all("Cache-Control: public, max-age=31536000, immutable" in rules[x] for x in ("/b/*", "/fonts/*")) and "Cache-Control: no-cache" in rules["/sw.js"]
 
 
 def test_a_page_carries_only_its_own_city():
     for name, page in around_pages().items():
         city = name.split("/")[1][:-5] if name.startswith("nearme/") else "bhopal"
-        assert re.findall(r'src="(?:\.\./)*nearme-data/(\w+)\.js', page) == [city], name
+        assert re.findall(r'src="(?:\.\./)*b/around-(\w+)\.', page) == [city] and f"nearme-data/{city}.js" in build.BUNDLES[f"around-{city}.js"], name
         assert "styles.css" not in page and "fonts/inter-tight-latin-ext" not in page
 
 
@@ -128,7 +162,7 @@ def test_around_stylesheet_drops_only_what_no_page_mentions():
 def test_home_page_stays_under_150_kb():
     # everything the phone fetches on a first visit, as Cloudflare sends it, before the live news and air readings
     site, home = ROOT / "frontend", (ROOT / "frontend/index.html").read_text(encoding="utf-8")
-    text = ["index.html", *re.findall(r'(?:src|href)="([\w/-]+\.(?:js|css))\?', home), "sky.js", "sky-worker.js"]
+    text = ["index.html", *scripts_and_styles(home), next(n for n in build.build() if n.startswith("b/sky-worker."))]
     size = sum(len(gzip.compress((site / f).read_bytes(), 6)) for f in text)
     size += sum((site / f"fonts/inter-tight-{f}.woff2").stat().st_size for f in ("latin", "rupee"))
     assert size < 150_000, size
@@ -141,7 +175,9 @@ def test_offline_copy_lists_files_that_exist():
     for f in around + reel:
         f = f.split("?")[0]
         assert f == "./" or (ROOT / "frontend" / f).is_file() or (ROOT / "frontend" / f"{f}.html").is_file(), f
-    assert {"./", "fonts/inter-tight-latin.woff2"} < set(around) and any(f.startswith("nearme-data/bhopal.js?v=") for f in around)
+    assert {"./", "fonts/inter-tight-latin.woff2"} < set(around) and any(f.startswith("b/around-bhopal.") for f in around)
+    cities = json.loads(re.search(r"const CITY=(.*?);", sw)[1])
+    assert set(cities) == set(build.load_data()["cities"]) and all((ROOT / "frontend" / f).is_file() for f in cities.values())
     assert re.search(r"const V='livable-[0-9a-f]{10}'", sw)
 
 

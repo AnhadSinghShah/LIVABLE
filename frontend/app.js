@@ -502,7 +502,7 @@ function fitWord(){const h=$('.hword'),box=h.parentElement;h.style.fontSize='100
 // A sky takes ~150-300 ms to paint on a phone. paintSky (sky.js) paints it off the page in a worker and keeps
 // each city's picture, so switching cities never freezes the page.
 const skyMax=()=>innerWidth<=720?520:960;
-// The hero opens from a card once its sky is ready (at most ~0.9 s wait, then it goes on without it).
+// On the first visit the heading is there from the first frame, so a slow phone never waits for it; the sky fades in behind it.
 // On a city change it closes, swaps city, sky and text out of sight, and opens again. The motion is CSS (.hero.pre).
 const hero=$('#top'),hcv=$('#heroCv'),wait=ms=>new Promise(r=>setTimeout(r,ms));let heroSeq=0;
 LIVABLE_HERO.init($('#top .frame'),$('#hsky'),$('#heroFx'),$('#hbot'));

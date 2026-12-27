@@ -2,15 +2,16 @@
    Database answers are never cached: stale public records would be shown as current.
    V, AROUND and REEL are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-b438e1283f';
-const AROUND=["./","around.css?v=5039eb0fd8","home.css?v=a863c611e1","config.js?v=326d662643","nearme-data.js?v=595dd574a7","nearme-data/bhopal.js?v=8019a4928f","nearme-services.js?v=8c38b86be2","nearme-areas.js?v=09fa0eceeb","nearme-needs.js?v=3856dfa5fb","nearme-ads.js?v=973907d030","nearme.js?v=76dd8797a2","sky.js?v=74edde8df9","reel-cards.js?v=dbdb146d28","hero.js?v=ed575bc0c9","pill.js?v=a698c07062","home.js?v=3dc3af645b","around.webmanifest","sky-worker.js?v=e39c86be50","sky.js?v=e39c86be50","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2"];
-const REEL=["reel","reel.css?v=15facc16b7","config.js?v=326d662643","reel-cards.js?v=dbdb146d28","sky.js?v=74edde8df9","reel.js?v=c03d1ec17b","pill.js?v=a698c07062","manifest.webmanifest","sky-worker.js?v=e39c86be50","sky.js?v=e39c86be50","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
+const V='livable-dcb95ad928';
+const CITY={"bhopal":"b/around-bhopal.a02dbfa602.js","dehradun":"b/around-dehradun.10f43db7c1.js","delhi":"b/around-delhi.e906809e3a.js","mumbai":"b/around-mumbai.b1cc3bdf27.js","bengaluru":"b/around-bengaluru.4440dea048.js","lucknow":"b/around-lucknow.78aefcc274.js"};
+const AROUND=["./","b/around.a4f9f0f7b7.css","b/home.aa8df30b35.css","b/config.9a84eeb30f.js","b/around-bhopal.a02dbfa602.js","b/home-later.55de645690.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2"];
+const REEL=["reel","b/reel.ff7c429825.css","b/config.9a84eeb30f.js","b/reel.34150c05ef.js","manifest.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
 // Only what this phone opened is saved: Around with the page and city on screen, the reel, or both.
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const open=(await self.clients.matchAll({includeUncontrolled:true,type:'window'})).map(c=>new URL(c.url).pathname),had=u=>caches.match(u,{ignoreSearch:true});
  const around=open.filter(p=>/^\/(?:$|nearme|(?:hi\/)?fix\/)/.test(p)),list=new Set();
- if(around.length||await had('around.css'))for(const f of [...AROUND,...around])list.add(f);
- for(const p of around){const m=/^\/nearme\/(\w+)/.exec(p);if(m)list.add(`nearme-data/${m[1]}.js`)}
+ if(around.length||await had('./'))for(const f of [...AROUND,...around])list.add(f);
+ for(const p of around){const m=/^\/nearme\/(\w+)/.exec(p);if(m)list.add(CITY[m[1]])}
  if(open.some(p=>/^\/reel/.test(p))||await had('reel'))REEL.forEach(f=>list.add(f));
  await (await caches.open(V)).addAll([...new Set([...list].map(f=>new URL(f,location).href))]);
  await self.skipWaiting()})()));
@@ -18,10 +19,10 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
  if(e.request.method!=='GET'||u.origin!==location.origin)return; // database calls go straight to the network
- const mark=/^\?v=[0-9a-f]{10}$/.test(u.search);
+ const mark=u.pathname.startsWith('/b/');
  // network first, so new cards appear at once; fall back to the saved copy offline
  const net=()=>fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:!mark}));
- // a file whose address carries the mark of its contents (?v=) cannot be out of date, so the saved copy is used at once; an older copy of it never is, because an old script breaks a new page
+ // a file whose address carries the mark of its contents (/b/) cannot be out of date, so the saved copy is used at once; an older copy of it never is, because an old script breaks a new page
  e.respondWith(mark?caches.match(e.request).then(r=>r||net()):net());
 });
 // "Tell me when it changes" (track.js). The message carries nothing about the complaint, so the browser's maker learns nothing from it.

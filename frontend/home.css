@@ -8,7 +8,8 @@
 /* side by side from 961px: leave room for the 350px of side text */
 @media(min-width:961px){.hero .hword{font-size:clamp(104px,calc((100vw - 460px)/2.8),250px)}}
 .hero .hside p:last-child{margin-bottom:0}
-@media(max-width:720px){.hero .frame{height:clamp(310px,42vh,380px);height:clamp(310px,42svh,380px)}.hero .hbot{padding-top:14px;gap:10px}.hero .hword{font-size:min(33vw,17vh);font-size:min(33vw,17svh)}.hero .hside p{margin-bottom:10px}.hfact{padding-top:8px;line-height:1.4}}
+@media(max-width:720px){.hero .frame{height:clamp(310px,42vh,380px);height:clamp(310px,42svh,380px)}.hero .hbot{padding-top:14px;gap:10px}.hero .hword{font-size:min(33vw,17vh);font-size:min(33vw,17svh)}.hero .hside p{margin-bottom:10px}.hfact{padding-top:8px;line-height:1.4;min-height:calc(8px + 3lh)}}
+@media(max-width:400px){.hfact{min-height:calc(8px + 4lh)}}
 
 /* Around: opens like the other lead sections (blush label, light heading, muted line); its own cards keep their usual sizes */
 #main:not(.ar-on){max-width:var(--w);padding-top:clamp(24px,3vw,44px);padding-bottom:0}

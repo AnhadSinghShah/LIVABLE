@@ -1,8 +1,13 @@
 """Static HTML must read correctly before (or without) any script running."""
 import re
+import sys
 from pathlib import Path
 
-FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
+ROOT = Path(__file__).resolve().parents[2]
+FRONTEND = ROOT / "frontend"
+sys.path.insert(0, str(ROOT / "backend" / "scripts"))
+from build_site_pages import BUNDLES  # noqa: E402
+
 MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
@@ -39,5 +44,6 @@ def test_every_page_header_keeps_around_one_tap_away():
     for p in pages:
         header = re.search(r"<header.*?</header>", p.read_text(encoding="utf-8"), re.S)[0]
         assert header.count('class="toaround"') == 1, p
-        assert re.search(r'src="(/|(\.\./)*)pill\.js', p.read_text(encoding="utf-8")), p
+        names = re.findall(r'src="(?:/|(?:\.\./)*)b/([\w-]+)\.\w+\.js"', p.read_text(encoding="utf-8"))
+        assert any("pill.js" in BUNDLES.get(f"{n}.js", [f"{n}.js"]) for n in names), p
     assert "(max-width:1260px){.hd .nav{display:flex" in (FRONTEND / "home.css").read_text(encoding="utf-8")

@@ -71,4 +71,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-rtab]');if(!t||!['ArrowLeft','ArrowRight'].includes(e.key))return;
  const i=(TABS.findIndex(([k])=>k===tab)+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length;tab=TABS[i][0];render(city);$(`[data-rtab="${tab}"]`).focus()});
 document.addEventListener('livable:city',e=>render(e.detail.city));
+if(window.LIVABLE_APP)render(LIVABLE_APP.city()); // this file arrives after app.js has chosen the city
 })();

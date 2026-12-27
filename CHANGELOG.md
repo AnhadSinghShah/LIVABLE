@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27 — Fix It form, redesigned for phones
+
+- One thing per screen: "What's wrong?" in six colour tiles, two photos, then check and send. A link from an Around answer skips the first.
+- "Use my location" fills the area and offers the ward's PIN codes. It is worked out on the phone and never sent.
+- The line about the problem is now optional, except for "Other". "Stay anonymous" is one switch, on by default.
+- After sending: a stamp receipt with the code, the department and its state, to track or share on WhatsApp.
+- Checks, limits, storage and tracking are unchanged. The form is still closed to the public (`reportOpen`).
+
 ## 2026-12-26 — Complaints are now "Fix It"
 
 - One name on every page, email and message, in English on the Hindi pages too. Subline: "Report it. Track it. Make them fix it."

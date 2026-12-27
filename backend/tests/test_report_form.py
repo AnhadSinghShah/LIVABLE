@@ -99,7 +99,7 @@ def test_an_emergency_never_reaches_the_form():
     got = node("const KINDS=['garbage'];" + READ + f"return {json.dumps(said)}.map(read)")
     assert all("urgent" in g for g in got), list(zip(said, got))
     # with an emergency on screen the button is off and the calls are the page
-    assert "go.disabled=!!r.urgent||busy" in REPORT and 'href="tel:112"' in REPORT and ".cv-urgent .cv-go" in (SITE / "civic.css").read_text()
+    assert "$('cvGo').disabled=!!r.urgent||busy" in REPORT and 'href="tel:112"' in REPORT and ".cv-urgent .cv-go" in (SITE / "civic.css").read_text()
 
 
 def test_the_office_is_read_from_the_line_or_asked():
@@ -120,9 +120,16 @@ def test_the_form_is_closed_until_the_owner_opens_it():
     assert "CFG.reportOpen&&" in (SITE / "nearme.js").read_text(encoding="utf-8")
 
 
+def test_the_tiles_cover_every_kind():
+    """A kind an Around answer can send must be on a tile, or its link would show the wrong picture. municipal is what Other falls to."""
+    kinds = json.loads(re.search(r"^const REPORT=(.*);$", (SITE / "nearme.js").read_text(encoding="utf-8"), re.M)[1].replace("'", '"'))
+    tiles = set(re.findall(r"^ \{id:'(\w+)'", REPORT, re.M)) | {k for m in re.findall(r"more:\[([^\]]*)\]", REPORT) for k in re.findall(r"\w+", m)}
+    assert set(kinds) - {"municipal"} <= tiles
+
+
 def test_every_field_has_a_label_and_a_message_in_both_languages():
-    ids = set(re.findall(r'<input[^>]*\bid="(\w+)"', REPORT)) | set(re.findall(r'<select id="(\w+)"', REPORT))
-    assert ids >= {"cvWhat", "cvArea", "cvPin", "cvName", "cvCity"} and all(f'for="{i}"' in REPORT for i in ids) and 'for="f_${id}"' in REPORT
+    ids = set(re.findall(r'<input[^>]*\bid="(\w+)"', REPORT))
+    assert ids >= {"cvWhat", "cvArea", "cvPin", "cvName", "cvAnon"} and all(f'for="{i}"' in REPORT for i in ids)
     for name in ("report.js", "civic.js"):
         code = (SITE / name).read_text(encoding="utf-8")
         for en, hi in re.findall(r"L\('((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'\)", code):

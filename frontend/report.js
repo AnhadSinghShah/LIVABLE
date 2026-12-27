@@ -80,7 +80,7 @@ const thumb=k=>`<figure class="fx-shot" data-thumb="${k}"><figcaption>${SHOT[k](
 const two=()=>`${top(1)}<h1 id="fxH" tabindex="-1">${L('Show it.','दिखाएं।')}</h1><div id="fxCam">${input('photo')}${input('place')}<div id="fxShots" class="fx-shots"></div><p class="cv-msg" id="m_photo" role="status"></p><p class="cv-msg" id="m_place" role="status"></p></div>
  <p class="fx-priv">${L('Your photos are never public.','आपकी फ़ोटो कभी सार्वजनिक नहीं होतीं।')} <button type="button" id="cvInfo" aria-label="${L('Who sees my photos?','मेरी फ़ोटो कौन देखता है?')}">ⓘ</button></p>
  <div class="fx-go" id="fxNext" hidden><button type="button" class="btn iv cv-go" id="cvNext">${L('Next','आगे')}</button></div>
- <dialog class="fx-sheet" id="fxSheet" aria-labelledby="fxSt"><h2 id="fxSt">${L('Photos go only to the department. Never public.','फ़ोटो सिर्फ विभाग को जाती हैं। कभी सार्वजनिक नहीं।')}</h2><p>${L('LIVABLE’s owner checks them first. This phone removes the location and phone details before sending. Try to keep faces out.','पहले LIVABLE के मालिक उन्हें जांचते हैं। लोकेशन और फ़ोन की जानकारी भेजने से पहले इसी फ़ोन पर हटती है। चेहरे न आएं तो अच्छा।')} <a href="/privacy#complaints">${L('What is stored','क्या रखा जाता है')}</a></p><form method="dialog"><button class="btn ink">${L('Got it','ठीक है')}</button></form></dialog>`;
+ <dialog class="fx-sheet" id="fxSheet" aria-labelledby="fxSt"><h2 id="fxSt">${L('Who sees my photos? Never the public.','मेरी फ़ोटो कौन देखता है? आम लोग कभी नहीं।')}</h2><p>${L('Cloudflare’s AI looks at a small copy to see if it shows the problem, and keeps nothing. Then LIVABLE’s owner checks, and only the department gets them. This phone removes the location and phone details before sending. Try to keep faces out.','Cloudflare का AI एक छोटी कॉपी देखकर बताता है कि समस्या दिखती है या नहीं, और कुछ नहीं रखता। फिर LIVABLE के मालिक जांचते हैं, और फ़ोटो सिर्फ विभाग को जाती हैं। लोकेशन और फ़ोन की जानकारी भेजने से पहले इसी फ़ोन पर हटती है। चेहरे न आएं तो अच्छा।')} <a href="/privacy#complaints">${L('What is stored','क्या रखा जाता है')}</a></p><form method="dialog"><button class="btn ink">${L('Got it','ठीक है')}</button></form></dialog>`;
 function shots(){const e=$('fxShots'),k=!F.shots.photo?'photo':!F.shots.place?'place':'';
  e.innerHTML=k?`<div class="pn fx-cam"><button type="button" class="fx-shoot" data-open="f_${k}"><b>${SHOT[k]()[0]}</b><span>${SHOT[k]()[1]}</span><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M23 12l-4 7H9a5 5 0 0 0-5 5v26a5 5 0 0 0 5 5h46a5 5 0 0 0 5-5V24a5 5 0 0 0-5-5H45l-4-7z"/><circle class="hi" cx="32" cy="36" r="11" stroke="none"/></svg><i>${L('Open camera','कैमरा खोलें')}</i></button><button type="button" class="fx-pickp" data-open="g_${k}">${L('Choose from phone','फ़ोन से चुनें')}</button></div>${k==='place'?thumb('photo'):''}`
   :thumb('photo')+thumb('place');
@@ -109,12 +109,13 @@ const go=n=>{at=n;history.pushState({at:n},'');draw(1)};
 addEventListener('popstate',e=>{if(sent||busy)return;at=e.state&&e.state.at||(ask.get('need')?2:1);draw(1)});
 const say=(id,t,ok)=>{const e=$(id);if(!e)return;e.textContent=t||'';e.classList.toggle('ok',!!ok)};
 
-async function take(t){const k=t.dataset.shot,f=t.files[0],o=F.shots[k==='photo'?'place':'photo'];if(!f)return;
+async function take(t){const k=t.dataset.shot,f=t.files[0],need=F.need,o=F.shots[k==='photo'?'place':'photo'];if(!f)return;
  say('m_'+k,L('Checking the photo…','फ़ोटो जांच रहे हैं…'),1);ticket=null;
- try{const s=await P.prepare(f);if(o&&P.same(o.look,s.look))throw new Error('twice');F.shots[k]=s;say('m_'+k);if(at===2)shots();else pics0(k);
+ try{const s=await P.prepare(f);if(o&&P.same(o.look,s.look))throw new Error('twice');const m=await P.belongs(s,need,k);if(need!==F.need)return;if(m==='no')throw new Error('other');F.shots[k]=s;if(at===2)shots();else pics0(k);
+  say('m_'+k,m==='unsure'&&k==='photo'?L('Hard to see the problem in this one. A clearer photo helps.','इसमें समस्या साफ नहीं दिख रही। साफ फ़ोटो से मदद मिलेगी।'):'',1);
   // most browsers want a tap before the camera opens again; the big button is there for them
   const n=$('f_place');if(at===2&&!F.shots.place&&n&&navigator.userActivation&&navigator.userActivation.isActive)n.click()}
- catch(e){t.value='';say('m_'+k,e.message==='twice'?L('Same photo twice. This one should show the place.','दोनों फ़ोटो एक जैसी हैं। एक में जगह दिखनी चाहिए।'):X.wrong(e))}}
+ catch(e){t.value='';say('m_'+k,e.message==='other'?k==='photo'?L(`This does not look like “${X.need(need)}”. Take a photo of the problem.`,`यह “${X.need(need)}” जैसी नहीं लगती। समस्या की फ़ोटो लें।`):L('This does not look like a place. Take a shop, gate or street nearby.','यह कोई जगह नहीं लगती। पास की दुकान, गेट या सड़क की फ़ोटो लें।'):e.message==='twice'?L('Same photo twice. This one should show the place.','दोनों फ़ोटो एक जैसी हैं। एक में जगह दिखनी चाहिए।'):X.wrong(e))}}
 const pics0=k=>{box.querySelectorAll(`[data-thumb=${k}] canvas`).forEach(c=>c.remove());pics()};
 
 // the first thing missing, said beside it, with the cursor put there
@@ -151,7 +152,7 @@ function done(c){sent=true;const saved=X.save(c),d=X.dept(c.city,c.need),mail=X.
 
 box.addEventListener('submit',e=>{if(e.target.id!=='cvForm')return;e.preventDefault();send()});
 box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;
- if(b.dataset.need){const same=tile().id===b.dataset.need&&F.need;if(!same){F.need=b.dataset.need;F.picked=F.need!=='other';ticket=null}
+ if(b.dataset.need){const same=tile().id===b.dataset.need&&F.need;if(!same){delete F.shots.photo;F.need=b.dataset.need;F.picked=F.need!=='other';ticket=null}
   go(F.shots.photo&&F.shots.place?3:2);if(at===2&&TOUCH&&!F.shots.photo)$('f_photo').click()}
  else if(b.dataset.kind){F.need=b.dataset.kind;F.picked=true;ticket=null;office();opt();box.querySelector(`[data-kind="${F.need}"]`).focus()}
  else if(b.dataset.code)X.copy(b,b.dataset.code);

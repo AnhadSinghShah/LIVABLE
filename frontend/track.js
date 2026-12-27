@@ -101,7 +101,7 @@ const act=async(f,b,ok,then)=>{const m=$('tkMsg');try{const r=await X.rpc(f,b);i
 const mine1=o=>({p_code:code,p_owner:X.owner(code),...o});
 
 async function after(f){const m=$('tkMsg');m.scrollIntoView({block:'center'});m.textContent=L('Sending the photo…','फ़ोटो भेज रहे हैं…');
- try{const s=await P.prepare(f),r=await X.rpc('complaint_say',mine1({p_act:'after'}));await X.send(r.photo,s.blob);await act('complaint_say',mine1({p_act:'after_done'}),L('Photo sent. LIVABLE checks it, then marks it fixed.','फ़ोटो भेज दी गई। LIVABLE जांचकर इसे “ठीक” करेगा।'))}
+ try{const s=await P.prepare(f);if(await P.belongs(s,t.need,'place')==='no')throw new Error('not_place');const r=await X.rpc('complaint_say',mine1({p_act:'after'}));await X.send(r.photo,s.blob);await act('complaint_say',mine1({p_act:'after_done'}),L('Photo sent. LIVABLE checks it, then marks it fixed.','फ़ोटो भेज दी गई। LIVABLE जांचकर इसे “ठीक” करेगा।'))}
  catch(e){m.textContent=X.wrong(e)}}
 async function push(b){const m=$('tkMsg'),no=x=>{m.textContent=x;m.scrollIntoView({block:'center'})};
  if(!('serviceWorker' in navigator)||!('PushManager' in window))return no(L('This browser cannot show messages. On an iPhone, open LIVABLE from the home screen.','यह ब्राउज़र संदेश नहीं दिखा सकता। iPhone पर LIVABLE को होम स्क्रीन से खोलें।'));

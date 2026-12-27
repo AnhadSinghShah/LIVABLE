@@ -84,7 +84,7 @@ curl -s "$U/storage/v1/object/public/complaints/x.jpg"
 
 ## Photos
 
-1. **The phone** redraws the photo, which drops location, time and model.
+1. **The phone** redraws the photo, which drops location, time and model. A small copy goes to `/photo-check`, where Cloudflare's AI says whether it shows the problem. Nothing is stored. It takes only JPEGs up to 200 KB from our own pages; a script can still use up the day's free AI amount, and then photos pass unchecked until the next day.
 2. **The private bucket** refuses anything over 3 MB or not sent as `image/jpeg`, and any name the database is not waiting for. Nobody but the owner's login and the secret key can read it.
 3. **The database** looks at the stored size and type before a complaint counts.
 4. **The server** (`livable/civic/photos.py`, every hour and before the evening email) opens each new photo, draws it again without any notes and puts that copy in its place. A file that is not really a JPEG is deleted and its complaint goes on hold.

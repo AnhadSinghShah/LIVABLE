@@ -4,3 +4,7 @@
 name = "livable"
 pages_build_output_dir = "frontend"
 compatibility_date = "2026-12-01"
+
+# functions/photo-check.js: the Fix It form asks Cloudflare's AI whether a photo shows the problem
+[ai]
+binding = "AI"

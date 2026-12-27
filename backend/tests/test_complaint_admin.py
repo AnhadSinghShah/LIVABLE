@@ -134,3 +134,9 @@ def test_the_page_is_private_and_every_reason_has_public_words():
     assert "/admin" not in (SITE / "sitemap.xml").read_text(encoding="utf-8") and "sb_secret" not in js and "service_role" not in js
     keys = lambda t, name: set(re.findall(r"(\w+):[\['']", re.search(name + r"=\{(.*?)\};", t, re.S)[1]))  # noqa: E731
     assert keys(js, "REASONS") == keys(track, "GONE") == {"false", "same", "private", "abuse", "not_civic"}
+
+
+def test_the_sign_in_says_which_thing_is_wrong():
+    js = (SITE / "admin.js").read_text(encoding="utf-8")
+    order = [js.index(t) for t in ("r.status===429", "r.status>=500", "j.error_code==='email_not_confirmed'", "Wrong email or password.")]
+    assert order == sorted(order)

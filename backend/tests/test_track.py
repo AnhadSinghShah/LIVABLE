@@ -84,4 +84,4 @@ def test_one_page_answers_for_every_code():
 
 
 def test_my_complaints_is_offered_everywhere():
-    assert "livable-mine" in (SITE / "pill.js").read_text(encoding="utf-8") and "pill.js" in (SITE / "index.html").read_text(encoding="utf-8")
+    assert "livable-mine" in (SITE / "pill.js").read_text(encoding="utf-8") and "b/home-later." in (SITE / "index.html").read_text(encoding="utf-8")

@@ -29,4 +29,9 @@ if(typeof addEventListener==='function')(()=>{
  const wait=()=>{if(set)return;set=true;const go=()=>setTimeout(tell,1500);document.readyState==='complete'?go():addEventListener('load',go)};
  addEventListener('error',e=>{if(e.target===window?ours(e.filename):e.target.tagName==='SCRIPT'&&ours(e.target.src))wait()},true);
  addEventListener('unhandledrejection',e=>{const r=e.reason;if((r instanceof TypeError||r instanceof ReferenceError)&&!/fetch|load|network/i.test(r.message))wait()});
+ // What is below the first screen (script type="later") is fetched once the page is on the screen. A link to a section there lands on it again when it has been drawn.
+ let moved=false;for(const e of ['wheel','touchstart','keydown'])addEventListener(e,()=>{moved=true},{once:true,passive:true});
+ const later=()=>{for(const s of document.querySelectorAll('script[type=later]')){const n=document.createElement('script');n.src=s.src;
+  n.onload=()=>{const to=location.hash&&document.getElementById(location.hash.slice(1));if(to&&!moved)to.scrollIntoView({behavior:'instant'})};document.body.append(n)}};
+ addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>setTimeout(later)));
 })();

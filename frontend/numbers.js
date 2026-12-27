@@ -133,4 +133,5 @@ sec.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.cli
 sec.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-st<700)document.dispatchEvent(new CustomEvent('livable:step',{detail:{dir:dx<0?1:-1}}))},{passive:true});
 window.LIVABLE_NUMBERS={render};
+if(window.LIVABLE_APP)render(LIVABLE_APP.city()); // this file arrives after app.js has chosen the city
 })();

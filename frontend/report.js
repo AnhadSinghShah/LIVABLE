@@ -25,11 +25,11 @@ const kept=()=>last&&X.days(last.on,X.today())<3;
 
 // ---------- which office, read from the line typed
 const read=t=>{const f=N.find(t),n=f.need;return n&&n.urgent?{urgent:n}:n&&X.needs.includes(n.id)&&!f.also.length&&n.id!=='municipal'?{need:n.id}:n&&!X.needs.includes(n.id)?{other:n}:{}};
-function calls(n){const C=D.cities[city],s=D.national.find(x=>x.id==='erss-112'),em=C.services.find(x=>x.cat==='emergency'),ph=em.phones.filter(p=>/police|fire|ambulance/i.test(p.label));
+function calls(n){const C=D.cities[city],s=D.national.find(x=>x.id==='erss-112'),em=(C.services||[]).find(x=>x.cat==='emergency'),ph=(em?em.phones:[]).filter(p=>/police|fire|ambulance/i.test(p.label));
  const hiL={Police:'पुलिस',Fire:'फायर ब्रिगेड',Ambulance:'एम्बुलेंस'},name=l=>{const k=Object.keys(hiL).find(x=>l.includes(x));return L(k,hiL[k])};
  return `<section class="pn alert ar-sos" id="cvSos" tabindex="-1"><h2>${L('This is an emergency. Call now.','यह इमरजेंसी है। अभी कॉल करें।')}</h2><a class="ar-big" href="tel:112" aria-label="${L('Call 1 1 2, emergency','1 1 2 पर कॉल करें, इमरजेंसी')}"><b>112</b><span>${L('Police, fire and ambulance','पुलिस, फायर ब्रिगेड, एम्बुलेंस')}</span></a>
  <p class="ar-more">${ph.map(p=>`<a class="btn" href="tel:${esc(p.n)}">${esc(name(p.label))} ${esc(p.n)}</a>`).join('')}</p><p>${L('This form is not for emergencies. Not one? Change what you wrote.','यह फ़ॉर्म इमरजेंसी के लिए नहीं है। इमरजेंसी नहीं है? अपनी बात बदलकर लिखें।')}</p>
- <p class="small">${X.link(s.src.url,s.src.name)}, ${X.link(em.src.url,em.src.name)}, ${L('checked','जांचा:')} ${X.day(em.checked)}</p></section>`}
+ <p class="small">${X.link(s.src.url,s.src.name)}, ${em?X.link(em.src.url,em.src.name)+', ':''}${L('checked','जांचा:')} ${X.day((em||s).checked)}</p></section>`}
 // The tile decides. Only under "Other" can the line change the kind, until the person picks one there.
 function office(){const e=$('cvOffice');if(!e)return;const r=F.what.length>2?read(F.what):{};
  if(!F.picked)F.need=r.need||'other';
@@ -53,6 +53,8 @@ function ward(){const s=spot(),e=$('cvWard');if(!e)return;if(s.wards.length===1)
  if(e.innerHTML!==html)e.innerHTML=html}
 // "Use my location": worked out on this phone against LIVABLE's own ward map. The position is never sent or kept.
 const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+// the page carries Bhopal's numbers; Dehradun's are fetched when that is the city. Without them the emergency card still shows 112
+const cityData=()=>D.cities[city].services?Promise.resolve():add('nearme-data/dehradun.js').catch(()=>{});
 async function here(b){b.disabled=true;say('m_where',L('Finding your area…','आपका इलाका ढूंढ रहे हैं…'),1);
  try{const [p]=await Promise.all([new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:60000})),add('map-data.js'),add('map-places.js')]);
   const M=window.LIVABLE_MAP,[x0,y0,x1,y1]=M.bounds,{latitude:a,longitude:o,accuracy}=p.coords,c=document.createElement('canvas').getContext('2d');
@@ -160,11 +162,11 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)
 box.addEventListener('input',e=>{const t=e.target;if(t.type==='file')return;ticket=null;
  if(t.id==='cvWhat'){F.what=X.tidy(t.value);office();opt()}
  else if(t.id==='cvArea'){F.area=X.tidy(t.value);near=0;ward()}
- else if(t.id==='cvPin'){F.pin=X.tidy(t.value);const c=CITIES.find(x=>PIN[x].test(F.pin));if(c&&c!==city){city=c;near=0;if(!X.on(c)){F.pin='';return draw(1)}office()}ward()}
+ else if(t.id==='cvPin'){F.pin=X.tidy(t.value);const c=CITIES.find(x=>PIN[x].test(F.pin));if(c&&c!==city){city=c;near=0;if(!X.on(c)){F.pin='';return draw(1)}cityData().then(office)}ward()}
  else if(t.id==='cvName')F.name=X.tidy(t.value)});
 box.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.shot)take(t);
  else if(t.id==='cvWhat'&&X.tidy(t.value)!==t.value.trim()){t.value=F.what;say('m_what',L('Phone numbers and emails are removed.','फ़ोन नंबर और ईमेल हटा दिए गए।'))}
  else if(t.id==='cvAnon'){F.named=!t.checked;$('cvNameP').hidden=!F.named;ticket=null;if(F.named)$('cvName').focus()}});
-draw();
+cityData().then(()=>draw());
 })();

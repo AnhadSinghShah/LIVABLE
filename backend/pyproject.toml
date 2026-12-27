@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "cryptography>=43", "pillow>=10.1"]
+dev = ["pytest>=8", "cryptography>=43", "pillow>=10.1", "tdewolff-minify==2.25.0"]  # the minifier is pinned: another version writes other files, and test_site_pages.py compares them
 translate = ["ctranslate2>=4", "huggingface_hub", "transformers>=4.40,<5", "sentencepiece"]
 # Install torch first from https://download.pytorch.org/whl/cpu to keep it small.
 indictrans = ["torch", "transformers>=4.40,<5", "sentencepiece", "IndicTransToolkit"]

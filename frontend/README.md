@@ -1,6 +1,6 @@
 # LIVABLE public website (`frontend/`)
 
-A static site with no server of its own. Its files are committed as served; after an edit to Around, `backend/scripts/build_site_pages.py` rewrites the parts it generates: `index.html` (the home page: Bhopal hero, Around, today, conditions; written by hand with `home.css` and `home.js`, only its contact list is generated), `city.html` (Know your city, the home page until 23 December 2026), `styles.css`,
+A static site with no server of its own. Its files are committed as served; after an edit to Around, `backend/scripts/build_site_pages.py` joins each page's scripts into `b/` (never edit that folder) and rewrites the parts it generates: `index.html` (the home page: Bhopal hero, Around, today, conditions; written by hand with `home.css` and `home.js`, only its contact list is generated), `city.html` (Know your city, the home page until 23 December 2026), `styles.css`,
 `app.js`, `sky.js` (painted city skies; `PHOTO`/`PHOTO_CREDIT` can swap in a photograph; Bhopal uses one), `hero.js` (half a screen high; the moving layer and parallax over the hero; decoration, not data), `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows

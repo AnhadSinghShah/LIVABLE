@@ -30,6 +30,7 @@
 .fx-art{fill:var(--ink);stroke:none}.fx-art .hi{fill:var(--deep)}.fx-art .lo{fill:var(--iv)}.fx-art .hi[stroke-width]{fill:none;stroke:var(--deep)}
 .fx-tiles .fx-art{position:absolute;right:-6px;bottom:-9px;width:clamp(74px,24vw,118px);height:clamp(74px,24vw,118px);transition:transform .35s var(--spring)}
 .fx-tiles li:nth-child(3) .fx-art{width:clamp(62px,18vw,100px);height:clamp(62px,18vw,100px)}
+@media (min-width:600px){.fx-tiles b{font-size:31px}.fx-tiles .fx-art,.fx-tiles li:nth-child(3) .fx-art{width:78px;height:78px}} /* wide, low tiles: the drawing stays clear of the words */
 @media (max-height:700px){.fx-tiles .fx-art,.fx-tiles li:nth-child(3) .fx-art{width:54px;height:54px}}
 .fx-sos{text-align:center;font-size:15px}.fx .fx-sos a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;font-weight:500}
 .fx-note{font-size:15px;color:var(--blush)!important}

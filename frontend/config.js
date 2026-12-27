@@ -12,3 +12,21 @@ window.LIVABLE_CONFIG={
  correctionsEmail:'', // where departments write to correct a figure; while empty, pages point to the Corrections page
  reportOpen:false // true opens the complaint form to everyone; docs/complaints.md lists what must be ready first
 };
+
+/* When a script does not fit its page (an old copy of one of them, or a file that did not arrive), the parts still saying "Loading…" say so and offer a reload.
+   It is here because every page with something to load runs this file first. */
+if(typeof addEventListener==='function')(()=>{
+ let hi=document.documentElement.lang==='hi',set=false;try{hi=hi||localStorage.getItem('livable-lang')==='hi'}catch(e){}
+ const ours=u=>!!u&&new URL(u,location.href).origin===location.origin;
+ const fresh=async b=>{b.disabled=true;
+  try{for(const k of await caches.keys())await caches.delete(k);
+   await Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>x.src||x.href).filter(ours).map(u=>fetch(u,{cache:'reload'})))}catch(e){}
+  location.reload()};
+ const tell=()=>{for(const el of document.querySelectorAll('.jsl')){if(el.closest('.kick')){el.textContent='';continue} // the reel's small line above its heading
+  const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=hi?'रीफ़्रेश करें':'Refresh';b.addEventListener('click',()=>fresh(b));
+  el.setAttribute('role','alert');el.replaceChildren(hi?'इस पेज को रीफ़्रेश करना होगा। ':'This page needs a refresh. ',b)}};
+ // a part that is only slow draws over the message when it arrives
+ const wait=()=>{if(set)return;set=true;const go=()=>setTimeout(tell,1500);document.readyState==='complete'?go():addEventListener('load',go)};
+ addEventListener('error',e=>{if(e.target===window?ours(e.filename):e.target.tagName==='SCRIPT'&&ours(e.target.src))wait()},true);
+ addEventListener('unhandledrejection',e=>{const r=e.reason;if((r instanceof TypeError||r instanceof ReferenceError)&&!/fetch|load|network/i.test(r.message))wait()});
+})();

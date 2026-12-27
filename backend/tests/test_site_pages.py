@@ -80,12 +80,36 @@ def around_pages():
     return {n: t for n, t in build.build().items() if n.startswith(("index.html", "nearme.html", "nearme/", "fix/", "hi/fix/"))}
 
 
-def test_every_around_page_names_its_files_by_their_contents():
-    for name, page in around_pages().items():
-        files = re.findall(r'(?:src|href)="(?:\.\./)*([\w/-]+\.(?:js|css))(\?v=(\w+))?"', page)
-        assert len(files) >= 9, name
-        for f, _, mark in files:
-            assert mark == hashlib.sha256((ROOT / "frontend" / f).read_bytes()).hexdigest()[:10], (name, f)
+def test_every_page_names_its_files_by_their_contents():
+    # an unmarked script is kept by phones and runs, old, in a new page: /report stuck on "Loading…" on 27 Dec 2026
+    site = ROOT / "frontend"
+    for path in site.rglob("*.html"):
+        for f, _, mark in re.findall(r'(?:src|href)="(?!https?:)(?:/|(?:\.\./)*)([^"?]+\.(?:js|css))(\?v=(\w+))?"', path.read_text(encoding="utf-8")):
+            assert mark == hashlib.sha256((site / f).read_bytes()).hexdigest()[:10], (path.name, f)
+    # files that scripts load themselves
+    for path in site.rglob("*.js"):
+        for call in re.findall(r"(?:new Worker|importScripts)\(([^)]*)\)|href:'([^']*\.css[^']*)'", path.read_text(encoding="utf-8")):
+            assert "?v=" in "".join(call) or "location.search" in "".join(call), (path.name, call)
+
+
+def test_a_changed_script_changes_its_address():
+    page = '<script src="/report.js?v=0000000000" defer></script><link rel="stylesheet" href="../civic.css"><script src="https://a.b/c.js"></script>'
+    one, two = (build.stamp(page, {"report.js": t, "civic.css": "a{}"}) for t in ("old", "new"))
+    assert one != two and one == build.stamp(one, {"report.js": "old", "civic.css": "a{}"}) and '<script src="https://a.b/c.js">' in one
+
+
+def test_cache_rules():
+    rules, rule = {}, None
+    for line in (ROOT / "frontend" / "_headers").read_text(encoding="utf-8").splitlines():
+        if line.startswith("/"):
+            rule = rules[line] = []
+        elif line.startswith("  "):
+            rule.append(line.strip())
+    assert "Cache-Control: no-cache" in rules["/*"]
+    for path, r in rules.items():  # Cloudflare joins the values of every rule that fits, so each one drops the page rule first
+        own = [i for i, x in enumerate(r) if x.startswith("Cache-Control")]
+        assert path == "/*" or not own or r.index("! Cache-Control") < own[0], path
+    assert "Cache-Control: public, max-age=604800" in rules["/*.js"] and "Cache-Control: no-cache" in rules["/sw.js"]
 
 
 def test_a_page_carries_only_its_own_city():
@@ -172,7 +196,7 @@ def test_every_answer_and_zone_has_a_page_in_both_languages_that_name_each_other
 
 
 def test_no_two_pages_share_a_title_or_description():
-    files = {n: t for n, t in build.build().items() if n.endswith(".html") and n != "nearme.html"}
+    files = {n: t for n, t in build.build().items() if n.endswith(".html") and n not in ("nearme.html", "404.html") and "<title>" in t}
     for tag in (r"<title>(.*?)</title>", r'<meta name="description" content="([^"]*)"'):
         found = [re.search(tag, t)[1] for t in files.values()]
         assert len(set(found)) == len(found), [x for x in found if found.count(x) > 1]

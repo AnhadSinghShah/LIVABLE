@@ -1,4 +1,8 @@
 # Cloudflare Pages response headers for every page and file.
+# Cache-Control: a page is checked with the server each time. Scripts and styles are kept a week by the browser, because their address
+# carries a mark of their contents (?v=, written by build_site_pages.py) and changes when they do. A week, not a year: a phone that asks in
+# the seconds between two deploys can save the old file under the new mark. Cloudflare's own copy is always checked, for the same reason.
+# Rules for one address are joined, so "! Cache-Control" drops the page rule first. Cloudflare raises a shorter time to 4 hours for files (not pages).
 # microphone=(self): Around can listen when someone taps the mic; no embedded third party can.
 # geolocation=(self): "Use my location" in the Fix It form, worked out on the phone and never sent.
 # The page-specific Content-Security-Policy is in each HTML file's <meta> tag; these
@@ -11,6 +15,26 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
+  Cache-Control: no-cache
+
+/*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+  Cloudflare-CDN-Cache-Control: no-cache
+
+/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+  Cloudflare-CDN-Cache-Control: no-cache
+
+# The one script without a mark: browsers look for a new one at the same address.
+/sw.js
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/img/*
+  ! Cache-Control
+  Cache-Control: public, max-age=14400
 
 # Repository notes, not part of the site.
 /README.md
@@ -19,8 +43,10 @@
 # The owner's desk: not for search engines, and never kept by a browser or a cache in between.
 /admin
   X-Robots-Tag: noindex, nofollow
+  ! Cache-Control
   Cache-Control: no-store
 
 # Font files never change under the same name; let browsers keep them for a year.
 /fonts/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

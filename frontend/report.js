@@ -124,7 +124,7 @@ function check(){for(const m of ['m_what','m_where','m_all'])say(m);
 // Cloudflare Turnstile, loaded only when somebody sends: usually nothing shows, sometimes a box to tick. A pass works once, so each try asks for its own; the database checks it (0037).
 async function human(){if(!window.turnstile)await add('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit').catch(()=>{throw new Error('human_down')});
  const e=$('cvHuman');e.textContent='';const d=e.appendChild(document.createElement('div'));
- return new Promise((ok,no)=>{const fail=()=>{no(new Error('human'));return true};turnstile.render(d,{sitekey:X.CFG.turnstileKey,action:'fixit',appearance:'interaction-only',callback:ok,'error-callback':fail,'timeout-callback':fail,'unsupported-callback':fail})})}
+ return new Promise((ok,no)=>{const fail=()=>{no(new Error('human'));return true};turnstile.render(d,{sitekey:X.CFG.turnstileKey,action:'fixit',appearance:'interaction-only',callback:t=>{say('m_all');ok(t)},'before-interactive-callback':()=>{say('m_all',L('Tick the box to send.','भेजने के लिए बॉक्स पर टिक करें।'),1);e.scrollIntoView({block:'center'})},'error-callback':fail,'timeout-callback':fail,'unsupported-callback':fail})})}
 async function send(){if(busy||!check())return;busy=true;const b=$('cvGo'),step=t=>{b.disabled=true;b.textContent=t},what=F.what||X.need(F.need); // the database wants a line; with no note, the kind of problem is the line
  try{
   if(!ticket){step(L('Sending…','भेज रहे हैं…'));const pass=await human();ticket=await X.rpc('complaint_new',{p_human:pass,p_city:city,p_need:F.need,p_what:what,p_area:F.area,p_pin:F.pin,p_device:X.device(),p_look:F.shots.photo.look,p_ward:F.ward||null,p_zone:zoneOf(F.ward),p_name:F.named&&F.name||null})}

@@ -126,16 +126,16 @@ Fake mail then goes to spam. Before that step, do not send as `complaints@livabl
 
 ## Backups
 
-`backup.yml` runs every Sunday morning, India time. It copies the complaint tables into a zip and stores it as a release in the private repository `AnhadSinghShah/livable-backups`. It refuses a repository that is not private. Copies older than 4 weeks are deleted, because LIVABLE promises to delete what people typed.
+`backup.yml` runs every Sunday morning, India time. It copies the complaint tables into a zip and stores it as a release in the private repository `AnhadSinghShah/livable-backup`. It refuses a repository that is not private. Copies older than 4 weeks are deleted, because LIVABLE promises to delete what people typed.
 
 **Not in it:** photos, browser message addresses, and marks kept for hours or days (`LEFT_OUT` in `backend/scripts/complaints_backup.py`). News is not in it either; that can be collected again only in part.
 
 **Set up once**
 
-1. GitHub, New repository: name `livable-backups`, **Private**, tick "Add a README file".
-2. GitHub, Settings, Developer settings, Fine-grained tokens, Generate: only the repository `livable-backups`, permission Contents "Read and write", nothing else. Note the end date in your calendar.
+1. GitHub, New repository: name `livable-backup`, **Private**, tick "Add a README file".
+2. GitHub, Settings, Developer settings, Fine-grained tokens, Generate: only the repository `livable-backup`, permission Contents "Read and write", nothing else. Note the end date in your calendar.
 3. In the `livable` repository, Settings, Secrets and variables, Actions: add it as `BACKUP_TOKEN`.
-4. Actions, backup, Run workflow. A zip should appear under Releases in `livable-backups`.
+4. Actions, backup, Run workflow. A zip should appear under Releases in `livable-backup`.
 
 **Restore**
 

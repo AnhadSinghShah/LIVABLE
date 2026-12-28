@@ -1,5 +1,7 @@
 """The security rules in docs/security.md that must not slip: headers, keys, workflows, who can read what, the bot check, photos and backups."""
+import base64
 import datetime
+import hashlib
 import importlib.util
 import io
 import re
@@ -35,7 +37,7 @@ def test_no_secret_key_is_in_the_site():
 
 def test_every_page_has_a_strict_policy():
     for path in SITE.rglob("*.html"):
-        if path.name.startswith("google"):  # Google's own file; its policy is in _headers
+        if path.name.startswith("google") or path == SITE / "pitch.html":  # Google's own file: its policy is in _headers. The demo: the next test
             continue
         found = re.findall(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)"', path.read_text(encoding="utf-8"))
         assert len(found) == 1, path.name
@@ -43,6 +45,18 @@ def test_every_page_has_a_strict_policy():
         assert rules["default-src"] == "'self'" and rules["base-uri"] == "'none'" and rules["form-action"] == "'none'", path.name
         assert "unsafe" not in found[0] and "*" not in found[0] and " http:" not in found[0], path.name
         assert ("challenges.cloudflare.com" in found[0]) == (path.name == "report.html"), path.name
+
+
+def test_the_pitch_demo_can_send_nothing_and_runs_only_its_own_script():
+    """One file that also opens from a phone's downloads, so its script and styles are inside it. The script is allowed by its hash, never by 'unsafe-inline'."""
+    html = (SITE / "pitch.html").read_text(encoding="utf-8")
+    [policy] = re.findall(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)"', html)
+    [script] = re.findall(r"<script>(.*?)</script>", html, re.S)
+    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    assert dict(r.strip().split(" ", 1) for r in policy.split(";")) == {
+        "default-src": "'none'", "script-src": f"'sha256-{digest}'", "style-src": "'unsafe-inline'", "img-src": "data: blob:", "font-src": "data:",
+        "connect-src": "'none'", "form-action": "'none'", "base-uri": "'none'"}
+    assert '<meta name="robots" content="noindex">' in html
 
 
 def headers():

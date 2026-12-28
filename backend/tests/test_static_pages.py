@@ -39,7 +39,7 @@ def test_loading_text_has_no_script_fallback():
 
 def test_every_page_header_keeps_around_one_tap_away():
     """Under 1261px the menu is hidden, so each header carries the Around pill; the home page shows its menu at every width instead."""
-    pages = [p for p in FRONTEND.rglob("*.html") if not p.name.startswith("google") and p != FRONTEND / "index.html"]
+    pages = [p for p in FRONTEND.rglob("*.html") if not p.name.startswith("google") and p not in (FRONTEND / "index.html", FRONTEND / "pitch.html")]  # pitch.html is a stand-alone demo
     assert len(pages) > 80
     for p in pages:
         header = re.search(r"<header.*?</header>", p.read_text(encoding="utf-8"), re.S)[0]
@@ -55,7 +55,7 @@ def test_fix_it_stands_beside_around_and_know_your_city():
         html = p.read_text(encoding="utf-8")
         for menu in re.findall(r'<nav class="nav" aria-label="Main">(.*?)</nav>', html):
             assert [h.rsplit("/", 1)[-1] for h in re.findall(r'href="([^"]*)"', menu)][:4] == ["", "city", "report", "about"], p
-        assert p.name in ("report.html", "admin.html") or p.name.startswith("google") or 'class="tofix"' in html, p
+        assert p.name in ("report.html", "admin.html", "pitch.html") or p.name.startswith("google") or 'class="tofix"' in html, p
         assert "←</span> Around" not in html, p
     city = (FRONTEND / "city.html").read_text(encoding="utf-8")
     assert '<a href="report">Fix It' in city and "wkBody" not in city

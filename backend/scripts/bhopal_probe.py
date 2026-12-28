@@ -65,3 +65,14 @@ for site, paths in SITES.items():
 r = f.get("https://www.amarujala.com/sitemap-news-v1.xml")
 bad = re.findall(rb".{0,40}[\x00-\x08\x0b\x0c\x0e-\x1f].{0,20}|.{0,40}&(?!#|amp;|lt;|gt;|quot;|apos;).{0,20}", r.content)
 print("\nAmar Ujala broken places now:", len(bad), bad[:5])
+
+print("\nWhat the adapters keep:")
+from livable.sources import ADAPTERS  # noqa: E402
+
+for slug in ("mpbreakingnews-news-sitemap", "navbharatlive-news-sitemap", "ibc24-news-sitemap"):
+    a = ADAPTERS[slug]()
+    docs = a.parse(f.get(a.url).content)
+    print(f"  {slug}: {len(docs)} kept")
+    for d in docs[:200]:
+        if "मेट्रो" in d.title or "पिलर" in d.title:
+            print("     METRO:", d.published_at, d.publisher, d.title)

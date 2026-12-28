@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 — Three more Bhopal news sites, and one bad character no longer loses a newspaper
+
+- LIVABLE missed the report that 10 metro pillars near Karond are being rebuilt. None of its newspapers had it in what was collected. MP Breaking News and Navbharat Live did, so both are now read every hour, with IBC24. Headline, link and date only.
+- Amar Ujala was lost for 9 hourly runs on 28 December because its list held one invalid character. A broken entry is now skipped and the rest kept; the log says how many.
+- Left out because their robots.txt refuses AI crawlers: Dainik Bhaskar, ETV Bharat, Haribhoomi, Bansal News. Instagram pages are not collected.
+
 ## 2026-12-27 — The desk: undo an approval, and readable lists
 
 - After Approve, an "Undo, put it on hold" button stands beside "done". A complaint found by its code shows "Undo approval", and "No code? Show open complaints" lists the 50 newest. A search goes up to its result, and takes a pasted link or the last six signs.

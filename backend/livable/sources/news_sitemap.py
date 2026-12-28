@@ -15,6 +15,11 @@ has no robots.txt rules naming AI crawlers. Left out because their robots.txt bl
 crawlers by name: The Hindu, Deccan Herald, Prajavani. Refused robots.txt (HTTP 403):
 Indian Express, Loksatta. Mid-day's sitemap answered HTTP 500.
 
+MP Breaking News, Navbharat Live and IBC24 added 2026-12-28 (scripts/bhopal_probe.py, run
+52240868301), after LIVABLE missed the Karond metro pillar story they carried. Left out because
+their robots.txt blocks AI crawlers by name: ETV Bharat, Haribhoomi, Bansal News. Could not read
+robots.txt: News18 Hindi, Zee News.
+
 Stores headline, link and publication time only: article text stays with the publisher.
 """
 
@@ -26,10 +31,8 @@ from datetime import datetime
 from typing import ClassVar
 from urllib.parse import urlsplit
 
-from defusedxml import ElementTree as ET
-
 from livable.citywords import mentions_a_city
-from livable.sources.base import DocumentCandidate
+from livable.sources.base import DocumentCandidate, parse_feed
 
 # (host, path prefix) -> city. Shared with tagging.py so filter and tag never disagree.
 CITY_DESKS: dict[tuple[str, str], str] = {
@@ -41,6 +44,9 @@ CITY_DESKS: dict[tuple[str, str], str] = {
     ("www.amarujala.com", "/dehradun/"): "Dehradun",
     ("www.amarujala.com", "/video/dehradun/"): "Dehradun",
     ("www.jagran.com", "/madhya-pradesh/bhopal-"): "Bhopal",
+    ("www.mpbreakingnews.in", "/bhopal/"): "Bhopal",
+    ("navbharatlive.com", "/madhya-pradesh/bhopal/"): "Bhopal",
+    ("www.ibc24.in", "/madhya-pradesh/bhopal/"): "Bhopal",
     ("www.jagran.com", "/uttarakhand/dehradun-city-"): "Dehradun",
     ("www.jagran.com", "/delhi/"): "Delhi",
     ("www.amarujala.com", "/delhi/"): "Delhi",
@@ -83,7 +89,7 @@ class NewsSitemapAdapter:
         return [self.url]
 
     def parse(self, content: bytes) -> list[DocumentCandidate]:
-        root = ET.fromstring(content)
+        root = parse_feed(content, "url")
         out: list[DocumentCandidate] = []
         for node in root.findall("{*}url"):
             loc = (node.findtext("{*}loc") or "").strip()
@@ -100,6 +106,8 @@ class NewsSitemapAdapter:
             pub = news.find("{*}publication")
             language = (pub.findtext("{*}language") if pub is not None else None) or "hi"
             name = (pub.findtext("{*}name") if pub is not None else None) or self.publisher
+            if len(name) > 60:  # IBC24 fills its name with search words
+                name = self.publisher
             out.append(
                 DocumentCandidate(
                     url=loc,
@@ -140,3 +148,21 @@ class JagranAdapter(NewsSitemapAdapter):
     slug = "jagran-news-sitemap"
     url = "https://www.jagran.com/news-sitemap.xml"
     publisher = "Dainik Jagran"
+
+
+class MpBreakingNewsAdapter(NewsSitemapAdapter):
+    slug = "mpbreakingnews-news-sitemap"
+    url = "https://www.mpbreakingnews.in/news-sitemap.xml"
+    publisher = "MP Breaking News"
+
+
+class NavbharatLiveAdapter(NewsSitemapAdapter):
+    slug = "navbharatlive-news-sitemap"
+    url = "https://navbharatlive.com/news_sitemap.xml"
+    publisher = "Navbharat Live"
+
+
+class Ibc24Adapter(NewsSitemapAdapter):
+    slug = "ibc24-news-sitemap"
+    url = "https://www.ibc24.in/news-sitemap.xml"
+    publisher = "IBC24"

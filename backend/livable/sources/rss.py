@@ -12,9 +12,7 @@ from datetime import datetime
 from email.utils import parsedate_to_datetime
 from typing import ClassVar
 
-from defusedxml import ElementTree as ET
-
-from livable.sources.base import DocumentCandidate
+from livable.sources.base import DocumentCandidate, parse_feed
 
 
 def _date(text: str | None) -> datetime | None:
@@ -36,7 +34,7 @@ class RssAdapter:
         return [self.url]
 
     def parse(self, content: bytes) -> list[DocumentCandidate]:
-        root = ET.fromstring(content)
+        root = parse_feed(content, "item")
         out: list[DocumentCandidate] = []
         for item in root.iter("item"):
             title = " ".join((item.findtext("title") or "").split())

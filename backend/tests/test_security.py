@@ -187,3 +187,32 @@ def test_around_use_only_adds_and_hides_small_samples(anon):
     _as_anon(anon, "SELECT around_use_add('bhopal', 'missed')")
     anon.commit()
     assert _as_anon(anon, "SELECT * FROM around_rate('bhopal')") == [(97, 100)]
+
+
+def test_partner_count_only_adds_and_never_for_an_emergency(anon):
+    """0040: totals for a paid space. No reading, no lead, no emergency or hospital, and 3 a day from one connection."""
+    from livable.migrate import DEFAULT_MIGRATIONS_DIR
+    anon.execute("DROP FUNCTION partner_count(text, text, text); DROP TABLE partner_counts")
+    anon.execute((DEFAULT_MIGRATIONS_DIR / "0040_partner_counts.sql").read_text())
+    anon.commit()
+
+    def add(*what, ip="203.0.113.7"):
+        anon.execute("SELECT set_config('request.headers', %s, true)", (json.dumps({"cf-connecting-ip": ip}),))
+        _as_anon(anon, "SELECT partner_count(%s, %s, %s)", what)
+        anon.commit()
+
+    for _ in range(5):
+        add("test-lab", "planned_care", "call")
+    add("test-lab", "planned_care", "call", ip="203.0.113.8")
+    assert anon.execute("SELECT partner, place, kind, n FROM partner_counts").fetchall() == [("test-lab", "planned_care", "call", 4)]
+    for bad in (("test-lab", "emergency", "call"), ("test-lab", "hospital", "call"), ("test-lab", "water", "lead"), ("A Name", "water", "call")):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            add(*bad)
+        anon.rollback()
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        _as_anon(anon, "SELECT * FROM partner_counts")
+    anon.execute("INSERT INTO partner_counts SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date, 'made-up-' || i, 'water', 'call' FROM generate_series(1, 199) i")
+    anon.commit()
+    add("one-more", "water", "call")
+    add("test-lab", "planned_care", "call", ip="203.0.113.9")  # a partner already counted today still is
+    assert anon.execute("SELECT count(*), max(n) FROM partner_counts").fetchone() == (200, 5)

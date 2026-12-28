@@ -70,6 +70,14 @@ const file181=()=>{const d=X.dept(t.city,t.need),e=X.CH[t.city].escalation;retur
 const tapKey='livable-fixed',tapped=()=>X.keep.get(tapKey).split(' ').includes(code);
 const tapBtn=s=>`<button type="button" class="btn" id="tkFix"${tapped()?' disabled':''}>${tapped()?L('You said it is fixed','आपने “ठीक” बताया'):s}</button>`;
 const taps=()=>`<p class="small">${t.fix_taps?L('1 of 2 people has said it is fixed. ','2 में से 1 व्यक्ति ने बताया कि ठीक हो गया। '):''}${L('“Fixed” = two people say so, or one checked photo.','“ठीक” = दो लोग बताएं, या एक जांची हुई फ़ोटो।')}</p>`;
+// "me too" from the people around, and a picture of the public record for a Story
+const crowd=()=>{const n=+t.metoo||0;return `<section class="pn dkp" id="tkFive"><h2>${n>=X.GOAL?L(`${n} people said “me too”`,`${n} लोगों ने “मैं भी” बताया`):L(`Get ${X.GOAL} neighbours to say “me too”`,`${X.GOAL} पड़ोसियों से “मैं भी” कहलवाएं`)}</h2>
+ ${n<X.GOAL?`<p><progress class="cv-prog" max="${X.GOAL}" value="${n}" aria-label="${L('Me too','मैं भी')}"></progress> <span class="cv-n">${L(`${n} of ${X.GOAL} so far`,`अब तक ${X.GOAL} में से ${n}`)}</span></p>`:''}
+ <p class="ar-more"><a class="btn iv" href="${X.wa(X.ask(t))}" target="_blank" rel="noopener">${L('Ask on WhatsApp','WhatsApp पर पूछें')}</a><button type="button" class="btn" id="tkCard">${L('Picture for your Story','स्टोरी के लिए तस्वीर')}</button></p>
+ <p class="small">${L(`${X.GOAL} is LIVABLE’s goal, not an official rule. One “me too” is one phone; LIVABLE does not check addresses.`,`${X.GOAL} LIVABLE का लक्ष्य है, सरकारी नियम नहीं। एक “मैं भी” एक फ़ोन से है; LIVABLE पता नहीं जांचता।`)}</p></section>`};
+const card=()=>LIVABLE_CARD({kick:`Fix It · ${X.cityName(t.city)}`,title:`${X.need(t.need)}, ${plain(X.place(t))}`,big:t.days<1?L('Reported today','आज दर्ज हुई'):L(`Open ${X.daysText(t.days)}`,`${X.daysText(t.days)} से बाकी`),
+ rows:[[L('Status','स्थिति'),plain(X.waits(t))],[L('Me too','मैं भी'),`${+t.metoo||0}`]],label:L(`Citizen submitted. Registered with LIVABLE, not the government. As of ${day(X.today())}.`,`नागरिक ने बताया। LIVABLE के पास दर्ज, सरकार के पास नहीं। ${day(X.today())} तक।`),
+ note:L('Same problem? Say “me too”:','आपके यहाँ भी? “मैं भी” बताएं:'),url:X.url(t.code),file:t.code,text:X.ask(t)});
 const metooKey='livable-metoo',me=()=>X.keep.get(metooKey).split(' ').includes(code);
 function one(){
  $('tkT').textContent=X.need(t.need);$('tkL').textContent='';document.title=`${X.need(t.need)}, ${t.code} · Fix It · LIVABLE`;
@@ -79,7 +87,7 @@ function one(){
  <section aria-label="${L('Receipt','रसीद')}">${X.slip(t,{head:`<p class="sl-h">${status(t.status)}</p>`,rows:[[L('Problem','समस्या'),X.need(t.need)],[L('Place','जगह'),X.place(t)],[L('Date','तारीख'),day(t.made_on)],[L('Status','स्थिति'),X.waits(t)],[L('Me too','मैं भी'),`${+t.metoo}`]],
   sum:t.status==='closed'?L(`Marked closed on ${day(t.closed_on)}`,`${day(t.closed_on)} को बंद बताई गई`):t.status==='no_update'?L(`Nothing new for 60 days. Made ${X.daysText(t.days)} ago.`,`60 दिन से कुछ नया नहीं। ${X.daysText(t.days)} पहले दर्ज हुई।`):open?t.days<1?L('Registered today','आज दर्ज हुई'):L(`Open for ${X.daysText(t.days)}`,`${X.daysText(t.days)} से बाकी`):t.days<1?L('Fixed the same day','उसी दिन ठीक'):L(`Fixed in ${X.daysText(t.days)}`,`${X.daysText(t.days)} में ठीक`)})}</section>
  <div class="fx-acts">${open&&!t.mine?`<button type="button" class="btn iv" id="tkMe"${me()?' disabled':''}>${me()?L('You said me too','आपने “मैं भी” बताया'):L('Still open (me too)','अब भी बाकी (मैं भी)')}</button>`:''}<a class="btn" href="${X.wa(share)}" target="_blank" rel="noopener">${L('Share on WhatsApp','WhatsApp पर भेजें')}</a><button type="button" class="btn" id="tkCopy">${L('Copy the link','लिंक कॉपी करें')}</button></div>
- ${open?`<p class="fx-next">${X.roles(t)}</p>${silent()}`:''}
+ ${open?`<p class="fx-next">${X.roles(t)}</p>${crowd()}${silent()}`:''}
  <p class="cv-msg cv-end" id="tkMsg" role="status">${esc(said)}</p>
  ${open&&t.official_to!=='cm'?file181():''}
  <section class="pn dkp"><h2>${L('Where it stands','अभी कहां है')}</h2>${timeline()}</section>
@@ -116,6 +124,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.id==='cvLang'){X.flip();if(t){document.documentElement.lang=L('en','hi');one()}else load();const l=$('cvLang');if(l)l.focus()}
  else if(b.id==='tkMe')act('complaint_metoo',{p_code:code,p_device:X.device()},L('Counted. Thank you.','गिन लिया गया। धन्यवाद।'),()=>X.keep.set(metooKey,`${X.keep.get(metooKey)} ${code}`.trim()));
  else if(b.id==='tkFix')act('complaint_fixed',{p_code:code,p_device:X.device()},L('Counted. Thank you.','गिन लिया गया। धन्यवाद।'),()=>X.keep.set(tapKey,`${X.keep.get(tapKey)} ${code}`.trim()));
+ else if(b.id==='tkCard'){b.disabled=true;card().then(r=>{if(r==='saved')b.textContent=L('Saved to your downloads','डाउनलोड में सेव हो गई')},e=>{$('tkMsg').textContent=L('Could not make the picture. Take a screenshot instead.','तस्वीर नहीं बन सकी। स्क्रीनशॉट ले लें।')}).finally(()=>{b.disabled=false})}
  else if(b.id==='tkCopy')X.copy(b,X.url(code));
  else if('copy' in b.dataset)X.copy(b,b.previousElementSibling.value);
  else if(b.dataset.act)act('complaint_say',mine1({p_act:b.dataset.act}),b.dataset.act==='still_open'?L('Noted: still open.','दर्ज हुआ: अब भी बाकी।'):L('Noted: marked closed by the department, and you reported it still open.','दर्ज हुआ: विभाग ने बंद बताई, और आपने बताया कि अब भी बाकी है।'));

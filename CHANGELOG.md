@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-29 — A page for every ward and PIN code, and five neighbours
+
+- `/bhopal/ward/1` to `/85` and `/bhopal/pin/<PIN>` for 32 PIN codes: councillor, zone office, officers, colonies, and what is open there on Fix It. Each fact has its source and label. Which zone a ward is in, and which wards a PIN covers, stay marked Likely.
+- A complaint's page asks for five "me too" from neighbours, with a WhatsApp button. Five is LIVABLE's own goal and has no official weight. The existing "me too" is used; there is no second list of supporters.
+- "Story picture" on complaints and reel cards draws a 1080×1920 picture on the phone with the label, source and date.
+- After one visit to a ward or PIN page, it and the emergency numbers open without internet. The site had two installable apps; it now has one, which opens on Around, with shortcuts to Fix It and the reel. `manifest.webmanifest` is gone.
+- Paid spaces can now be counted by day (shown, call, link, directions), as totals only and never in an emergency place. No partner exists yet. The privacy page says how.
+- robots.txt asks AI-training crawlers to leave scripts and JSON files alone; it is a request, not a lock. Search engines may read everything.
+
 ## 2026-12-29 — Crime graphs, and a news count that moves every day
 
 - Clicking a crime figure in "City in numbers" opens graphs first: police cases (FIRs) by year, police records printed by a newspaper where there are any, and stories in the news day by day. Sources, notes and the city comparison are behind "Sources and notes".

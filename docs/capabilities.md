@@ -35,7 +35,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-15 (reel prototype)
 - IMPLEMENTED: swipeable reel at frontend/reel.html with live air and news cards, 3 researched follow-up cards, follow/share/install, "since you last looked".
 - MVP NEXT: promises/issues table in the database so follow-up cards are data, not a JS file; English translation for every Hindi headline; daily "what changed" card.
-- FUTURE: ward cards, promise clock linked to tenders, push alerts for followed topics, share images.
+- FUTURE: ward cards, promise clock linked to tenders, push alerts for followed topics.
 
 ## Added 2026-12-16 (city in numbers)
 - IMPLEMENTED: "City in numbers" section on the home page (frontend/numbers.js, frontend/city-numbers.js). Hand-researched figures with sources; live count of matching news headlines; charts only where real figures exist. Since 2026-12-29 crime figures open as graphs with crime stories per day (`crime_news_days`).
@@ -133,3 +133,10 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-28 (clearer for a first-time visitor)
 - IMPLEMENTED: one icon and purpose line per feature everywhere, "How it works" on Fix It, explanations behind ⓘ, and saved, dated numbers in the pages that show without JavaScript.
 - PENDING: a confirmed email address for BMC Sanitation. Until then Fix It says the department is emailed "once its address is confirmed", and nothing is emailed.
+
+## Added 2026-12-29 (ward and PIN pages, neighbours, paid-space totals)
+- IMPLEMENTED IN CODE: a page for each of 85 wards and 32 PIN codes; "Get 5 neighbours to say me too" on the track page and receipt; Story pictures for Fix It and the reel; ward and PIN pages open offline; one installable app; hospital data for search engines; daily totals for paid spaces.
+- NOT TRIED YET: real phones, the share sheet into WhatsApp and Instagram, Google's Rich Results test.
+- WAITING: a paying partner. The totals stay at zero until one is added.
+- PROPOSED (not built): Morning Pulse on a WhatsApp Channel, a paid data API with keys, Hindi ward and PIN pages, taking down free access to `search_documents()`.
+- NOT POSSIBLE YET: power cuts by zone, a log of live outages, how fast each ward gets things fixed. No source publishes them.

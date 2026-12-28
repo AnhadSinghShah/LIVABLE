@@ -116,7 +116,7 @@ def test_each_page_loads_few_scripts_and_only_its_own():
         page = path.read_text(encoding="utf-8")
         scripts = [x for x in scripts_and_styles(page) if x.endswith(".js")]
         later = re.findall(r'<script type="later" src="([^"]+)"', page)
-        assert len(scripts) - len(later) <= (3 if path.name in ("power-cuts.html", "councillors.html") else 2) and len(later) <= 1, (path.name, scripts)
+        assert len(scripts) - len(later) <= (3 if path.name in ("power-cuts.html", "councillors.html") or path.parent.name in ("ward", "pin") else 2) and len(later) <= 1, (path.name, scripts)
     assert not [n for n in build.BUNDLES if n != "around-dehradun.js" and "nearme-data/dehradun.js" in build.BUNDLES[n]]
     # Around's search and 112 come first; the swipe cards, the moving picture and the pill wait until the page is on the screen
     home = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -210,7 +210,7 @@ def test_bhopal_lists_are_complete_and_linked():
     people, zones = files["bhopal/councillors.html"], files["bhopal/zones.html"]
     assert [int(n) for n in re.findall(r'<tr id="ward-(\d+)"', people)] == list(range(1, 86))
     assert [int(n) for n in re.findall(r'<h2 id="zone-(\d+)"', zones)] == list(range(1, 22))
-    assert sorted(int(n) for n in re.findall(r"councillors#ward-(\d+)", zones)) == list(range(1, 86))
+    assert sorted(int(n) for n in re.findall(r'href="ward/(\d+)"', zones)) == list(range(1, 86))
     assert not re.search(r"(?<!\d)[6-9]\d{9}(?!\d)", people), "no councillor's personal number"
     assert 'href="bhopal/councillors"' in files["index.html"] and 'href="../bhopal/zones"' in files["fix/water.html"]
 
@@ -266,7 +266,7 @@ def test_zone_pages_carry_their_officers_and_say_what_is_missing():
         en, hi = pages[f"bhopal/zone-{n}"], pages[f"hi/bhopal/zone-{n}"]
         for page in (en, hi):
             assert all(f'href="tel:{p["n"]}"' in page for p in s["phones"]) and build.esc(s["src"]["url"]) in page
-            assert sorted(map(int, re.findall(r"councillors#ward-(\d+)", page))) == sorted(w for w, z in zone_of.items() if z == n)
+            assert sorted(map(int, re.findall(r'href="[./a-z]*ward/(\d+)"', page))) == sorted(w for w, z in zone_of.items() if z == n)
         assert "LIVABLE hasn’t found this yet" in en and "LIVABLE को यह अभी नहीं मिला" in hi  # no address is published
         # a colony is "likely in this zone" only when every ward it touches is in it
         likely = re.search(r"Colonies</h2>\n <p>Likely in this zone: (.*?)\.", en)
@@ -306,3 +306,64 @@ def test_know_your_city_is_named_the_same_everywhere():
             assert "city memory" not in path.read_text(encoding="utf-8").lower(), path
     city = (ROOT / "frontend" / "city.html").read_text(encoding="utf-8")
     assert "<title>Know your city: Bhopal air, news, representatives and numbers | LIVABLE</title>" in city and "https://livable.today/city</loc>" in build.build()["sitemap.xml"]
+
+
+def graph(page):
+    [text] = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page)
+    return json.loads(text)["@graph"]
+
+
+def test_every_ward_and_pin_code_has_its_own_page():
+    data, areas, files = build.load_data(), build.load_areas(), build.build()
+    b, pins = data["cities"]["bhopal"], areas["pins"]["list"]
+    zone_of, names = {x[0]: x[1] for x in b["wards"]["list"]}, build.councillors()[0]
+    first = {int(s["area"].split()[1]): s["phones"][0]["n"] for s in b["services"] if s.get("area")}
+    want = {f"bhopal/ward/{n}" for n in range(1, 86)} | {f"bhopal/pin/{p}" for p in pins}
+    assert {n[:-5] for n in files if re.match(r"bhopal/(ward|pin)/", n)} == want and len(want) == 85 + 32
+    for path in want:
+        page = files[path + ".html"]
+        assert f'<link rel="canonical" href="https://livable.today/{path}">' in page and f"https://livable.today/{path}</loc>" in files["sitemap.xml"], path
+        assert "Likely" in page and "has not confirmed it" in page and "Officially reported" in page, path  # a ward's zone is never stated as certain
+        place, *offices, faq, trail = graph(page)
+        assert place["@type"] == "AdministrativeArea" and {o["telephone"] for o in offices} <= set(first.values()) and trail["itemListElement"][2]["item"].endswith(path)
+        words = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", page.split("</head>")[1])))
+        assert all(q["name"] in words and q["acceptedAnswer"]["text"] in words for q in faq["mainEntity"]), path  # only what the page shows
+        for link in re.findall(r'href="((?:\.\./)*[\w/-]+)"', page.split("<main")[1].split("</main>")[0]):
+            assert (ROOT / "frontend" / path).parent.joinpath(link + ".html").resolve().is_file(), (path, link)
+    for n in range(1, 86):
+        page, z = files[f"bhopal/ward/{n}.html"], zone_of[n]
+        assert build.esc(names[n - 1][0]) in page and f'href="tel:{first[z]}"' in page and f'href="../zone-{z}"' in page and f'data-ward="{n}"' in page
+        assert {p for p, r in pins.items() if n in r[0]} == set(re.findall(r'href="../pin/(\d+)"', page))
+    for p, r in pins.items():
+        assert set(map(int, re.findall(r'href="../ward/(\d+)"', files[f"bhopal/pin/{p}.html"]))) == set(r[0]) and f'data-pin="{p}"' in files[f"bhopal/pin/{p}.html"]
+        assert any(f'pin/{p}"' in t for n, t in files.items() if n.startswith("bhopal/zone-")), p  # a way in for a reader and a search engine
+
+
+def test_hospitals_are_marked_up_from_the_official_list_only():
+    b, files = build.load_data()["cities"]["bhopal"], build.build()
+    marked = graph(files["nearme/bhopal.html"])
+    assert [(h["@type"], h["name"], h["telephone"]) for h in marked] == [("Hospital", s["name"], s["phones"][0]["n"]) for s in b["services"] if s["cat"] == "hospital"]
+
+
+def test_old_and_guessed_addresses_lead_to_the_one_page():
+    rules = [x.split() for x in (ROOT / "frontend" / "_redirects").read_text(encoding="utf-8").splitlines() if x and x[0] != "#"]
+    assert ["/fix/:need/bhopal", "/fix/:need", "301"] in rules and ["/bhopal/power-cuts/:zone", "/bhopal/power-cuts", "302"] in rules
+    assert [r[0] for r in rules].index("/fix/hospital/bhopal") < [r[0] for r in rules].index("/fix/:need/bhopal")
+
+
+def test_training_crawlers_get_pages_but_not_data_files_and_search_gets_all():
+    from urllib.robotparser import RobotFileParser
+    text = (ROOT / "frontend" / "robots.txt").read_text(encoding="utf-8")
+    r = RobotFileParser()
+    r.parse(text.splitlines())
+    assert all(r.can_fetch(bot, "/b/around.js") and r.can_fetch(bot, "/bhopal/ward/45") for bot in ("Googlebot", "Bingbot", "OAI-SearchBot"))
+    assert not r.can_fetch("GPTBot", "/b/around.js") and r.can_fetch("GPTBot", "/bhopal/ward/45") and "Disallow: /*.json$" in text
+
+
+def test_one_app_to_install():
+    app = json.loads((ROOT / "frontend" / "around.webmanifest").read_text(encoding="utf-8"))
+    assert app["scope"] == "/" and app["display"] == "standalone" and not (ROOT / "frontend" / "manifest.webmanifest").exists()
+    for s in app["shortcuts"]:
+        assert (ROOT / "frontend" / (s["url"].split("?")[0][1:] + ".html")).is_file(), s
+    for path in (ROOT / "frontend").rglob("*.html"):
+        assert all(m.endswith("around.webmanifest") for m in re.findall(r'rel="manifest" href="([^"]+)"', path.read_text(encoding="utf-8"))), path

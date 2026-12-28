@@ -21,13 +21,13 @@ A swipeable, one-card-per-screen feed for a city. Built 2026-12-15 as a prototyp
 - **Since you last looked**: the last visit time per city is stored on the device; the next visit says how many records are newer.
 - **Follow a topic**: stored on the device; followed topics come first. No account.
 - **Share a card**: Web Share API (WhatsApp on phones), else copies text + link. Links open at that card (`reel.html?city=bhopal#card-<id>`).
+- **Story picture**: `share-card.js` draws a 1080×1920 picture on the phone with the headline, label, source and date, and opens the phone's share sheet (WhatsApp, Instagram); without one it downloads. Nothing is uploaded.
 - **Install**: web app manifest + service worker (shell only; database answers are never cached).
 
 ## Not built (needs data first)
 - Ward cards (needs ward boundaries + complaint portal data).
 - Promise clock with automatic status (needs a promises table and tender matching).
 - Push notifications for followed topics (needs a server-side change detector).
-- Shareable card images for WhatsApp/Instagram.
 
 ## Known limits
 - Untranslated Hindi stories are hidden until the translation job reaches them.

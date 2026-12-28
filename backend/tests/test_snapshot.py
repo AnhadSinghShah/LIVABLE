@@ -32,6 +32,7 @@ def test_every_saved_value_carries_its_source_and_time():
             assert ("Machine-translated" in s) == (bool(d["title_en"]) and d["language"] != "en" and not (d["title_en_method"] or "").startswith("human:"))
         assert re.search(f"Saved {TIME}", part(page, "p", "swMade"))
     assert re.search(TIME, part("index.html", "p", "fixN"))
+    assert re.search(rf">{SAVED['news']['day']}\+? local stories.*{TIME}", part("index.html", "p", "cityN"))
     counts = part("report.html", "div", "wkBody")
     assert re.search(f"Saved {TIME}", counts) and f"<dd>{SAVED['fixit']['counts']['fixed']}</dd>" in counts and "<dd></dd>" not in counts
 

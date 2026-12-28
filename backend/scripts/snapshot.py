@@ -163,6 +163,8 @@ def pages(name, page, s=None):
     if name == "index.html":
         hi = f"अभी {c['open']} खुली · {MONTHS_HI[int(month) - 1]} में {c['new']} नई, {c['fixed']} ठीक"
         page = fill(page, "p", "fixN", f'<span data-hi="{hi}">{c["open"]} open now · {c["new"]} new, {c["fixed"]} fixed in {MONTHS[int(month) - 1]}</span> <span class="made">{clock(fix["made"])}</span>', fix["made"])
+        n = f'{news["day"]}{"+" if news["more"] else ""}'
+        page = fill(page, "p", "cityN", f'<span data-hi="24 घंटे में {n} स्थानीय खबरें">{n} local stories in 24 hours</span> <span class="made">{clock(news["made"])}</span>', news["made"])
     if name == "report.html":
         tiles = [("Open now", c["open"]), ("New", c["new"]), ("Fixed (resident-confirmed)", c["fixed"]), ("Closed by department (not confirmed)", c["closed"]), ("No update", c["no_update"]),
                  ("Median days to fix", "–" if c["median"] is None else c["median"])]

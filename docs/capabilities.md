@@ -147,3 +147,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - WAITING: a paying partner. The totals stay at zero until one is added.
 - PROPOSED (not built): Morning Pulse on a WhatsApp Channel, a paid data API with keys, Hindi ward and PIN pages, taking down free access to `search_documents()`.
 - NOT POSSIBLE YET: power cuts by zone, a log of live outages, how fast each ward gets things fixed. No source publishes them.
+
+## Added 2026-12-29 (public money)
+- IMPLEMENTED: newest "crore" headline and 30-day count on the Public money card, in every city; a daily alert for new Bhopal tax and budget headlines.
+- PENDING: a running total of the corporation's income for 2026-27, and an audited 2025-26 total. Neither has been found.

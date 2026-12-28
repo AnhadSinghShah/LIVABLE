@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 — Level cards, and a Public money card that moves
+
+- Home page: Fix It and Know your city are the same height, with their lines and dividers level at every width. Know your city has a line of its own: local stories in the last 24 hours, with the time.
+- Why Public money looked frozen: its figures are copied by hand from newspapers, no office was found that publishes a running total, and nothing told us when a paper printed a new one.
+- It now leads with the National Lok Adalat of 12 December 2026: ₹29.41 crore in the state's figures, ₹25 crore in the city's. Both are shown, marked Unconfirmed. The last total found for the year is still April and May, ₹56.82 crore.
+- Under the checked figures: the newest headline that names the city and an amount in crore, and how many such stories there were in 30 days. It comes from the hourly news collection, leaves crime stories out, and is chosen by words, so it can include money that is not the corporation's.
+- The daily release check now also raises an issue when a collected Bhopal headline is about property tax, tax collection or the city budget.
+
 ## 2026-12-29 — Around in an emergency
 
 - A bar stays at the bottom of every Around screen: 112, 108, nearest hospital, send where I am.

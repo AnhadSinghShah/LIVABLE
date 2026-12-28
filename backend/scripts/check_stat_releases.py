@@ -27,6 +27,7 @@ LATEST_READ = {
     "ncrb_edition": 2024,       # Crime in India 2024
     "gfw_year": 2025,           # tree cover loss data through 2025
     "bhopal_press": "2026-12-19",  # day of the last Bhopal police figures copied from a newspaper
+    "bhopal_money": "2026-12-29",  # day the Public money card (bmc-budget-vs-collection in frontend/reel-cards.js) was last checked
 }
 
 UA = "LIVABLE-release-check/1.0 (public-interest city data project)"
@@ -91,6 +92,17 @@ def bhopal_press() -> tuple[str | None, str | None]:
     return ("Bhopal: a newspaper may have printed new police figures: " + "; ".join(f"{r['title']} ({r['publisher']}) {r['url']}" for r in rows) if rows else None), None
 
 
+def bhopal_money() -> tuple[str | None, str | None]:
+    """The corporation publishes no running total of its tax income, so watch the collected headlines for one."""
+    since = datetime.date.fromisoformat(LATEST_READ["bhopal_money"]) + datetime.timedelta(days=1)
+    words = '"property tax" or "tax collection" or "revenue collection" or "bmc revenue" or "bmc budget" or "corporation budget" or "संपत्ति कर" or "प्रॉपर्टी टैक्स" or "राजस्व वसूली" or "टैक्स वसूली" or "निगम का बजट" or "निगम बजट"'
+    try:
+        rows = ask("rpc/search_documents", q=words, city="Bhopal", date_from=since.isoformat(), lim=5)
+    except (OSError, ValueError) as e:
+        return None, f"LIVABLE's own news search could not be read for city money ({type(e).__name__})"
+    return ("Bhopal public money: a newspaper may have printed a new figure for the card in frontend/reel-cards.js: " + "; ".join(f"{r['title']} ({r['publisher']}) {r['url']}" for r in rows) if rows else None), None
+
+
 def followups(today: str | None = None) -> tuple[str | None, str | None]:
     """Still open items whose own `check` day has come (frontend/reel-cards.js)."""
     text = (Path(__file__).resolve().parents[2] / "frontend/reel-cards.js").read_text(encoding="utf-8")
@@ -101,7 +113,7 @@ def followups(today: str | None = None) -> tuple[str | None, str | None]:
 
 def main() -> int:
     found, problems = [], []
-    for check in (mumbai, ncrb, gfw, bhopal_press, followups):
+    for check in (mumbai, ncrb, gfw, bhopal_press, bhopal_money, followups):
         new, problem = check()
         if new:
             found.append(new)

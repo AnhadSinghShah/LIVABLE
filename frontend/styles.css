@@ -1104,8 +1104,9 @@ footer .fts{grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 2
 .how .ic{width:22px;height:22px;margin-top:-1px}
 .how-us{font-size:14px;line-height:1.45;margin:0}
 /* the two cards under Around on the home page */
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
-.duo .pn{gap:0;padding:0;color:var(--ink)}.duo .cream{background:var(--iv)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:14px}
+/* both cards share the same three rows (title, line, more), so their edges and dividers stay level whatever wraps */
+.duo .pn{display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:0;padding:0;color:var(--ink)}.duo .cream{background:var(--iv)}
 .duo .fc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:20px;text-decoration:none;color:inherit}
 .duo .fc .ic{width:30px;height:30px}.duo .fc .ic-go{width:22px;height:22px}
 .duo .fc b{display:block;font-weight:400;font-size:26px;letter-spacing:-.04em;line-height:1.1}.duo .fc small{display:block;font-size:15px;line-height:1.3;margin-top:3px}
@@ -1114,7 +1115,9 @@ footer .fts{grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 2
 .duo summary::-webkit-details-marker{display:none}.duo summary::after{content:"+";margin-left:auto;font-size:20px}.duo details[open]>summary::after{content:"–"}
 .duo details>div{padding:6px 0 20px;display:grid;gap:14px}.duo .ar-pills .btn{color:var(--ink);border-color:rgba(17,17,16,.35)}
 .duo .how-n{padding:0 20px 14px;margin:0;font-size:14px}
-@media(max-width:720px){.duo{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}.duo .fc{padding:16px}.duo details{padding:0 16px}.duo .how-n{padding:0 16px 12px}}
+@media(max-width:720px){.duo{grid-template-columns:minmax(0,1fr);margin-top:10px}.duo .pn+.pn{margin-top:10px}.duo .fc{padding:16px}.duo details{padding:0 16px}.duo .how-n{padding:0 16px 12px}}
+/* headlines under the checked figures on the Public money card */
+#cMoney h4{margin:0 0 -8px;border-top:1px solid rgba(17,17,16,.16);padding-top:14px;font-size:15px;font-weight:500}#cMoney .chg li{grid-template-columns:minmax(0,1fr);gap:2px;padding:0;font-size:15px}#cMoney .chg .when{color:var(--mut2)}#cMoney .chg .en{font-size:13.5px}
 /* when the numbers written into the page were read; live ones replace them */
 .made{font-size:13px;color:var(--mut)}.pn:not(.dkp) .made{color:var(--mut2)}
 /* "My complaints", on every page once this phone has sent one (pill.js) */

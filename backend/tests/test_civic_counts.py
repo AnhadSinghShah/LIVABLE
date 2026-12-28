@@ -186,6 +186,6 @@ def test_a_card_has_words_only_and_every_language():
 def test_the_section_and_pages_stay_closed_until_the_owner_opens_them():
     for f in ("working.js", "wards.js", "month.js"):
         assert "X.open" in (SITE / f).read_text(encoding="utf-8")
-    assert 'class="hide" id="working"' in (SITE / "report.html").read_text(encoding="utf-8") and "working" not in (SITE / "city.html").read_text(encoding="utf-8")  # Fix It is its own section, not part of Know your city
+    assert "if(!X.open){sec.classList.add('hide')" in (SITE / "working.js").read_text(encoding="utf-8") and "working" not in (SITE / "city.html").read_text(encoding="utf-8")  # Fix It is its own section, not part of Know your city
     assert "/report/:city/:month /month 200" in (SITE / "_redirects").read_text(encoding="utf-8")
     assert 'id="complaints"' in (SITE / "methodology.html").read_text(encoding="utf-8")

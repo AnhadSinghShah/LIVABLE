@@ -1,0 +1,39 @@
+name: refresh-pages
+# Every six hours, writes the latest air reading, headlines and Fix It counts into the home page, Know your city and Fix It,
+# so that they show real, dated numbers before JavaScript runs (backend/scripts/snapshot.py). The commit to main makes Cloudflare deploy.
+# It reads only what the website itself shows to everyone, and needs no secret.
+on:
+  schedule:
+    - cron: "50 0,6,12,18 * * *"   # 06:20, 12:20, 18:20 and 00:20 India time; GitHub may run it late
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commits the refreshed pages; nothing else here can write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - name: Write the latest numbers into the pages
+        working-directory: backend
+        run: |
+          uv venv && uv pip install -e ".[dev]"
+          uv run --no-sync python scripts/build_site_pages.py --fresh
+          uv run --no-sync pytest -q tests/test_snapshot.py tests/test_site_pages.py
+      - name: Commit what changed
+        run: |
+          git add frontend backend/scripts/snapshot.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the saved air reading, headlines and Fix It counts"
+          git push

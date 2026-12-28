@@ -36,7 +36,9 @@ const numForm=()=>`<details class="ar-oth"><summary class="btn">${L('Got an offi
 const letters=d=>`<div class="ar-more">${[['hi','हिंदी'],['en','English']].map(([l,n])=>`<details class="ar-rti"><summary class="btn">${L('RTI draft','RTI का मसौदा')}, ${n}</summary><textarea class="cv-ta" readonly rows="12" lang="${l}" aria-label="${L('RTI draft','RTI का मसौदा')}, ${n}">${esc(N.RTI[l](X.needIn(t.need,l),l==='hi'?d.name_hi:d.name,l==='hi'?{bhopal:'भोपाल',dehradun:'देहरादून'}[t.city]:{bhopal:'Bhopal',dehradun:'Dehradun'}[t.city],t.official_on||t.sent_on||t.made_on,t.official_no&&!/^…/.test(t.official_no)?t.official_no:''))}</textarea><button type="button" class="btn" data-copy>${L('Copy','कॉपी करें')}</button></details>`).join('')}</div>
  <p class="small">${L('The office must reply within 30 days.','दफ्तर को 30 दिन में जवाब देना होता है।')} ${X.link(N.RTI_SRC.url,N.RTI_SRC.name)}</p>`;
 
-const unsent=d=>d.email.status==='official'?L('LIVABLE does not email this kind of complaint yet.','LIVABLE इस तरह की शिकायत अभी ईमेल नहीं करता।'):L(`LIVABLE has no official complaint email for ${esc(d.short)}, and never sends to an address it could not confirm.`,`LIVABLE के पास ${esc(T(d,'short'))} का आधिकारिक ईमेल नहीं है, और वह बिना पुष्टि के किसी पते पर नहीं भेजता।`);
+const unsent=d=>d.email.status==='official'?L('LIVABLE does not email this kind of complaint yet.','LIVABLE इस तरह की शिकायत अभी ईमेल नहीं करता।'):L(`LIVABLE has no confirmed email for ${esc(d.short)}.`,`LIVABLE के पास ${esc(T(d,'short'))} का पक्का ईमेल नहीं है।`);
+// the step about sending leads to how Fix It works, on the form's page
+const howTo=s=>`<a href="/report#how">${s}</a>`;
 // still open past the day to check: who has it and who must act, from the record only. It says "sent" only when an email or an official number is on record.
 function silent(){const d=X.dept(t.city,t.need),e=X.CH[t.city].escalation;if(t.closed_on||X.today()<=clock(d).end)return '';
  const n=esc(d.short),h=esc(T(d,'short')),cm=t.official_to==='cm',on=t.official_on||t.sent_on;
@@ -47,9 +49,9 @@ function silent(){const d=X.dept(t.city,t.need),e=X.CH[t.city].escalation;if(t.c
 function timeline(){
  const d=X.dept(t.city,t.need),e=X.CH[t.city].escalation,ev=k=>(t.events||[]).filter(x=>x.kind===k),last=k=>ev(k).pop(),fixed=t.status==='fixed',s=ev('sent')[0],today=X.today(),k=clock(d),past=today>k.end,mail=X.sends(t.city,t.need),li=[];
  li.push(step('done',L('Registered with LIVABLE','LIVABLE पर दर्ज'),`<p>${day(t.made_on)}</p>`));
- li.push(s?step('done',L(`Sent to ${esc(d.short)}`,`${esc(T(d,'short'))} को भेजी गई`),`<p>${day(s.on)}, ${L('by email to','ईमेल से')} ${esc(s.note.to||'')}. ${X.src(t.city,d.email.source)}</p>`)
+ li.push(s?step('done',howTo(L(`Sent to ${esc(d.short)}`,`${esc(T(d,'short'))} को भेजी गई`)),`<p>${day(s.on)}, ${L('by email to','ईमेल से')} ${esc(s.note.to||'')}. ${X.src(t.city,d.email.source)}</p>`)
   :mail?step('now',L(`Next: ${esc(d.short)}`,`अगला: ${esc(T(d,'short'))}`),`<p>${L('It goes in the 6:30 pm list, once LIVABLE has looked at it.','LIVABLE के देखने के बाद यह शाम 6:30 बजे की सूची में जाएगी।')}</p>`)
-  :step('done',L('Not emailed by LIVABLE','LIVABLE ने ईमेल नहीं की'),`<p>${unsent(d)} ${L(`File on ${esc(e.name)} ${esc(e.phone)} to get an official number.`,`सरकारी नंबर के लिए ${esc(T(e,'name'))} ${esc(e.phone)} पर दर्ज करें।`)}</p>`));
+  :step('done',howTo(L('Not emailed by LIVABLE','LIVABLE ने ईमेल नहीं की')),`<p>${unsent(d)}</p>`));
  if(t.official_on)li.push(step('done',L(`Official number from ${esc(t.official_to==='cm'?e.name:d.short)}`,`${esc(T(t.official_to==='cm'?e:d,t.official_to==='cm'?'name':'short'))} का सरकारी नंबर`),`<p><b>${esc(t.official_no)}</b>, ${day(t.official_on)}${e.track&&t.official_to==='cm'?`. ${X.link(e.track,L('See its status there','वहां स्थिति देखें'))}`:''}</p>${t.mine&&t.official_to==='cm'?numForm():''}`));
  const c=last('dept_closed');if(c)li.push(step('done',L(`Marked closed by ${esc(d.short)}`,`${esc(T(d,'short'))} ने बंद बताई`),`<p>${day(c.note.date||c.on)}. ${t.reopened_on?L(`Later reported still open, ${day(t.reopened_on)}.`,`बाद में फिर खुली बताई गई, ${day(t.reopened_on)}।`):L('Not confirmed by residents yet.','नागरिकों ने अभी पुष्टि नहीं की।')} ${c.note.by==='resident'?L('Told by the person who complained.','शिकायत करने वाले ने बताया।'):L('Told to LIVABLE by the department.','विभाग ने LIVABLE को बताया।')}</p>`));
  if(fixed){const f=last('fixed'),two=f&&f.note.by==='two';li.push(step('done',L('Fixed','ठीक हो गया'),`<p>${day(t.fixed_on)}, ${L(`after ${X.daysText(t.days)}. ${two?'Two people said it is fixed.':'The person who complained sent a photo, and LIVABLE checked it.'}`,`${X.daysText(t.days)} में। ${two?'दो लोगों ने बताया कि ठीक हो गया।':'शिकायत करने वाले ने फ़ोटो भेजी और LIVABLE ने जांची।'}`)}</p>`));return `<ol class="cv-line">${li.join('')}</ol>`}
@@ -64,10 +66,10 @@ function timeline(){
  return `<ol class="cv-line">${li.join('')}</ol>`}
 
 // the step that starts an official clock, above everything else until a helpline number is there
-const file181=()=>{const d=X.dept(t.city,t.need),e=X.CH[t.city].escalation;return `<section class="pn dkp" id="tk181"><h2>${L(`Get an official complaint number: file on ${esc(e.phone)}`,`सरकारी शिकायत नंबर लें: ${esc(e.phone)} पर दर्ज करें`)}</h2><p><b>${L(`LIVABLE’s email does not start an official time limit; a ${esc(e.name)} number does.`,`LIVABLE के ईमेल से सरकारी समय सीमा शुरू नहीं होती; ${esc(T(e,'name'))} के नंबर से होती है।`)}</b></p>${helpline(d)}${t.mine?numForm():`<p class="small">${L('The person who complained can add the number here.','शिकायत करने वाला यहाँ नंबर जोड़ सकता है।')}</p>`}</section>`};
+const file181=()=>{const d=X.dept(t.city,t.need),e=X.CH[t.city].escalation;return `<section class="pn dkp" id="tk181"><h2>${L(`Get an official complaint number: file on ${esc(e.phone)}`,`सरकारी शिकायत नंबर लें: ${esc(e.phone)} पर दर्ज करें`)}</h2><p><b>${L(`Only a ${esc(e.name)} number starts the official time limit.`,`सरकारी समय सीमा सिर्फ ${esc(T(e,'name'))} के नंबर से शुरू होती है।`)}</b></p>${helpline(d)}${t.mine?numForm():`<p class="small">${L('The person who complained can add the number here.','शिकायत करने वाला यहाँ नंबर जोड़ सकता है।')}</p>`}</section>`};
 const tapKey='livable-fixed',tapped=()=>X.keep.get(tapKey).split(' ').includes(code);
 const tapBtn=s=>`<button type="button" class="btn" id="tkFix"${tapped()?' disabled':''}>${tapped()?L('You said it is fixed','आपने “ठीक” बताया'):s}</button>`;
-const taps=()=>`<p class="small">${t.fix_taps?L('1 of 2 people has said it is fixed. ','2 में से 1 व्यक्ति ने बताया कि ठीक हो गया। '):''}${L('It counts as fixed when two people say so, or with one after-photo that LIVABLE checks.','दो लोग बताएं, या एक बाद की फ़ोटो LIVABLE जांच ले, तब “ठीक” गिना जाता है।')}</p>`;
+const taps=()=>`<p class="small">${t.fix_taps?L('1 of 2 people has said it is fixed. ','2 में से 1 व्यक्ति ने बताया कि ठीक हो गया। '):''}${L('“Fixed” = two people say so, or one checked photo.','“ठीक” = दो लोग बताएं, या एक जांची हुई फ़ोटो।')}</p>`;
 const metooKey='livable-metoo',me=()=>X.keep.get(metooKey).split(' ').includes(code);
 function one(){
  $('tkT').textContent=X.need(t.need);$('tkL').textContent='';document.title=`${X.need(t.need)}, ${t.code} · Fix It · LIVABLE`;
@@ -82,7 +84,7 @@ function one(){
  ${open&&t.official_to!=='cm'?file181():''}
  <section class="pn dkp"><h2>${L('Where it stands','अभी कहां है')}</h2>${timeline()}</section>
  ${open&&X.CFG.pushKey?`<section class="pn dkp"><h2>${L('Tell me when it changes','बदलाव होने पर बताएं')}</h2><p>${L('A message on this phone. No phone number or email needed.','इसी फ़ोन पर संदेश। फ़ोन नंबर या ईमेल नहीं चाहिए।')} ${/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?L('On an iPhone, first tap Share, then Add to Home Screen, and open LIVABLE from there.','iPhone पर पहले Share, फिर Add to Home Screen दबाएं, और LIVABLE वहां से खोलें।'):''}</p><p><button type="button" class="btn iv" id="tkPush">${L('Tell me','मुझे बताएं')}</button></p></section>`:''}
- <p class="small">${L('LIVABLE is not the government. LIVABLE’s records are not a finding against anyone.','LIVABLE सरकार नहीं है। LIVABLE का रिकॉर्ड किसी के ख़िलाफ़ फ़ैसला नहीं है।')} <button type="button" class="linkb" id="tkBad">${L('Report abuse','गलत इस्तेमाल बताएं')}</button></p>
+ <p class="small">${L('LIVABLE isn’t the government. This is a record, not a finding against anyone.','LIVABLE सरकार नहीं है। LIVABLE का रिकॉर्ड किसी के ख़िलाफ़ फ़ैसला नहीं है।')} <button type="button" class="linkb" id="tkBad">${L('Report abuse','गलत इस्तेमाल बताएं')}</button></p>
  <form class="cv-form" id="tkWhy" hidden novalidate><label for="tkWhyT">${L('What is wrong with this complaint?','इस शिकायत में क्या गलत है?')}</label><input class="cv-in" id="tkWhyT" maxlength="200"><button class="btn">${L('Send','भेजें')}</button></form>`}
 const row=c=>{const s=c.live;return `<li class="pn dkp"><h3><a href="/track/${esc(c.code)}">${X.need(c.need)}</a></h3><p>${s?X.place(s):`${esc(c.area)} · ${esc(c.pin)}`}</p><p class="cv-wait4">${s&&s.status!=='removed'?X.waits(s):''}</p><p>${s?`<span class="pill">${status(s.status)}</span> ${s.status==='fixed'?L(`in ${X.daysText(s.days)}`,`${X.daysText(s.days)} में`):X.daysText(s.days)}`:c.gone?status('removed'):L('Could not check it just now.','अभी जांच नहीं हो सकी।')}</p><p class="small">${esc(c.code)}, ${day(c.on)}</p></li>`};
 const lists=()=>`<form class="cv-form pn dkp" id="tkFind" novalidate><h2><label for="tkCode">${L('Have a code?','कोड है?')}</label></h2><div class="cv-find"><input class="cv-in" id="tkCode" autocomplete="off" autocapitalize="characters" placeholder="LIV-BPL-7K4M9Q" maxlength="20"><button class="btn iv">${L('Find','खोजें')}</button></div></form>`;
@@ -92,9 +94,9 @@ async function mine(){const l=X.mine();$('tkT').textContent=L('My complaints','�
  try{const rows=await X.list({code:`in.(${l.map(c=>c.code).join(',')})`});for(const c of l){c.live=rows.find(r=>r.code===c.code);c.gone=!c.live}}catch(e){}
  if(!code)show()}
 async function load(){
- document.documentElement.lang=L('en','hi');
+ document.documentElement.lang=L('en','hi');X.say();
  if(!code)return mine();
- $('tkT').textContent=code;box.innerHTML=`<p class="state">${L('Loading…','खुल रहा है…')}</p>`;
+ $('tkT').textContent=code;box.innerHTML=`<p class="state ld" aria-label="${L('Loading','खुल रहा है')}"></p>`;
  try{t=await X.rpc('complaint_track',{p_code:code,p_owner:X.owner(code)});code=t.code;one();if(location.hash==='#abuse'&&$('tkBad'))$('tkBad').click()}
  catch(e){box.innerHTML=`<p class="ar-row">${X.langBtn()}</p><p role="alert">${X.wrong(e)}</p>${e.message==='not_found'?lists():`<p><button type="button" class="btn iv" id="tkRe">${L('Try again','फिर कोशिश करें')}</button></p>`}`}}
 const act=async(f,b,ok,then)=>{const m=$('tkMsg');try{const r=await X.rpc(f,b);if(then)then();said=ok;await load();said='';const n=$('tkMsg');if(n)n.scrollIntoView({block:'center'});return r}catch(e){m.textContent=X.wrong(e);m.scrollIntoView({block:'center'})}};

@@ -26,7 +26,7 @@ const services=()=>{const N=root.LIVABLE_NEARME,c=N&&N.cities[M.city];
 async function load(){
  const c=A.city();if(!near||drawn===c)return;drawn=c;const my=++seq;
  if(c!==M.city){box.innerHTML=`<p class="state">The map covers Bhopal so far. ${esc(A.cityName(c))} is not mapped yet.</p>`;return}
- box.innerHTML='<p class="state ld">Loading the map…</p>';
+ box.innerHTML='<p class="state ld" aria-label="Loading"></p>';
  const q=P.flatMap(p=>p.words).map(w=>`"${w}"`).join(' or ');
  const [news,air]=await Promise.allSettled([
   A.rpc('search_documents',{q,city:A.cityName(c),date_from:new Date(Date.now()-DAYS*864e5).toISOString().slice(0,10),lim:100}),
@@ -51,15 +51,15 @@ function draw(stations,err,capped){
     <g>${stations.map(s=>{const [x,y]=xy(s.longitude,s.latitude);return `<g class="stn"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y-22}">${Math.round(s.value)}</text><title>${esc(A.stn(s.station_name))}: PM2.5 ${Math.round(s.value)} µg/m³, ${esc(A.fmtWhen(s.measured_at))}</title></g>`}).join('')}</g>
    </svg>
    <ul class="mapk small"><li><i class="k1"></i>1 headline</li><li><i class="k2"></i>2</li><li><i class="k3"></i>3 or more</li><li><i class="kp"></i>Place smaller than a ward, or a landmark</li>${svc.length?'<li><i class="kv"></i>Public service</li>':''}${stations.length?'<li><i class="ks"></i>Air station, latest fine dust in µg/m³</li>':''}</ul>
-   <p class="small" id="mapWard" aria-live="polite">Tap a ward to see its name.</p>
+   <p class="small" id="mapWard" aria-live="polite">Tap a ward.</p>
   </figure>
   <div class="mapl">
-   ${err?`<p class="state">${esc(A.failText(err,'News stories'))}</p>`:hits.length?`<p><b>${n}${capped?'+':''}</b> ${n===1?'headline':'headlines'} in the last ${DAYS} days ${n===1?'names':'name'} a place on this map.</p>
+   ${err?`<p class="state">${esc(A.failText(err,'News stories'))}</p>`:hits.length?`<p><b>${n}${capped?'+':''}</b> ${n===1?'headline':'headlines'} · last ${DAYS} days</p>
    <div class="chips" role="group" aria-label="Places named in headlines">${hits.map(h=>`<button type="button" class="chip" data-place="${esc(h.p.id)}">${esc(h.p.name)} <b>${h.docs.length}</b><span class="sr"> ${h.docs.length===1?'headline':'headlines'}</span></button>`).join('')}</div>
    <div id="mapStories" aria-live="polite"></div>`:`<p class="state">No headline in the last ${DAYS} days names a place on this map.</p>`}
    ${svc.length?`<h3 class="maph">Public services on the map</h3><ul class="mapsv">${svc.map(({s,o})=>`<li>${esc(s.name)}<span class="small"><a href="${esc(s.src.url)}" target="_blank" rel="noopener noreferrer">Contact source</a> · <a href="https://www.openstreetmap.org/${esc(o.osm)}" target="_blank" rel="noopener noreferrer">Position</a></span></li>`).join('')}</ul>`:''}
   </div></div>
-  <p class="small mapn">A shaded ward or a dot means a headline names that area, not that it happened at that spot. Most stories name no area, or one this map cannot place yet. Those stay in the feed below. Ward shapes are approximate and older than today’s zones. Shapes: <a href="https://github.com/datameet/Municipal_Spatial_Data/tree/master/Bhopal" target="_blank" rel="noopener noreferrer">DataMeet India community</a>, from a Bhopal Municipal Corporation map, <a href="https://creativecommons.org/licenses/by-sa/2.5/in/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.5 India</a>, simplified by LIVABLE. Dots and services: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, ODbL.</p>`;
+  <p class="small mapn">${window.LIVABLE_INFO('map','How to read this map',`<span class="p">A shaded ward or a dot means a headline names that area, not that it happened at that spot. Most stories name no area, or one this map cannot place yet. Those stay in the feed below. Ward shapes are approximate and older than today’s zones, taken from a Bhopal Municipal Corporation map and simplified by LIVABLE.</span>`)} Shapes: <a href="https://github.com/datameet/Municipal_Spatial_Data/tree/master/Bhopal" target="_blank" rel="noopener noreferrer">DataMeet</a>, <a href="https://creativecommons.org/licenses/by-sa/2.5/in/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.5 India</a>. Dots: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, ODbL.</p>`;
  if(hits.length)pick(hits[0].p.id)}
 
 function pick(id){

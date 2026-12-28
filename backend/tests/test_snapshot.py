@@ -1,0 +1,78 @@
+"""The numbers written into the pages (scripts/snapshot.py): each with its source and time, and the same sums as the pages' scripts."""
+import json
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "backend" / "scripts"))
+import snapshot  # noqa: E402
+
+SAVED = json.loads(snapshot.FILE.read_text(encoding="utf-8"))
+TIME = r"\d{1,2}:\d\d [ap]m, \d{1,2} \w{3,4}"
+
+
+def part(name, tag, id_):
+    page = (ROOT / "frontend" / name).read_text(encoding="utf-8")
+    inside = re.search(rf'<{tag}\b[^>]*\bid="{id_}"[^>]*><!--saved-->(.*?)<!--/saved-->', page, re.S)[1]
+    assert re.match(r'<\w+ data-made="\d{4}-\d\d-\d\dT[^"]+\+05:30"', inside), (name, id_)
+    return inside
+
+
+def test_every_saved_value_carries_its_source_and_time():
+    for page in ("index.html", "city.html"):
+        for tag, id_ in (("p", "hfact"), ("div", "airp")):
+            text = part(page, tag, id_)
+            assert re.search(r"\d+", text) and re.search(TIME, text) and snapshot.esc(SAVED["air"]["source"]) in text and "Saved " in text, (page, id_)
+        stories = part(page, "ol", "swList").split("</li>")[:-1]
+        assert 1 <= len(stories) <= 3
+        for s, d in zip(stories, SAVED["news"]["top"]):
+            assert re.search(TIME, s) and snapshot.esc(d["publisher"]) in s and 'class="lab' in s and snapshot.esc(d["url"]) in s
+            assert ("Machine-translated" in s) == (bool(d["title_en"]) and d["language"] != "en" and not (d["title_en_method"] or "").startswith("human:"))
+        assert re.search(f"Saved {TIME}", part(page, "p", "swMade"))
+    assert re.search(TIME, part("index.html", "p", "fixN"))
+    counts = part("report.html", "div", "wkBody")
+    assert re.search(f"Saved {TIME}", counts) and f"<dd>{SAVED['fixit']['counts']['fixed']}</dd>" in counts and "<dd></dd>" not in counts
+
+
+def test_bands_topics_and_labels_match_the_script():
+    js = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
+    for limit, name, css in snapshot.BANDS:
+        assert f"[{'Infinity' if limit > 1e9 else limit},'{name}','{css}']" in js
+    for names in (snapshot.TOPICS, snapshot.LABELS):
+        assert all(f"{k}:'{v}'" in js for k, v in names.items())
+
+
+def row(value, at, **more):
+    return {"pollutant": "pm25", "is_measured": True, "value": value, "measured_at": at, "unit": "µg/m³", "source_name": "OpenAQ", "station_name": "T T Nagar, Bhopal - MPPCB", **more}
+
+
+def test_air_is_the_average_of_stations_that_reported_together():
+    air = snapshot.pick_air([row(50, "2026-12-28T10:00:00+00:00"), row(61, "2026-12-28T09:00:00+00:00"), row(400, "2026-12-27T10:00:00+00:00"), row(9, "2026-12-28T10:00:00+00:00", is_measured=False), row(5, "2026-12-28T10:00:00+00:00", pollutant="no2")])
+    assert (air["value"], air["n"], air["stations"][1]["name"]) == (55.5, 2, "T T Nagar") and snapshot.whole(air["value"]) == 56  # as JavaScript rounds
+    assert snapshot.pick_air([]) is None
+
+
+def test_stories_are_one_per_event_readable_and_never_crime():
+    def d(title, lang="en", en=None, topics=()):
+        return {"url": "https://x.in/a", "title": title, "language": lang, "title_en": en, "title_en_method": None, "publisher": "X", "sort_date": "2026-12-28T10:00:00+00:00", "verification": "unconfirmed", "topics": list(topics)}
+    got = snapshot.pick_stories([d("Water supply stops across Kolar today"), d("Kolar water supply stops today"), d("बिना अनुवाद", "hi"), d("Man held", topics=["crime_safety"]), d("New bridge opens")], datetime.fromisoformat("2026-12-28T12:00:00+00:00"))
+    assert [x["title"] for x in got["top"]] == ["Water supply stops across Kolar today", "New bridge opens"] and got["day"] == 5
+
+
+def test_a_part_that_cannot_be_read_keeps_its_old_value(monkeypatch, tmp_path):
+    file = tmp_path / "s.json"
+    file.write_text(json.dumps(SAVED))
+    monkeypatch.setattr(snapshot, "FILE", file)
+
+    def ask(path, **_):
+        raise OSError
+    monkeypatch.setattr(snapshot, "ask", ask)
+    snapshot.fetch()
+    assert json.loads(file.read_text()) == SAVED
+
+
+def test_saved_text_is_escaped():
+    assert "<script" not in snapshot.story({**SAVED["news"]["top"][0], "title": "<script>x</script>", "publisher": "<script>", "url": "javascript:x"})
+    assert "javascript:" not in snapshot.story({**SAVED["news"]["top"][0], "url": "javascript:x"})

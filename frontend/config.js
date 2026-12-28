@@ -14,6 +14,11 @@ window.LIVABLE_CONFIG={
  reportOpen:true // false closes the complaint form and its counts again; docs/complaints.md lists what must be ready first
 };
 
+/* On every page. SAY puts the menus and cards that carry both languages (data-hi, data-en) into one of them.
+   INFO is the small ⓘ and the longer text behind it: a sheet on phones, a card on wider screens (styles.css). The browser opens it, no script needed; html must be safe already. */
+window.LIVABLE_SAY=hi=>{for(const e of document.querySelectorAll('[data-hi],[data-en]')){const d=e.dataset;if(!d.hi)d.hi=e.textContent;if(!d.en)d.en=e.textContent;e.textContent=hi?d.hi:d.en;e.lang=hi?'hi':'en'}};
+window.LIVABLE_INFO=(id,title,html,hi)=>`<button type="button" class="inf" popovertarget="i-${id}" aria-label="${hi?'और जानें':'More'}: ${title}">ⓘ</button><span class="info" id="i-${id}" popover><b>${title}</b>${html}<button type="button" class="x" popovertarget="i-${id}" popovertargetaction="hide" aria-label="${hi?'बंद करें':'Close'}">×</button></span>`;
+
 /* When a script does not fit its page (an old copy of one of them, or a file that did not arrive), the parts still saying "Loading…" say so and offer a reload.
    It is here because every page with something to load runs this file first. */
 if(typeof addEventListener==='function')(()=>{

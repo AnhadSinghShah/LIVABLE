@@ -127,3 +127,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-28 (three more Bhopal news sites)
 - IMPLEMENTED: headlines from MP Breaking News, Navbharat Live and IBC24, every hour. A broken entry in a feed is skipped and the rest kept.
 - NOT YET: Dainik Bhaskar and Instagram pages. Bhaskar's robots.txt refuses AI crawlers; a story only they carry reaches LIVABLE when another outlet reports it.
+
+## Added 2026-12-28 (clearer for a first-time visitor)
+- IMPLEMENTED: one icon and purpose line per feature everywhere, "How it works" on Fix It, explanations behind ⓘ, and saved, dated numbers in the pages that show without JavaScript.
+- PENDING: a confirmed email address for BMC Sanitation. Until then Fix It says the department is emailed "once its address is confirmed", and nothing is emailed.

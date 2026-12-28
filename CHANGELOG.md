@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 — Clearer for a first-time visitor
+
+- A visitor said the site was too wordy, that "Fix It" and "Know your city" were confusing, that everything waited for JavaScript, and that it was unclear how problems get solved.
+- Far fewer words on the home page, Around, Fix It, Know your city and the track page. The longer explanations are behind a small ⓘ. Sources, dates and labels stay in view, shorter ("FPJ · 20 Dec").
+- Around, Fix It and Know your city have one icon and one line of purpose each, the same in the header, the ⋮ menu, the footer and two new cards under Around. On phones the header shows only these three.
+- "How it works" in three steps on Fix It, on its home card, and linked from the track page. It says the department is emailed "once its address is confirmed", because none is confirmed yet.
+- The latest air reading, three headlines and Fix It's counts are written into the pages, each with its source and time. They show before JavaScript runs and without it. A new GitHub job, refresh-pages, renews them every six hours. Crime headlines are left out of this saved copy, because it stays in the repository's history.
+
 ## 2026-12-28 — Fix It pitch demo
 
 - `/pitch`: a stand-alone demo to show people. Click a photo, get a receipt in the Instagram design, track it to "fixed". Sample data only; it has no connection to the database and sends nothing. Not linked from the site and marked noindex.

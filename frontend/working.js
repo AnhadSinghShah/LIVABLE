@@ -1,7 +1,7 @@
 /* Under the first screen of Fix It (/report): a city's open complaints and the counts (docs/complaints.md). Hidden until the form is open, and on every later screen (civic.css). */
 'use strict';
 (()=>{
-const X=window.LIVABLE_CIVIC,sec=document.getElementById('working'),box=document.getElementById('wkBody');if(!X||!sec||!X.open)return;
+const X=window.LIVABLE_CIVIC,sec=document.getElementById('working'),box=document.getElementById('wkBody');if(!X||!sec)return;if(!X.open){sec.classList.add('hide');return} // the counts written into the page go too
 const {L,esc}=X;let city='',order='days.desc',at='',n=0;
 const none=()=>`<p class="cv-none">${at?L('Nothing open here on LIVABLE.','यहाँ LIVABLE पर कुछ खुला नहीं है।'):L('No open complaints yet.','अभी कोई खुली शिकायत नहीं है।')}</p>`;
 async function cards(){const me=++n,q={city:'eq.'+city,status:X.OPEN,order:order+',code.asc',limit:9},v=at.trim();if(/^\d{6}$/.test(v))q.pin='eq.'+v;else if(/^\d{1,2}$/.test(v))q.ward='eq.'+v;
@@ -9,12 +9,14 @@ async function cards(){const me=++n,q={city:'eq.'+city,status:X.OPEN,order:order
  if(me===n)document.getElementById('wkCards').innerHTML=h}
 async function counts(){const c=city,m=X.today().slice(0,7),e=document.getElementById('wkCounts');let r=[];try{r=await X.list({city:'eq.'+c,month:`eq.${m}-01`,scope:'in.(city,dept)'},'public_receipts')}catch(x){}
  if(c!==city||!r.length)return;const all=r.find(x=>x.scope==='city'),d=r.filter(x=>x.scope==='dept');
- e.innerHTML=`<div class="pn dkp"><h3>${X.month(m+'-01')}, ${L('so far','अब तक')}</h3>${all?X.tiles(all.counts):''}<ul class="cv-depts">${d.map(x=>`<li><b>${esc(X.T(X.CH[c].departments[x.scope_id],'short'))}</b> ${x.counts?L(`${x.counts.open} open, ${x.counts.fixed} fixed`,`${x.counts.open} खुली, ${x.counts.fixed} ठीक`):X.few()}</li>`).join('')}</ul><p><a class="btn iv" href="/report/${c}/${m}">${L('This month’s full report','इस महीने की पूरी रिपोर्ट')}</a></p><p class="small">${L('Counted','गिना:')} ${X.day(all?all.made_on:'')}.</p>${X.note()}</div>`}
-function head(c){sec.lang=L('en','hi');sec.querySelector('.sh').innerHTML=`<div><span class="pill">${L('From residents','लोगों की ओर से')}</span><h2 id="h-working">${L(`Open in ${X.cityName(c)}`,`${X.cityName(c)} में अब भी बाकी`)}</h2><p class="small">${L('LIVABLE tracks. The department named on each receipt has to fix it.','LIVABLE नज़र रखता है। ठीक करना हर रसीद पर लिखे विभाग का काम है।')}</p></div>`;}
+ e.innerHTML=`<div class="pn dkp"><h3>${X.month(m+'-01')}, ${L('so far','अब तक')}</h3>${all?X.tiles(all.counts):''}<ul class="cv-depts">${d.map(x=>`<li><b>${esc(X.T(X.CH[c].departments[x.scope_id],'short'))}</b> ${x.counts?L(`${x.counts.open} open, ${x.counts.fixed} fixed`,`${x.counts.open} खुली, ${x.counts.fixed} ठीक`):X.few()}</li>`).join('')}</ul><p><a class="btn iv" href="/report/${c}/${m}">${L('This month’s full report','इस महीने की पूरी रिपोर्ट')}</a></p><p class="small">${L('Counted','गिना:')} ${X.day(all?all.made_on:'')} ${X.info('cnt',L('How this is counted','यह कैसे गिना जाता है'),X.note().replace(/<(\/?)p\b[^>]*>/g,'<$1span>'))}</p></div>`}
+function head(c){sec.lang=L('en','hi');sec.querySelector('.sh').innerHTML=`<div><h2 id="h-working">${L(`Open in ${X.cityName(c)}`,`${X.cityName(c)} में अब भी बाकी`)}</h2><p class="small">${L('The department on each receipt has to fix it.','ठीक करना रसीद पर लिखे विभाग का काम है।')}</p></div>`;}
 function draw(c){if(c===city)return;city=c;sec.classList.toggle('hide',!X.CH[c]);if(!X.CH[c])return;at='';if(!X.on(c)){head(c);box.innerHTML=`<p>${L('Coming soon: photo complaints open in Bhopal first.','जल्द: फ़ोटो शिकायत पहले भोपाल में खुल रही है।')}</p>`;return}
  const tab=(o,t)=>`<button type="button" data-o="${o}" aria-pressed="${order===o}">${t}</button>`;
+ // the counts build_site_pages.py wrote into the page stay until live ones arrive
+ const was=box.querySelector('#wkCounts[data-made]'),saved=was&&c==='bhopal'&&!X.hi?was.innerHTML:'';
  head(c);box.innerHTML=`<div class="cv-bar"><div class="scope" role="group" aria-label="${L('Order','क्रम')}">${tab('days.desc',L('Longest open','सबसे पुरानी'))}${tab('days.asc',L('Newest','सबसे नई'))}</div><p><label class="sr" for="wkAt">${L('PIN code or ward number','पिन कोड या वार्ड नंबर')}</label><input class="cv-in" id="wkAt" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="${c==='bhopal'?L('PIN or ward','पिन या वार्ड'):L('PIN code','पिन कोड')}"></p><a class="btn" href="/track">${L('My complaints','मेरी शिकायतें')}</a></div>
- <div id="wkCards" aria-live="polite"></div><div id="wkCounts"></div>`;cards();counts()}
+ <div id="wkCards" aria-live="polite"><p class="state ld" aria-label="${L('Loading','खुल रहा है')}"></p></div><div id="wkCounts">${saved}</div>`;cards();counts()}
 box.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;order=b.dataset.o;for(const x of box.querySelectorAll('[data-o]'))x.setAttribute('aria-pressed',x===b);cards()});
 box.addEventListener('input',e=>{if(e.target.id!=='wkAt')return;const v=e.target.value.trim();if(!v||/^(\d{1,2}|\d{6})$/.test(v)){at=v;cards()}});
 document.addEventListener('livable:city',e=>draw(e.detail.city));

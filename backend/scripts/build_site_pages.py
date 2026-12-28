@@ -3,7 +3,7 @@ the contact list inside the home page (index.html), one page per Bhopal answer (
 one per zone office (bhopal/zone-<n>), Hindi twins of the answer and zone pages (hi/), llms.txt, Bhopal's councillor and zone office lists (bhopal/) and the timeline inside memory.html.
 
 Run after editing frontend/nearme.html, bhopal/services.json, nearme-data.js or nearme-data/, styles.css, any script, representatives-data.js, memory-data.js, about.html (the shell of the bhopal/ lists) or the page list below:
-    python backend/scripts/build_site_pages.py
+    python backend/scripts/build_site_pages.py            (add --fresh to also save the latest air, headlines and Fix It counts; see snapshot.py)
 backend/tests/test_site_pages.py fails when the committed files are out of date.
 
 Each Around page is nearme.html with the city's own title, description, address and
@@ -14,8 +14,12 @@ import hashlib
 import html
 import json
 import re
+import sys
 from pathlib import Path
 from urllib.parse import quote
+
+sys.path.insert(0, str(Path(__file__).parent))
+import snapshot  # noqa: E402
 
 SITE = "https://livable.today"
 # answer page titles, in the words people type into a search engine; the number is added from the data
@@ -266,7 +270,7 @@ def page(template, data, city, path, title, desc, body, sub="", need="", h1="", 
     s = head(up(s, base) if base else s, title, desc, url).replace("</head>", extra + "</head>", 1)
     attrs = f' data-city="{city}"' + (f' data-base="{base}"' if base else "") + (f' data-need="{need}"' if need else "") + ("" if path.startswith("nearme/") else " data-home")
     s = s.replace('<body class="docpage">', f'<body class="docpage"{attrs}>')
-    s = s.replace("One need, one official number.", f"One need, one official number in {esc(name)}.{sub}", 1)
+    s = s.replace("Call the right office now.", f"Call the right office in {esc(name)} now.{sub}", 1)
     if h1:
         s = s.replace('<h1 id="nmTitle">What’s wrong?</h1>', f'<h1 id="nmTitle">{esc(h1)}</h1>', 1)
     s = re.sub(r"around-bhopal\b", f"around-{city}", s)
@@ -285,7 +289,7 @@ def city_page(template, data, city):
     others = " · ".join(f'<a href="{k}">{esc(v["name"])}</a>' for k, v in data["cities"].items() if k != city)
     return page(template, data, city, f"nearme/{city}", f"{c['name']} helpline numbers: who to call · LIVABLE", desc,
                 f"{entries_html(data, city)}\n <p>Other cities: {others}</p>",
-                sub="" if city == "bhopal" else " Beta: LIVABLE is working on Bhopal first.", h1=f"Who to call in {c['name']}")
+                sub="" if city == "bhopal" else " Beta.", h1=f"Who to call in {c['name']}")
 
 
 def home_page(html_now, data):
@@ -344,8 +348,48 @@ def swap(s, *pairs):
 
 
 HI_SHELL = (('<html lang="en">', '<html lang="hi">'), ('content="en_IN"', 'content="hi_IN"'), ('<nav aria-label="Skip">', '<nav aria-label="Skip" lang="en">'),
-            ('<header class="hd">', '<header class="hd" lang="en">'), ("<footer>", '<footer lang="en">'),  # the menu leads to English pages, so it stays English, except this name
-            *(('city">Know your city</a>' + x, 'city" lang="hi">अपने शहर को जानिए</a>' + x) for x in ("<a", " ·")))
+            ('<header class="hd">', '<header class="hd" lang="en">'), ("<footer>", '<footer lang="en">'))  # the rest of the menu leads to English pages; shell() writes the three features in Hindi
+
+# The three features: icon, address, name, what it is for. Written into every page's header, menu and footer by shell(), and onto the home page's cards.
+FEATURES = [("ar", "", ("Around", ""), ("Call the right office now", "सही दफ्तर को अभी कॉल करें")),
+            ("fx", "report", ("Fix It", ""), ("Report a problem that’s been there for days", "कई दिन से बनी समस्या की शिकायत करें")),
+            ("kc", "city", ("Know your city", "अपने शहर को जानिए"), ("News, air, money, who’s in charge", "खबरें, हवा, पैसा, कौन ज़िम्मेदार"))]
+
+
+def feature(f, base, hi, here="", extra=""):
+    """One feature as a link: icon, name, purpose. The other language travels in data-hi or data-en, for the pages that change language in place (LIVABLE_SAY in config.js)."""
+    key, path, name, use = f
+
+    def say(tag, pair):
+        en, h = pair
+        return f"<{tag}>{en}</{tag}>" if not h else f'<{tag} lang="hi" data-en="{en}">{h}</{tag}>' if hi else f'<{tag} data-hi="{h}">{en}</{tag}>'
+    on = ' class="on" aria-current="page"' if here == key else ""
+    return f'<a{on}{extra if key == "ar" else ""} href="{base + path or "./"}"><i class="ic ic-{key}" aria-hidden="true"></i><span>{say("b", name)}{say("small", use)}</span></a>'
+
+
+DOTS = '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg>'
+
+
+def shell(name, page):
+    """The header, its ⋮ menu and the footer links, the same on every page. Know your city has sections and a search of its own, so there only the features are written."""
+    if '<header class="hd"' not in page:
+        return page
+    base = re.search(r'<a class="brand" href="([^"]*)"', page)[1].removeprefix("./")
+    hi, city = '<html lang="hi">' in page, name == "city.html"
+    here = "ar" if name.startswith(("index", "nearme", "fix/", "hi/fix/")) else "fx" if name in ("report.html", "track.html", "month.html") else "kc" if city else ""
+    extra = " data-around" if city else ""  # app.js points it at the chosen city
+    nav, all3 = ("".join(feature(f, base, hi, at, extra) for f in FEATURES) for at in (here, ""))
+    top = f'  <nav class="nav" aria-label="Main">{nav}</nav>\n'
+    page = re.sub(r'<div class="fts">.*?</div>', lambda _: f'<div class="fts">{all3}</div>', page, flags=re.S)
+    if city:
+        page = re.sub(r'  <nav class="nav" aria-label="Main">.*?</nav>\n', lambda _: top, page, count=1)
+    else:
+        more = "".join(f'<a href="{base}{x}">{t}</a>' for x, t in (("about", "About"), ("methodology", "Methodology"), ("corrections", "Corrections")))
+        menu = f'  <button type="button" class="ib" popovertarget="mn" aria-label="Menu">{DOTS}</button>\n  <nav class="mn" id="mn" popover aria-label="All pages"><div class="fts">{all3}</div><hr>{more}</nav>\n'
+        page, n = re.subn(r'(<header class="hd".*?<a class="brand"[^\n]*\n).*?( </div>\n</header>)', lambda m: m[1] + top + menu + m[2], page, count=1, flags=re.S)
+        assert n == 1, name
+    links = " · ".join(f'<a href="{base}{x}">{t}</a>' for x, t in (("memory", "Upper Lake timeline"), ("about", "About"), ("methodology", "Methodology"), ("corrections", "Corrections"), ("privacy", "Privacy")))
+    return re.sub(r'  (?:<div class="fts">[^\n]*</div>\n  )?<p><a href="[^\n]*Privacy</a></p>\n(?=.*</footer>)', lambda _: f'  <div class="fts">{all3}</div>\n  <p>{links}</p>\n', page, count=1, flags=re.S)
 
 
 def fix_page_hi(template, data, g):
@@ -367,7 +411,7 @@ def fix_page_hi(template, data, g):
              body, need=g["id"], h1=f"{g['title_hi']}, भोपाल",
              extra=twins(path[3:]) + ld(service_ld(g, True), crumbs(("Around", ""), ("भोपाल में कौन क्या ठीक करता है", "bhopal/services"), (g["title_hi"], path))))
     s = re.sub(r' <section class="ar-home ar-mem".*?</section>\n', "", s, flags=re.S)  # links to English pages only
-    return swap(s, *HI_SHELL, ("Hindi, Hinglish or English. One need, one official number in Bhopal.", "हिंदी, हिंग्लिश या अंग्रेज़ी में लिखें। एक ज़रूरत, एक आधिकारिक नंबर।"),
+    return swap(s, *HI_SHELL, ("Call the right office in Bhopal now. Type in Hindi or English.", "सही दफ्तर को अभी कॉल करें। हिंदी या अंग्रेज़ी में लिखें।"),
                 ("Emergency: call 112", "इमरजेंसी: 112 पर कॉल करें"))
 
 
@@ -743,21 +787,25 @@ def build():
     files["memory.html"] = memory_page((FRONTEND / "memory.html").read_text(encoding="utf-8"))
     files["sitemap.xml"] = sitemap(data)
     files["nearme.html"] = template
-    pages = "".join(t for n, t in files.items() if n.startswith(("index.html", "nearme", "fix/", "hi/fix/")))
-    scripts = "".join((FRONTEND / f).read_text(encoding="utf-8") for f in ("nearme.js", "nearme-needs.js", "nearme-ads.js", "home.js", "hero.js", "sky.js", "reel-cards.js", "pill.js"))
-    files["around.css"] = around_css((FRONTEND / "styles.css").read_text(encoding="utf-8"), pages + scripts)
-    name = bundle(files)
     for path in FRONTEND.rglob("*.html"):  # the pages written by hand
         files.setdefault(path.relative_to(FRONTEND).as_posix(), path.read_text(encoding="utf-8"))
     for page in [f for f in files if f.endswith(".html")]:
+        files[page] = snapshot.pages(page, shell(page, files[page]))
+    pages = "".join(snapshot.plain(t) for n, t in files.items() if n.startswith(("index.html", "nearme", "fix/", "hi/fix/")))
+    scripts = "".join((FRONTEND / f).read_text(encoding="utf-8") for f in ("config.js", "nearme.js", "nearme-needs.js", "nearme-ads.js", "home.js", "hero.js", "sky.js", "reel-cards.js", "pill.js"))
+    files["around.css"] = around_css((FRONTEND / "styles.css").read_text(encoding="utf-8"), pages + scripts)
+    name = bundle(files)
+    for page in [f for f in files if f.endswith(".html")]:
         files[page] = stamp(files[page], name)
-    files["sw.js"] = service_worker((FRONTEND / "sw.js").read_text(encoding="utf-8"), files["index.html"], files["reel.html"], name)
+    files["sw.js"] = service_worker((FRONTEND / "sw.js").read_text(encoding="utf-8"), snapshot.plain(files["index.html"]), files["reel.html"], name)
     return files
 
 
 if __name__ == "__main__":
     for d in ("nearme", "fix", "bhopal", "hi/fix", "hi/bhopal", "b"):
         (FRONTEND / d).mkdir(parents=True, exist_ok=True)
+    if "--fresh" in sys.argv:
+        snapshot.fetch()
     files = build()
     for old in (FRONTEND / "b").iterdir():
         if f"b/{old.name}" not in files:

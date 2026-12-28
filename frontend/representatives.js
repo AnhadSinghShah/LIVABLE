@@ -47,22 +47,23 @@ function render(c){
  const ms=C.mps,on=x=>fmtDay(x?.checked||C.checked||D.checked),ck=on(),ext=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
  const lvl=(n,t,role)=>`<h3 class="rlvl"><span class="rn">${n}</span>${t}${role?' '+info('lv'+n,t,role):''}</h3>`;
  const M=C.mla,seats=M.seats||[],row=s=>`<li><span class="rseat">${esc(s.seat)}<span class="small"> · seat ${s.no}</span></span><span class="rwho"><b>${esc(s.name)}</b><span class="small">${esc(s.party)} · ${s.src?ext(D.sources[s.src].url,D.sources[s.src].short):ext(s.url,'ECI result, '+s.elected)}${s.note?`. ${esc(s.note)}`:''}</span></span></li>`;
- const L=C.local;
+ const L=C.local,beta=c!=='bhopal'; // a Beta city shows only the levels it has records for; its banner says so
+ for(const x of document.querySelectorAll('#reps,[href="#reps"]'))x.classList.toggle('hide',beta&&!ms.length&&!seats.length&&!L);
  box.innerHTML=`${lvl(1,'Parliament: Lok Sabha MP',`${esc(D.roles.mp)}</span><span class="p">${esc(C.note)}`)}
   ${ms.length?`<div class="chips rpick" role="group" aria-label="Choose an MP">${ms.map((m,i)=>`<button type="button" class="chip" data-rpick="${i}" aria-pressed="${i===pick}">${esc(m.seat)}<span class="small"> · ${esc(m.name)}</span></button>`).join('')}</div>${card(ms[pick])}`:''}
-  ${lvl(2,'State assembly: MLAs',`${esc(D.roles.mla)}</span><span class="p">${esc(M.text)}`)}
+  ${beta&&!seats.length?'':`${lvl(2,'State assembly: MLAs',`${esc(D.roles.mla)}</span><span class="p">${esc(M.text)}`)}
   <article class="pn dkp rmla"><div class="pn-h"><span class="pill">Assembly seats</span>${M.status?lab(M.status):'<span class="soon">Not added yet</span>'}</div>
    ${seats.length?'':`<p>${esc(M.text)}</p>`}
    ${seats.length?`<ul class="rseats">${seats.filter(s=>!s.edge).map(row).join('')}</ul>${seats.some(s=>s.edge)?`<p class="small rsub">Partly in the city, mostly outside it</p><ul class="rseats">${seats.filter(s=>s.edge).map(row).join('')}</ul>`:''}<p class="small">Checked by LIVABLE on ${on(M)}.</p>`:''}
    ${M.fund?`<p class="small"><b>MLA area fund:</b> ${lab('no_public_update_found')} ${info('mf','MLA area fund',esc(M.fund))}</p>`:''}
-   ${M.questions?`<p class="small"><b>Questions asked:</b> ${lab('no_public_update_found')} ${info('mq','Questions in the assembly',`${esc(M.questions)} ${src(M.src)}. Last checked ${ck}.`)}</p>`:''}</article>
-  ${lvl(3,'City government: mayor and councillors',`${esc(D.roles.local)}${L?`</span><span class="p">${esc(L.wards.text)} ${ext(L.wards.url,L.wards.name)}.`:''}`)}
+   ${M.questions?`<p class="small"><b>Questions asked:</b> ${lab('no_public_update_found')} ${info('mq','Questions in the assembly',`${esc(M.questions)} ${src(M.src)}. Last checked ${ck}.`)}</p>`:''}</article>`}
+  ${beta&&!L?'':`${lvl(3,'City government: mayor and councillors',`${esc(D.roles.local)}${L?`</span><span class="p">${esc(L.wards.text)} ${ext(L.wards.url,L.wards.name)}.`:''}`)}
   <article class="pn dkp rlocal"><div class="pn-h"><span class="pill">Municipal corporation</span>${L?lab(L.status):'<span class="soon">Not added yet</span>'}</div>
    ${L?`<p><b>${esc(L.body)}</b></p><dl class="rdl">${L.people.map((p,i)=>`<div><dt>${esc(p.role)}</dt><dd><b>${esc(p.name)}</b><span class="small"> ${src(p.src)}</span> ${info('lp'+i,p.role,`${esc(p.note)} ${src(p.src)}.`)}</dd></div>`).join('')}</dl>
     ${L.contact?`<p class="small">${esc(L.contact.text)} ${ext(L.contact.url,'Contact page')}.</p>`:''}
-    ${L.wards.list?`<details class="nsrcmore rwards"><summary>See all ${L.wards.list.length} ward councillors</summary><ol>${L.wards.list.map(([en,hi])=>`<li>${esc(en)} <span class="small" lang="hi">${esc(hi)}</span></li>`).join('')}</ol></details>`:''}
+    ${L.wards.list?`<p><a class="btn" href="${c}/councillors">See all ${L.wards.list.length} ward councillors</a></p>`:''}
     <p class="small">Checked by LIVABLE on ${on(L)}.</p>`
-   :`<p>The mayor, municipal commissioner and ward councillors for ${esc(c[0].toUpperCase()+c.slice(1))} are not added yet. LIVABLE adds them only from the corporation's or the state's own records.</p>`}</article>`}
+   :`<p>The mayor, municipal commissioner and ward councillors for ${esc(c[0].toUpperCase()+c.slice(1))} are not added yet. LIVABLE adds them only from the corporation's or the state's own records.</p>`}</article>`}`}
 
 document.addEventListener('click',e=>{
  const p=e.target.closest('[data-rpick]');if(p){pick=+p.dataset.rpick;tab='ov';render(city);return}

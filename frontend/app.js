@@ -7,10 +7,7 @@ const CFG=window.LIVABLE_CONFIG||{};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',bengaluru:'Bengaluru',lucknow:'Lucknow'};
-const EARLY_METRO='Beta: fewer sources so far, no local-language papers yet.';
-const EARLY={delhi:EARLY_METRO,mumbai:EARLY_METRO,bengaluru:EARLY_METRO,
- dehradun:'Beta: LIVABLE is working on Bhopal first.',
- lucknow:'Beta: new here, added 19 Dec 2026: local news from four papers\u2019 Lucknow desks, official air stations and representatives. The timeline and most numbers are not added yet.'};
+const beta=()=>city!=='bhopal'; // the other cities show only what they have, under one banner
 const MT_CREDIT={'mt:nllb-200-3.3B':'Machine-translated with Meta NLLB-200','mt:nllb-200-distilled-600M':'Machine-translated with Meta NLLB-200'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const LDESC={verified:'A person at LIVABLE checked it against a primary record plus an independent check. Never given automatically.',officially_reported:'Comes from a government body\'s own publication. Says what the government says, not that it is true.',independently_reported:'Reported separately by at least two outlets with different owners, not copies of one another.',citizen_submitted:'Sent by a resident. Shown only after LIVABLE checks place and date.',unconfirmed:'Reported by one outlet so far, or only by copies of one report. Read as “reported by”, not as fact.',disputed:'Credible sources disagree. Both are shown. Set by a person.',no_public_update_found:'We searched and found nothing said since. Set by a person, with the date of the search.'};
@@ -208,8 +205,8 @@ function drawToday(){
 let swTimer=0,swOn=false;
 function drawSwipe(n,a){const href=`reel?city=${city}`;for(const el of $$('#swGo,#swDeck,#heroSwipe'))el.href=href;
  const C=[],box=$('#swCards'),list=$('#swList');
- if(!n||n.fail&&kept(list)){if(box){if(!kept(box))box.innerHTML='<span class="swc ld"></span><span class="swc ld"></span><span class="swc ld"></span>';swK()}return}
  if(a&&a.worst)C.push(`<span class="swk">Air · official ${a.n>1?'stations':'station'}</span><span class="swv"><b>${Math.round(a.now)}</b> µg/m³</span><span class="swh">Fine dust: ${band(a.now)[1].toLowerCase()}</span><span class="sws">${a.n>1?`Average of ${a.n} stations`:esc(stn(a.worst.station_name))} · ${esc(fmtWhen(a.when))}</span>`);
+ if(!n||n.fail&&kept(list)){if(box&&!kept(box)){box.innerHTML=`<span class="swc">${C[0]||`<span class="swk">${esc(CITYN[city])}</span><span class="swh">Reading today’s air and stories…</span>`}</span>`;swK()}return} // one card that says so, never blank ones
  if(!n.fail)for(const {d} of dedupe(n.rows.filter(readable)).slice(0,4-C.length))
   C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${headHtml(d)}</span>${enLine(d)}<span class="sws">${esc(d.publisher||'')} ${lab(d.verification)}</span>`);
  list.innerHTML=n.fail?`<li class="state">${esc(failText(n.fail,'News stories'))}</li>`:dedupe(n.rows.filter(readable)).slice(0,+list.dataset.n||10).map(storyRow).join('')||`<li class="state">No new stories tagged ${esc(CITYN[city])} lately.</li>`;
@@ -515,18 +512,18 @@ const skyMax=()=>innerWidth<=720?520:960;
 const hero=$('#top'),hcv=$('#heroCv'),wait=ms=>new Promise(r=>setTimeout(r,ms));let heroSeq=0;
 LIVABLE_HERO.init($('#top .frame'),$('#hsky'),$('#heroFx'),$('#hbot'));
 // The hero's one useful fact: the air right now, from the same readings as the air section.
-function heroFact(a){const el=$('#hfact');if(!a||a.fail){if(kept(el))return;el.innerHTML='<span class="hfk">Air now</span>'+(a?'No reading just now.':'');return}el.classList.toggle('hide',!a.worst);if(!a.worst)return;
+function heroFact(a){const el=$('#hfact');if(!a||a.fail){if(kept(el))return;el.innerHTML='<span class="hfk">Air now</span>'+(a?'No reading just now.':'Reading the stations…');return}el.classList.toggle('hide',!a.worst);if(!a.worst)return;
  el.innerHTML=`<span class="hfk">Air now</span>${airLine(a)} <a href="#air">${esc(fmtWhen(a.when))} · ${esc(a.worst.source_name||'official stations')}${a.stale?' · no newer reading':''}</a>`}
 function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto');
  if(again){hero.classList.add('pre');hcv.classList.remove('lit')}
- const [w,h]=skySize({width:hcv.offsetWidth,height:hcv.offsetHeight},skyMax());
+ const room=hcv.parentElement,box={width:room.offsetWidth,height:room.offsetHeight},[w,h]=skySize(box,skyMax()); // not the canvas itself: it has no size while a photograph is shown
  const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null),photo=ph?loadPhoto(ph):null;
  Promise.all([Promise.race([photo||pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
-  $('#hcity').textContent=CITYN[c];$('#early').textContent=EARLY[c]||'';$('#early').classList.toggle('hide',!EARLY[c]);$('#sid').classList.toggle('hide',c!=='lucknow');fitWord();
+  $('#hcity').textContent=CITYN[c];$('#early').textContent=`Bhopal is full; ${CITYN[c]} is in early Beta. Parts with nothing checked yet are left out.`;$('#early').classList.toggle('hide',!beta());$('#sid').classList.toggle('hide',c!=='lucknow');fitWord();
   img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);picNote(c);
   if(ph){img.classList.remove('lit');img.alt=PHOTO_CREDIT[c].what;img.style.objectPosition=PHOTO_CREDIT[c].pos||'';img.srcset=photoSet(ph);photo.then(()=>{if(my===heroSeq)img.classList.add('lit')})}
   pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');LIVABLE_HERO.skyReady(hcv);
-   if(!again)warmSkies(ORDER.filter(k=>k!==c&&!PHOTO[k]),skyMax(),{width:hcv.offsetWidth,height:hcv.offsetHeight})});
+   if(!again)warmSkies(ORDER.filter(k=>k!==c&&!PHOTO[k]),skyMax(),box)});
   LIVABLE_HERO.set(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(my===heroSeq)hero.classList.remove('pre')}))})}
 // photographs: 900, 1600 or 3840 px wide by screen width; a city's picture is decoded before the hero opens on it
 // portrait screens (phones) get a 3:4 crop of the same photograph, sharper than stretching the wide one
@@ -545,7 +542,7 @@ function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns
  const pill=$('.cpill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft}px)`;
   const tr=$('#cities');const l=on.offsetLeft-tr.clientWidth/2+on.offsetWidth/2;tr.scrollTo({left:l,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
 // personal hello under the Lucknow button; placed by hand because the city row scrolls and clips
-function setCity(c,dir=0){city=c; // Lucknow shows a personal aside above the footer (#sid), away from city information
+function setCity(c,dir=0){city=c;document.documentElement.classList.toggle('beta-city',beta()); // Lucknow shows a personal aside above the footer (#sid), away from city information
  try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
  for(const a of $$('[data-around]'))a.href=city==='bhopal'?'./':'nearme/'+city; // Around's home page is Bhopal's

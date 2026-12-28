@@ -10,7 +10,7 @@ T = {"code": "LIV-BPL-7K4M9Q", "city": "bhopal", "need": "garbage", "area": "kol
 SENT = {"status": "sent", "sent_on": "2026-12-22", "events": T["events"] + [{"on": "2026-12-22", "kind": "sent", "note": {"dept": "bmc", "to": "support@bmconline.gov.in", "by": "email"}}]}
 CM = SENT | {"status": "escalated", "official_to": "cm", "official_no": "…678"}
 PAGE = """const E={};globalThis.document={querySelectorAll:()=>[],documentElement:{classList:{add(){}}},getElementById:i=>E[i]||(E[i]={innerHTML:'',textContent:'',addEventListener(){},classList:{toggle(){}},scrollIntoView(){}})};
-globalThis.fetch=async()=>({ok:true,text:async()=>JSON.stringify(T)});globalThis.scrollTo=()=>{};for(const f of ['config','nearme-services','nearme-needs','channels','photo','civic'])require('./'+f+'.js');"""
+globalThis.fetch=async()=>({ok:true,text:async()=>JSON.stringify(T)});globalThis.scrollTo=()=>{};for(const f of ['config','nearme-services','nearme-needs','channels','zones','photo','civic'])require('./'+f+'.js');"""
 
 
 def page(hi=False, mailed=False, **change):
@@ -117,3 +117,14 @@ def test_the_story_picture_breaks_lines_inside_its_width():
     track = (SITE / "track.js").read_text(encoding="utf-8")
     card = track[track.index("const card=()"):track.index("const metooKey")]
     assert "m.what" not in card and "mineOf" not in card and "photo" not in card and "fetch(" not in js  # public words only, made on the phone
+
+
+def test_a_complaint_livable_cannot_email_names_who_to_call():
+    one = page()
+    assert one.count('href="tel:9424499918"') == 1 and "Likely Zone 18, so ask first" in one and 'href="tel:9424499818"' in one and "checked 19 Dec 2026" in text(one)  # the zonal officer, and for garbage the sanitation in-charge
+    pin = page(ward=None, zone=None, pin="462016")
+    assert "crosses 3 zones" in pin and all(f"/bhopal/zone-{z}" in pin for z in (6, 8, 10)) and "Likely Zone" not in pin
+    many = page(ward=None, zone=None, pin="462001", need="roads")
+    assert "Show the 12 zone offices" in many and "Sanitation" not in text(many)
+    assert 'href="tel:155304"' in page(ward=None, zone=None, pin="462999") and 'href="tel:1912"' in page(need="power")
+    assert "9424499918" not in page(**SENT) and "9424499918" not in page(status="fixed", fixed_on="2026-12-26")

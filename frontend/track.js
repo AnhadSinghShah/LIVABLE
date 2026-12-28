@@ -37,6 +37,18 @@ const letters=d=>`<div class="ar-more">${[['hi','हिंदी'],['en','Englis
  <p class="small">${L('The office must reply within 30 days.','दफ्तर को 30 दिन में जवाब देना होता है।')} ${X.link(N.RTI_SRC.url,N.RTI_SRC.name)}</p>`;
 
 const unsent=d=>d.email.status==='official'?L('LIVABLE does not email this kind of complaint yet.','LIVABLE इस तरह की शिकायत अभी ईमेल नहीं करता।'):L(`LIVABLE has no confirmed email for ${esc(d.short)}.`,`LIVABLE के पास ${esc(T(d,'short'))} का पक्का ईमेल नहीं है।`);
+// LIVABLE cannot email it, so the step gives a person to call: the zone office for the corporation's work, else the department's or the state's own line.
+// A ward's zone is likely, not confirmed, and a PIN code can cross zones: then each office is listed and the caller asks first.
+const ROLES=[['Zonal officer','ज़ोन अधिकारी'],['Sanitation and garbage in-charge','सफाई और कचरा प्रभारी'],['Water and sewage engineer','जल और सीवेज, सहायक यंत्री']],OWN={garbage:1,water:2,water_dirty:2,sewage:2};
+const spoken=n=>n.replace(/^(\d{5})(\d{5})$/,'$1 $2');
+function callNow(d){const Z=t.city==='bhopal'&&/^bmc/.test(d.id)&&window.LIVABLE_ZONES;
+ if(!Z){const g=t.city==='bhopal'&&window.LIVABLE_SERVICES.guides.find(g=>g.id===t.need),e=X.CH[t.city].escalation;return `<p class="ar-more">${tel(g?g.phones[0].n:e.phone)}</p>`}
+ const own=t.zone||Z.ward[t.ward],list=own?[own]:Z.pin[t.pin]||[];
+ const who=(z,i)=>{const [name,n]=Z.zones[z][i];return `<p>${L(...ROLES[i])}: <span lang="hi">${esc(name)}</span><br><a class="btn" href="tel:${esc(n)}">${L(`Call ${spoken(esc(n))}`,`${spoken(esc(n))} पर कॉल करें`)}</a></p>`};
+ const rows=list.map(z=>`<div class="tk-zone"><p><b><a href="${L('','/hi')}/bhopal/zone-${z}">${L('Zone','ज़ोन')} ${z}</a></b></p>${who(z,0)}${OWN[t.need]?who(z,OWN[t.need]):''}</div>`).join('');
+ return `<p>${!list.length?L('Call the city-wide number and ask for your zone office.','पूरे शहर के नंबर पर कॉल करके अपना ज़ोन दफ्तर पूछें।'):list.length===1?L(`Call the zone office yourself. Likely Zone ${list[0]}, so ask first.`,`ज़ोन दफ्तर को खुद कॉल करें। संभवतः ज़ोन ${list[0]}, इसलिए पहले पूछें।`)
+  :L(`Call the zone office yourself. PIN code ${esc(t.pin)} crosses ${list.length} zones, so say your area and ask if it is theirs.`,`ज़ोन दफ्तर को खुद कॉल करें। पिन कोड ${esc(t.pin)} ${list.length} ज़ोन में आता है, इसलिए अपना इलाका बताकर पूछें कि क्या यह उनका है।`)}</p>
+  ${list.length>3?`<details><summary class="btn">${L(`Show the ${list.length} zone offices`,`${list.length} ज़ोन दफ्तर देखें`)}</summary>${rows}</details>`:rows}${list.length?`<p class="small">${X.link(Z.src.url,Z.src.name)}, ${L('checked','जांचा:')} ${day(Z.src.checked)}</p>`:`<p class="ar-more">${tel('155304')}</p>`}`}
 // the step about sending leads to how Fix It works, on the form's page
 const howTo=s=>`<a href="/report#how">${s}</a>`;
 // still open past the day to check: who has it and who must act, from the record only. It says "sent" only when an email or an official number is on record.
@@ -51,7 +63,7 @@ function timeline(){
  li.push(step('done',L('Registered with LIVABLE','LIVABLE पर दर्ज'),`<p>${day(t.made_on)}</p>`));
  li.push(s?step('done',howTo(L(`Sent to ${esc(d.short)}`,`${esc(T(d,'short'))} को भेजी गई`)),`<p>${day(s.on)}, ${L('by email to','ईमेल से')} ${esc(s.note.to||'')}. ${X.src(t.city,d.email.source)}</p>`)
   :mail?step('now',L(`Next: ${esc(d.short)}`,`अगला: ${esc(T(d,'short'))}`),`<p>${L('It goes in the 6:30 pm list, once LIVABLE has looked at it.','LIVABLE के देखने के बाद यह शाम 6:30 बजे की सूची में जाएगी।')}</p>`)
-  :step('done',howTo(L('Not emailed by LIVABLE','LIVABLE ने ईमेल नहीं की')),`<p>${unsent(d)}</p>`));
+  :step('done',howTo(L('Not emailed by LIVABLE','LIVABLE ने ईमेल नहीं की')),`<p>${unsent(d)}</p>${fixed?'':callNow(d)}`));
  if(t.official_on)li.push(step('done',L(`Official number from ${esc(t.official_to==='cm'?e.name:d.short)}`,`${esc(T(t.official_to==='cm'?e:d,t.official_to==='cm'?'name':'short'))} का सरकारी नंबर`),`<p><b>${esc(t.official_no)}</b>, ${day(t.official_on)}${e.track&&t.official_to==='cm'?`. ${X.link(e.track,L('See its status there','वहां स्थिति देखें'))}`:''}</p>${t.mine&&t.official_to==='cm'?numForm():''}`));
  const c=last('dept_closed');if(c)li.push(step('done',L(`Marked closed by ${esc(d.short)}`,`${esc(T(d,'short'))} ने बंद बताई`),`<p>${day(c.note.date||c.on)}. ${t.reopened_on?L(`Later reported still open, ${day(t.reopened_on)}.`,`बाद में फिर खुली बताई गई, ${day(t.reopened_on)}।`):L('Not confirmed by residents yet.','नागरिकों ने अभी पुष्टि नहीं की।')} ${c.note.by==='resident'?L('Told by the person who complained.','शिकायत करने वाले ने बताया।'):L('Told to LIVABLE by the department.','विभाग ने LIVABLE को बताया।')}</p>`));
  if(fixed){const f=last('fixed'),two=f&&f.note.by==='two';li.push(step('done',L('Fixed','ठीक हो गया'),`<p>${day(t.fixed_on)}, ${L(`after ${X.daysText(t.days)}. ${two?'Two people said it is fixed.':'The person who complained sent a photo, and LIVABLE checked it.'}`,`${X.daysText(t.days)} में। ${two?'दो लोगों ने बताया कि ठीक हो गया।':'शिकायत करने वाले ने फ़ोटो भेजी और LIVABLE ने जांची।'}`)}</p>`));return `<ol class="cv-line">${li.join('')}</ol>`}

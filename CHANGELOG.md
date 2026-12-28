@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-29 — Beta cities stop looking broken, and nobody is left without a number
+
+- Switching from Bhopal to a Beta city painted its sky on a canvas measured while hidden: 320 by 61,440 pixels, seen as an empty dark panel and then a blurred patch of cloud. It is now measured from the frame around it.
+- The card stack never shows blank cards: while it loads, one card says so, and the next card's text appears as the top one leaves.
+- Beta cities carry one banner, "Bhopal is full; <city> is in early Beta", and leave out parts with nothing checked: empty representatives, public money, follow-ups and figures. The swipe view says the same, and keeps the chosen city in sight.
+- "See all 85 ward councillors" opens the councillors page instead of unfolding a list.
+- Tracking page: when LIVABLE cannot email a complaint, that step names the zonal officer, and for garbage and water the officer in charge, with a call button. A PIN code that crosses zones lists each office and says to ask first. Electricity shows 1912.
+- Ward and PIN pages have their open Fix It count, and up to three headlines that name Bhopal and a place there, written into the page. Headlines about crime, arrests and deaths stay off them, and so do old power-cut lists. Most wards have no such headline and say so.
+- The FAQ markup is gone from those pages: Google stopped showing FAQ results in May 2026. `/report` is in the sitemap.
+
 ## 2026-12-29 — Level cards, and a Public money card that moves
 
 - Home page: Fix It and Know your city are the same height, with their lines and dividers level at every width. Know your city has a line of its own: local stories in the last 24 hours, with the time.

@@ -324,10 +324,11 @@ def test_every_ward_and_pin_code_has_its_own_page():
         page = files[path + ".html"]
         assert f'<link rel="canonical" href="https://livable.today/{path}">' in page and f"https://livable.today/{path}</loc>" in files["sitemap.xml"], path
         assert "Likely" in page and "has not confirmed it" in page and "Officially reported" in page, path  # a ward's zone is never stated as certain
-        place, *offices, faq, trail = graph(page)
+        place, *offices, trail = graph(page)
         assert place["@type"] == "AdministrativeArea" and {o["telephone"] for o in offices} <= set(first.values()) and trail["itemListElement"][2]["item"].endswith(path)
-        words = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", page.split("</head>")[1])))
-        assert all(q["name"] in words and q["acceptedAnswer"]["text"] in words for q in faq["mainEntity"]), path  # only what the page shows
+        assert "FAQPage" not in page  # Google stopped showing FAQ results in May 2026
+        assert re.search(r'id="areaOpen"><!--saved-->.*?(open in this|No open report from this) (ward|PIN code).*? on \d+ \w+\.', page), path  # in the page itself, not only after a script
+        assert re.search(r'id="areaNews"><!--saved-->.*?(· names |No headline collected)', page) and "<h2>Colonies</h2>" in page or "/pin/" in path, path
         for link in re.findall(r'href="((?:\.\./)*[\w/-]+)"', page.split("<main")[1].split("</main>")[0]):
             assert (ROOT / "frontend" / path).parent.joinpath(link + ".html").resolve().is_file(), (path, link)
     for n in range(1, 86):
@@ -367,3 +368,13 @@ def test_one_app_to_install():
         assert (ROOT / "frontend" / (s["url"].split("?")[0][1:] + ".html")).is_file(), s
     for path in (ROOT / "frontend").rglob("*.html"):
         assert all(m.endswith("around.webmanifest") for m in re.findall(r'rel="manifest" href="([^"]+)"', path.read_text(encoding="utf-8"))), path
+
+
+def test_the_tracking_page_knows_the_office_of_every_ward_and_pin_code():
+    data, areas, files = build.load_data(), build.load_areas(), build.build()
+    z = json.loads(files["zones.js"].split("window.LIVABLE_ZONES=", 1)[1].rsplit(";", 1)[0])
+    b = data["cities"]["bhopal"]
+    assert set(z["ward"]) == {str(n) for n in range(1, 86)} and set(z["pin"]) == set(areas["pins"]["list"])
+    for s in (s for s in b["services"] if s.get("area")):
+        assert [n for _, n in z["zones"][s["area"].split()[1]]] == [p["n"] for p in s["phones"]]
+        assert [build.officer(p)[0] for p in s["phones"]] == list(build.ROLE_HI)  # track.js names the three jobs by this order

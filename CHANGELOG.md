@@ -4,6 +4,8 @@
 
 - "Where it is happening", the ward map, is gone from Know your city and its menus. Ward shapes and place positions stay, because Fix It finds your ward with them.
 - Headings and the gaps between sections on Know your city are smaller. No other section was removed.
+- The home page, where Around is, opens on the same lake photograph as Know your city instead of the drawn skyline. The note behind the * says what it is and what is not recorded.
+- Fix It uses the width of a laptop: the heading and "How it works" on the left, the tiles, photos or form on the right. On a computer the photo button says "Choose a photo", because no camera opens there. Phones are unchanged.
 
 ## 2026-12-28 — Clearer for a first-time visitor
 

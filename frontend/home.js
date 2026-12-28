@@ -180,11 +180,8 @@ document.addEventListener('click',e=>{
 let loadedAt=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-loadedAt>9e5){loadedAt=Date.now();loadToday();loadAir()}});
 
-// The home page keeps the drawn skyline. The founder's lake photograph (sky.js PHOTO) is on Know your city; hero.js draws no skyline life over a photograph.
-PHOTO.bhopal='';
-const sky=$('#heroCv');
+// The lake photograph is in index.html itself, the same one as on Know your city; hero.js only moves it a little with the pointer and scroll.
 LIVABLE_HERO.init($('#top .frame'),$('#hsky'),$('#heroFx'),$('#hbot'));LIVABLE_HERO.set(city);
-paintSky(sky,city,innerWidth<=720?520:960,{width:sky.offsetWidth,height:sky.offsetHeight}).then(LIVABLE_HERO.skyReady).catch(()=>{});
 
 // An answer replaces the page above and below it (home.css), so it starts at the top of the screen.
 const around=$('#main');let on=false;

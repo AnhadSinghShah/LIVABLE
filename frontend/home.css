@@ -1,6 +1,7 @@
 /* LIVABLE home page only (index.html), on top of styles.css: a half-screen Bhopal hero with Around right under it. */
 
 /* hero */
+#heroPhoto{object-position:50% 72%}
 .hero .frame{min-height:0;height:clamp(300px,46vh,520px);height:clamp(300px,46svh,520px)}
 .hero .hword{font-size:clamp(104px,min(33vw,22vh),250px)}
 /* side by side from 961px: leave room for the 350px of side text */

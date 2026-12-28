@@ -2,7 +2,7 @@
 
 ## 2026-12-29 — Beta cities stop looking broken, and nobody is left without a number
 
-- Switching from Bhopal to a Beta city painted its sky on a canvas measured while hidden: 320 by 61,440 pixels, seen as a blank beige block. It is now measured from the frame around it.
+- Switching from Bhopal to a Beta city painted its sky on a canvas measured while hidden: 320 by 61,440 pixels, seen as an empty dark panel and then a blurred patch of cloud. It is now measured from the frame around it.
 - The card stack never shows blank cards: while it loads, one card says so, and the next card's text appears as the top one leaves.
 - Beta cities carry one banner, "Bhopal is full; <city> is in early Beta", and leave out parts with nothing checked: empty representatives, public money, follow-ups and figures. The swipe view says the same, and keeps the chosen city in sight.
 - "See all 85 ward councillors" opens the councillors page instead of unfolding a list.

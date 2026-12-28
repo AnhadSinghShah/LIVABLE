@@ -564,7 +564,7 @@ $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="sm
 const pillTo=(p,a)=>{p.classList.toggle('on',!!a);if(a){p.style.width=a.offsetWidth+'px';p.style.transform=`translateX(${a.offsetLeft}px)`}};
 const navPill=()=>pillTo($('.npill'),$('.slide a.on'));
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $$('.slide a,.morem>a')){const cur=a.getAttribute('href')==='#'+en.target.id;a.classList.toggle('on',cur);cur?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}navPill()}},{rootMargin:'-45% 0px -50% 0px'});
-for(const id of ['swipe','today','reps','air','numbers','map','news','next','about'])io.observe(document.getElementById(id));
+for(const id of ['swipe','today','reps','air','numbers','news','next','about'])io.observe(document.getElementById(id));
 $('.slide').addEventListener('pointerover',e=>{const a=e.target.closest('.slide a');if(a&&e.pointerType==='mouse')pillTo($('.nhov'),a)});
 $('.slide').addEventListener('pointerleave',()=>$('.nhov').classList.remove('on'));
 $('.slide').addEventListener('click',e=>{const a=e.target.closest('.slide a');if(!a)return;if(navigator.vibrate)navigator.vibrate(6);if(RMQ.matches)return;
@@ -600,6 +600,6 @@ const prog=$('.hprog');let rq=0;
 const onScroll=()=>{hd.classList.toggle('scrolled',scrollY>8);if(!rq)rq=requestAnimationFrame(()=>{rq=0;const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${m>0?Math.min(1,scrollY/m):0})`})};
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 const phoneQ=matchMedia('(max-width:720px)'),ph=()=>{$('#q').placeholder=phoneQ.matches?'Search: drain, lake, 2019':'Search: drain, upper lake 2019, BDA court case';hq.placeholder=phoneQ.matches?'Search the record':'Search the record: drain, lake, 2019'};ph();phoneQ.addEventListener('change',ph);
-window.LIVABLE_APP={rpc,item,enrich,esc,stn,fmtWhen,failText,namesCity:d=>CITYW[city].test(d.title||''),startSearch,city:()=>city,cityName:c=>CITYN[c]}; // for map.js
+window.LIVABLE_APP={city:()=>city}; // for numbers.js and representatives.js
 setCity(city);
 })();

@@ -484,7 +484,6 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .hb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.hb b{transition:none}}
 .soon{font-size:13px;color:var(--mut2);border:1px dashed currentColor;border-radius:999px;padding:4px 10px}
-#next .pn{min-height:230px}
 @media(max-width:960px){.pulse,.dash3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.today .pn .tdl li{grid-template-columns:1fr 24px}.chg li{grid-template-columns:minmax(0,1fr);gap:2px}}
 
@@ -822,6 +821,12 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .sec.quiet{padding-top:clamp(64px,7vw,104px)}
 .sec.quiet .sh{margin-bottom:24px}
 .sec.quiet .sh h2{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.04em}
+/* Know your city: smaller headings and gaps, so the page is shorter. The home page keeps the sizes above */
+.citypage .sec:not(.swp){padding-top:clamp(48px,6vw,84px)}
+.citypage .sec.quiet{padding-top:clamp(44px,5vw,72px)}
+.citypage .sh{margin-bottom:20px}
+.citypage .sh h2{font-size:clamp(32px,3.7vw,54px)}
+.citypage .sec.quiet .sh h2{font-size:clamp(28px,2.9vw,40px)}
 /* dark dropdowns: our own arrow with room around it, instead of the browser's arrow pressed against the edge */
 .filters select,.ar select{-webkit-appearance:none;appearance:none;padding-right:44px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a29c90' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:12px 8px;cursor:pointer;transition:border-color .2s}
 .filters select:hover{border-color:var(--mut2)}
@@ -834,25 +839,7 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 /* still open: whose move, last and next check */
 .nxt dd.late{color:var(--deep)}
 .dash3.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-/* city map */
-.mapg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start}
-.mapf{margin:0;gap:12px;position:sticky;top:88px}.mapf p,.mapl>p{margin:0}
-.mapv{width:100%;height:auto;display:block}
-.wd{fill:#23221f;stroke:#0b0b0a;stroke-width:1.5;cursor:pointer;transition:fill .2s}
-.wd:hover{fill:#35332e}
-.wd.l1,.mapk .k1{fill:#7a3c25;background:#7a3c25}.wd.l2,.mapk .k2{fill:#b04f2b;background:#b04f2b}.wd.l3,.mapk .k3{fill:#ee8256;background:#ee8256}
-.wd.on{stroke:var(--iv);stroke-width:4;paint-order:stroke}
-.pt{stroke:#0b0b0a;stroke-width:4;cursor:pointer}.pt.l1{fill:#a14e30}.pt.l2{fill:#c9603a}.pt.l3{fill:#ee8256}.pt.on{stroke:var(--iv)}
-.svc{fill:#0b0b0a;stroke:var(--mint);stroke-width:4}.mapk .kp{background:#a14e30;border-radius:50%}.mapk .kv{border:3px solid var(--mint);border-radius:0}
-.stn{pointer-events:none}.stn circle{fill:var(--iv);stroke:#0b0b0a;stroke-width:4}
-.stn text{fill:var(--iv);font-size:30px;font-weight:600;text-anchor:middle;stroke:#0b0b0a;stroke-width:6;paint-order:stroke}
-.mapk{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px}.mapk li{display:flex;align-items:center;gap:7px}
-.mapk i{width:14px;height:14px;border-radius:3px}.mapk .ks{background:var(--iv);border-radius:50%}
-.mapl .chips{margin:16px 0 20px}.mapl .chip{min-height:44px}.mapl .chip b{font-weight:600;margin-left:3px}
-.maph{font-size:20px;margin:28px 0 8px}.mapsv{list-style:none;margin:0;padding:0}.mapsv li{padding:10px 0;border-top:1px solid var(--ld)}.mapsv .small{display:block;margin-top:2px}
-.mapn{margin:18px 0 0;max-width:90ch}
-@media(max-width:960px){.mapf{position:static}.mapg,.dash3.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:720px){.stn text{font-size:46px}.mapl .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(-1*var(--g));margin-right:calc(-1*var(--g));padding:0 var(--g) 4px}.mapl .chip{flex:none}}
+@media(max-width:960px){.dash3.two{grid-template-columns:minmax(0,1fr)}}
 /* Hindi headlines: the publisher's words first, the English under them */
 .en{display:block;margin:0 0 10px;color:#cfc8ba;font-size:16px;line-height:1.4;max-width:62ch}
 .enk{display:inline-block;font-size:11.5px;padding:1px 8px;margin-right:4px;border-radius:999px;background:#1d1c1a;color:#d2cbbe;vertical-align:1px}

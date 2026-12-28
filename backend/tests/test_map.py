@@ -1,12 +1,8 @@
-"""City map data (frontend/map-data.js), its headline reader (frontend/map.js) and Still open check dates."""
+"""Ward shapes and place positions (frontend/map-data.js, map-places.js), which Fix It uses to find your ward, and Still open check dates."""
 import json
 import re
-import shutil
-import subprocess
 import sys
 from pathlib import Path
-
-import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 TEXT = (ROOT / "frontend/map-data.js").read_text(encoding="utf-8")
@@ -20,7 +16,7 @@ def test_every_ward_once_and_no_officer_details():
     for w in MAP["wards"]:
         assert set(w) == {"n", "name", "d"} and re.fullmatch(r"(M[\d, ]+Z)+", w["d"]), w["n"]
     assert not re.search(r"\b[6-9]\d{9}\b", TEXT), "a phone number is in the map data"
-    assert "CC BY-SA" in (ROOT / "frontend/map.js").read_text(encoding="utf-8")
+    assert "creativecommons.org/licenses/by-sa/2.5/in" in TEXT
 
 
 def test_every_place_is_named_by_its_wards_official_name():
@@ -42,24 +38,6 @@ def test_openstreetmap_positions():
     ids = [p["id"] for p in MAP["places"] + PTS["places"]]
     assert len(ids) == len(set(ids))
     assert {s["name"] for s in PTS["services"]} <= {s["name"] for s in DATA["cities"]["bhopal"]["services"]}
-
-
-def test_headlines_are_read_as_the_right_places():
-    if not shutil.which("node"):
-        pytest.skip("node is not installed")
-    cases = {
-        "Bhopal Power Cut December 22: Power To Remain Disrupted In Malviya Nagar, Indrapuri, Chandbad & More": ["chandbad", "indrapuri"],
-        "Bhopal Power Cut: आज 6 घंटे तक गुल रहेगी बिजली; सोनागिरी, कोलार रोड और गेहूंखेड़ा समेत कई इलाकों में कटौती": ["sonagiri", "kolar"],
-        "भोपाल: कोहेफिज़ा में अवैध बेसमेंट निर्माण पर निगम का एक्शन": ["kohefiza"],
-        "भोपाल में कोलार डैम का पानी": [],
-        "Bhopal Metro Completes One Year": [],
-        "भोपाल में रोशनपुरा चौक से पूर्व PM की प्रतिमा हटाने पर सियासी संग्राम": ["roshanpura"],
-        "Bhanpura village near Bhopal": [],
-    }
-    js = "process.argv.slice(1,4).forEach(f=>require(f));console.log(JSON.stringify(JSON.parse(process.argv[4]).map(t=>LIVABLE_MAPPER.placesIn(t).map(p=>p.id))))"
-    p = subprocess.run(["node", "-e", js, str(ROOT / "frontend/map-data.js"), str(ROOT / "frontend/map-places.js"), str(ROOT / "frontend/map.js"), json.dumps(list(cases))],
-                       capture_output=True, text=True, check=True, encoding="utf-8")
-    assert [set(x) for x in json.loads(p.stdout)] == [set(v) for v in cases.values()]
 
 
 def test_open_items_say_whose_move_and_when_they_are_checked_again():

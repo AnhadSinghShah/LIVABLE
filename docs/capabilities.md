@@ -87,7 +87,8 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - PENDING: a current Upper Lake level; councillors' parties; an automatic weekly dam reading (the Commission's site refuses the project's servers); official Bhopal crime figures after 2022.
 
 ## Added 2026-12-22 (city map, follow-up dates)
-- IMPLEMENTED: ward map of Bhopal on the home page, from places named in headlines, plus air stations; whose move, last checked and next check on Still open items, with a daily reminder when a check is due; Beta labels.
+- REMOVED 2026-12-28 at the owner's request: ward map of Bhopal ("Where it is happening").
+- IMPLEMENTED: whose move, last checked and next check on Still open items, with a daily reminder when a check is due; Beta labels.
 - IMPLEMENTED: OpenStreetMap positions for more places and three services.
 - PENDING: positions for the other services and places not found by name, current ward and zone boundaries, maps for other cities, whose move on the Upper Lake items, a final 2025-26 revenue total.
 

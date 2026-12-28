@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 — Know your city is shorter
+
+- "Where it is happening", the ward map, is gone from Know your city and its menus. Ward shapes and place positions stay, because Fix It finds your ward with them.
+- Headings and the gaps between sections on Know your city are smaller. No other section was removed.
+
 ## 2026-12-28 — Clearer for a first-time visitor
 
 - A visitor said the site was too wordy, that "Fix It" and "Know your city" were confusing, that everything waited for JavaScript, and that it was unclear how problems get solved.

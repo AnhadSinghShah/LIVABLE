@@ -23,13 +23,6 @@ def test_no_empty_dates_in_static_html():
         assert not bad, f"{page.name}: empty date in {bad}"
 
 
-def test_numbers_checked_date_matches_data():
-    html = (FRONTEND / "city.html").read_text(encoding="utf-8")
-    shown = re.search(r'<span id="nCheck">([^<]*)</span>', html).group(1)
-    y, m, d = re.search(r"checked:'(\d{4})-(\d\d)-(\d\d)'", (FRONTEND / "city-numbers.js").read_text(encoding="utf-8")).groups()
-    assert shown == f"{int(d)} {MON[int(m) - 1]} {y}", "update the static nCheck date in city.html with city-numbers.js"
-
-
 def test_loading_text_has_no_script_fallback():
     for page in FRONTEND.glob("*.html"):
         html = page.read_text(encoding="utf-8")

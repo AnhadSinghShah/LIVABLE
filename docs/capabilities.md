@@ -38,8 +38,9 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - FUTURE: ward cards, promise clock linked to tenders, push alerts for followed topics, share images.
 
 ## Added 2026-12-16 (city in numbers)
-- IMPLEMENTED: "City in numbers" section on the home page (frontend/numbers.js, frontend/city-numbers.js). Hand-researched figures with sources; live count of matching news headlines; charts only where real figures exist.
+- IMPLEMENTED: "City in numbers" section on the home page (frontend/numbers.js, frontend/city-numbers.js). Hand-researched figures with sources; live count of matching news headlines; charts only where real figures exist. Since 2026-12-29 crime figures open as graphs with crime stories per day (`crime_news_days`).
 - IMPLEMENTED: tab-strip city switcher with swipe.
+- NOT POSSIBLE YET: daily police (FIR) counts for Bhopal; the police portal needs a login and publishes no totals.
 - NOT YET: Delhi Police and Bengaluru City Police periodic figures; official district figures for Bhopal and Dehradun; NCRB 2022 and 2023 city figures for rape and theft; official tree-felling permissions. Figures are a static file; they should move into the database (a `statistics` table with source rows) and be refreshed by a job when NCRB or the police publish.
 
 ## Added 2026-12-16 (city archive)

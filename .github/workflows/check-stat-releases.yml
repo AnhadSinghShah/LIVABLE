@@ -1,5 +1,5 @@
 name: check-stat-releases
-# Once a day, see whether Mumbai Police, NCRB or Global Forest Watch have published
+# Once a day, see whether Mumbai Police, NCRB or Global Forest Watch have published, or a newspaper has printed for Bhopal,
 # figures newer than the ones on the website's "City in numbers" section.
 # It also lists Still open items whose next-check day has come. It never edits the figures: it opens (or comments on) an issue so a person can read
 # the new release and update frontend/city-numbers.js by hand.

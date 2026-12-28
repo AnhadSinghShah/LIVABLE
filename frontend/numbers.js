@@ -24,19 +24,25 @@ const ROWS={ // the same rows, in the same order, for every crime figure
  news:{name:'Stories LIVABLE collected',empty:''},
  alleged:{name:'Alleged or unconfirmed',empty:'No public count exists. Many crimes are never reported to police, and nobody publishes a count of them. LIVABLE does not estimate one.'}
 };
-let city=null,open=null,newsCache={};
+let city=null,open=null,newsCache={},crime=null; // crime: a promise of this city's crime stories a day
 
 /* ---------- live news headline counts (LIVABLE's own collection) ---------- */
+const ask=async(fn,q)=>{const u=new URL(`${CFG.supabaseUrl.replace(/\/$/,'')}/rest/v1/rpc/${fn}`);
+ for(const k in q)u.searchParams.set(k,q[k]);
+ const r=await fetch(u,{headers:Object.assign({apikey:CFG.supabaseAnonKey,Accept:'application/json'},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{})});
+ if(!r.ok)throw 0;return r.json()};
+const indiaDay=back=>new Date(Date.now()+198e5-back*864e5).toISOString().slice(0,10); // 198e5 ms = India's 5 h 30 min
+function crimeDays(rows,kind){ // [day, stories] for the last 30 days, today last; never earlier than the first full day of collection
+ const n={};for(const r of rows)if(r.kind===kind)n[r.day]=r.stories;
+ return Array.from({length:30},(_,i)=>indiaDay(29-i)).filter(d=>d>D.newsSince).map(d=>[d,n[d]||0])}
 async function newsCount(metric,c){
  const m=D.metrics.find(x=>x.id===metric);if(!m||!m.newsQuery||!CFG.supabaseUrl)return null;
  const key=metric+'|'+c;if(key in newsCache)return newsCache[key];
- const u=new URL(`${CFG.supabaseUrl.replace(/\/$/,'')}/rest/v1/rpc/search_documents`);
- u.searchParams.set('q',m.newsQuery);u.searchParams.set('city',D.cities[c].name);u.searchParams.set('lim','1');
- try{const r=await fetch(u,{headers:Object.assign({apikey:CFG.supabaseAnonKey,Accept:'application/json'},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{})});
-  if(!r.ok)throw 0;const rows=await r.json();return newsCache[key]=rows[0]?.total_count??0}
+ try{const rows=await ask('search_documents',{q:m.newsQuery,city:D.cities[c].name,lim:1});return newsCache[key]=rows[0]?.total_count??0}
  catch(e){return null}}
 
 /* ---------- tiles ---------- */
+const more=(m,on)=>on?'Close':m.crimeNews?'See the graphs':'Where this comes from';
 const boxId=m=>m.group==='water'?'ndetail-w':'ndetail'; // water tiles open their details under the water row
 function headline(entry){ // the figure shown big on a tile: the first registered (or measured) figure
  return (entry?.rows||[]).find(r=>r.value!=null&&r.headline!==false)||null}
@@ -45,8 +51,8 @@ function tile(m,entry){
  const big=h?`<span class="nbig" data-len="${Math.min(num(h.value).length,9)}">${esc(num(h.value))}</span>`:`<span class="nbig none">No public figure</span>`;
  const sub=h?`${esc(h.unitShort||m.unit)} · ${esc(h.periodShort||h.period)}${h.kind==='press'?' · newspaper figure':''}`:esc(entry?.why||'Not found for this city yet');
  return `<button type="button" class="ntile${m.tone==='good'?' good':''}" data-metric="${m.id}" aria-expanded="${open===m.id}" aria-controls="${boxId(m)}">
-  <span class="nname">${esc(m.name)}</span>${big}<span class="nsub">${sub}</span>
-  <span class="nfoot">${h?lab(h.label):''}<span class="nmore">${open===m.id?'Close':'Where this comes from'}</span></span></button>`}
+  <span class="nname">${esc(m.name)}</span>${big}<span class="nsub">${sub}</span>${m.crimeNews?`<span class="nsub" data-week="${m.id}"></span>`:''}
+  <span class="nfoot">${h?lab(h.label):''}<span class="nmore">${more(m,open===m.id)}</span></span></button>`}
 
 /* ---------- detail ---------- */
 function srcLine(id){const s=D.sources[id];if(!s)return'';const u=safeUrl(s.url);
@@ -60,7 +66,7 @@ function rowHtml(kind,list,m,c){
  return `<div class="nrow"><div class="nk">${esc(items[0].kindName||m.rowNames?.[kind]||R.name)}</div><div class="nv">${items.map(r=>`<p>${r.value!=null?`<b>${esc(num(r.value))}</b> ${esc(r.unit||m.unit)}`:`<b>—</b>`} <span class="small">${esc(r.period)}</span> ${lab(r.label)}${r.note?`<br><span class="small">${esc(r.note)}</span>`:''}</p>`).join('')}</div></div>`}
 function bars(points,fmtX,aria,hi){ // simple labelled bar chart, one bar per period; hi = index to highlight (default: the latest)
  const max=Math.max(...points.map(p=>p[1]),1),h=hi??points.length-1,dense=points.length>12;
- return `<div class="nbars${dense?' dense':''}" role="img" aria-label="${esc(aria)}: ${esc(points.map(p=>fmtX(p[0])+' '+num(p[1])).join(', '))}">${points.map((p,i)=>`<div class="nb${i===h?' hi':''}" title="${esc(fmtX(p[0]))}: ${esc(num(p[1]))}"><span class="nbv">${esc(num(p[1]))}</span><span class="nbb" data-h="${(p[1]/max*100).toFixed(1)}"></span><span class="nbx">${esc(fmtX(p[0]))}</span></div>`).join('')}</div>`}
+ return `<div class="nbars${dense?' dense':''}" role="img" aria-label="${esc(aria)}: ${esc(points.map(p=>fmtX(p[0])+' '+num(p[1])).join(', '))}">${points.map((p,i)=>`<div class="nb${i===h?' hi':''}${p[1]?'':' zero'}" title="${esc(fmtX(p[0]))}: ${esc(num(p[1]))}"><span class="nbv">${esc(num(p[1]))}</span><span class="nbb" data-h="${(p[1]/max*100).toFixed(1)}"></span><span class="nbx">${esc(fmtX(p[0]))}</span></div>`).join('')}</div>`}
 const dayLabel=x=>{const [,m,d]=x.split('-');return `${+d} ${MON[m-1]}`};
 const monthLabel=x=>{const [y,m]=x.split('-');return MON[m-1]+(m==='01'?` ’${y.slice(2)}`:'')};
 function compare(m,c){ // same figure, same year, same source (NCRB), every city that has it
@@ -72,26 +78,37 @@ function compare(m,c){ // same figure, same year, same source (NCRB), every city
   <p class="small">${useRate?`Cases per 1 lakh people, because the cities differ in size. Cases: ${pts.map(p=>`${esc(p[0])} ${esc(num(p[1]))}`).join(' · ')}. NCRB uses 2011 census population.`:`Cases. NCRB gives no rate for this, and the cities differ in size, so a bigger number does not by itself mean a less safe city.`} Only cities in NCRB's city tables are shown.</p></div>`}
 async function detail(m,c){
  const box=$('#'+boxId(m)),e=D.cities[c].metrics?.[m.id]||{};
- const kinds=m.rows||['fir','official','press','news','alleged'];
+ const kinds=m.rows||['fir','official','press','alleged'];
  const y=e.yearly,mo=e.monthly;
  let charts='';
- if(y&&y.points.length>1)charts+=`<div class="nchart"><h4>Year by year</h4>${bars(y.points,x=>x,`${m.name} per year`)}<p class="small">${esc(y.note||'')}</p></div>`;
+ if(y&&y.points.length>1)charts+=`<div class="nchart"><h4>${m.crimeNews?'Police cases (FIRs), year by year':'Year by year'}</h4>${bars(y.points,x=>x,`${m.name} per year`)}<p class="small">${esc(y.note||'')}</p></div>`;
  if(mo&&mo.points.length>1)charts+=`<div class="nchart"><h4>Month by month</h4>${bars(mo.points,monthLabel,`${m.name} per month`)}<p class="small">${esc(mo.note||'')}</p></div>`;
- else if(e.monthlyWhy||m.group!=='water')charts+=`<div class="nchart"><h4>Month by month</h4><p class="small">${esc(e.monthlyWhy||'No monthly figures are published for this city that LIVABLE has found.')}</p></div>`;
- for(const ch of e.charts||[])if(ch.points.length>1)charts+=`<div class="nchart"><h4>${esc(ch.title)}</h4>${bars(ch.points,ch.x==='day'?dayLabel:x=>x,`${m.name}: ${ch.title}`,ch.hi)}<p class="small">${esc(ch.note||'')}</p></div>`;
+ else if(!m.crimeNews&&(e.monthlyWhy||m.group!=='water'))charts+=`<div class="nchart"><h4>Month by month</h4><p class="small">${esc(e.monthlyWhy||'No monthly figures are published for this city that LIVABLE has found.')}</p></div>`;
+ for(const ch of e.charts||[])if(ch.points.length>1)charts+=`<div class="nchart"><h4>${esc(ch.title)} ${lab(ch.label)}</h4>${bars(ch.points,ch.x==='day'?dayLabel:x=>x,`${m.name}: ${ch.title}`,ch.hi)}<p class="small">${esc(ch.note||'')}</p></div>`;
  if(m.group==='water'&&!charts)charts=`<div class="nchart"><p class="small">${esc(e.chartWhy||'Not enough dated figures for a chart yet.')}</p></div>`;
- charts+=compare(m,c);
+ if(m.crimeNews){
+  if(!charts)charts=`<div class="nchart"><h4>Police cases (FIRs)</h4><p class="small">${esc(e.monthlyWhy||'No police figures found yet.')}</p></div>`;
+  charts+=`<div class="nchart nwide"><h4>In the news, day by day</h4><div data-crime><p class="small">Counting…</p></div></div>`}
+ const cmp=compare(m,c);if(!m.crimeNews)charts+=cmp;
  const ids=[...new Set([...(e.rows||[]).map(r=>r.src),y?.src,mo?.src,...(e.charts||[]).map(ch=>ch.src)].filter(Boolean))];
+ const about=`${m.explain?`<p class="nexp">${esc(m.explain)}</p>`:''}<div class="nrows">${kinds.map(k=>rowHtml(k,e.rows,m,c)).join('')}</div>`;
+ const srcs=ids.length?`<h4>Sources</h4><ul class="nsrc">${ids.slice(0,2).map(srcLine).join('')}</ul>${ids.length>2?`<details class="nsrcmore"><summary>Show ${ids.length-2} more ${ids.length===3?"source":"sources"}</summary><ul class="nsrc">${ids.slice(2).map(srcLine).join('')}</ul></details>`:''}`:'';
  box.innerHTML=`<div class="ndh"><h3 tabindex="-1">${esc(m.name)} in ${esc(D.cities[c].name)}</h3><button type="button" class="btn sm" data-nclose>Close</button></div>
-  ${m.explain?`<p class="nexp">${esc(m.explain)}</p>`:''}
-  <div class="nrows">${kinds.map(k=>rowHtml(k,e.rows,m,c)).join('')}</div>
-  <div class="ncharts">${charts}</div>
-  ${ids.length?`<h4>Sources</h4><ul class="nsrc">${ids.slice(0,2).map(srcLine).join('')}</ul>${ids.length>2?`<details class="nsrcmore"><summary>Show ${ids.length-2} more ${ids.length===3?"source":"sources"}</summary><ul class="nsrc">${ids.slice(2).map(srcLine).join('')}</ul></details>`:''}`:''}
+  ${m.crimeNews?`<div class="ncharts">${charts}</div>
+  <p class="small">Police count cases. The news graph counts stories, and one case can be in several. Many crimes never reach either, so neither is the true total.</p>
+  <details class="nsrcmore"><summary>Sources and notes</summary>${about}${cmp?`<div class="ncharts">${cmp}</div>`:''}${e.monthlyWhy?`<p class="small">${esc(e.monthlyWhy)}</p>`:''}${srcs}</details>`
+  :`${about}<div class="ncharts">${charts}</div>${srcs}`}
   ${m.care?`<p class="small ncare">${esc(m.care)}</p>`:''}`;
  // Heights are set here (the page's security policy blocks inline styles), one frame after the bars exist, so CSS can grow them from zero.
- requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of box.querySelectorAll('.nbb'))b.style.height=b.dataset.h+'%'}));
+ const grow=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of box.querySelectorAll('.nbb'))b.style.height=b.dataset.h+'%'}));
+ grow();
  box.classList.remove('hide');
  box.querySelector('h3').focus({preventScroll:true}); // new content: a screen reader starts at its heading
+ if(m.crimeNews){const rows=await crime;if(open!==m.id||city!==c)return;
+  const pts=rows&&crimeDays(rows,m.id);
+  box.querySelector('[data-crime]').innerHTML=!pts?'<p class="small">Could not count news stories just now.</p>'
+   :`${bars(pts,dayLabel,`${m.name}: news stories per day`)}<p class="small">Stories with a headline that mentions ${esc(m.crimeNews)}, tagged ${esc(D.cities[c].name)}. Updated through the day; the last bar is today so far.</p>`;
+  grow();return}
  const nv=box.querySelector('[data-news]');
  if(nv&&m.newsQuery){const n=await newsCount(m.id,c);if(open!==m.id||city!==c)return;
   nv.innerHTML=n==null?'<span class="small">Could not count news stories just now.</span>'
@@ -114,10 +131,12 @@ function render(c,dir){
   <div class="ngrid nwater">${water.map(m=>tile(m,C.metrics?.[m.id])).join('')}</div>
   <div class="ndetail pn hide" id="ndetail-w"></div>`:''}
   <h3 class="ngh">Good to know</h3>${good(c)}`;
- $('#nCheck').textContent=fmtDay(D.checked)}
+ crime=CFG.supabaseUrl?ask('crime_news_days',{city:C.name}).catch(()=>null):Promise.resolve(null);
+ crime.then(rows=>{if(!rows||city!==c)return;
+  for(const el of body.querySelectorAll('[data-week]')){const n=crimeDays(rows,el.dataset.week).slice(-7).reduce((a,p)=>a+p[1],0);el.textContent=`${num(n)} news ${n===1?'story':'stories'} in 7 days`}})}
 function toggle(id){
  open=open===id?null:id;
- for(const t of document.querySelectorAll('.ntile')){const on=t.dataset.metric===open;t.setAttribute('aria-expanded',on);t.querySelector('.nmore').textContent=on?'Close':'Where this comes from'}
+ for(const t of document.querySelectorAll('.ntile')){const on=t.dataset.metric===open;t.setAttribute('aria-expanded',on);t.querySelector('.nmore').textContent=more(D.metrics.find(x=>x.id===t.dataset.metric),on)}
  for(const b of document.querySelectorAll('.ndetail'))b.classList.add('hide');
  if(!open)return;
  const m=D.metrics.find(x=>x.id===open),box=$('#'+boxId(m));

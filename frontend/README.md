@@ -6,7 +6,7 @@ A static site with no server of its own. Its files are committed as served; afte
 ## What it shows
 - **City in numbers** (`numbers.js`, figures in `city-numbers.js`): murders, rapes, kidnappings and abductions,
   thefts and tree cover lost per city. Each tile opens every source behind the figure, in fixed rows, plus charts
-  where real figures exist. Only the "Stories LIVABLE collected" count is live (`search_documents` with `q`).
+  where real figures exist. Live: the crime stories per day (`crime_news_days`) and "Stories LIVABLE collected" (`search_documents`).
   Rules for adding figures are at the top of `city-numbers.js`. The figures are updated by hand; a daily
   workflow (`check-stat-releases`) opens a GitHub issue when a publisher releases something newer.
 - **Who represents the city** (`representatives.js`, figures in `representatives-data.js`): each Lok Sabha MP

@@ -13,27 +13,26 @@
      (Section 72 BNS, formerly Section 228A IPC).
    - Do not compare figures with different definitions as if they were the same. Say so in a note.
    - "label" is one of LIVABLE's seven verification labels.
-   Checked against the sources on 2026-12-16. */
+   Each source carries the date it was last checked. crimeNews lists the main words of the daily news count (db/migrations/0039_crime_news_days.sql). */
 'use strict';
 window.LIVABLE_CITY_NUMBERS={
-checked:'2026-12-16',
 newsSince:'2026-12-14', // first day LIVABLE's news collection ran
 compareYear:2024,
 waterNote:'How much water the city has stored, and how much is lost or misused before it reaches homes. Levels change every day, so each figure says which day it describes.',
 
 metrics:[
  {id:'murder',name:'Murders',unit:'cases',
-  newsQuery:'murder or murdered or हत्या or हत्याकांड',newsWords:'murder (or हत्या)',
+  crimeNews:'murder or हत्या',
   explain:'Murder cases registered by police. One case can have more than one victim.'},
  {id:'rape',name:'Rapes',unit:'cases',
-  newsQuery:null,newsNote:'LIVABLE keeps news stories about sexual violence out of its public search to protect survivors, so they are not counted here.',
+  crimeNews:'rape, दुष्कर्म or बलात्कार',
   explain:'Rape cases registered by police. Different publications count these differently, so the numbers below do not all match. Each line says what it counts.',
-  care:'LIVABLE shows totals only. It never shows anything that could identify a survivor, as Indian law requires (Section 72, Bharatiya Nyaya Sanhita).'},
+  care:'LIVABLE shows totals only. It never shows a headline, place or anything else that could identify a survivor, as Indian law requires (Section 72, Bharatiya Nyaya Sanhita).'},
  {id:'kidnap',name:'Kidnappings and abductions',unit:'cases',
-  newsQuery:'kidnap or kidnapped or kidnapping or abducted or abduction or अपहरण',newsWords:'kidnapping or abduction (or अपहरण)',
+  crimeNews:'kidnapping, abduction or अपहरण',
   explain:'Kidnapping and abduction cases registered by police. Under Indian law, taking a minor away from their guardian is kidnapping even if the minor agreed, and missing-child cases are often registered this way. So this is a count of cases, not of people taken by strangers.'},
  {id:'theft',name:'Thefts',unit:'cases',
-  newsQuery:'theft or thieves or stolen or चोरी',newsWords:'theft, thieves or stolen (or चोरी)',
+  crimeNews:'theft, thieves, stolen or चोरी',
   explain:'Theft cases registered by police. Many small thefts are never reported.'},
  {id:'trees',name:'Tree cover lost',unit:'hectares',tone:'env',
   rows:['satellite','official','news'],
@@ -65,7 +64,7 @@ sources:{
  fpjBpl26:{name:'Free Press Journal, “In comparison to the past two years, crimes surge early this year”',url:'https://www.freepressjournal.in/bhopal/bhopal-news-in-comparison-to-the-past-two-years-crimes-surge-early-this-year',published:'2026-03-20',checked:'2026-12-16',note:'Says the figures are from police records. Covers January and February of 2024, 2025 and 2026.'},
  ncrbDist:{name:'NCRB, Crime in India, district-wise IPC crimes, 2018 to 2022 (additional tables)',url:'https://www.ncrb.mha.gov.in/crime-in-india-additional-table.html?year=2022&category=District+Wise+Reports',published:null,checked:'2026-12-22',
   note:'National Crime Records Bureau, Ministry of Home Affairs. One spreadsheet per year; choose the year on the page. 2022 is the latest year with a district table there. Counts each case once, under its most serious crime. Railway police cases are listed separately and are not included here.'},
- fpjBplNov26:{name:'Free Press Journal, “Bhopal crime rate surges 22% in 2026 with over 15,600 cases”',url:'https://www.freepressjournal.in/bhopal/bhopal-crime-rate-surges-22-in-2026-with-over-15600-cases-attempt-to-murder-cases-more-than-triple',published:'2026-12-20',checked:'2026-12-22',note:'Says the figures are from police records, for January to November. It does not say whether rural police stations are included. LIVABLE has not seen the police document.'},
+ fpjBplNov26:{name:'Free Press Journal, “Bhopal crime rate surges 22% in 2026 with over 15,600 cases”',url:'https://www.freepressjournal.in/bhopal/bhopal-crime-rate-surges-22-in-2026-with-over-15600-cases-attempt-to-murder-cases-more-than-triple',published:'2026-12-19',checked:'2026-12-29',note:'Says the figures are from police records, for January to November. It does not say whether rural police stations are included. LIVABLE has not seen the police document.'},
  cwcKolar:{name:'Central Water Commission, weekly bulletin on 178 reservoirs, 17 December 2026 (page 14, Kolar Dam)',url:'https://rsms.cwc.gov.in/admin/storage/bulletins/bulletin-17-12-2026-135.pdf',published:'2026-12-17',checked:'2026-12-22',note:'A new bulletin comes out every Thursday at rsms.cwc.gov.in. The site may not open from outside India.'},
  gfw:{name:'Global Forest Watch, tree cover loss by district, India (University of Maryland and WRI, data version 2026-04-27)',url:'https://gfw2-data.s3.amazonaws.com/country-pages/country_stats/download/2025/IND.xlsx',published:'2026-04-27',checked:'2026-12-16',
   note:'Satellite-based (Landsat, 30-metre squares), at 30% canopy density. A computer model classifies each square, so these are modelled from images, not counted on the ground. "Loss" includes felling, fire, storms and disease; it is not the same as deforestation. Methods improved around 2011–2015, so early and recent years are not fully comparable. District boundaries are GADM\'s.'},
@@ -95,23 +94,27 @@ cities:{
     {kind:'fir',headline:false,value:54,unit:'murders',period:'2022 (Jan–Dec), Bhopal Police Commissionerate',label:'officially_reported',src:'ncrbDist',note:'Bhopal Rural police, counted separately, registered 13.'},
     {kind:'press',headline:false,value:49,unit:'murders',unitShort:'murders',periodShort:'2025',period:'2025, Bhopal district (1 Jan to mid-Dec)',label:'unconfirmed',src:'fpjBpl25',note:'Free Press Journal, citing senior police officers.'},
     {kind:'press',value:7,unit:'murders',period:'Jan–Feb 2026 (6 in Jan–Feb 2025, 6 in Jan–Feb 2024)',label:'unconfirmed',src:'fpjBpl26',note:'Free Press Journal, citing police records.'}],
+    charts:[{title:'Police records in a newspaper, Jan–Nov',label:'unconfirmed',src:'fpjBplNov26',points:[['2024',32],['2025',39],['2026',42]],note:'Free Press Journal, 19 Dec 2026.'}],
     yearly:{src:'ncrbDist',points:[['2018',68],['2019',63],['2020',67],['2021',65],['2022',67]],note:'Cases registered in Bhopal district. In 2022 NCRB split the district in two, so that bar adds the Commissionerate (54) and Bhopal Rural (13).'},
     monthlyWhy:'Bhopal police do not publish monthly figures that LIVABLE has found.'},
    rape:{rows:[
     {kind:'press',headline:true,value:379,unit:'cases',unitShort:'cases',periodShort:'Jan–Nov 2026',period:'Jan–Nov 2026 (342 in 2025, 287 in 2024)',label:'unconfirmed',src:'fpjBplNov26',note:'Free Press Journal, citing police records.'},
     {kind:'fir',headline:false,value:248,unit:'cases',period:'2022 (Jan–Dec), Bhopal Police Commissionerate',label:'officially_reported',src:'ncrbDist',note:'Bhopal Rural police, counted separately, registered 17.'},
     {kind:'press',headline:false,value:51,unit:'cases',unitShort:'cases',periodShort:'Jan–Feb 2026',period:'Jan–Feb 2026 (57 in Jan–Feb 2025, 48 in Jan–Feb 2024)',label:'unconfirmed',src:'fpjBpl26',note:'Free Press Journal, citing police records.'}],
+    charts:[{title:'Police records in a newspaper, Jan–Nov',label:'unconfirmed',src:'fpjBplNov26',points:[['2024',287],['2025',342],['2026',379]],note:'Free Press Journal, 19 Dec 2026.'}],
     yearly:{src:'ncrbDist',points:[['2018',356],['2019',178],['2020',120],['2021',240],['2022',265]],note:'Cases registered in Bhopal district. In 2022 NCRB split the district in two, so that bar adds the Commissionerate (248) and Bhopal Rural (17). The table counts cases under Section 376 IPC; it does not explain the drop after 2018.'},
     monthlyWhy:'Bhopal police do not publish monthly figures that LIVABLE has found.'},
    kidnap:{rows:[
     {kind:'press',headline:true,value:922,unit:'cases',unitShort:'cases',periodShort:'Jan–Nov 2026',period:'Jan–Nov 2026 (593 in 2025)',label:'unconfirmed',src:'fpjBplNov26',note:'Free Press Journal, citing police records. Police told the paper that part of the rise is because missing-person complaints are now registered as kidnapping, so the two years are not directly comparable.'},
     {kind:'fir',headline:false,value:570,unit:'cases',period:'2022 (Jan–Dec), Bhopal Police Commissionerate',label:'officially_reported',src:'ncrbDist',note:'Bhopal Rural police, counted separately, registered 68.'}],
+    charts:[{title:'Police records in a newspaper, Jan–Nov',label:'unconfirmed',src:'fpjBplNov26',points:[['2024',662],['2025',593],['2026',922]],note:'Free Press Journal, 19 Dec 2026. Police told the paper that missing-person complaints are now registered as kidnapping, which is part of the rise.'}],
     yearly:{src:'ncrbDist',points:[['2018',551],['2019',670],['2020',386],['2021',553],['2022',638]],note:'Cases registered in Bhopal district. In 2022 NCRB split the district in two, so that bar adds the Commissionerate (570) and Bhopal Rural (68).'},
     monthlyWhy:'Bhopal police do not publish monthly figures that LIVABLE has found.'},
    theft:{rows:[
     {kind:'press',headline:true,value:495,unit:'thefts',unitShort:'thefts',periodShort:'Jan–Nov 2026',period:'Jan–Nov 2026 (432 in 2025, 480 in 2024)',label:'unconfirmed',src:'fpjBplNov26',note:'Free Press Journal, citing police records. Vehicle thefts are counted separately: 1,736 in 2026 and 1,678 in 2025.'},
     {kind:'fir',headline:false,value:2213,unit:'thefts',period:'2022 (Jan–Dec), Bhopal Police Commissionerate',label:'officially_reported',src:'ncrbDist',note:'Bhopal Rural police, counted separately, registered 202. Includes vehicle theft: 1,575 of the 2,213.'},
     {kind:'press',headline:false,value:80,unit:'thefts',unitShort:'thefts',periodShort:'Jan–Feb 2026',period:'Jan–Feb 2026 (71 in 2025, 115 in 2024, same months)',label:'unconfirmed',src:'fpjBpl26',note:'Free Press Journal, citing police records. Vehicle thefts are counted separately: 268 in Jan–Feb 2026 and 348 in Jan–Feb 2025.'}],
+    charts:[{title:'Police records in a newspaper, Jan–Nov',label:'unconfirmed',src:'fpjBplNov26',points:[['2024',480],['2025',432],['2026',495]],note:'Free Press Journal, 19 Dec 2026. Vehicle thefts are not included. The paper does not say outright that the 2024 and 2025 theft figures stop in November.'}],
     yearly:{src:'ncrbDist',points:[['2018',3462],['2019',2979],['2020',1555],['2021',1944],['2022',2415]],note:'Cases registered in Bhopal district. In 2022 NCRB split the district in two, so that bar adds the Commissionerate (2,213) and Bhopal Rural (202). Includes vehicle theft.'},
     monthlyWhy:'Bhopal police do not publish monthly figures that LIVABLE has found.'},
    trees:{why:'Satellites cannot see city trees here',rows:[

@@ -4,7 +4,7 @@ name: refresh-pages
 # It reads only what the website itself shows to everyone, and needs no secret.
 on:
   schedule:
-    - cron: "50 0,6,12,18 * * *"   # 06:20, 12:20, 18:20 and 00:20 India time; GitHub may run it late
+    - cron: "50 0,6,12,18 * * *"   # 06:20, 12:20, 18:20 and 00:20 India time; only a backup: GitHub may run it late or not at all, so collect.yml starts this job when the last run is about 6 hours old
   workflow_dispatch:
 
 concurrency:

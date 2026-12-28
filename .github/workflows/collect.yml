@@ -105,6 +105,16 @@ jobs:
           fi
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/translate.yml/dispatches" -f ref=main
           echo "translation started"
+      # Its own 6-hourly schedule did not fire on the first night either, so it is started from here when the last run is that old.
+      - name: Start refresh-pages if the saved numbers are 6 hours old
+        if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '330 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          recent=$(gh api "repos/${{ github.repository }}/actions/workflows/refresh-pages.yml/runs?per_page=1&created=%3E$since" --jq '.total_count')
+          [ "$recent" = "0" ] || exit 0
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/refresh-pages.yml/dispatches" -f ref=main
       - name: Start the timer for the next hourly run
         if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
         env:

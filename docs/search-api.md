@@ -56,6 +56,11 @@ stations not tied to a city (e.g. Mandideep).
 is_measured`, oldest first; `hours` capped at 744 (31 days). History only exists from
 2026-12-15, when hourly collection started.
 
+## Crime stories a day
+
+`crime_news_days(city)` → `kind` (`murder`, `rape`, `kidnap`, `theft`), `day` (India time), `stories`, for about the last 31 days.
+Days without a story are absent. Counts only: hidden stories are included in the count and never identified, which is why the words cannot be passed in.
+
 ## Access and security
 
 Hosted REST: `GET https://<project>.supabase.co/rest/v1/rpc/<function>?param=value`

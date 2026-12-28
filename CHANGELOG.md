@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 — Crime graphs, and a news count that moves every day
+
+- Clicking a crime figure in "City in numbers" opens graphs first: police cases (FIRs) by year, police records printed by a newspaper where there are any, and stories in the news day by day. Sources, notes and the city comparison are behind "Sources and notes".
+- Each crime tile shows its news stories of the last 7 days. The count comes from the hourly news collection through a new function, `crime_news_days`. It returns counts only, with fixed words, so stories about sexual violence can be counted without a headline, link or place leaving the database.
+- The police and news graphs stay separate and say that neither is the true total: police count cases, the news graph counts stories.
+- Not possible: a daily police count. Madhya Pradesh Police shows single FIRs only after a login or a phone code, and leaves sensitive ones out; its yearly crime books, as listed on the State Crime Records Bureau's site, stop at 2021 (both looked at on 29 December 2026). The big figures stay hand-checked; the daily release check now also raises an issue when a collected Bhopal headline looks like new crime figures.
+- Added from the Free Press Journal report: January to November figures for 2024 and 2025. Its date is corrected to 19 December. "Checked 16 Dec 2026" is gone from the heading, because figures were checked on different days; each source shows its own.
+
 ## 2026-12-28 — Know your city is shorter
 
 - "Where it is happening", the ward map, is gone from Know your city and its menus. Ward shapes and place positions stay, because Fix It finds your ward with them.

@@ -18,11 +18,15 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+from snapshot import ask  # noqa: E402
+
 # What frontend/city-numbers.js was last updated from. Bump these when you add a release.
 LATEST_READ = {
     "mumbai_police_pdf": 114,   # Cstat/114.pdf = October 2026
     "ncrb_edition": 2024,       # Crime in India 2024
     "gfw_year": 2025,           # tree cover loss data through 2025
+    "bhopal_press": "2026-12-19",  # day of the last Bhopal police figures copied from a newspaper
 }
 
 UA = "LIVABLE-release-check/1.0 (public-interest city data project)"
@@ -76,6 +80,17 @@ def gfw() -> tuple[str | None, str | None]:
     return None, None
 
 
+def bhopal_press() -> tuple[str | None, str | None]:
+    """Bhopal police publish no regular figures, so watch the collected headlines for a newspaper printing new ones."""
+    since = datetime.date.fromisoformat(LATEST_READ["bhopal_press"]) + datetime.timedelta(days=1)
+    words = '"crime rate" or "crimes surge" or "crime graph" or "crime figures" or "crime data" or "crime records" or "crime statistics" or "अपराध के आंकड़े" or "अपराधों के आंकड़े" or "अपराध का ग्राफ"'
+    try:
+        rows = ask("rpc/search_documents", q=words, city="Bhopal", date_from=since.isoformat(), lim=5)
+    except (OSError, ValueError) as e:
+        return None, f"LIVABLE's own news search could not be read ({type(e).__name__})"
+    return ("Bhopal: a newspaper may have printed new police figures: " + "; ".join(f"{r['title']} ({r['publisher']}) {r['url']}" for r in rows) if rows else None), None
+
+
 def followups(today: str | None = None) -> tuple[str | None, str | None]:
     """Still open items whose own `check` day has come (frontend/reel-cards.js)."""
     text = (Path(__file__).resolve().parents[2] / "frontend/reel-cards.js").read_text(encoding="utf-8")
@@ -86,7 +101,7 @@ def followups(today: str | None = None) -> tuple[str | None, str | None]:
 
 def main() -> int:
     found, problems = [], []
-    for check in (mumbai, ncrb, gfw, followups):
+    for check in (mumbai, ncrb, gfw, bhopal_press, followups):
         new, problem = check()
         if new:
             found.append(new)

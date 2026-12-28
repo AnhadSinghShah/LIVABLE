@@ -13,7 +13,9 @@ A static site with no server of its own. Its files are committed as served; afte
   whose seat is named after the city, with tabs for overview, Parliament activity, MP fund (MPLADS allocated limit, works recommended, sanctioned, completed and money paid)
   and sources. Collected by hand from sansad.in and the MPLADS dashboard; rules at the top of the data file.
 - **Swipe through today band** (`#swipe`, `drawSwipe` in `app.js`): a preview deck of the city's swipe view built from Pulse's air reading and stories, linking to `reel.html?city=`.
-- **Three-dot menu** in the header: every section and page, the only section menu on phones.
+- **Header, ⋮ menu and footer**: Around, Fix It and Know your city, each with its icon and purpose, written into every page by `build_site_pages.py` (`FEATURES`, `shell()`); change the words there.
+- **ⓘ**: one line stays in view, the rest is behind it. `LIVABLE_INFO` (config.js) in scripts, or the same markup by hand. It is a native popover, so it opens without a script. Never put a source, date or label only there.
+- **Saved numbers** (`backend/scripts/snapshot.py`, `snapshot.json`): the latest air, three headlines and Fix It's counts, written into `index.html`, `city.html` and `report.html` between `<!--saved-->` marks. Scripts replace them with live ones; if they cannot, the saved ones stay. `build_site_pages.py --fresh` renews them; the `refresh-pages` workflow does so every six hours. Cloudflare Pages has no build step: what is committed is what is served.
 - **Air**: the average of the latest PM2.5 readings (stations within 3 hours of the newest), the highest
   station, and every station, from `latest_air_quality(city)`, each with India's AQI band as a rough guide; and the last
   24 hours for the station with the most readings from `air_quality_series(city, pollutant, hours)`.

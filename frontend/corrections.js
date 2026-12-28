@@ -17,7 +17,7 @@ async function rpc(fn,params){
  const r=await fetch(u,{headers:Object.assign({apikey:CFG.supabaseAnonKey,Accept:'application/json'},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{})});
  if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return r.json()}
 async function load(more){
- const box=$('#corr'),btn=$('#corrMore');if(!more){off=0;box.innerHTML='<li class="state">Loading…</li>'}
+ const box=$('#corr'),btn=$('#corrMore');if(!more){off=0;box.innerHTML='<li class="state ld" aria-label="Loading"></li>'}
  let rows;
  try{rows=await rpc('public_corrections',{lim:PAGE,off,people_only:people})}
  catch(e){box.innerHTML=`<li class="state">${e.status===0?'LIVABLE is not connected to its database yet.':e.status===404?'The corrections log is built but not yet published to the website.':'Could not load the corrections log just now.'}</li>`;btn.classList.add('hide');return}

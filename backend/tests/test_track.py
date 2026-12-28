@@ -9,7 +9,7 @@ T = {"code": "LIV-BPL-7K4M9Q", "city": "bhopal", "need": "garbage", "area": "kol
      "sent_on": None, "official_to": None, "official_on": None, "official_no": None, "after_on": None, "mine": False, "events": [{"on": "2026-12-21", "kind": "registered", "note": {}}]}
 SENT = {"status": "sent", "sent_on": "2026-12-22", "events": T["events"] + [{"on": "2026-12-22", "kind": "sent", "note": {"dept": "bmc", "to": "support@bmconline.gov.in", "by": "email"}}]}
 CM = SENT | {"status": "escalated", "official_to": "cm", "official_no": "…678"}
-PAGE = """const E={};globalThis.document={documentElement:{classList:{add(){}}},getElementById:i=>E[i]||(E[i]={innerHTML:'',textContent:'',addEventListener(){},classList:{toggle(){}},scrollIntoView(){}})};
+PAGE = """const E={};globalThis.document={querySelectorAll:()=>[],documentElement:{classList:{add(){}}},getElementById:i=>E[i]||(E[i]={innerHTML:'',textContent:'',addEventListener(){},classList:{toggle(){}},scrollIntoView(){}})};
 globalThis.fetch=async()=>({ok:true,text:async()=>JSON.stringify(T)});globalThis.scrollTo=()=>{};for(const f of ['config','nearme-services','nearme-needs','channels','photo','civic'])require('./'+f+'.js');"""
 
 
@@ -38,7 +38,7 @@ def test_it_never_says_the_government_has_it_without_an_official_number():
 
 def test_no_official_channel_means_nothing_sent_and_the_helpline_shown():
     ddn = page(city="dehradun", need="water", pin="248001", ward=None, zone=None)
-    assert "no official complaint email for Jal Sansthan" in ddn and 'href="tel:1905"' in ddn and "Text to read out or paste" in ddn and "Sent to" not in ddn
+    assert "no confirmed email for Jal Sansthan" in ddn and 'href="tel:1905"' in ddn and "Text to read out or paste" in ddn and "Sent to" not in ddn
     assert "seurban" not in ddn  # the "likely" address is not offered either
 
 
@@ -54,7 +54,7 @@ def test_the_official_clock_needs_an_official_number_and_names_its_source():
 def test_silence_is_said_from_the_record_only():
     assert "tkSilent" not in page(days=3, made_on="2026-12-23") and "tkSilent" not in page(status="fixed", fixed_on="2026-12-26")
     unsent = text(page())
-    assert "We are sorry it is not fixed" in unsent and "no official complaint email for BMC Sanitation" in unsent
+    assert "We are sorry it is not fixed" in unsent and "no confirmed email for BMC Sanitation" in unsent
     assert "LIVABLE sent this" not in unsent and "No reply" not in unsent  # nobody was asked, so nobody is said to be silent
     ours, theirs = text(page(**SENT)), text(page(**CM, official_on="2026-12-16"))
     assert "LIVABLE sent this to BMC Sanitation on 22 Dec 2026. No reply has been recorded here." in ours and "in BMC Sanitation’s hands" in ours

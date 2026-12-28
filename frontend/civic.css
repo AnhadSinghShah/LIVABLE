@@ -17,9 +17,9 @@
 .cv :is([lang=hi],[lang=hi] *),html[lang=hi] .cv *{letter-spacing:0!important}
 @media (max-width:640px){.cv .pn{padding:18px}}
 /* the form: one thing per screen, in Around's type, on the site's black and ivory; then a receipt to share */
-.fxp footer,.fxp .mycp{display:none}.fxp .hd .bar{height:60px}
+.fxp footer,.fxp .mycp{display:none}
 .docpage .doc.fx{max-width:620px;padding-top:0;padding-bottom:0}
-#rp{position:relative;display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - 60px);padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#rp{position:relative;display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - 72px);padding-bottom:max(14px,env(safe-area-inset-bottom))}
 #cvForm{display:flex;flex-direction:column;gap:14px;flex:1}
 .fx h1{font-size:clamp(50px,15.2vw,84px);letter-spacing:-.055em;line-height:.92;margin:0 0 4px;outline:0}
 .fx-bar{position:fixed;z-index:30;top:0;left:0;right:0;height:5px;background:var(--ld)}.fx-bar i{display:block;height:100%;background:var(--blush);transition:width .4s var(--ease)}.fx-p1{width:33.3%}.fx-p2{width:66.6%}.fx-p3{width:100%}
@@ -108,3 +108,8 @@
 .cv-desk{gap:12px}.cv-desk h2{font-size:26px}.cv-pics figure{min-width:0}.cv-pics img{max-height:38vh;object-fit:contain}.cv-wait b{font-size:32px;font-weight:500}.cv-step{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
 .cv-do{position:sticky;bottom:0;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;padding:10px 0;background:#151513}.cv-do .btn{min-height:54px;padding:6px 8px;justify-content:center;text-align:center;line-height:1.2}.cv-row[hidden]{display:none}
 @media (max-width:640px){.cv-pics{flex-wrap:nowrap;overflow-x:auto}.cv-pics figure{flex:1 0 44%}}
+/* how Fix It works: three steps above the form */
+.fx-how{display:grid;gap:12px;padding:16px;border-radius:18px;border:1px solid rgba(236,230,217,.22)}.fx-how .how-us{color:var(--mut)}
+.fx-tiles .ld{min-height:118px}
+.fx-how .how-h{font-size:19px!important;margin:0!important;letter-spacing:-.03em}
+@media(max-width:720px){#rp{min-height:calc(100dvh - 106px)}}

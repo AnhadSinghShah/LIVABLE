@@ -108,13 +108,12 @@ function render(c,dir){
  const C=D.cities[c],body=$('#nbody');if(!C||!body)return;
  body.classList.remove('in-l','in-r');void body.offsetWidth;if(dir)body.classList.add(dir>0?'in-r':'in-l');
  const main=D.metrics.filter(m=>m.group!=='water'),water=D.metrics.filter(m=>m.group==='water');
- body.innerHTML=`<div class="ngrid">${main.map(m=>tile(m,C.metrics?.[m.id])).join('')}</div>
+ body.innerHTML=`${C.note?`<p class="small">About these figures ${window.LIVABLE_INFO('cn','About these figures',esc(C.note))}</p>`:''}<div class="ngrid">${main.map(m=>tile(m,C.metrics?.[m.id])).join('')}</div>
   <div class="ndetail pn hide" id="ndetail"></div>
-  ${C.note?`<p class="note">${esc(C.note)}</p>`:''}
-  ${water.length?`<h3 class="ngh">Water in ${esc(C.name)}</h3><p class="small nwnote">${esc(D.waterNote||'')}</p>
+  ${water.length?`<h3 class="ngh">Water in ${esc(C.name)} ${window.LIVABLE_INFO('wn','Water in '+esc(C.name),esc(D.waterNote||''))}</h3>
   <div class="ngrid nwater">${water.map(m=>tile(m,C.metrics?.[m.id])).join('')}</div>
   <div class="ndetail pn hide" id="ndetail-w"></div>`:''}
-  <h3 class="ngh">Good to know about ${esc(C.name)}</h3>${good(c)}`;
+  <h3 class="ngh">Good to know</h3>${good(c)}`;
  $('#nCheck').textContent=fmtDay(D.checked)}
 function toggle(id){
  open=open===id?null:id;

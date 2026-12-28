@@ -83,10 +83,10 @@ const S=process.argv[1],els={},store={},on={};
 const el=()=>({dataset:{},value:'',innerHTML:'',textContent:'',classList:{add(){},remove(){},toggle(){},contains:()=>false},setAttribute(){},focus(){},remove(){},querySelector:()=>null,
  addEventListener(k,f){on[k]=f}});
 const set=(k,v)=>Object.defineProperty(globalThis,k,{value:v,configurable:true,writable:true});
-set('window',globalThis);set('document',{documentElement:el(),body:{dataset:{home:'',city:'bhopal',base:''}},addEventListener(){},getElementById:i=>els[i]||(els[i]=el()),querySelectorAll:()=>[]});
+set('window',globalThis);set('document',{documentElement:el(),body:{dataset:{home:'',city:'bhopal',base:''}},addEventListener(){},getElementById:i=>els[i]||(els[i]=el()),querySelector:()=>null,querySelectorAll:()=>[]});
 set('location',{search:'',hash:'',hostname:'test',protocol:'http:',pathname:'/'});set('history',{state:null,pushState(){},replaceState(){}});
 set('localStorage',{getItem:k=>store[k]||null,setItem(k,v){store[k]=v},removeItem(k){delete store[k]}});set('navigator',{userAgent:''});set('scrollTo',()=>{});set('addEventListener',()=>{});
-for(const f of ['nearme-data','nearme-data/bhopal','nearme-services','nearme-areas','nearme-needs','nearme-ads'])require(S+'/'+f+'.js');
+for(const f of ['nearme-data','nearme-data/bhopal','nearme-services','nearme-areas','nearme-needs','nearme-ads','config'])require(S+'/'+f+'.js');
 BEFORE;require(S+'/nearme.js');
 const card=()=>{const h=els.nmRes.innerHTML;return {area:/ar-cover">.*?<h3>(.*?)<\\/h3>/s.exec(h)[1],call:/class="ar-call[^"]*" href="tel:(\\d+)"/.exec(h)[1],wards:[...h.matchAll(/data-ward="(\\d+)"/g)].map(m=>m[1])}};
 const type=t=>{on.input({target:{id:'nmQ',value:t}});return card()};

@@ -63,19 +63,19 @@ def test_1_sanitation_is_its_own_department_and_gets_nothing_until_it_has_an_add
     w = World()
     assert digest.run(db, channels(), w.photos, w.mail, DAY)["sent"] == 0 and not w.mails  # never the general BMC address instead
     p = text(page())
-    assert "no official complaint email for BMC Sanitation" in p and "File on CM Helpline 181 to get an official number" in p and "6:30 pm list" not in p
+    assert "no official complaint email for BMC Sanitation" in p and "Get an official complaint number: file on 181" in p and "6:30 pm list" not in p
 
 
 def test_1_every_other_kind_points_to_181_with_ready_text():
     p = page(need="power")
-    assert "File on CM Helpline 181 to get an official number" in text(p) and "Please give me a complaint number" in p and "6:30 pm list" not in p
+    assert "Get an official complaint number: file on 181" in text(p) and "Please give me a complaint number" in p and "6:30 pm list" not in p
 
 
 # 2. the official number first, on every open complaint
 def test_2_181_comes_before_the_timeline_with_the_plain_sentence():
     for change in ({}, SENT, {"need": "power"}, {"status": "no_update", "days": 61}, {"status": "closed", "closed_on": "2026-12-25"}):
         p = page(**change)
-        assert "LIVABLE’s email does not start an official time limit; a CM Helpline number does." in p and p.index("tk181") < p.index("cv-line")
+        assert "Only a CM Helpline number starts the official time limit." in p and p.index("tk181") < p.index("cv-line")
         assert "Get an official complaint number: file on 181" in p and 'href="tel:181"' in p
     assert 'id="tkNo"' not in page() and 'id="tkNo"' in page(mine=True)  # only the reporter's phone can add it
     assert "tk181" not in page(**CM, official_on="2026-12-23") and "tk181" not in page(status="fixed", fixed_on="2026-12-26")

@@ -33,7 +33,7 @@ const HI=document.documentElement.lang==='hi'; // a Hindi page (hi/fix/<need>) o
 let hi=HI||keep.get('livable-lang')==='hi';
 let city=PAGE||location.hash.slice(1).split('/')[0],q=(new URLSearchParams(location.search).get('q')||'').slice(0,80);
 const BASE=document.body.dataset.base||'',NEED0=new URLSearchParams(location.search).get('need')||document.body.dataset.need||''; // ?need=water: a shared answer opens on the answer
-const OWN=document.body.dataset.need||'',SUB=HI?'Hindi, Hinglish or English. One need, one official number in Bhopal.':($('nmSub')||{}).textContent; // an answer page's own need
+const OWN=document.body.dataset.need||'',SUB=HI?'Call the right office in Bhopal now. Type in Hindi or English.':($('nmSub')||{}).textContent; // an answer page's own need
 let pick=(byId(NEED0)||{}).id||'',all=false,mine=false,area='',ward='',place=null,typed=false,pickedFor=null,one=''; // one: the office picked when several could answer
 if(!D.cities[city])city=keep.get('livable-city');
 if(!D.cities[city])city=CITIES[0];
@@ -213,7 +213,7 @@ function ad(place){
 
 // The complaint form, for the kinds of problem channels.json knows an office for. Closed until config.js opens it.
 const REPORT=['water','water_dirty','sewage','garbage','drainage','roads','streetlight','power','animals','other','municipal'];
-const report=n=>CFG.reportOpen&&CFG.reportCities.includes(city)&&REPORT.includes(n.id)?`<section class="pn mint ar-report"><p><span class="pill" lang="en">Fix It</span></p><h3>${L('Not fixed for days?','कई दिन से ठीक नहीं हुआ?')}</h3><p>${L('Two photos and one line. LIVABLE counts the days in public until the department fixes it, and helps you get an official number.','दो फ़ोटो और एक लाइन। LIVABLE विभाग के ठीक करने तक सबके सामने दिन गिनता है और सरकारी नंबर लेने में मदद करता है।')}</p><p><a class="btn ink" href="${BASE}report?city=${city}&need=${n.id}">${L('Report it','शिकायत करें')}</a></p></section>`:'';
+const report=n=>CFG.reportOpen&&CFG.reportCities.includes(city)&&REPORT.includes(n.id)?`<section class="pn mint ar-report"><p><span class="pill" lang="en"><i class="ic ic-fx" aria-hidden="true"></i>Fix It</span></p><h3>${L('Not fixed for days?','कई दिन से ठीक नहीं हुआ?')}</h3><p>${L('Report it with 2 photos. Everyone sees the days it’s open.','2 फ़ोटो के साथ शिकायत करें। सबको दिखेगा कितने दिन हुए।')}</p><p><a class="btn ink" href="${BASE}report?city=${city}&need=${n.id}">${L('Report it','शिकायत करें')}</a></p></section>`:'';
 
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // What a neighbour needs: the problem, the number on the card, the zone it is for, where the number was printed, and this answer. Never the ward or colony.
@@ -266,7 +266,7 @@ const areaWords=w=>w&&w[3]?[...w[2].split(' · '),...w[3].split('|')].map(s=>s.t
 // "Kolar dam" is the city's reservoir, not the ward. Read after split(), which drops the nasal mark of बांध.
 const NOT_AREA=/\b(?:dam|river|reservoir)\b|डैम|बाध|नदी/i;
 const names=(t,ws)=>{const k=' '+split(t).join(' ')+' ';return ws.some(w=>{const i=k.indexOf(' '+split(w).join(' ')+' ');return i>=0&&!NOT_AREA.test(k.slice(i,i+split(w).join(' ').length+9))})};
-const LOAD=()=>`<p>${L('Loading…','खुल रहा है…')}</p>`;
+const LOAD=()=>`<p class="state ld" aria-label="${L('Loading','खुल रहा है')}"></p>`;
 function areaPage(C){
  const w=wardRow(C),z=C.services.find(s=>s.area===area);
  return `<h2 id="arRead" tabindex="-1">${esc(areaTitle(C))}</h2>
@@ -360,10 +360,10 @@ function recall(){const C=D.cities[city];place=N.place(keep.get('livable-place-'
  ward=place?place.wards.length===1?String(place.wards[0]):'':area?keep.get('livable-ward-'+city):''}
 function render(){
  const C=D.cities[city],em=C.services.find(s=>s.cat==='emergency'),quick=(em||{phones:[]}).phones.filter(p=>/police|fire|ambulance/i.test(p.label)).slice(0,3);
- for(const a of document.querySelectorAll('.toaround,.nav [aria-current]'))a.href=city==='bhopal'?BASE||'./':BASE+'nearme/'+city;
- for(const a of document.querySelectorAll('.nav a[href$="city"],footer a[href$="city"],#arMem h2')){a.lang=L('en','hi');a.textContent=L('Know your city','अपने शहर को जानिए')}
+ const at=document.querySelector('.nav [aria-current]');if(at)at.href=city==='bhopal'?BASE||'./':BASE+'nearme/'+city;
+ if(window.LIVABLE_SAY)LIVABLE_SAY(hi); // the menu and the cards, in the language chosen
  recall();one='';typed=false;box.lang=$('nmTitle').lang=L('en','hi');
- const sub=$('nmSub');if(sub)sub.textContent=L(SUB,'हिंदी, हिंग्लिश या अंग्रेज़ी में लिखें। एक ज़रूरत, एक आधिकारिक नंबर।');
+ const sub=$('nmSub');if(sub)sub.textContent=L(SUB,'सही दफ्तर को अभी कॉल करें। हिंदी या अंग्रेज़ी में लिखें।');
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading
  if(!PAGE)document.title=`${C.name} helpline numbers: who to call · LIVABLE`;
  main.classList.remove('doc');
@@ -380,8 +380,8 @@ function render(){
  </div>
  ${C.wards?`<datalist id="arWl">${C.wards.list.map(x=>`<option value="${x[0]} · ${esc(x[2])}">`).join('')}${((AREAS[city]||{}).colonies||{list:[]}).list.map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist>`:''}
  <div id="nmRes" class="ar-res"></div>
- <p class="ar-foot"><button type="button" class="linkb" id="arAll">${ALL(C)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>${L('Add to home screen','होम स्क्रीन पर रखें')}</button>${IOS()?`<span>${IOS()}</span>`:''}<span>${L('Copied by hand from official pages. No one can buy a place among the official numbers.','आधिकारिक पेजों से हाथ से लिखा गया। आधिकारिक नंबरों में कोई पैसे देकर जगह नहीं ले सकता।')} <a href="${BASE}methodology#around">${L('How this list is made','यह सूची कैसे बनी')}</a></span></p>
- ${city===PAGE?`<details class="tdf ar-text"><summary>${L('Full list with steps and sources',HI?'पूरी जानकारी, कदम और स्रोत':'पूरी सूची, कदम और स्रोत (अंग्रेज़ी में)')}</summary>${fallback}</details>`:''}`; // search engines read the page after this script, so the written list stays
+ <p class="ar-foot"><button type="button" class="linkb" id="arAll">${ALL(C)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>${L('Add to home screen','होम स्क्रीन पर रखें')}</button>${IOS()?`<span>${IOS()}</span>`:''}<span>${LIVABLE_INFO('list',L('How this list is made','यह सूची कैसे बनी'),`<span class="p">${L('Copied by hand from official pages. No one can buy a place among the official numbers.','आधिकारिक पेजों से हाथ से लिखा गया। आधिकारिक नंबरों में कोई पैसे देकर जगह नहीं ले सकता।')}</span><a href="${BASE}methodology#around">${L('How Around works','Around कैसे काम करता है')}</a>`,hi)}</span></p>
+ ${city===PAGE?`<details class="tdf ar-text"><summary>${L('Full list',HI?'पूरी सूची':'पूरी सूची (अंग्रेज़ी में)')}</summary>${fallback}</details>`:''}`; // search engines read the page after this script, so the written list stays
  results()}
 // Nothing matched: say so, and give a next step. "Not the corporation's job" is said only of papers another office issues by law.
 const DANGER=()=>`${L('In danger?','खतरा है?')} <a href="tel:112" aria-label="${callTo('112',say)}">${callTo('112')}</a>${L('.','।')}`;

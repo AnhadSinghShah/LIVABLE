@@ -1,0 +1,85 @@
+{
+ "air": {
+  "value": 56.666666666666664,
+  "n": 3,
+  "at": "2026-12-28T10:30:00+00:00",
+  "unit": "µg/m³",
+  "source": "OpenAQ API v3",
+  "stations": [
+   {
+    "name": "Idgah Hills",
+    "value": 60,
+    "at": "2026-12-28T10:00:00+00:00"
+   },
+   {
+    "name": "T T Nagar",
+    "value": 55,
+    "at": "2026-12-28T10:30:00+00:00"
+   },
+   {
+    "name": "Paryavaran Parisar",
+    "value": 55,
+    "at": "2026-12-28T10:15:00+00:00"
+   }
+  ],
+  "made": "2026-12-28T18:53:10+05:30"
+ },
+ "news": {
+  "top": [
+   {
+    "url": "https://www.naidunia.com/madhya-pradesh/bhopal-it-parks-to-be-developed-in-mp-under-a-ppp-model-plans-underway-to-offer-increased-far-to-real-estate-developers-8486909",
+    "title": "एमपी में पीपीपी मॉडल पर बनेंगे IT पार्क, रियल एस्टेट कारोबारियों को FAR बढ़ाकर देने की तैयारी",
+    "language": "hi",
+    "title_en": "IT parks to be built on PPP model in MP, preparation to give FAR to real estate traders",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "Nai Dunia",
+    "sort_date": "2026-12-28T12:11:16+00:00",
+    "verification": "unconfirmed",
+    "topic": ""
+   },
+   {
+    "url": "https://www.naidunia.com/madhya-pradesh/bhopal-milk-may-get-costlier-by-rs-5-per-litre-from-february-producers-seek-rs-6-hike-costs-8486906",
+    "title": "नए साल में आम आदमी को झटका? महंगा होगा दूध, फरवरी से 5 रुपए प्रति लीटर बढ़ सकते हैं दाम",
+    "language": "hi",
+    "title_en": "A shock to the common man in the new year? Milk will be expensive, from February prices may increase by 5 rupees per litre",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "Nai Dunia",
+    "sort_date": "2026-12-28T12:08:47+00:00",
+    "verification": "unconfirmed",
+    "topic": ""
+   },
+   {
+    "url": "https://www.mpbreakingnews.in/bhopal/umang-singhar-questions-bjp-on-tribal-rights-pesa-act-and-952313",
+    "title": "उमंग सिंघार ने ग्रामसभा, पेसा कानून और वनाधिकार के मुद्दे पर भाजपा को घेरा, पूछा \"बीजेपी के आदिवासी मंत्री-विधायक मौन क्यों\"",
+    "language": "hi",
+    "title_en": "Umang Singhar rounded up the BJP on the issue of Gram Sabha, Pesha law and forest rights, asking \"why BJP tribal minister-MLAs are silent\"",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "MP Breaking News",
+    "sort_date": "2026-12-28T11:38:40+00:00",
+    "verification": "unconfirmed",
+    "topic": ""
+   }
+  ],
+  "day": 90,
+  "more": false,
+  "made": "2026-12-28T18:53:10+05:30"
+ },
+ "fixit": {
+  "counts": {
+   "new": 1,
+   "late": 0,
+   "open": 1,
+   "fixed": 0,
+   "closed": 0,
+   "marked": 0,
+   "median": null,
+   "late_of": 0,
+   "longest": 1,
+   "reopened": 0,
+   "no_update": 0
+  },
+  "month": "2026-12-01",
+  "on": "2026-12-28",
+  "made": "2026-12-28T18:53:10+05:30"
+ }
+}

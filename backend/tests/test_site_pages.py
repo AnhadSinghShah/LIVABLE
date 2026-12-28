@@ -46,11 +46,11 @@ def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
         assert f'href="fix/{g["id"]}"' in home and f'href="../fix/{g["id"]}"' in files["nearme/bhopal.html"]
 
 
-def test_home_opens_on_bhopal_then_around_then_three_sections():
+def test_home_opens_on_bhopal_then_around_then_the_other_two_features():
     home = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    order = [home.index(x) for x in ('id="h-hero">Bhopal', 'id="nmTitle"', "Today in Bhopal", "How Bhopal is doing", 'id="h-mem"')]
+    order = [home.index(x) for x in ('id="h-hero">Bhopal', 'id="nmTitle"', 'class="wrap duo"', "Today in Bhopal", "How Bhopal is doing")]
     assert order == sorted(order) and home.count("<section") == 5
-    assert '<link rel="canonical" href="https://livable.today/">' in home and '<a class="on" href="./" aria-current="page">Around</a>' in home
+    assert '<link rel="canonical" href="https://livable.today/">' in home and '<a class="on" aria-current="page" href="./">' in home
     # the same versions of Around's scripts as every other Around page
     scripts = r'<script src="(b/\S+)" defer'
     assert re.findall(scripts, home.split("</head>")[0]) == re.findall(scripts, (ROOT / "frontend" / "nearme.html").read_text(encoding="utf-8"))
@@ -300,7 +300,7 @@ def test_know_your_city_is_named_the_same_everywhere():
     for name, page in build.build().items():
         assert "city memory" not in page.lower(), name
         if name.startswith("hi/"):
-            assert page.count('city" lang="hi">अपने शहर को जानिए</a>') == 2 and "Know your city<" not in page, name
+            assert page.count('<b lang="hi" data-en="Know your city">अपने शहर को जानिए</b>') == 3 and "Know your city<" not in page, name
     for path in (ROOT / "frontend").rglob("*"):
         if path.suffix in (".html", ".js", ".txt"):
             assert "city memory" not in path.read_text(encoding="utf-8").lower(), path

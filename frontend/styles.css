@@ -46,7 +46,7 @@ button,input,select{font:inherit;color:inherit}
 .hword{width:max-content;font-size:clamp(60px,calc(36.32vw - 11.2px),260px);font-weight:400;letter-spacing:-.065em;line-height:.8;margin:0 0 .12em -.04em;color:var(--iv)}
 @media(min-width:961px){.hword{font-size:clamp(60px,calc(36.32vw - 155px),260px)}}
 .hword sup{font-size:.28em;vertical-align:top;margin-left:.04em}
-.hword sup a{color:var(--blush);text-decoration:none}
+.hword sup a,.hword .pb{color:var(--blush);text-decoration:none}.hword .pb{all:unset;color:var(--blush);cursor:pointer;position:relative}.hword .pb::after{content:"";position:absolute;inset:-8px 0 -8px -24px}.hword .pb:focus-visible{outline:2px solid currentColor}
 .hside{margin-left:auto;width:350px;flex:none}
 .hside p{font-size:15.5px;color:#e4ddcf;margin-bottom:16px}
 .hside b{display:block;font-weight:500;font-size:19px;color:var(--iv);margin-bottom:6px;letter-spacing:-.01em}
@@ -146,7 +146,6 @@ footer{border-top:1px solid var(--ld);padding:28px 0 40px}
  .cols{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:720px){
- .nav{display:none}
  .frame{height:clamp(520px,82svh,700px);border-radius:20px}
  .it{grid-template-columns:minmax(0,1fr);gap:6px}
  .stations thead{display:none}.stations tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid rgba(17,17,16,.12)}.stations td{border:0;padding:2px 0}.stations td:nth-child(3){grid-column:1/-1;color:var(--mut2);font-size:14px}
@@ -429,15 +428,13 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .hd .nav{margin:0 auto;gap:2px;background:var(--bg2);border:1px solid var(--ld);border-radius:999px;padding:4px}
 .hd .nav a{height:38px;display:flex;align-items:center;padding:0 15px}
 .hd .nav a.on{background:var(--iv);color:var(--ink)}
-.hd .cities{max-width:none;margin:0;padding:0;flex:none}
-.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--ld);display:grid;place-items:center;color:var(--iv);flex:none}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--ld);display:grid;place-items:center;color:var(--iv);flex:none;background:none;padding:0;cursor:pointer}
 .ib:hover{border-color:var(--iv)}
-@media(max-width:1440px){.hd .nav a{padding:0 10px;font-size:14px}.hd .ctrack button{padding:8px 11px;font-size:14px}}
-@media(max-width:1260px){.hd .nav{display:none}.hd .cities{margin-left:auto;flex:0 1 auto;min-width:0}}
+@media(max-width:1440px){.hd .nav a{padding:0 10px;font-size:14px}}
+
 @media(max-width:720px){
  .hd{display:block;height:auto}
  .hd .bar{height:64px;padding-right:10px}
- .hd .cities{flex:1;min-width:0;margin:0}
  .hd .ib{display:none}
 }
 /* panels */
@@ -506,7 +503,6 @@ h1,h2,h3{text-wrap:balance}
 /* phones: the search button stays, the city tabs fade at the edge to show they scroll */
 @media(max-width:720px){
  .hd .ib{display:grid;width:40px;height:40px}
- .hd .cities{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}
  .brand{font-size:16px}
 }
 @media(max-width:360px){.hd .bar{gap:8px}.ctrack button{padding:7px 11px;font-size:13.5px}.brand sup{display:none}}
@@ -643,8 +639,7 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .js .hero.pre .hword,.js .hero.pre .hside{opacity:0;translate:0 34px;transition:opacity .25s,translate .3s}
 .hfact{font-size:14.5px;color:#e4ddcf;border-top:1px solid rgba(236,230,217,.22);padding-top:12px}
 /* room for the reading before it arrives, so the headline does not move when it does */
-.hfact{min-height:calc(12px + 4lh)}
-@media(min-width:401px) and (max-width:960px){.hfact{min-height:calc(12px + 3lh)}}
+.hfact{min-height:calc(12px + 2lh)}
 .hfk{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--blush);margin-bottom:4px}
 .hfs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:13px;color:#cfc7b8}
 .hfs a{color:inherit}
@@ -680,7 +675,7 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .more.open .ib{border-color:var(--iv)}
 .more.open .i-d{opacity:0;transform:rotate(90deg) scale(.5)}
 .more.open .i-x{opacity:1;transform:none}
-.morem{position:absolute;right:0;top:calc(100% + 10px);z-index:30;display:flex;flex-direction:column;width:220px;max-height:calc(100svh - 96px);overflow-y:auto;padding:6px;border:1px solid var(--ld);border-radius:20px;background:#151513;box-shadow:0 18px 40px rgba(0,0,0,.45);
+.morem{position:absolute;right:0;top:calc(100% + 10px);z-index:30;display:flex;flex-direction:column;width:min(340px,calc(100vw - 28px));max-height:calc(100svh - 96px);overflow-y:auto;padding:6px;border:1px solid var(--ld);border-radius:20px;background:#151513;box-shadow:0 18px 40px rgba(0,0,0,.45);
  transform-origin:calc(100% - 22px) -10px;opacity:0;visibility:hidden;transform:scale(.92) translateY(-6px);transition:opacity .2s,transform .4s var(--ease),visibility 0s .4s}
 .more.open .morem{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .45s var(--spring),visibility 0s}
 .morem a{padding:9px 14px;border-radius:12px;color:var(--iv);text-decoration:none;font-size:15px;opacity:0;transform:translateY(6px);transition:background .2s,color .2s,opacity .3s,transform .4s var(--ease)}
@@ -821,7 +816,7 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .pn.cov .hb i{background:rgba(236,230,216,.14)}.pn.cov .hb b{background:var(--blush)}
 .nm-pre li{margin:4px 0}
 /* without scripts, say so instead of an endless "Loading…" (scripts add .js to <html>) */
-html:not(.js) .jsl,.js .njs{display:none}
+html:not(.js) .jsl,html:not(.js) .jsl-t,html:not(.js) .swc:not(:first-child),.js .njs{display:none}
 html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before,html:not(.js) .ld::after{content:none}
 /* hierarchy: from Conditions down, sections open more quietly than Swipe, Near Me, Pulse and Representatives */
 .sec.quiet{padding-top:clamp(64px,7vw,104px)}
@@ -866,7 +861,6 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .swc .en{font-size:14px;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none}
 .swc .swh{flex:none;-webkit-line-clamp:3}
 /* the hero is half a screen, so the swipe cards start on the first one */
-.hero .hlong{display:none}
 .sec.swp{padding-top:clamp(28px,3vw,44px)}
 @media(max-width:860px){.swp .swdeck{order:-1}}
 /* air bands: the word carries the meaning, the colour only helps */
@@ -1039,20 +1033,91 @@ html:not(.js) .ld{color:inherit!important;min-height:0}html:not(.js) .ld::before
 .ar-mem{margin-top:56px;padding-top:28px;border-top:1px solid var(--ld)}
 .ar-mem p{max-width:64ch;color:var(--mut)}.ar-mem p a{color:var(--iv);text-underline-offset:3px}
 .ar-mem h2{font-size:clamp(28px,3.4vw,40px)}
-/* Around and Fix It stay one tap away at every width: two pills by the logo, except where the menu beside them already shows both */
-.toaround,.tofix{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;background:var(--iv);color:#141210;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:background .2s,transform .25s cubic-bezier(.2,.9,.3,1.4)}
-:is(.toaround,.tofix):focus-visible{outline:2px solid var(--iv);outline-offset:2px}
-@media(min-width:1261px){:is(.toaround,.tofix):has(~.nav:not(.slide)){display:none}}
-@media(max-width:720px){.hd .bar{gap:8px}.toaround,.tofix{padding:0 10px;font-size:13px}} /* leaves the city tabs room on phones */
-/* pointed at or pressed: blush. Pressed, it gives a little (pill.js waits for it). Less motion: the colour only */
-:is(.toaround,.tofix):active,.toaround.go{background:var(--blush)}
-@media(hover:hover){:is(.toaround,.tofix):hover{background:var(--blush)}}
-@media(prefers-reduced-motion:no-preference){
-:is(.toaround,.tofix):active{transform:scale(.92)}
-.toaround.go{animation:goPill .45s cubic-bezier(.3,.7,.3,1)}
+/* Around, Fix It, Know your city: one icon, one name and one line of purpose each, wherever they appear. The markup is written by shell() in build_site_pages.py. */
+.ic{flex:none;display:inline-block;width:20px;height:20px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ic-ar{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/%3E%3C/svg%3E")}
+.ic-fx{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10h3V7L6.500 3.500a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8z'/%3E%3C/svg%3E")}
+.ic-kc{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01'/%3E%3C/svg%3E")}
+.ic-cam{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h1a2 2 0 0 0 2-2 1 1 0 0 1 1-1h6a1 1 0 0 1 1 1 2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2M9 13a3 3 0 1 0 6 0a3 3 0 0 0-6 0'/%3E%3C/svg%3E")}
+.ic-send{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14 21 3M21 3l-6.500 18a.55.55 0 0 1-1 0L10 14l-7-3.500a.55.55 0 0 1 0-1z'/%3E%3C/svg%3E")}
+.ic-days{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16M9 16l2 2 4-4'/%3E%3C/svg%3E")}
+.ic-go{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")}
+.nav:not(.slide) a,.fts a{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav:not(.slide) a>span,.fts a>span{display:grid;line-height:1.2}
+.nav:not(.slide) b,.fts b{font-weight:500}
+.nav:not(.slide) small,.fts small{font-size:12px;color:var(--mut)}
+.hd .nav:not(.slide){border-radius:22px;margin:0 auto}
+.hd .nav:not(.slide) a{height:50px;padding:0 16px;border-radius:18px;font-size:15px}
+.hd .nav:not(.slide) a.on small{color:var(--mut2)}
+.fts{display:grid;gap:4px}.fts a{color:var(--iv);padding:10px 12px;border-radius:14px;font-size:16px}.fts small{font-size:13px}
+.fts .ic{color:var(--blush)}
+footer .fts{grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 28px;flex-basis:100%}footer .fts a{padding:8px 0}
+/* the ⋮ menu of every page but Know your city (which has .more): it opens without a script */
+.mn{border:0}.mn:not(:popover-open) hr{display:none}
+.mn:popover-open{position:fixed;inset:78px max(1.6vw,14px) auto auto;margin:0;width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - 96px);overflow-y:auto;padding:8px;border:1px solid var(--ld);border-radius:22px;background:#151513;color:var(--iv);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.mn hr{border:0;border-top:1px solid var(--ld);margin:6px 12px}
+.mn>a{display:block;padding:10px 12px;border-radius:14px;color:var(--mut);font-size:15px;text-decoration:none}
+.mn a:hover,.mn a:focus-visible{background:rgba(255,255,255,.07);color:var(--iv)}
+@media(max-width:1100px){.hd .nav:not(.slide){display:flex}.hd .nav:not(.slide) small{display:none}.hd .nav:not(.slide) a{height:42px}}
+/* phones: the logo and ⋮ scroll away, the three features stay */
+@media(max-width:720px){
+ .hd{top:-54px}.hd .bar,.fxp .hd .bar{flex-wrap:wrap;height:auto;gap:0 8px;padding:0 14px}
+ .hd .brand{height:54px;display:flex;align-items:center;margin-right:auto}
+ .hd .nav:not(.slide){order:9;flex:1 0 100%;display:grid;grid-template-columns:auto auto 1fr;gap:4px;padding:0 0 8px;margin:0;border:0;background:none}
+ .hd .nav:not(.slide) a{height:44px;padding:0 9px;justify-content:center;gap:6px;font-size:14px;white-space:nowrap;background:var(--bg2);border:1px solid var(--ld);border-radius:999px}
+ .hd .nav:not(.slide) a.on{background:var(--iv);border-color:var(--iv)}
+ .hd .nav .ic{width:17px;height:17px}
+ .mn:popover-open{inset:58px 14px auto auto}
+ footer .fts{grid-template-columns:minmax(0,1fr)}
 }
-@keyframes goPill{0%{transform:scale(.9)}55%{transform:scale(1.1)}100%{transform:none}}
+/* Know your city: its sections and the city, in a row of their own under the header */
+.subh{position:sticky;top:72px;z-index:19;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(1.6vw,14px) 8px;background:var(--bg)}
+.subh .nav.slide{margin:0;gap:2px;background:var(--bg2);border:1px solid var(--ld);border-radius:999px;padding:4px}
+.subh .nav a{height:38px;display:flex;align-items:center;padding:0 13px;font-size:14px}
+.subh .cities{max-width:none;margin:0;padding:0}.subh .ctrack button{padding:7px 12px;font-size:14px}
+.morem .fts a{padding:9px 14px}
+@media(max-width:1180px){.subh .nav.slide{display:none}}
+@media(max-width:720px){.subh{position:static}.subh .ctrack{display:flex;flex-wrap:wrap;border:0;padding:0;background:none;gap:6px}.subh .ctrack button{border:1px solid var(--ld);padding:0 11px;min-height:36px;font-size:13.5px}.subh .ctrack .beta{display:none}
+ .subh .cpill{display:none}.subh .ctrack button[aria-current=true]{background:var(--iv)}.hd .ib{display:grid;width:40px;height:40px}}
+/* ⓘ: the longer explanation. A sheet from the bottom on phones, a card beside the button on wider screens. Without a script it opens too; a browser without popovers shows the text in place. */
+.inf{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:32px;height:32px;margin:-8px -4px;vertical-align:middle;border-radius:50%;cursor:pointer;font-size:17px;line-height:1;color:inherit;opacity:.8;position:relative}
+.inf::after{content:"";position:absolute;inset:-6px}
+.inf:hover{opacity:1}.inf:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.info{border:0;font:400 16px/1.5 var(--f);letter-spacing:0;text-transform:none;text-align:left;white-space:normal}
+.info:popover-open{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:80dvh;margin:0;overflow:auto;padding:24px 20px max(24px,env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:var(--iv);color:var(--ink);box-shadow:0 18px 60px rgba(0,0,0,.6)}
+.info::backdrop{background:rgba(11,11,10,.6)}
+.info>b{display:block;font-size:24px;font-weight:400;letter-spacing:-.03em;line-height:1.1;margin:0 48px 12px 0}
+.info p,.info span,.info li{color:var(--ink)!important}.info a{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
+.info .p{display:block;margin-bottom:10px}
+.info .x{all:unset;position:absolute;right:12px;top:12px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:26px;color:var(--ink)}.info .x:focus-visible{outline:2px solid var(--ink)}
+.info:not(:popover-open) .x{display:none}
+@media(min-width:721px){
+ .info:popover-open{inset:0;margin:auto;width:min(420px,calc(100vw - 32px));height:fit-content;border-radius:22px;padding:24px}
+ .info::backdrop{background:none}
+ @supports (position-area:bottom){.info:popover-open{inset:auto;margin:8px 0;position-area:bottom span-right;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline}}
+}
+/* how Fix It works: three steps, on Fix It and inside its card on the home page */
+.how{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:10px}
+.how li{display:flex;gap:12px;align-items:flex-start;margin:0!important;font-size:15.5px;line-height:1.35;color:inherit}
+.how .ic{width:22px;height:22px;margin-top:-1px}
+.how-us{font-size:14px;line-height:1.45;margin:0}
+/* the two cards under Around on the home page */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
+.duo .pn{gap:0;padding:0;color:var(--ink)}.duo .cream{background:var(--iv)}
+.duo .fc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:20px;text-decoration:none;color:inherit}
+.duo .fc .ic{width:30px;height:30px}.duo .fc .ic-go{width:22px;height:22px}
+.duo .fc b{display:block;font-weight:400;font-size:26px;letter-spacing:-.04em;line-height:1.1}.duo .fc small{display:block;font-size:15px;line-height:1.3;margin-top:3px}
+.duo details{border-top:1px solid rgba(17,17,16,.16);padding:0 20px}.duo summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px}
+.duo details>summary,.duo details[open]>summary,.duo summary:hover{color:var(--ink)}
+.duo summary::-webkit-details-marker{display:none}.duo summary::after{content:"+";margin-left:auto;font-size:20px}.duo details[open]>summary::after{content:"–"}
+.duo details>div{padding:6px 0 20px;display:grid;gap:14px}.duo .ar-pills .btn{color:var(--ink);border-color:rgba(17,17,16,.35)}
+.duo .how-n{padding:0 20px 14px;margin:0;font-size:14px}
+@media(max-width:720px){.duo{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}.duo .fc{padding:16px}.duo details{padding:0 16px}.duo .how-n{padding:0 16px 12px}}
+/* when the numbers written into the page were read; live ones replace them */
+.made{font-size:13px;color:var(--mut)}.pn:not(.dkp) .made{color:var(--mut2)}
 /* "My complaints", on every page once this phone has sent one (pill.js) */
 .mycp{position:fixed;z-index:40;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#f1bdb4;color:#141210;font-size:15px;font-weight:500;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 .mycp:focus-visible{outline:2px solid #ece6d9;outline-offset:3px}
 @media print{.mycp{display:none}}
+.ld[role=alert],.ld:has([role=alert]){color:inherit!important}.ld[role=alert]::before,.ld[role=alert]::after,.ld:has([role=alert])::before,.ld:has([role=alert])::after{content:none}
+.tdl .ld{display:block;min-height:24px}.tdl .ld::before{top:5px}.tdl .ld::after{content:none}

@@ -69,7 +69,7 @@ async function here(b){b.disabled=true;say('m_where',L('Finding your area…','�
 // ---------- the screens
 const top=back=>`<div class="fx-bar" role="progressbar" aria-label="${L('Steps','चरण')}" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${at}"><i class="fx-p${at}"></i></div><div class="fx-top">${back?`<button type="button" class="btn" id="cvBack"><span aria-hidden="true">←</span> ${L('Back','वापस')}</button>`:X.NAME}<span>${X.cityName(city)}</span></div>`;
 const shut=(h,p,href)=>`<div class="fx-top">${X.NAME}<span>${X.cityName(city)}</span></div><h1 id="fxH" tabindex="-1">${h}</h1><section class="pn"><p>${p}</p><p><a class="btn ink" href="${href}">${L('Open Around','Around खोलें')}</a></p></section>`;
-const one=()=>`${top()}<h1 id="fxH" tabindex="-1">${L('What’s wrong?','क्या खराब है?')}</h1>
+const one=()=>`${top()}${X.steps()}<h1 id="fxH" tabindex="-1">${L('What’s wrong?','क्या खराब है?')}</h1>
  ${kept()?`<p class="fx-note">${L('One complaint every 3 days from a phone.','एक फ़ोन से 3 दिन में एक शिकायत।')} <a href="/track">${L('See yours','अपनी देखें')}</a></p>`:''}
  <ul class="fx-tiles">${TILES.map(t=>`<li><button type="button" class="pn dkp" data-need="${t.id}"><b>${L(t.en,t.hi)}</b><span${X.hi?'':' lang="hi-Latn"'}>${L(t.say,t.say_hi)}</span>${art(t)}</button></li>`).join('')}</ul>
  <p class="fx-sos">${L('Emergency?','इमरजेंसी?')} <a href="tel:112">${L('Call 112','112 पर कॉल करें')}</a></p>`;
@@ -98,7 +98,7 @@ const three=()=>{const t=tile();return `${top(1)}<h1 id="fxH" tabindex="-1">${L(
   <div id="cvHuman"></div><div class="fx-go"><p class="cv-msg cv-end" id="m_all" role="alert"></p><button class="btn iv cv-go" id="cvGo">${L('Send','भेजें')}</button></div></form>`};
 const opt=()=>{const e=$('cvOpt');if(e)e.textContent=F.need==='other'?L('(say what it is)','(क्या है, लिखें)'):L('(optional)','(ज़रूरी नहीं)')};
 function draw(focus){
- document.documentElement.lang=L('en','hi');document.title=L('Fix It: report a problem · LIVABLE','Fix It: समस्या की शिकायत · LIVABLE');
+ document.documentElement.lang=L('en','hi');X.say();document.title=L('Fix It: report a problem · LIVABLE','Fix It: समस्या की शिकायत · LIVABLE');
  if(!X.open||!X.on(city)){box.className='';box.innerHTML=X.open?shut(L(`Coming soon in ${X.cityName(city)}.`,`${X.cityName(city)} में जल्द।`),L('Bhopal is first. Around has the official number for your problem.','पहले भोपाल। आपकी समस्या का आधिकारिक नंबर Around पर है।'),`/nearme/${city}`):shut(L('Not open yet.','अभी शुरू नहीं हुआ।'),L('Until then, Around has the official number for your problem.','तब तक आपकी समस्या का आधिकारिक नंबर Around पर है।'),'./');return}
  if(at>1&&!F.need)at=1;if(at>2&&!(F.shots.photo&&F.shots.place))at=2;
  box.className='fx-s'+at;box.innerHTML=[one,two,three][at-1]();

@@ -121,8 +121,8 @@ const airLine=a=>`<b>${Math.round(a.now)} µg/m³ · ${band(a.now)[1]}</b>`;
 let swTimer=0,swOn=false;
 function drawSwipe(n,a){const href=`reel?city=${city}`;for(const el of $$('#swGo,#swDeck,#heroSwipe'))el.href=href;
  const C=[],box=$('#swCards'),list=$('#swList');
- if(!n||n.fail&&kept(list)){if(box){if(!kept(box))box.innerHTML='<span class="swc ld"></span><span class="swc ld"></span><span class="swc ld"></span>';swK()}return}
  if(a&&a.worst)C.push(`<span class="swk">Air · official ${a.n>1?'stations':'station'}</span><span class="swv"><b>${Math.round(a.now)}</b> µg/m³</span><span class="swh">Fine dust: ${band(a.now)[1].toLowerCase()}</span><span class="sws">${a.n>1?`Average of ${a.n} stations`:esc(stn(a.worst.station_name))} · ${esc(fmtWhen(a.when))}</span>`);
+ if(!n||n.fail&&kept(list)){if(box&&!kept(box)){box.innerHTML=`<span class="swc">${C[0]||`<span class="swk">${esc(CITYN[city])}</span><span class="swh">Reading today’s air and stories…</span>`}</span>`;swK()}return} // one card that says so, never blank ones
  if(!n.fail)for(const {d} of dedupe(n.rows.filter(readable)).slice(0,4-C.length))
   C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${headHtml(d)}</span>${enLine(d)}<span class="sws">${esc(d.publisher||'')} ${lab(d.verification)}</span>`);
  list.innerHTML=n.fail?`<li class="state">${esc(failText(n.fail,'News stories'))}</li>`:dedupe(n.rows.filter(readable)).slice(0,+list.dataset.n||10).map(storyRow).join('')||`<li class="state">No new stories tagged ${esc(CITYN[city])} lately.</li>`;
@@ -170,7 +170,7 @@ function drawCards(n){
   :`<p class="empty">No stories with a subject in the last 24 hours.</p>`;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of box.querySelectorAll('[data-w]'))b.style.width=b.dataset.w+'%'}))}
 // The hero's one useful fact: the air right now, from the same readings as the air section.
-function heroFact(a){const el=$('#hfact');if(!a||a.fail){if(kept(el))return;el.innerHTML='<span class="hfk">Air now</span>'+(a?'No reading just now.':'');return}el.classList.toggle('hide',!a.worst);if(!a.worst)return;
+function heroFact(a){const el=$('#hfact');if(!a||a.fail){if(kept(el))return;el.innerHTML='<span class="hfk">Air now</span>'+(a?'No reading just now.':'Reading the stations…');return}el.classList.toggle('hide',!a.worst);if(!a.worst)return;
  el.innerHTML=`<span class="hfk">Air now</span>${airLine(a)} <a href="#air">${esc(fmtWhen(a.when))} · ${esc(a.worst.source_name||'official stations')}${a.stale?' · no newer reading':''}</a>`}
 // ---- end of copy
 

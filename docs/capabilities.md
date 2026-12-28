@@ -145,6 +145,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED IN CODE: a page for each of 85 wards and 32 PIN codes; "Get 5 neighbours to say me too" on the track page and receipt; Story pictures for Fix It and the reel; ward and PIN pages open offline; one installable app; hospital data for search engines; daily totals for paid spaces.
 - NOT TRIED YET: real phones, the share sheet into WhatsApp and Instagram, Google's Rich Results test.
 - WAITING: a paying partner. The totals stay at zero until one is added.
+- IMPLEMENTED IN CODE: the Fix It count and area headlines are written into ward and PIN pages every six hours; the tracking page names who to call at the zone office (`frontend/zones.js`, built)
 - PROPOSED (not built): Morning Pulse on a WhatsApp Channel, a paid data API with keys, Hindi ward and PIN pages, taking down free access to `search_documents()`.
 - NOT POSSIBLE YET: power cuts by zone, a log of live outages, how fast each ward gets things fixed. No source publishes them.
 

@@ -128,7 +128,7 @@ const introHtml=n=>`<section class="card c-intro" id="card-intro">${introPic()}<
   <p class="kick">Know your city · ${esc(CITYN[city])}</p>
   <h2 id="introN">${n==null?'Reading the public record…':`${n} cards. About ${mins(n)} minute${mins(n)>1?'s':''}.`}</h2>
   <p class="body">${HAND.some(c=>c.city===city&&c.kind==='record')?'Measured air, follow-ups on money and promises, and local stories':'Air from official stations when they report, and local stories'} from the city's papers, in English or with an English translation. Every card says where it came from and how sure we are.</p>
-  <p class="hint" aria-hidden="true">Swipe up ↑</p>${introCredit()}</div></section>`;
+  ${city==='bhopal'?'':`<p class="status">Bhopal is full; ${esc(CITYN[city])} is in early Beta.</p>`}<p class="hint" aria-hidden="true">Swipe up ↑</p>${introCredit()}</div></section>`;
 const endHtml=()=>`<section class="card c-end" id="card-end"><div class="ci">
   <p class="kick">You're caught up</p><h2>Come back tomorrow. We'll show you only what changed.</h2>
   <p class="body">Follow what matters to you and those cards come first.</p>
@@ -150,7 +150,7 @@ async function build(){
  const my=++buildSeq,reel=$('#reel');
  $('.toaround').href=city==='bhopal'?'./':'nearme/'+city;
  document.querySelectorAll('.city button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.city===city));
- {const t=$('.city'),b=t.querySelector('[aria-pressed=true]');t.scrollLeft=b.offsetLeft-(t.clientWidth-b.offsetWidth)/2} // keep the chosen city in view on phones
+ {const t=$('.city'),b=t.querySelector('[aria-pressed=true]');t.scrollLeft+=b.getBoundingClientRect().left-t.getBoundingClientRect().left-(t.clientWidth-b.offsetWidth)/2} // keep the chosen city in view on phones
  const hand=HAND.filter(c=>c.city===city||c.city==='*');
  const skip=new Set(hand.flatMap(c=>(c.sources||[]).map(x=>x.url)));
  const recs=hand.filter(c=>c.kind==='record').sort((a,b)=>(follows.has(b.topic)?1:0)-(follows.has(a.topic)?1:0));
@@ -168,8 +168,8 @@ async function build(){
  loading.remove();
  const cards=order(air,recs,news.cards,samples);
  place(reel,cards);
- $('#introN').textContent=`${cards.length} cards. About ${Math.max(1,Math.round(cards.length*20/60))} minute${cards.length>3?'s':''}.`;
- if(!air&&!news.cards.length)reel.querySelector('#card-intro .body').insertAdjacentHTML('afterend','<p class="status">Live data could not be loaded just now, so only researched cards are shown.</p>');
+ $('#introN').textContent=!cards.length?'Nothing to show just now.':`${cards.length} cards. About ${Math.max(1,Math.round(cards.length*20/60))} minute${cards.length>3?'s':''}.`;
+ if(!air&&!news.cards.length)reel.querySelector('#card-intro .body').insertAdjacentHTML('afterend',`<p class="status">Live data could not be loaded just now, ${cards.length?'so only researched cards are shown':'so there are no cards. Try again in a few minutes'}.</p>`);
  if(news.waiting){const w=$('#waitNote');w.textContent=`${news.waiting} more Hindi stor${news.waiting>1?'ies are':'y is'} waiting for an English translation and will appear once translated.`;w.hidden=false}
  sinceBanner(news.docs);
  setupProgress();updateInstallUi();

@@ -359,6 +359,7 @@ mark{background:#f2d9a0;color:var(--ink);border-radius:3px;padding:0 2px}
 .swc:nth-child(n+4){opacity:0}
 .swc>*{transition:opacity .35s .1s}
 .swc:not(:first-child)>*{opacity:0;transition-delay:0s}
+.swc.out+.swc>*{opacity:1}
 .swc.out{transform:translateY(-120%) rotate(-4deg);opacity:0;transition:transform .42s cubic-bezier(.5,0,.75,0),opacity .35s}
 .swk{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--deep)}
 .swv{font-size:16px;color:var(--mut2)}

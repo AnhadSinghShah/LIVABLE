@@ -84,7 +84,7 @@
 .cv-line li:not(:last-child)::before{content:"";position:absolute;left:10px;top:22px;bottom:-4px;width:1px;background:var(--mut2)}
 .cv-dot{width:21px;height:21px;margin-top:3px;border:1px solid var(--mut2);border-radius:50%;background:#151513}
 .done>.cv-dot{background:var(--iv);border-color:var(--iv)}.now>.cv-dot{border:6px solid var(--blush)}
-.cv-line li>div{display:grid;gap:10px}.cv-line h3{font-size:20px;letter-spacing:-.02em;line-height:1.25}.cv-line .todo{opacity:.72}
+.cv-line li>div{display:grid;gap:10px}.tk-zone{display:grid;gap:10px;border-top:1px solid var(--ld);padding:12px 0}.tk-zone .btn{margin-top:6px}.cv-line h3{font-size:20px;letter-spacing:-.02em;line-height:1.25}.cv-line .todo{opacity:.72}
 .cv-ta{display:block;width:100%;margin:10px 0;border:0;border-radius:16px;background:var(--iv2);color:var(--ink);font:400 15px/1.5 var(--f);padding:14px 16px}
 .cv details>summary{list-style:none}.cv details>summary::-webkit-details-marker{display:none}.cv .ar-more>details[open]{flex:1 1 100%}
 .cv-form{display:grid;gap:12px;justify-items:start}.cv-form>p,.cv-find{width:100%}.cv-form[hidden]{display:none}.cv-form label{display:block;margin-bottom:6px}.cv details .cv-form{margin-top:12px}

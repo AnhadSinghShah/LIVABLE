@@ -8,7 +8,7 @@ const area=document.getElementById('areaOpen');
 if(area){ // bhopal/ward/<n> or bhopal/pin/<pin>
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{}); // this page and Around's numbers then open without a network
  const d=document.getElementById('main').dataset,key=d.ward?'ward':'pin',most=50;
- try{c=await X.list({city:'eq.bhopal',[key]:'eq.'+d[key],status:X.OPEN,order:'days.desc',limit:most})}catch(e){area.innerHTML='<p>Could not load the open problems just now. <a href="/report">Report one</a>.</p>';return}
+ try{c=await X.list({city:'eq.bhopal',[key]:'eq.'+d[key],status:X.OPEN,order:'days.desc',limit:most})}catch(e){return} // the count written into the page, with its date, stays
  area.innerHTML=`${c.length?`<p>${c.length===most?`The ${most} oldest`:c.length} open now.</p><ul>${c.map(line).join('')}</ul>`:'<p>Nobody has an open report here on Fix It. That does not mean there is no problem.</p>'}<p><a class="btn" href="/report">Report a problem</a></p>${X.note()}`;return}
 try{[r,c]=await Promise.all([X.list({city:'eq.bhopal',scope:'eq.ward',month:`eq.${m}-01`},'public_receipts'),X.list({city:'eq.bhopal',ward:'gte.1',status:X.OPEN,order:'days.desc',limit:500})])}catch(e){return}
 const by=new Map(r.map(x=>[x.scope_id,x.counts]));for(const k of c)if(k.ward&&!by.has(String(k.ward)))by.set(String(k.ward),null);

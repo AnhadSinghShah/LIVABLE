@@ -124,7 +124,7 @@ function render(c,dir){
  city=c;open=null;newsCache={};
  const C=D.cities[c],body=$('#nbody');if(!C||!body)return;
  body.classList.remove('in-l','in-r');void body.offsetWidth;if(dir)body.classList.add(dir>0?'in-r':'in-l');
- const main=D.metrics.filter(m=>m.group!=='water'),water=D.metrics.filter(m=>m.group==='water');
+ const has=D.metrics.filter(m=>c==='bhopal'||headline(C.metrics?.[m.id])),main=has.filter(m=>m.group!=='water'),water=has.filter(m=>m.group==='water'); // a Beta city shows only the figures it has
  body.innerHTML=`${C.note?`<p class="small">About these figures ${window.LIVABLE_INFO('cn','About these figures',esc(C.note))}</p>`:''}<div class="ngrid">${main.map(m=>tile(m,C.metrics?.[m.id])).join('')}</div>
   <div class="ndetail pn hide" id="ndetail"></div>
   ${water.length?`<h3 class="ngh">Water in ${esc(C.name)} ${window.LIVABLE_INFO('wn','Water in '+esc(C.name),esc(D.waterNote||''))}</h3>

@@ -8,6 +8,7 @@ import html
 import json
 import re
 import urllib.request
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -69,13 +70,59 @@ def pick_fixit(rows):
     return r and {"counts": r["counts"], "month": r["month"], "on": r["made_on"]}
 
 
-def fetch():
+# a ward's page is about the place: headlines about a crime, an arrest or a death there stay off it, also when no topic was set
+PEOPLE = re.compile(r"\bFIR\b|police|arrest|abscond|murder|stabb|theft|robb|\bdies\b|\bdead\b|death|killed|suicide|पुलिस|थाने|थाना|गिरफ्तार|फरार|हत्या|चोरी|लूट|मौत|आत्महत्या|शव", re.I)
+
+
+def pick_area_stories(rows, names, now):
+    """The newest three stories for each ward whose headline names both Bhopal and a place in that ward. Crime and deaths are left out, and so are power-cut lists once their day has passed."""
+    out = []
+    pats = [(name, wards, re.compile("|".join(rf"(?<![\w\u0900-\u097f]){re.escape(x)}(?![\w\u0900-\u097f])" for x in spell), re.I)) for name, spell, wards in names]
+    by = {}
+    for d in rows:
+        text = f'{d["title"]} {d["title_en"] or ""}'
+        if (d["language"] not in (None, "en") and not d["title_en"] or "crime_safety" in (d["topics"] or []) or not re.search("bhopal|भोपाल", text, re.I)
+                or PEOPLE.search(text) or re.search("power cut|बिजली", text, re.I) and now - when(d["sort_date"]) > timedelta(days=1)):
+            continue
+        w, wards = set(re.findall(r"[a-zऀ-ॿ]{4,}", (d["title_en"] or d["title"]).lower())), {}
+        for name, places, pat in pats:
+            if pat.search(text):
+                for p in places:
+                    seen = by.setdefault(p, [])
+                    if str(p) not in wards and len(seen) < 3 and all(len(w & o) / max(1, min(len(w), len(o))) < .5 for o in seen):
+                        wards[str(p)] = name
+        for p in wards:
+            by[int(p)].append(w)
+        if wards:
+            out.append({k: d[k] for k in ("url", "title", "language", "title_en", "title_en_method", "publisher", "sort_date", "verification")} | {"topic": (d["topics"] or [""])[0], "wards": wards})
+    return {"list": out}
+
+
+def pick_open(rows):
+    """How many complaints are open in each ward and PIN code. One sent without a ward is counted under its PIN code only."""
+    return {"ward": dict(Counter(str(r["ward"]) for r in rows if r["ward"])), "pin": dict(Counter(r["pin"] for r in rows)), "no_ward": dict(Counter(r["pin"] for r in rows if not r["ward"]))}
+
+
+def month_of_news(now):
+    """Every Bhopal story of the last 30 days, 100 at a time (the database's limit)."""
+    rows, since = [], (now.astimezone(timezone.utc) - timedelta(days=30)).date().isoformat()
+    while len(rows) < 5000:
+        got = ask("rpc/search_documents", city="Bhopal", date_from=since, lim=100, off=len(rows))
+        rows += got
+        if len(got) < 100:
+            break
+    return rows
+
+
+def fetch(names=()):
     """Each part is read on its own: one that fails or comes back empty keeps its last saved value, with its old time."""
     now = datetime.now(IST).replace(microsecond=0)
     old = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
     for part, read in (("air", lambda: pick_air(ask("rpc/latest_air_quality", city="Bhopal"))),
                        ("news", lambda: pick_stories(ask("rpc/search_documents", city="Bhopal", date_from=(now.astimezone(timezone.utc) - timedelta(days=1)).date().isoformat(), lim=100), now)),
-                       ("fixit", lambda: pick_fixit(ask("public_receipts", city="eq.bhopal", scope="eq.city", order="month.desc", limit=1)))):
+                       ("fixit", lambda: pick_fixit(ask("public_receipts", city="eq.bhopal", scope="eq.city", order="month.desc", limit=1))),
+                       ("open", lambda: pick_open(ask("public_complaints", city="eq.bhopal", status="in.(registered,sent,escalated)", select="ward,pin", limit=1000))),
+                       ("area", lambda: pick_area_stories(month_of_news(now), names, now))):
         try:
             got = read()
         except (OSError, ValueError, KeyError) as e:
@@ -137,8 +184,26 @@ def fill(page, tag_, id_, inside, made):
     return page
 
 
+def area(page, kind, key, s):
+    """What is open on Fix It and in the news on one ward's or PIN code's page. Dated by day, so these 117 files change once a day and not at every run."""
+    seen, news = s["open"], s["area"]
+    on = {k: clock(s[k]["made"]).split(", ")[1] for k in ("open", "area")}
+    n, here = seen[kind].get(key, 0), "ward" if kind == "ward" else "PIN code"
+    wards = {key} if kind == "ward" else set(re.findall(r'href="\.\./ward/(\d+)"', page))
+    pins = re.findall(r'href="\.\./pin/(\d+)"', page) if kind == "ward" else []
+    loose = sum(seen["no_ward"].get(p, 0) for p in pins)
+    text = f'{n} {"report" if n == 1 else "reports"} open in this {here} on {on["open"]}.' if n else f"No open report from this {here} on {on['open']}. That does not mean there is no problem."
+    more = f' {loose} more in {"its PIN code" if len(pins) == 1 else "its PIN codes"} did not say which ward.' if loose else ""
+    page = fill(page, "div", "areaOpen", f'<p>{text}{more} <a href="../../report">Report one</a>.</p>', seen["made"][:10])
+    rows = [(d, next(v for k, v in d["wards"].items() if k in wards)) for d in news["list"] if wards & set(d["wards"])][:3]
+    items = "".join(story(d).replace("</span></div></li>", f" · names {esc(place)}</span></div></li>") for d, place in rows)
+    return fill(page, "ol", "areaNews", items or f'<li class="small">No headline collected in the 30 days to {on["area"]} names Bhopal and a place in this {here}. <a href="../../city#news">All Bhopal news</a>.</li>', news["made"][:10])
+
+
 def pages(name, page, s=None):
     s = s or json.loads(FILE.read_text(encoding="utf-8"))
+    if m := re.fullmatch(r"bhopal/(ward|pin)/(\d+)\.html", name):
+        return area(page, m[1], m[2], s)
     air, news, fix = s["air"], s["news"], s["fixit"]
     saved = {k: f"Saved {clock(v['made'])}" for k, v in s.items()}
     if name in ("index.html", "city.html"):

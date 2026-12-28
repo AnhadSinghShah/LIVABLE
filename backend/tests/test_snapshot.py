@@ -77,3 +77,20 @@ def test_a_part_that_cannot_be_read_keeps_its_old_value(monkeypatch, tmp_path):
 def test_saved_text_is_escaped():
     assert "<script" not in snapshot.story({**SAVED["news"]["top"][0], "title": "<script>x</script>", "publisher": "<script>", "url": "javascript:x"})
     assert "javascript:" not in snapshot.story({**SAVED["news"]["top"][0], "url": "javascript:x"})
+
+
+def test_a_ward_gets_only_dated_headlines_that_name_bhopal_and_a_place_in_it():
+    now = datetime.fromisoformat("2026-12-28T18:00:00+00:00")
+
+    def d(title, at="2026-12-28T10:00:00+00:00", topics=()):
+        return {"url": "https://x.in/a", "title": title, "language": "en", "title_en": None, "title_en_method": None, "publisher": "X", "sort_date": at, "verification": "unconfirmed", "topics": list(topics)}
+    names = [("Kolar", ["kolar", "कोलार"], [80, 82]), ("Karond", ["karond"], [78])]
+    rows = [d("Bhopal: new water plant planned in Kolar"), d("Kolar road repair begins"), d("Bhopal: Karondi colder than Pachmarhi"), d("Bhopal: man arrested in Kolar"), d("Bhopal: Kolar shop robbed", topics=["crime_safety"]),
+            d("Bhopal power cut today in Kolar", "2026-12-25T10:00:00+00:00")]
+    got = snapshot.pick_area_stories(rows, names, now)["list"]
+    assert [(x["title"], x["wards"]) for x in got] == [("Bhopal: new water plant planned in Kolar", {"80": "Kolar", "82": "Kolar"})]
+
+
+def test_open_complaints_without_a_ward_are_not_given_one():
+    got = snapshot.pick_open([{"ward": None, "pin": "462016"}, {"ward": 48, "pin": "462016"}])
+    assert got == {"ward": {"48": 1}, "pin": {"462016": 2}, "no_ward": {"462016": 1}}

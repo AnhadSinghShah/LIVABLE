@@ -69,7 +69,7 @@ BUNDLES = {
     "city.js": ["sky.js", "reel-cards.js", "hero.js", "app.js"],
     "city-later.js": ["city-numbers.js", "numbers.js", "representatives-data.js", "representatives.js", "pill.js"],
     "report.js": ["nearme-data.js", "nearme-data/bhopal.js", "nearme-services.js", "nearme-areas.js", "nearme-needs.js", "channels.js", "photo.js", "civic.js", "working.js", "report.js", "pill.js"],
-    "track.js": ["nearme-services.js", "nearme-needs.js", "channels.js", "photo.js", "civic.js", "share-card.js", "track.js", "pill.js"],
+    "track.js": ["nearme-services.js", "nearme-needs.js", "channels.js", "zones.js", "photo.js", "civic.js", "share-card.js", "track.js", "pill.js"],
     "month.js": ["channels.js", "civic.js", "month.js", "pill.js"],
     "admin.js": ["channels.js", "civic.js", "admin.js", "pill.js"],
     "councillors.js": ["channels.js", "civic.js", "wards.js"],
@@ -77,7 +77,7 @@ BUNDLES = {
     "reel.js": ["reel-cards.js", "sky.js", "share-card.js", "reel.js", "pill.js"],
     "sky-worker.js": ["sky.js", "sky-worker.js"],
 }
-PAGES = ["/", "/city", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy", "/bhopal/services", "/bhopal/councillors", "/bhopal/zones", "/bhopal/power-cuts"]
+PAGES = ["/", "/city", "/report", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy", "/bhopal/services", "/bhopal/councillors", "/bhopal/zones", "/bhopal/power-cuts"]
 
 
 def load_data():
@@ -140,6 +140,16 @@ def channels_js():
         out[city]["sources"] = {k: {x: v[x] for x in ("name", "url", "checked")} for k, v in c["sources"].items()}
     return ("/* Built from bhopal/channels.json and dehradun/channels.json by backend/scripts/build_site_pages.py. Do not edit. */\n"
             f"window.LIVABLE_CHANNELS={json.dumps(out, ensure_ascii=False, separators=(',', ':'))};\n")
+
+
+def zones_js(b, areas):
+    """Who to call at each zone office, and the likely zones of a ward or PIN code, for the tracking page."""
+    zones, zone_of = [s for s in b["services"] if s.get("area")], {w[0]: w[1] for w in b["wards"]["list"]}
+    out = {"src": {"name": zones[0]["src"]["name"], "url": zones[0]["src"]["url"], "checked": min(s["checked"] for s in zones)},
+           "ward": zone_of, "pin": {p: sorted({zone_of[w] for w in r[0]}) for p, r in areas["pins"]["list"].items()},
+           "zones": {s["area"].split()[1]: [[officer(p)[1], p["n"]] for p in s["phones"]] for s in zones}}
+    return ("/* Built from nearme-data/bhopal.js and nearme-areas.js by backend/scripts/build_site_pages.py. Do not edit. */\n"
+            f"window.LIVABLE_ZONES={json.dumps(out, ensure_ascii=False, separators=(',', ':'))};\n")
 
 
 STATUS = {"official": "An official page says so", "likely": "Likely", "unknown": "Not known yet"}
@@ -435,11 +445,16 @@ def hindi_part(names):
     return next((x.strip() for x in re.split(r"[|·]", names) if re.search("[ऀ-ॿ]", x)), "")
 
 
+def officer(p):
+    """(job, name) from a directory line such as "Zonal officer, श्री ..."."""
+    return re.split(r", (?=श्री|श्रीमती|सुश्री|डॉ)", p["label"], maxsplit=1)
+
+
 def officers(s, calls, hi=False):
     """The rows of a zone office's officers, from the corporation's directory."""
     rows = []
     for p in s["phones"]:
-        role, name = re.split(r", (?=श्री|श्रीमती|सुश्री|डॉ)", p["label"], maxsplit=1)
+        role, name = officer(p)
         rows.append(f'<tr><td>{esc(ROLE_HI[role] if hi else role)}</td><td lang="hi">{esc(name)}</td><td>{phone_a(p)}{called(p, calls, hi)}</td></tr>')
     return "".join(rows)
 
@@ -502,6 +517,13 @@ def zone_page(data, areas, s, hi):
     return swap(out, *HI_SHELL) if hi else out
 
 
+def area_names(b, areas):
+    """[(name, its spellings, its wards)]: what a headline must name to be shown on a ward's page. Wards named after a person have no spellings, so they match nothing by themselves."""
+    vague = {"bhel", "भेल"}  # in a headline this is the company
+    rows = [(w[2].split(" · ")[0], w[3], [w[0]]) for w in b["wards"]["list"] if w[3]] + [(c[0], f"{c[0]} | {c[1]}", c[2]) for c in areas["colonies"]["list"]]
+    return [(name, [x for x in spell.split(" | ") if x not in vague], wards) for name, spell, wards in rows]
+
+
 def area_sources(b, areas):
     """Where the ward, zone and PIN links come from, the same words on every ward and PIN page."""
     w, pin, m, (p, seen) = b["wards"], areas["pins"], areas["wardmap"], next((s["src"], s["checked"]) for s in b["services"] if s.get("area") == "Zone 1")
@@ -513,16 +535,13 @@ def area_sources(b, areas):
 
 
 def area_page(path, title, desc, name, h1, lede, qa, below, office, trail, attrs=""):
-    """A ward or PIN page. qa: (question, answer HTML), shown as headings and repeated word for word as FAQPage data."""
-    def plain(x):
-        return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", x))).strip()
+    """A ward or PIN page. qa: (question, answer HTML), shown as headings. No FAQPage data: Google stopped showing FAQ results in May 2026."""
     body = (f' <p class="small"><a href="../../">Around</a> › <a href="../zones">Bhopal zone offices</a> › {esc(name)}</p>\n <h1>{esc(h1)}</h1>\n <p class="lede">{lede}</p>\n'
             + "\n".join(f" <h2>{esc(q)}</h2>\n <p>{a}</p>" for q, a in qa) + f"\n{below}")
-    faq = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in qa]}
     s = list_page(path, title, desc, body).replace('<main id="main" class="wrap doc">', f'<main id="main" class="wrap doc"{attrs}>', 1)
     tags = '<link rel="stylesheet" href="../../civic.css">\n<script src="../../config.js" defer></script>\n<script src="../../councillors.js" defer></script>\n'
     place = {"@type": "AdministrativeArea", "name": f"{name}, Bhopal", "containedInPlace": {"@type": "City", "name": "Bhopal"}}
-    return s.replace("</head>", tags + ld(place, *office, faq, crumbs(("Around", ""), ("Bhopal zone offices", "bhopal/zones"), (trail, path))) + "</head>", 1)
+    return s.replace("</head>", tags + ld(place, *office, crumbs(("Around", ""), ("Bhopal zone offices", "bhopal/zones"), (trail, path))) + "</head>", 1)
 
 
 def office_ld(n, s):
@@ -550,7 +569,7 @@ def area_pages(data, areas):
         whole = [c[0] for c in colonies if c[2] == [n] and len(c) < 5]
         part = [c[0] for c in colonies if n in c[2] and c[0] not in whole]
         pin_text = ("Likely " if len(mine) == 1 else "It crosses more than one, so check your own address: ") + ", ".join(f'<a href="../pin/{p}">{p}</a>' for p in mine) + "." if mine else "LIVABLE could not match a PIN code to this ward."
-        area = f' <h2>Colonies</h2>\n <p>{f"Likely in this ward: {esc(", ".join(whole))}. " if whole else ""}{f"Partly in it, so ask first: {esc(", ".join(part))}. " if part else ""}Only the 50 biggest colonies are on this list.</p>\n' if whole or part else ""
+        area = f' <h2>Colonies</h2>\n <p>{f"Likely in this ward: {esc(", ".join(whole))}. " if whole else ""}{f"Partly in it, so ask first: {esc(", ".join(part))}. " if part else ""}Only the 50 biggest colonies are on this list.</p>\n' if whole or part else " <h2>Colonies</h2>\n <p>None of the 50 biggest colonies LIVABLE has mapped falls in this ward.</p>\n"
         out[f"bhopal/ward/{n}.html"] = area_page(
             f"bhopal/ward/{n}", f"Bhopal Ward {n} councillor (parshad), zone office and PIN code · LIVABLE",
             f"Bhopal ward {n}: councillor {names[n - 1][0].title()}, likely Zone {z} office ({num(first['n'])}), PIN code, and problems open on Fix It.",
@@ -565,7 +584,9 @@ def area_pages(data, areas):
   <tbody>{officers(s, calls)}</tbody>
  </table>
 {area} <h2 id="fixit">Open on Fix It in Ward {n}</h2>
- <div id="areaOpen"><p>Problems reported by residents load here. <a href="../../report">Report one</a>.</p></div>
+ <div id="areaOpen"></div>
+ <h2>In the news</h2>
+ <ol class="chg" id="areaNews"></ol>
  <h2>What do you need?</h2>
  <p>{fixes}.</p>
  <p>Next wards: {", ".join(f'<a href="{k}">{k}</a>' for k in (n - 1, n + 1) if k in zone_of)}. <a href="../councillors">All 85 wards</a>.</p>
@@ -589,7 +610,9 @@ def area_pages(data, areas):
   <tbody>{rows}</tbody>
  </table>
  <h2 id="fixit">Open on Fix It in {pin}</h2>
- <div id="areaOpen"><p>Problems reported by residents load here. <a href="../../report">Report one</a>.</p></div>
+ <div id="areaOpen"></div>
+ <h2>In the news</h2>
+ <ol class="chg" id="areaNews"></ol>
  <h2>What do you need?</h2>
  <p>{fixes}.</p>
  <p>Other PIN codes: {", ".join(f'<a href="{p}">{p}</a>' for p in sorted(pins) if p != pin)}.</p>
@@ -893,6 +916,7 @@ def build():
     services = load_services()
     files["nearme-services.js"] = services_js(services)
     files["channels.js"] = channels_js()
+    files["zones.js"] = zones_js(data["cities"]["bhopal"], areas)
     files["bhopal/services.html"] = services_page(services, data)
     files["memory.html"] = memory_page((FRONTEND / "memory.html").read_text(encoding="utf-8"))
     files["sitemap.xml"] = sitemap(data, areas["pins"]["list"])
@@ -915,7 +939,7 @@ if __name__ == "__main__":
     for d in ("nearme", "fix", "bhopal", "bhopal/ward", "bhopal/pin", "hi/fix", "hi/bhopal", "b"):
         (FRONTEND / d).mkdir(parents=True, exist_ok=True)
     if "--fresh" in sys.argv:
-        snapshot.fetch()
+        snapshot.fetch(area_names(load_data()["cities"]["bhopal"], load_areas()))
     files = build()
     for old in (FRONTEND / "b").iterdir():
         if f"b/{old.name}" not in files:

@@ -2,3 +2,8 @@
 /track/* /track 200
 # One page answers for every monthly report: /report/bhopal/2027-01
 /report/:city/:month /month 200
+# Bhopal is the only city with answer pages, so /fix/water is the address and /fix/water/bhopal leads to it: two copies of one page compete with each other.
+/fix/hospital/bhopal /nearme/bhopal 301
+/fix/:need/bhopal /fix/:need 301
+# No source gives power cuts by zone, so there is one page for the city.
+/bhopal/power-cuts/:zone /bhopal/power-cuts 302

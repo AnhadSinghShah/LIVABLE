@@ -2,16 +2,17 @@
    Database answers are never cached: stale public records would be shown as current.
    V, AROUND and REEL are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-8098eea4e7';
+const V='livable-b91d696fb1';
 const CITY={"bhopal":"b/around-bhopal.1a1bc3688e.js","dehradun":"b/around-dehradun.727805bc53.js","delhi":"b/around-delhi.2b2a282710.js","mumbai":"b/around-mumbai.d53da72b83.js","bengaluru":"b/around-bengaluru.b1ed5abfb4.js","lucknow":"b/around-lucknow.0ccb9f784a.js"};
 const AROUND=["./","b/around.5ce16eab51.css","b/home.374be37c22.css","b/config.28e4cc6a31.js","b/around-bhopal.1a1bc3688e.js","b/home-later.1c36c9746e.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2","b/map-data.2655b466e3.js","b/map-places.32dd0cca1f.js"];
-const REEL=["reel","b/reel.4b5aa46eb9.css","b/config.28e4cc6a31.js","b/reel.34150c05ef.js","manifest.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
+const REEL=["reel","b/reel.4b5aa46eb9.css","b/config.28e4cc6a31.js","b/reel.c24debfaf5.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
 // Only what this phone opened is saved: Around with the page and city on screen, the reel, or both.
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const open=(await self.clients.matchAll({includeUncontrolled:true,type:'window'})).map(c=>new URL(c.url).pathname),had=u=>caches.match(u,{ignoreSearch:true});
- const around=open.filter(p=>/^\/(?:$|nearme|(?:hi\/)?fix\/)/.test(p)),list=new Set();
+ const around=open.filter(p=>/^\/(?:$|nearme|(?:hi\/)?fix\/|bhopal\/(?:ward|pin)\/)/.test(p)),list=new Set();
  if(around.length||await had('./'))for(const f of [...AROUND,...around])list.add(f);
  for(const p of around){const m=/^\/nearme\/(\w+)/.exec(p);if(m)list.add(CITY[m[1]])}
+ for(const p of around.filter(p=>p.startsWith('/bhopal/'))){const t=await (await fetch(p)).text();for(const m of t.matchAll(/(?:src|href)="((?:\.\.\/)+b\/[^"]+)"/g))list.add(new URL(m[1],location.origin+p).pathname)} // a ward's page has its own styles
  if(open.some(p=>/^\/reel/.test(p))||await had('reel'))REEL.forEach(f=>list.add(f));
  await (await caches.open(V)).addAll([...new Set([...list].map(f=>new URL(f,location).href))]);
  await self.skipWaiting()})()));

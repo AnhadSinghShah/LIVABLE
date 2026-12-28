@@ -8,6 +8,16 @@ Each entry: date, decision, why, and what would make us revisit it.
 - **Not claimed:** ambulance dispatch, live tracking, bed counts, trauma level or empanelment. LIVABLE runs none of the first three and has no source for the others.
 - **Revisit when:** an official source publishes those facts, or an ambulance service signs an agreement to answer.
 
+## 2026-12-29 — Health partners pay a fixed monthly fee, never per lead
+- **Why:** the National Medical Commission's guidelines of 6 October 2026 bar a "lead-generation fee" and payments to online platforms tied to individual patients (8.1 vii and viii), and bar paid ranking of doctors (9.4). LIVABLE read [a copy published by Medical Dialogues](https://medicaldialogues.in/pdf_upload/2026/10/07/nmc-guidelines-on-ethical-advertising-and-public-communication-478642.pdf), not the Commission's own page. A lawyer must check this before the first contract.
+- **Effect:** no price per call, booking or patient. `partner_counts` has no "lead" kind and refuses emergency places. "Verified" is one of LIVABLE's labels and is not for sale. No insurance leads: selling insurance online needs approval from the regulator.
+- **Revisit when:** a lawyer has read the guidelines, or they change.
+
+## 2026-12-29 — One address per question: no copies for search engines
+- **Why:** Google treats many near-identical pages made for search as spam, and so would a reader.
+- **Effect:** a page exists where LIVABLE has something of its own to say: 85 ward pages and 32 PIN pages. `/fix/<problem>/bhopal` redirects to `/fix/<problem>`, and `/bhopal/power-cuts/<zone>` to `/bhopal/power-cuts`, because no source gives power cuts by zone. No pages for the five frozen cities.
+- **Revisit when:** a power company publishes cuts by zone, or a second city leaves Beta.
+
 ## 2026-12-24 — livable.today is the address; the old ones redirect at Cloudflare
 - **Why:** founder bought the domain. One address keeps search results and shared links together.
 - **Effect:** `SITE` in `backend/scripts/build_site_pages.py` is the address for built pages. A Cloudflare Bulk Redirect sends `livable.pages.dev` and `www.livable.today` to `https://livable.today` with a 301, keeping path and query.

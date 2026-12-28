@@ -96,3 +96,24 @@ def test_one_page_answers_for_every_code():
 
 def test_my_complaints_is_offered_everywhere():
     assert "livable-mine" in (SITE / "pill.js").read_text(encoding="utf-8") and "b/home-later." in (SITE / "index.html").read_text(encoding="utf-8")
+
+
+def test_neighbours_are_asked_in_one_tap_and_the_goal_is_said_to_be_ours():
+    out = page(metoo=2)
+    assert "Get 5 neighbours to say “me too”" in out and 'max="5" value="2"' in out and "2 of 5 so far" in out and "not an official rule" in out
+    from urllib.parse import unquote
+    text = unquote(re.search(r'id="tkFive".*?wa\.me/\?text=([^"]+)"', out, re.S)[1])
+    assert "2 people have said “me too”." in text and text.endswith("https://livable.today/track/LIV-BPL-7K4M9Q") and "neighbours have signed" not in text
+    assert "7 people said “me too”" in page(metoo=7) and "cv-prog" not in page(metoo=7)
+    assert "tkFive" not in page(status="fixed", fixed_on="2026-12-25", events=T["events"] + [{"on": "2026-12-25", "kind": "fixed", "note": {"by": "two"}}])
+
+
+def test_the_story_picture_breaks_lines_inside_its_width():
+    code = "require('./share-card.js');const w=t=>[...t].length;console.log(JSON.stringify([wrapWords(w,'Garbage not collected, Kolar',12),wrapWords(w,'कचरा नहीं उठा',8),wrapWords(w,'abcdefghij kl',4),wrapWords(w,'',9)]))"
+    p = subprocess.run(["node", "-e", code], capture_output=True, text=True, encoding="utf-8", cwd=SITE)
+    assert not p.returncode, p.stderr
+    assert json.loads(p.stdout) == [["Garbage not", "collected,", "Kolar"], ["कचरा", "नहीं उठा"], ["abcd", "efgh", "ij", "kl"], []]
+    js = (SITE / "share-card.js").read_text(encoding="utf-8")
+    track = (SITE / "track.js").read_text(encoding="utf-8")
+    card = track[track.index("const card=()"):track.index("const metooKey")]
+    assert "m.what" not in card and "mineOf" not in card and "photo" not in card and "fetch(" not in js  # public words only, made on the phone

@@ -110,6 +110,7 @@ Separate listing type, separate section, never in the government list.
 6. **Monthly report** for the business: impressions, profile visits, calls, direction taps, enquiries, by category and area.
 
 ### Hard rules
+- Fixed monthly fee only for hospitals, labs and doctors; never per lead, call or patient (`docs/decisions.md`, 2026-12-29).
 - No payment ever changes how government services are listed, ordered or shown.
 - No payment touches editorial content (news, numbers, memory, representatives). Advertisers get no say in coverage, and coverage of a paying business is not softened. Disclose any commercial relationship on stories that mention a paying business.
 - No health data: LIVABLE never asks why someone is looking for a clinic and never shares a user's identity or contact details with a business. An enquiry is passed on only with the user's explicit consent for that one enquiry.
@@ -122,6 +123,7 @@ Do not assume traffic becomes revenue. Measure first, before selling anything:
 | Measure | How, without personal data |
 |---|---|
 | Searches and views by category and locality | Count events `{city, area, category}` per day; no user id |
+| Paid card shown, and its button tapped | **Built, waiting for a partner** (migration 0040): `partner_count(partner, place, kind)`. Read with `select partner, place, kind, sum(n) from partner_counts where day >= date_trunc('month', current_date) group by 1,2,3 order by 1,2,3;`. Totals only, never a price per tap |
 | Listing impressions | Count of entries rendered per day |
 | Profile visits | Count per profile per day |
 | Calls and direction taps | Count of `tel:` and map link taps per entry per day |

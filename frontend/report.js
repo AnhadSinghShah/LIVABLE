@@ -141,12 +141,11 @@ async function send(){if(busy||!check())return;busy=true;const b=$('cvGo'),step=
   done({code:ticket.code,owner:ticket.owner,city,need:F.need,area:F.area,pin:F.pin,what,on:X.today()})
  }catch(e){if(['not_found','bad_form','same_photo','upload'].includes(e.message))ticket=null;busy=false;b.disabled=false;b.textContent=L('Try again','फिर कोशिश करें');say('m_all',X.wrong(e))}}
 function done(c){sent=true;const saved=X.save(c),d=X.dept(c.city,c.need),mail=X.sends(c.city,c.need),cm=X.CH[c.city].escalation;
- const text=[`${X.need(c.need)}, ${c.area}, ${c.pin}`,`LIVABLE Fix It: ${c.code}`,L('Same problem? Say “me too”:','आपके यहाँ भी यही समस्या? “मैं भी” बताएं:'),X.url(c.code)].join('\n');
  const time=new Intl.DateTimeFormat(L('en-IN','hi-IN'),{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}).format(new Date());
  box.className='fx-done';box.innerHTML=`<section class="fx-print" id="cvDone" tabindex="-1" aria-label="${L('Complaint registered','शिकायत दर्ज हो गई')}">${X.slip(c,{head:`<h1>${L('Registered','दर्ज हो गई')}</h1>`,
    rows:[[L('Area','इलाका'),`${esc(c.area)}, ${esc(c.pin)}`],[L('Date','तारीख'),`${X.day(c.on)}, <span class="sl-time">${time}</span>`],[L('Photos','फ़ोटो'),L('2, never public','2, कभी सार्वजनिक नहीं')],[L('Status','स्थिति'),X.waits(c)]],sum:X.need(c.need)})}</section>
   ${saved?'':`<p class="fx-note">${L('This browser could not save it. Take a screenshot.','यह ब्राउज़र इसे नहीं रख सका। स्क्रीनशॉट ले लें।')}</p>`}
-  <div class="fx-acts"><a class="btn iv" href="/track/${c.code}">${L('Track it','ट्रैक करें')}</a><button type="button" class="btn" data-code="${c.code}">${L('Copy the code','कोड कॉपी करें')}</button><a class="btn" href="${X.wa(text)}" target="_blank" rel="noopener">${L('Share on WhatsApp','WhatsApp पर भेजें')}</a></div>
+  <div class="fx-acts"><a class="btn iv" href="/track/${c.code}">${L('Track it','ट्रैक करें')}</a><button type="button" class="btn" data-code="${c.code}">${L('Copy the code','कोड कॉपी करें')}</button><a class="btn" href="${X.wa(X.ask(c))}" target="_blank" rel="noopener">${L(`Ask ${X.GOAL} neighbours on WhatsApp`,`WhatsApp पर ${X.GOAL} पड़ोसियों से पूछें`)}</a></div>
   <p class="fx-next">${mail?L(`Next: LIVABLE checks it and emails ${esc(d.short)} at 6:30 pm.`,`आगे: LIVABLE इसे जांचकर शाम 6:30 बजे ${esc(X.T(d,'short'))} को ईमेल करेगा।`):L(`For an official number, call <a href="tel:${esc(cm.phone)}">${esc(cm.phone)}</a>.`,`सरकारी नंबर के लिए <a href="tel:${esc(cm.phone)}">${esc(cm.phone)}</a> पर कॉल करें।`)}</p>`;
  scrollTo(0,0);$('cvDone').focus({preventScroll:true})}
 

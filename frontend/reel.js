@@ -41,7 +41,7 @@ const nums=t=>/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/.test
 const factsHtml=f=>f&&f.length?`<dl class="facts">${f.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${nums(v)}</dd></div>`).join('')}</dl>`:'';
 const actions=(c)=>`<div class="acts">
  ${c.topic?`<button type="button" class="act fol" data-follow="${esc(c.topic)}" aria-pressed="${follows.has(c.topic)}">${follows.has(c.topic)?'Following':'Follow'} ${esc(TOPICS[c.topic]||'')}</button>`:''}
- <button type="button" class="act" data-share="${esc(c.id)}">Share</button></div>`;
+ <button type="button" class="act" data-share="${esc(c.id)}">Share</button><button type="button" class="act" data-story="${esc(c.id)}">Story picture</button></div>`;
 const srcHtml=list=>list&&list.length?`<ul class="src">${list.map(s=>{const u=safeUrl(s.url);return`<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`:esc(s.name)}${s.published?`, ${esc(fmtDate(s.published))}`:''}</li>`}).join('')}</ul>`:'';
 
 function cardHtml(c){
@@ -206,6 +206,8 @@ addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
  if(['ArrowUp','k','PageUp'].includes(e.key)){e.preventDefault();r.scrollBy({top:-r.clientHeight,behavior:'smooth'})}});
 
 /* ---------- follow, share, city ---------- */
+// a headline as written: a number still counting up on screen has its final value in data-count
+const titleOf=(el,q='h2')=>{const h=el.querySelector(q).cloneNode(true);h.querySelectorAll('[data-count]').forEach(n=>{n.textContent=n.dataset.count});return h.textContent.trim()};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
 document.addEventListener('click',async e=>{
  const f=e.target.closest('[data-follow]');
@@ -213,6 +215,13 @@ document.addEventListener('click',async e=>{
   document.querySelectorAll(`[data-follow="${t}"]`).forEach(b=>{b.setAttribute('aria-pressed',follows.has(t));if(b.classList.contains('fol'))b.textContent=`${follows.has(t)?'Following':'Follow'} ${TOPICS[t]}`});
   if(navigator.vibrate)navigator.vibrate(8);f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');
   toast(follows.has(t)?`Following ${TOPICS[t]}. These cards will come first.`:`Stopped following ${TOPICS[t]}.`);return}
+ const y=e.target.closest('[data-story]');
+ if(y){const card=document.getElementById('card-'+y.dataset.story),txt=q=>{const x=card.querySelector(q);return x?x.textContent.replace(/\s+/g,' ').trim():''},url=`https://livable.today/reel?city=${city}#${card.id}`;
+  y.disabled=true;
+  try{if(await LIVABLE_CARD({kick:`${CITYN[city]} · ${txt('.kick')}`,title:titleOf(card),rows:[['English',txt('.sub .orig')&&`${txt('.sub .orig')} (${txt('.sub .mt')})`],...[...card.querySelectorAll('.facts div')].slice(0,3).map(d=>[d.querySelector('dt').textContent,titleOf(d,'dd')])].filter(r=>r[1]),
+   label:`${txt('.lab')}. Source: ${[...card.querySelectorAll('.src li')].map(l=>l.textContent.trim()).join('; ')||'see the card'}. Made ${fmtDate(new Date())}.`,note:'Know your city, with sources:',url:'https://livable.today/reel',file:`livable-${city}`,text:`${titleOf(card)}\n${url}`})==='saved')toast('Picture saved to your downloads.')}
+  catch(err){toast('Could not make the picture. Take a screenshot instead.')}
+  y.disabled=false;return}
  const s=e.target.closest('[data-share]');
  if(s){const id=s.dataset.share,card=id==='reel'?null:document.getElementById('card-'+id);
   const url=new URL(location.href);url.search='?city='+city;url.hash=card?card.id:'';

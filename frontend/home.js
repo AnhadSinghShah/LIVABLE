@@ -154,8 +154,13 @@ const srcLine=c=>`${(c.sources||[]).map(s=>{const u=safeUrl(s.url);return `${u?`
 const short=n=>n.replace(/\s*\(.*\)/,'').replace('Free Press Journal','FPJ');
 const cardRec=c=>{const [s,...more]=c.sources||[];return `<h3>${esc(c.title)}</h3>${!c.next&&c.facts&&c.facts.length?`<dl class="facts">${c.facts.slice(0,2).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}${nextRec(c)}<p class="small cs">${lab(c.label)} ${s?`${safeUrl(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.name)}">${esc(short(s.name))}</a>`:esc(short(s.name))}${s.published?` · ${esc(fmtDate(s.published))}`:''}${more.length?` +${more.length}`:''}`:''} ${info(c.id,'Details and sources',moreRec(c))}</p>`};
 const none=what=>`<p class="empty">Nothing checked yet on ${what} for ${esc(CITYN[city])}.</p>`;
+// The checked figures are copied by hand, because no office publishes a running total. Under them, headlines that name the city and an amount in crore, new ones as they are collected.
+const moneyRows=rows=>dedupe(rows.filter(d=>readable(d)&&!(d.topics||[]).includes('crime_safety')&&`${d.title} ${d.title_en||''}`.includes(CITYN[city])));
+function drawMoney(){const m=HANDC('money'),g=T.money&&T.money.city===city?moneyRows(T.money.rows):[];
+ $('#cMoney').innerHTML=(m?cardRec(m):none('the city budget'))+(g.length?`<h4>Crores in the news <span class="small">${g.length} ${g.length===1?'story':'stories'} in 30 days</span></h4><ol class="chg">${g.slice(0,1).map(storyRow).join('')}</ol>`:'')}
+async function loadMoney(){const c=city;try{const rows=await rpc('search_documents',{city:CITYN[c],q:'crore',date_from:isoDaysAgo(30),lim:100})||[];if(c===city){T.money={city:c,rows};drawMoney()}}catch(e){}} // the checked figures stay on their own
 function drawCards(n){
- const m=HANDC('money');$('#cMoney').innerHTML=m?cardRec(m):none('the city budget');
+ drawMoney();
  const o=HANDC('followup');$('#cOpen').innerHTML=o?cardRec(o):none('an open follow-up');
  const box=$('#cTopics');
  if(!n||n.fail){box.innerHTML=n?'<p class="small">Could not load the stories just now.</p>':'<p class="state ld" aria-label="Loading"></p>';return}
@@ -171,8 +176,11 @@ function heroFact(a){const el=$('#hfact');if(!a||a.fail){if(kept(el))return;el.i
 
 const drawToday=()=>{const a=T.air;drawSwipe(T.news,a);drawCards(T.news);heroFact(a)};
 async function loadToday(){
+ loadMoney();
  try{T.news={rows:await rpc('search_documents',{city:CITYN[city],date_from:isoDaysAgo(1),lim:100})||[]}}catch(e){T.news={fail:e}}
- drawToday()}
+ drawToday();
+ if(T.news.rows&&T.news.rows.length){const k=T.news.rows.filter(d=>hoursAgo(d.sort_date)<=24).length,n=k+(T.news.rows.length>=100&&k===T.news.rows.length?'+':'');
+  say('#cityN',`${n} local stories in 24 hours`,`24 घंटे में ${n} स्थानीय खबरें`,fmtWhen(new Date().toISOString()))}}
 document.addEventListener('click',e=>{
  const all=e.target.closest('.allst');if(all){for(const t of $$('#airp tr.xs'))t.classList.remove('hide');all.remove()}
  if(e.target.closest('[data-retry="air"]'))loadAir()});
@@ -187,12 +195,14 @@ LIVABLE_HERO.init($('#top .frame'),$('#hsky'),$('#heroFx'),$('#hbot'));LIVABLE_H
 const around=$('#main');let on=false;
 new MutationObserver(()=>{const now=around.classList.contains('ar-on');if(now!==on){on=now;if(on)scrollTo({top:0,behavior:'instant'})}}).observe(around,{attributes:true,attributeFilter:['class']});
 
+// The line on each of the two cards: replaces the saved one, in the language the page is in.
+function say(id,en,hi,made){const s=$(id).firstElementChild;s.dataset.en=en;s.dataset.hi=hi;s.textContent=s.lang==='hi'?hi:en;$(id+' .made').textContent=made}
+
 // Fix It's counts on its card, this month's from the same view its own page reads. If they cannot be read, the saved ones stay, with their date.
 async function loadFixIt(){try{
  const r=await fetch(`${CFG.supabaseUrl}/rest/v1/public_receipts?city=eq.bhopal&scope=eq.city&order=month.desc&limit=1`,{headers:{apikey:CFG.supabaseAnonKey},credentials:'omit',signal:AbortSignal.timeout(15000)}),[x]=r.ok?await r.json():[];if(!x||!x.counts)return;
- const m=l=>new Intl.DateTimeFormat(l,{month:'long',timeZone:'UTC'}).format(Date.parse(x.month)),c=x.counts,s=$('#fixN').firstElementChild;
- s.dataset.en=`${c.open} open now · ${c.new} new, ${c.fixed} fixed in ${m('en-IN')}`;s.dataset.hi=`अभी ${c.open} खुली · ${m('hi-IN')} में ${c.new} नई, ${c.fixed} ठीक`;
- s.textContent=s.lang==='hi'?s.dataset.hi:s.dataset.en;$('#fixN .made').textContent=fmtDate(x.made_on)}catch(e){}}
+ const m=l=>new Intl.DateTimeFormat(l,{month:'long',timeZone:'UTC'}).format(Date.parse(x.month)),c=x.counts;
+ say('#fixN',`${c.open} open now · ${c.new} new, ${c.fixed} fixed in ${m('en-IN')}`,`अभी ${c.open} खुली · ${m('hi-IN')} में ${c.new} नई, ${c.fixed} ठीक`,fmtDate(x.made_on))}catch(e){}}
 
 drawToday();loadToday();loadAir();loadFixIt();
 })();

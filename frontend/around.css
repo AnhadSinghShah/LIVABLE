@@ -710,8 +710,8 @@ footer .fts{grid-template-columns:minmax(0,1fr)}}
 .how li{display:flex;gap:12px;align-items:flex-start;margin:0!important;font-size:15.5px;line-height:1.35;color:inherit}
 .how .ic{width:22px;height:22px;margin-top:-1px}
 .how-us{font-size:14px;line-height:1.45;margin:0}
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
-.duo .pn{gap:0;padding:0;color:var(--ink)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:14px}
+.duo .pn{display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:0;padding:0;color:var(--ink)}
 .duo .cream{background:var(--iv)}
 .duo .fc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:20px;text-decoration:none;color:inherit}
 .duo .fc .ic{width:30px;height:30px}
@@ -727,10 +727,15 @@ footer .fts{grid-template-columns:minmax(0,1fr)}}
 .duo details>div{padding:6px 0 20px;display:grid;gap:14px}
 .duo .ar-pills .btn{color:var(--ink);border-color:rgba(17,17,16,.35)}
 .duo .how-n{padding:0 20px 14px;margin:0;font-size:14px}
-@media(max-width:720px){.duo{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+@media(max-width:720px){.duo{grid-template-columns:minmax(0,1fr);margin-top:10px}
+.duo .pn+.pn{margin-top:10px}
 .duo .fc{padding:16px}
 .duo details{padding:0 16px}
 .duo .how-n{padding:0 16px 12px}}
+#cMoney h4{margin:0 0 -8px;border-top:1px solid rgba(17,17,16,.16);padding-top:14px;font-size:15px;font-weight:500}
+#cMoney .chg li{grid-template-columns:minmax(0,1fr);gap:2px;padding:0;font-size:15px}
+#cMoney .chg .when{color:var(--mut2)}
+#cMoney .chg .en{font-size:13.5px}
 .made{font-size:13px;color:var(--mut)}
 .pn:not(.dkp) .made{color:var(--mut2)}
 .mycp{position:fixed;z-index:40;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#f1bdb4;color:#141210;font-size:15px;font-weight:500;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.45)}

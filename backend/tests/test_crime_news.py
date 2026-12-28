@@ -4,6 +4,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pytest
+
 from test_search import _city, _doc
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,12 +40,13 @@ def test_words_told_to_readers_match():
         assert set(re.split(r", | or ", told)) <= words, kind
 
 
-def test_press_alert_reports_only_newer_stories(monkeypatch):
+@pytest.mark.parametrize("name", ["bhopal_press", "bhopal_money"])
+def test_press_alert_reports_only_newer_stories(monkeypatch, name):
     sys.path.insert(0, str(ROOT / "backend/scripts"))
     import check_stat_releases as c
     seen = {}
     monkeypatch.setattr(c, "ask", lambda path, **kw: seen.update(kw) or [{"title": "SYNTHETIC Bhopal crime rate", "url": "https://x.test/a", "publisher": "P"}])
-    found, problem = c.bhopal_press()
-    assert "https://x.test/a" in found and problem is None and seen["date_from"] > c.LATEST_READ["bhopal_press"]
+    found, problem = getattr(c, name)()
+    assert "https://x.test/a" in found and problem is None and seen["date_from"] > c.LATEST_READ[name]
     monkeypatch.setattr(c, "ask", lambda path, **kw: [])
-    assert c.bhopal_press() == (None, None)
+    assert getattr(c, name)() == (None, None)

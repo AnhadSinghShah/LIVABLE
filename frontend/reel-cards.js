@@ -22,17 +22,19 @@ window.LIVABLE_REEL_CARDS=[
 },
 {
  id:'bmc-budget-vs-collection',kind:'record',city:'bhopal',type:'money',
- kicker:'Budget vs reality',title:'2025-26 closed with the city well short of its ₹700 crore revenue target.',
- body:'The financial year ended on 31 March 2026. The last count found, for 30 March, was ₹536 crore collected of a ₹700 crore own-revenue target, about ₹164 crore short, with property tax at about ₹270 crore of ₹410 crore. After the year closed, The Hitavada reported a lower ₹517 crore, 6% less than its figure for the year before, though part of that count stops at 25 March. LIVABLE found no final or audited total. In April and May 2026, the first two months of the new year, the corporation collected ₹56.82 crore, against ₹53.69 crore a year earlier.',
- facts:[['Collected by 30 Mar 2026','₹536 crore'],['Reported after year end','₹517 crore'],['2026-27 so far, Apr and May','₹56.82 crore'],['2026-27 budget proposed','₹3,938.45 crore']],
- status:'The two papers disagree and no final or audited 2025-26 total was found on 22 Dec 2026. Own revenue is only part of the budget: grants and loans make up the rest.',
+ kicker:'City taxes',title:'₹25 to ₹29 crore of city dues paid in one day. No total for the year since May.',
+ body:'At the National Lok Adalat on 12 December 2026, people cleared old property and water tax with part of the surcharge waived. Vistaar News, citing the Bhopal Municipal Corporation, put the day at ₹25 crore, above its earlier record of ₹19 crore. Two days later Mediasaheb, citing the state urban development department, gave ₹29.41 crore. For the year as a whole, the last count found is for April and May 2026: ₹56.82 crore, against ₹53.69 crore a year earlier. The year before, 2025-26, closed well short of its ₹700 crore own-revenue target: ₹536 crore by 30 March in one paper, ₹517 crore after the year ended in another.',
+ facts:[['12 Dec 2026, state’s figure','₹29.41 crore'],['12 Dec 2026, city’s figure','₹25 crore'],['2026-27 so far, Apr and May','₹56.82 crore'],['2025-26, by 30 Mar 2026','₹536 crore of a ₹700 crore target'],['2025-26, reported after year end','₹517 crore'],['2026-27 budget proposed','₹3,938.45 crore']],
+ status:'The sources disagree on the day and on 2025-26, and no final or audited 2025-26 total was found. Own revenue is only part of the budget: grants and loans make up the rest.',
  label:'unconfirmed',
  sources:[
+  {name:'Mediasaheb (state figures, Hindi)',url:'https://mediasaheb.com/urban-local-bodies-collected-revenue-amounting-to-rs-257-07-crore-during-the-national-lok-adalat/',published:'2026-12-14'},
+  {name:'Vistaar News (city figures, Hindi)',url:'https://vistaarnews.com/madhya-pradesh/bhopal/bhopal-bmc-breaks-revenue-record-in-lok-adalat-collects-25-crore-in-one-day/',published:'2026-12-13'},
   {name:'Free Press Journal (30 March count)',url:'https://www.freepressjournal.in/bhopal/bhopal-news-bhopal-municipal-corporation-falls-nearly-164-crore-short-of-2025-26-revenue-target',published:'2026-03-31'},
   {name:'The Hitavada (after year end)',url:'https://www.thehitavada.com/Encyc/2026/4/3/bmc-records-6-dip-in-revenue-in-fy-2025-26-despite-tax-hike.html',published:'2026-04-03'},
   {name:'Free Press Journal (April and May 2026)',url:'https://www.freepressjournal.in/bhopal/bhopal-municipal-corporation-commissioner-pulls-up-officials-over-poor-revenue-recovery',published:'2026-06-01'},
   {name:'Free Press Journal (2026-27 budget)',url:'https://www.freepressjournal.in/bhopal/bhopal-municipal-corporation-budget-2026-2027-mayor-malti-rail-proposes-budget-of-3938-crore-over-10-more-than-last-year',published:'2026-03-23'}],
- checked:'2026-12-22',topic:'civic_governance'
+ checked:'2026-12-29',topic:'civic_governance'
 },
 {
  id:'slum-free-21255',kind:'record',city:'bhopal',type:'promise',

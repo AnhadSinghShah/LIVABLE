@@ -761,7 +761,7 @@ def service_worker(text, home, reel, name):
 
     def own(page):
         return re.findall(r'(?:src|href)="(b/[^"]+)"', page)
-    lists = {"AROUND": ["./", *own(home), "around.webmanifest", *rest, "fonts/inter-tight-rupee.woff2"], "REEL": ["reel", *own(reel), "manifest.webmanifest", *rest],
+    lists = {"AROUND": ["./", *own(home), "around.webmanifest", *rest, "fonts/inter-tight-rupee.woff2", name("map-data.js"), name("map-places.js")], "REEL": ["reel", *own(reel), "manifest.webmanifest", *rest],
              "CITY": {c: name(f"around-{c}.js") for c in CITIES}}
     for key, files in lists.items():
         text = re.sub(rf"const {key}=.*;", lambda _: f"const {key}={json.dumps(files, separators=(',', ':'))};", text, count=1)

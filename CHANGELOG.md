@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-29 — Around in an emergency
+
+- A bar stays at the bottom of every Around screen: 112, 108, nearest hospital, send where I am.
+- Government hospitals are listed nearest first, from the phone's location or a typed ward or area. Distance is a straight line and the minutes are a labelled guess. A small map shows them, and it all works offline after one visit. Location stays on the phone.
+- "Large text", for bigger type and buttons. A row of common needs. "New to Bhopal?" with five places to know.
+- Today's planned power cuts and bad air show on the first screen, with source and time.
+- New answers: check-ups and scans, blood bank, medicines, passport. More Hinglish is understood ("khoon chahiye", "x-ray").
+- The paid card can say "Sponsored · Verified", show accepted insurance with its source, and explain "Why this ad?". No sponsor has been added.
+- Not added, because no official page read says so: which hospitals have 24-hour emergency, trauma, ICU, Ayushman or CGHS.
+
 ## 2026-12-29 — Crime graphs, and a news count that moves every day
 
 - Clicking a crime figure in "City in numbers" opens graphs first: police cases (FIRs) by year, police records printed by a newspaper where there are any, and stories in the news day by day. Sources, notes and the city comparison are behind "Sources and notes".

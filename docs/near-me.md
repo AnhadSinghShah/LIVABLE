@@ -53,7 +53,23 @@ Near Me is a city utility first and a discovery product second. The public-servi
 
 ## What is live
 
-First screen: search and mic, 112, six problem tiles, shop and property pills, "More problems", "Your area". Every number is in "All numbers in <city>". Location is never used.
+First screen: search and mic, a row of common needs, six problem tiles, shop and property pills, "More problems", "New to Bhopal?", "Your area". Every number is in "All numbers in <city>". A bar with 112, 108, nearest hospital and "Send where I am" stays at the bottom of every screen.
+
+### Emergencies and location
+
+- `sosBar()` in `nearme.js`. It never holds a paid space, and `ad()` shows nothing when the words typed sound like a risk to life.
+- Location is asked for only after a tap on "Nearest hospital" or "Send where I am", is used on the phone and is never sent to LIVABLE. Without it, a ward or area works. `Permissions-Policy` allows it on Around's pages only (`_headers`).
+- Distances are straight lines from OpenStreetMap points in `map-places.js`, measured in `km()`. The minutes are a guess and say so: no route or traffic is read. JP Hospital has no point, so it is measured to the area its address names, and says "About".
+- The list has government hospitals only. No page read so far states 24-hour emergency, trauma level, ICU, or Ayushman and CGHS cover for any of them, so nothing is shown. When a page does, add a field with its source and date; do not infer it from the hospital's size.
+- "Send where I am" writes one WhatsApp or SMS message. It does not follow anyone, and nobody at LIVABLE receives it. LIVABLE dispatches nothing and must not say it does.
+- "Large text" is `livable-large` in the browser and `html.lg` in `styles.css`.
+- `live()` shows today's planned power cuts, from headlines, and PM2.5 above 90, both with their source and time.
+- `planned_care`, `blood`, `medicine` and `passport` answer in every city (`everywhere: true` in `services.json`) and have no `/fix` page.
+- Checks: `backend/tests/test_around_near.py`.
+
+### Partner record
+
+The fields and rules of a paid space are at the top of `frontend/nearme-ads.js`. "Verified" is LIVABLE's own dated check, lists what was looked at, lapses, and is never part of the price. A hospital pays a fixed fee for a period: the medical commission's guidelines of 6 October 2026, read in [a copy published by Medical Dialogues](https://medicaldialogues.in/pdf_upload/2026/10/07/nmc-guidelines-on-ethical-advertising-and-public-communication-478642.pdf), bar lead-generation fees and payment tied to individual patients (8.1 vii and viii). A lawyer must read them before the first contract. The card calls `partner_count()` for daily totals; without that database function it shows and works the same, uncounted.
 
 - A category with nothing collected says so. Nothing is filled in.
 - Entries are **Officially reported**: copied from an official page, not confirmed by calling. **Verified** is reserved for a second, independent check.

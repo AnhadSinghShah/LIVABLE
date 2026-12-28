@@ -2,6 +2,12 @@
 
 Each entry: date, decision, why, and what would make us revisit it.
 
+## 2026-12-29 — The emergency bar is deep blush, at the bottom, and never for sale
+- **Why:** the brief asked for terracotta, which the founder replaced on 23 December. The bottom of the screen is where a thumb reaches.
+- **Effect:** 112, 108, nearest hospital and "Send where I am" on every Around screen. The hospital list holds government hospitals only, ordered by distance. No ad beside words that sound like a risk to life.
+- **Not claimed:** ambulance dispatch, live tracking, bed counts, trauma level or empanelment. LIVABLE runs none of the first three and has no source for the others.
+- **Revisit when:** an official source publishes those facts, or an ambulance service signs an agreement to answer.
+
 ## 2026-12-24 — livable.today is the address; the old ones redirect at Cloudflare
 - **Why:** founder bought the domain. One address keeps search results and shared links together.
 - **Effect:** `SITE` in `backend/scripts/build_site_pages.py` is the address for built pages. A Cloudflare Bulk Redirect sends `livable.pages.dev` and `www.livable.today` to `https://livable.today` with a 301, keeping path and query.

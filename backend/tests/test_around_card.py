@@ -10,7 +10,7 @@ from test_nearme_data import DATA, build
 
 NEEDS = [n["id"] for n in build.load_services()["needs"]]
 # a paid ad in every place that can be sold, so "no ad" below means it was held back and not that there was none
-ADS = ("window.LIVABLE_ADS=['home','area','water','power','sewage'].map(place=>({city:'bhopal',place,by:'Shop',title:'t',text:'t',url:'https://x.test',from:'2020-01-01',to:'2099-01-01'}))")
+ADS = ("window.LIVABLE_ADS=['home','area','water','power','sewage','planned_care','hospital','ambulance'].map(place=>({city:'bhopal',place,by:'Shop',title:'t',text:'t',url:'https://x.test',from:'2020-01-01',to:'2099-01-01'}))")
 SHOW = "const show=t=>{on.input({target:{id:'nmQ',value:t}});return els.nmRes.innerHTML},press=d=>{const b={dataset:{},...d};on.click({target:{closest:s=>s.startsWith('button')?b:null}});return els.nmRes.innerHTML}"
 HINDI = "store['livable-lang']='hi'"
 
@@ -53,7 +53,7 @@ def test_danger_comes_before_everything_and_never_with_an_ad():
     assert "ar-ad" in see("show('no water')", ADS)  # the same page does carry one when nobody is in danger
 
 
-ENGLISH_OK = set("BMC MPCZ MPEB LIVABLE RTI PWD UPAY FSSAI AHO WhatsApp English AIIMS PIN Help Around Fix It".split())
+ENGLISH_OK = set("OpenStreetMap SMS BMC MPCZ MPEB LIVABLE RTI PWD UPAY FSSAI AHO WhatsApp English AIIMS PIN Help Around Fix It".split())
 
 
 def words(page):

@@ -25,7 +25,10 @@ const NEEDS=[
  {id:'power_bill',cats:['electricity'],proof:/complaint|help ?line|24x7|toll free/i,words:{3:'power bill|light bill|meter reading|meter kharab|meter wrong|power meter',1.5:'bill high|bill wrong',1:'bill|meter'}},
  {id:'streetlight',cats:['municipal'],proof:/street ?light/i,role:/zonal officer/i,words:{3:'streetlight|street light|road light|pole light|gali light|park light|street lamp',2:'andhera|अंधेरा|dark',1:'light|lamp'}},
  {id:'roads',cats:['municipal'],proof:/\broad/i,role:/zonal officer/i,words:{3:'pothole|broken road|toot road|kharab road|damaged road',2:'footpath|pavement|speed breaker',1:'road'}},
- {id:'hospital',cats:['hospital'],words:{3:'dog bite|dog bit|dog kaat|dog kata|vaccine|vaccination|teekakaran|टीकाकरण|women hospital|child hospital',2:'hospital|doctor|clinic|maternity|ultrasound|opd|operation|surgery|checkup|xray|malaria|pregnant|rabies',1:'ilaj|इलाज|treatment|bukhar|बुखार|fever|dengue|bimar|बीमार|sick|injury|chot'}},
+ {id:'hospital',cats:['hospital'],words:{3:'dog bite|dog bit|dog kaat|dog kata|vaccine|vaccination|teekakaran|टीकाकरण|women hospital|child hospital',2.6:'trauma|casualty|icu|er',2:'hospital|doctor|clinic|maternity|operation|surgery|malaria|pregnant|rabies',1:'ilaj|इलाज|treatment|bukhar|बुखार|fever|dengue|bimar|बीमार|sick|injury|chot'}},
+ // not urgent, so it has the one health space that can be sold; "checkup" with a word of danger is read as an emergency above
+ {id:'planned_care',cats:['hospital'],words:{3:'blood test|sugar test|thyroid test|urine test|dengue test|lab test|full body checkup|health checkup|ct scan|eye checkup',2.5:'opd|checkup|mri|xray|ultrasound|sonography|ecg|endoscopy'}},
+ {id:'blood',cats:[],words:{4:'blood bank|blood donor|blood donate|blood donation|blood group|blood need|blood platelets',2:'platelets',1:'blood'}},
  {id:'water_dirty',cats:['water'],not:n=>/sewer/i.test(n)&&!/water|jal/i.test(n),proof:/water|jal\b/i,role:/water works/i,
   safety:['Don’t drink it. Boil it or use other water.','Smells of chemicals or fuel? Boiling won’t help. Use other water.'],
   safety_hi:['इसे न पिएं। उबालें या दूसरा पानी लें।','केमिकल या ईंधन की गंध है? उबालने से ठीक नहीं होगा, दूसरा पानी लें।'],
@@ -38,6 +41,8 @@ const NEEDS=[
  {id:'licence',cats:['municipal'],words:{3:'shop licence|trade licence|business licence|vyapar licence'}},
  {id:'tax',cats:['municipal'],words:{3:'property tax|house tax|sampatti kar|संपत्ति कर|sampatti tax'}},
  {id:'municipal',cats:['municipal'],words:{2:'marriage registration|mosquito|fogging|birth certificate|death certificate|building permission|tree gir|tree cut|tree fell|tree fallen',1:'municipal|nagar nigam|mayor|नगर निगम'}},
+ {id:'medicine',cats:[],words:{3:'medical store|jan aushadhi',2:'medicine|pharmacy',1.5:'dawa'}},
+ {id:'passport',cats:[],words:{3:'passport'}},
  {id:'emergency',words:{.5:'emergency|urgent|sos|bachao|बचाओ|danger|khatra|आपातकाल'}}];
 // everyday spellings and Hindi words, read as the one word the phrases above use
 const SAME={
@@ -47,6 +52,7 @@ const SAME={
  road:'sadak sarak सड़क रोड',pothole:'gadda gaddha gaddhe gadde khadda गड्ढा गड्ढे',street:'gali गली स्ट्रीट',tap:'taps nal नल nalka',pole:'khamba खंभा',dirty:'ganda gandi gande गंदा गंदी गंदे contaminated',muddy:'matmaila matmela मटमैला मटमैली',black:'kala kali काला काली',yellow:'pila pili पीला पीली',badbu:'badbudar बदबू बदबूदार',drinking:'pine पीने',saaf:'साफ',
  bill:'bills bil बिल',high:'zyada jyada zyaada ज्यादा',wrong:'galat गलत',meter:'मीटर',kharab:'खराब',jati:'jata jaati जाती जाता जा ja',baar:'बार',
  noise:'shor शोर',loudspeaker:'loudspeakers लाउडस्पीकर',dj:'डीजे',mara:'mari mare मरा मरी मरे',hua:'hui hue हुआ हुई हुए',person:'aadmi insaan आदमी man',animal:'janwar jaanwar जानवर animals',
+ blood:'khoon khun खून रक्त rakt ब्लड',checkup:'चेकअप',test:'tests jaanch janch जांच जाँच टेस्ट',xray:'एक्सरे',medicine:'medicines दवा दवाई dawai davai tablets',pharmacy:'chemist फार्मेसी',passport:'पासपोर्ट',donor:'donors',platelets:'platelet',
  fire:'फायर aag आग agni damkal दमकल',police:'पुलिस thana थाना',theft:'chori चोरी chor',women:'woman mahila महिला ladies',child:'kid kids children bachcha bachche बच्चा बच्चे',snake:'saanp sanp सांप',
  rain:'barish baarish बारिश barsat बरसात',ghus:'ghusa ghusna enter entered entering घुस घुसा',worm:'worms keede keeda कीड़े कीड़ा insect insects',accident:'एक्सीडेंट दुर्घटना हादसा',flood:'flooded flooding',park:'पार्क udyan',toilet:'shauchalay शौचालय washroom urinal',encroachment:'atikraman अतिक्रमण',
  municipal:'nigam निगम palika corporation municipality bmc mcd lmc mcgm bbmp',dog:'dogs kutta kutte kutton कुत्ता कुत्ते',stray:'awara aawara आवारा',mosquito:'machhar machchar मच्छर mosquitoes',cattle:'gaay gay cow cows गाय saand सांड bull bhains भैंस',gir:'gira giri गिर गिरा गिरी',tree:'ped पेड़',toot:'phata tuta tooti tuti टूट टूटी',kaat:'kata काट',

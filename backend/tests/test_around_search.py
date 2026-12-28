@@ -28,7 +28,7 @@ def run(queries):
 
 
 def test_phrases_are_read_as_the_right_need():
-    pairs = [c for k in ("main", "held_out", "fresh", "field_2026_12_23") for c in CASES[k]]
+    pairs = [c for k in ("main", "held_out", "fresh", "field_2026_12_23", "near_me_2026_12_28") for c in CASES[k]]
     got = run([q for q, _ in pairs])["got"]
     assert [(q, w, g[0]) for (q, w), g in zip(pairs, got) if g[0] != w] == []
 

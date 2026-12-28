@@ -74,7 +74,8 @@ def test_every_colony_and_pin_has_a_source_and_real_wards():
 def test_the_area_stays_in_the_browser():
     js = (SITE / "nearme.js").read_text(encoding="utf-8")
     sent = re.findall(r"rpc\((.*?)\)\.catch", js) + re.findall(r"body:JSON\.stringify\((.*?)\)", js)
-    assert sent and not any(re.search(r"\b(place|ward|area)\b", s) for s in sent)
+    sent = [s.replace("p_place:a.dataset.place", "") for s in sent]  # the space a paid card stood in, such as "water"
+    assert sent and not any(re.search(r"\b(place|ward|area|spot|lat|lon)\b", s) for s in sent)
 
 
 # Around's own script on a stand-in page: enough of a browser to type a search, tap a button and read the answer card.

@@ -134,6 +134,13 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED: one icon and purpose line per feature everywhere, "How it works" on Fix It, explanations behind ⓘ, and saved, dated numbers in the pages that show without JavaScript.
 - PENDING: a confirmed email address for BMC Sanitation. Until then Fix It says the department is emailed "once its address is confirmed", and nothing is emailed.
 
+## Added 2026-12-29 (Around in an emergency)
+- IMPLEMENTED IN CODE: a bar with 112, 108, nearest hospital and "Send where I am" on every Around screen; government hospitals by distance from the phone or a typed area; Large text; "New to Bhopal?"; today's planned power cuts and bad air on the first screen; answers for check-ups, blood, medicines and passports; the paid card with "Sponsored" or "Sponsored · Verified".
+- NOT TRIED YET: a real phone's GPS and microphone, a screen reader, the hand-over to WhatsApp and SMS.
+- WAITING: a paying partner; a lawyer's reading of the medical commission's guidelines of 6 October 2026; an official source for 24-hour emergency, trauma, ICU and Ayushman or CGHS facts.
+- PROPOSED (not built): a hospital call-back form, which needs written consent text and a lawyer first.
+- NOT DOING: ambulance dispatch, bed availability, pay per call or lead, private hospitals in the emergency list.
+
 ## Added 2026-12-29 (ward and PIN pages, neighbours, paid-space totals)
 - IMPLEMENTED IN CODE: a page for each of 85 wards and 32 PIN codes; "Get 5 neighbours to say me too" on the track page and receipt; Story pictures for Fix It and the reel; ward and PIN pages open offline; one installable app; hospital data for search engines; daily totals for paid spaces.
 - NOT TRIED YET: real phones, the share sheet into WhatsApp and Instagram, Google's Rich Results test.

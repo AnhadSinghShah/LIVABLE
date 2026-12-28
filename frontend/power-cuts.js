@@ -12,7 +12,8 @@ function cutDay(title,published){
  if(mon<0)return '';
  const y=+pub.slice(0,4)+(mon===0&&pub.slice(5,7)==='12'?1:0);
  return `${y}-${String(mon+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`}
-if(typeof document==='undefined'){globalThis.cutDay=cutDay;return}
+globalThis.cutDay=cutDay;
+if(typeof document==='undefined'||!document.getElementById('cuts'))return; // Around loads this file only for cutDay()
 const CFG=window.LIVABLE_CONFIG||{},box=document.getElementById('cuts');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nice=d=>new Intl.DateTimeFormat('en-IN',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(new Date(d));

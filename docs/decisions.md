@@ -2,6 +2,12 @@
 
 Each entry: date, decision, why, and what would make us revisit it.
 
+## 2026-12-29 — The emergency bar is deep blush, at the bottom, and never for sale
+- **Why:** the brief asked for terracotta, which the founder replaced on 23 December. The bottom of the screen is where a thumb reaches.
+- **Effect:** 112, 108, nearest hospital and "Send where I am" on every Around screen. The hospital list holds government hospitals only, ordered by distance. No ad beside words that sound like a risk to life.
+- **Not claimed:** ambulance dispatch, live tracking, bed counts, trauma level or empanelment. LIVABLE runs none of the first three and has no source for the others.
+- **Revisit when:** an official source publishes those facts, or an ambulance service signs an agreement to answer.
+
 ## 2026-12-29 — Health partners pay a fixed monthly fee, never per lead
 - **Why:** the National Medical Commission's guidelines of 6 October 2026 bar a "lead-generation fee" and payments to online platforms tied to individual patients (8.1 vii and viii), and bar paid ranking of doctors (9.4). LIVABLE read [a copy published by Medical Dialogues](https://medicaldialogues.in/pdf_upload/2026/10/07/nmc-guidelines-on-ethical-advertising-and-public-communication-478642.pdf), not the Commission's own page. A lawyer must check this before the first contract.
 - **Effect:** no price per call, booking or patient. `partner_counts` has no "lead" kind and refuses emergency places. "Verified" is one of LIVABLE's labels and is not for sale. No insurance leads: selling insurance online needs approval from the regulator.

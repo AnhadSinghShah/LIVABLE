@@ -76,7 +76,8 @@ def test_headers():
     assert "frame-ancestors 'none'" in next(h for h in every if h.startswith("Content-Security-Policy"))
     for path, rule in headers().items():
         for h in (h for h in rule if h.startswith("Permissions-Policy")):
-            assert (path == "/report") == ("camera=(self)" in h) == ("geolocation=(self)" in h), path
+            assert (path == "/report") == ("camera=(self)" in h), path
+            assert (path in ("/report", "/", "/nearme", "/nearme/*", "/fix/*", "/hi/fix/*")) == ("geolocation=(self)" in h), path
             assert path == "/*" or rule[rule.index(h) - 1] == "! Permissions-Policy"  # rules that fit one address are joined
 
 

@@ -5,8 +5,11 @@ from livable.sources.gdelt import GdeltDocAdapter
 from livable.sources.news_sitemap import (
     AmarUjalaAdapter,
     HindustanTimesAdapter,
+    Ibc24Adapter,
     JagranAdapter,
+    MpBreakingNewsAdapter,
     NaiduniaAdapter,
+    NavbharatLiveAdapter,
     PatrikaAdapter,
 )
 from livable.sources.rss import GarhwalPostAdapter
@@ -22,6 +25,9 @@ ADAPTERS = {
     HindustanTimesAdapter,
         JagranAdapter,
         GarhwalPostAdapter,
+        MpBreakingNewsAdapter,
+        NavbharatLiveAdapter,
+        Ibc24Adapter,
         HindustanTimesAdapter,
     )
 }

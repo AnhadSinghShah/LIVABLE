@@ -13,9 +13,7 @@ from __future__ import annotations
 from datetime import datetime
 from urllib.parse import urlsplit
 
-from defusedxml import ElementTree as ET
-
-from livable.sources.base import DocumentCandidate
+from livable.sources.base import DocumentCandidate, parse_feed
 
 NS = {
     "sm": "http://www.sitemaps.org/schemas/sitemap/0.9",
@@ -34,7 +32,7 @@ class FpjSitemapAdapter:
         return [self.url]
 
     def parse(self, content: bytes) -> list[DocumentCandidate]:
-        root = ET.fromstring(content)
+        root = parse_feed(content, "url")
         out: list[DocumentCandidate] = []
         for node in root.findall("sm:url", NS):
             loc = (node.findtext("sm:loc", default="", namespaces=NS) or "").strip()

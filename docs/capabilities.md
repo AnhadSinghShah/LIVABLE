@@ -123,3 +123,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - NOT TRIED YET on the live services: the bot check from Supabase, the photo clean-up, the backup.
 - PENDING, by hand: Turnstile secret, `BACKUP_TOKEN` and its private repository, DMARC record, GitHub alerts (`docs/security.md`).
 - NOT DONE: exact versions for Python packages, branch protection on `main`, a bot check on "me too" and "Fixed".
+
+## Added 2026-12-28 (three more Bhopal news sites)
+- IMPLEMENTED: headlines from MP Breaking News, Navbharat Live and IBC24, every hour. A broken entry in a feed is skipped and the rest kept.
+- NOT YET: Dainik Bhaskar and Instagram pages. Bhaskar's robots.txt refuses AI crawlers; a story only they carry reaches LIVABLE when another outlet reports it.

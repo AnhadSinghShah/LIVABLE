@@ -1,6 +1,9 @@
 from datetime import timezone
 from pathlib import Path
 
+import pytest
+from defusedxml import ElementTree as ET
+
 from livable.sources import ADAPTERS
 from livable.sources.news_sitemap import NaiduniaAdapter, city_desk
 from livable.sources.rss import GarhwalPostAdapter
@@ -127,3 +130,31 @@ def test_html_in_headlines_is_removed():
            "<news:title>SYNTHETIC rates raised to &lt;span class='x'&gt;₹10&lt;/span&gt; &amp;amp; more</news:title>"
            '</news:news></url></urlset>').encode()
     assert HindustanTimesAdapter().parse(xml)[0].title == "SYNTHETIC rates raised to ₹10 & more"
+
+
+def test_one_broken_entry_does_not_lose_the_newspaper():
+    good = (FIX / "hindi_news_sitemap.xml").read_bytes()
+    broken = good.replace(b"</urlset>", b"<url><loc>https://www.naidunia.com/x</loc>a & b \x03</url></urlset>")
+    assert NaiduniaAdapter().parse(broken) == NaiduniaAdapter().parse(good) != []
+
+    rss = (FIX / "garhwalpost_rss.xml").read_bytes()
+    bad = rss.replace(b"</channel>", b"<item><title>a & b</title></item></channel>")
+    assert GarhwalPostAdapter().parse(bad) == GarhwalPostAdapter().parse(rss) != []
+
+
+def test_a_page_that_is_not_a_feed_still_fails():
+    with pytest.raises(ET.ParseError):
+        NaiduniaAdapter().parse(b"<html><p>Down for repair</html>")
+
+
+def test_karond_pillar_story_is_kept_and_named_plainly():
+    def one(adapter, loc, name):
+        xml = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'
+               f"<url><loc>{loc}</loc><news:news><news:publication><news:name>{name}</news:name><news:language>hi</news:language>"
+               "</news:publication><news:title>सिंथेटिक: करोंद में 10 पिलर दोबारा बनेंगे</news:title></news:news></url></urlset>")
+        return [d.publisher for d in adapter().parse(xml.encode())]
+
+    assert one(ADAPTERS["mpbreakingnews-news-sitemap"], "https://www.mpbreakingnews.in/bhopal/x-1", "MP Breaking News") == ["MP Breaking News"]
+    assert one(ADAPTERS["navbharatlive-news-sitemap"], "https://navbharatlive.com/madhya-pradesh/bhopal/x", "Navbharat Live") == ["Navbharat Live"]
+    assert one(ADAPTERS["ibc24-news-sitemap"], "https://www.ibc24.in/madhya-pradesh/bhopal/x.html", "IBC24 News : " + "MP News, " * 9) == ["IBC24"]
+    assert one(ADAPTERS["ibc24-news-sitemap"], "https://www.ibc24.in/raipur/x.html", "IBC24") == []

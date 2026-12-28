@@ -63,7 +63,7 @@ def test_1_sanitation_is_its_own_department_and_gets_nothing_until_it_has_an_add
     w = World()
     assert digest.run(db, channels(), w.photos, w.mail, DAY)["sent"] == 0 and not w.mails  # never the general BMC address instead
     p = text(page())
-    assert "no official complaint email for BMC Sanitation" in p and "Get an official complaint number: file on 181" in p and "6:30 pm list" not in p
+    assert "no confirmed email for BMC Sanitation" in p and "Get an official complaint number: file on 181" in p and "6:30 pm list" not in p
 
 
 def test_1_every_other_kind_points_to_181_with_ready_text():

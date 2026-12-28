@@ -1,7 +1,9 @@
 {
- "name": "Around by LIVABLE",
- "short_name": "Around",
- "description": "Around: the trusted way to fix any civic problem in Bhopal. One need, one official number, with its source.",
+ "name": "LIVABLE: know your city",
+ "short_name": "LIVABLE",
+ "description": "Who to call for a civic problem in Bhopal, photo complaints you can track, and the city in a minute. Every fact with its source.",
+ "lang": "en-IN",
+ "categories": ["utilities", "news"],
  "start_url": "/?source=pwa",
  "scope": "/",
  "display": "standalone",
@@ -29,6 +31,12 @@
    "sizes": "any",
    "type": "image/svg+xml"
   }
+ ],
+ "shortcuts": [
+  {"name": "Report a problem", "short_name": "Fix It", "url": "/report?source=pwa"},
+  {"name": "Power cuts today", "url": "/bhopal/power-cuts?source=pwa"},
+  {"name": "Bhopal in a minute", "url": "/reel?city=bhopal&source=pwa"},
+  {"name": "All official numbers", "url": "/nearme/bhopal?source=pwa"}
  ],
  "id": "/nearme"
 }

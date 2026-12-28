@@ -78,6 +78,9 @@ X.wrong=e=>({enough:L('This connection has already reported on this complaint 3 
  closed:L('This complaint is closed.','यह शिकायत बंद हो चुकी है।'),upload:L('A photo could not be sent. Try again.','एक फ़ोटो नहीं भेजी जा सकी। फिर कोशिश करें।'),
  blurry:L('Photo is blurry, please retake.','फ़ोटो धुंधली है, फिर से लें।'),small:L('Photo is too small. Use the camera.','फ़ोटो बहुत छोटी है। कैमरे से लें।'),unreadable:L('This photo could not be read. Take a new one.','यह फ़ोटो नहीं खुल सकी। नई लें।')}
  [e.message]||L('Could not reach LIVABLE. Check your connection and try again.','LIVABLE तक नहीं पहुंच सके। इंटरनेट देखें और फिर कोशिश करें।'));
+// the neighbours who said "me too", towards LIVABLE's own goal of 5. The goal is ours and has no official weight, and "me too" is one browser, not a checked neighbour.
+X.GOAL=5;
+X.ask=c=>[`Fix It: ${X.need(c.need)}, ${X.place(c).replace(/&amp;/g,'&')}`,c.metoo?L(`${c.metoo} ${c.metoo===1?'person has':'people have'} said “me too”.`,`${c.metoo} लोगों ने “मैं भी” बताया।`):'',L('Do you have this problem too? Open the link and tap “me too”. No login:','आपके यहाँ भी यही समस्या है? लिंक खोलकर “मैं भी” दबाएं। लॉगिन नहीं चाहिए:'),X.url(c.code)].filter(Boolean).join('\n');
 X.wa=t=>`https://wa.me/?text=${encodeURIComponent(t)}`;
 X.url=code=>`https://livable.today/track/${code}`;
 X.copy=(b,t)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent=L('Copied','कॉपी हो गया')},()=>{b.textContent=t});

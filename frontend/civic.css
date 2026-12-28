@@ -128,3 +128,5 @@
  .fx-go{position:static;padding:0;margin:0;background:none}
  .fx-sheet{margin:auto;border-radius:26px}
 }
+/* how many said "me too", towards 5 */
+.cv-prog{appearance:none;-webkit-appearance:none;width:min(100%,240px);height:10px;border:0;border-radius:999px;overflow:hidden;background:var(--ld);vertical-align:middle;margin-right:8px}.cv-prog::-webkit-progress-bar{background:var(--ld)}.cv-prog::-webkit-progress-value{background:var(--blush)}.cv-prog::-moz-progress-bar{background:var(--blush)}.cv-n{white-space:nowrap}

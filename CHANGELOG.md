@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 — Written answers read again daily, and fewer wrong translations
+
+- The daily check of official pages now also reads the 11 pages behind the written answers (`/fix/`, `/bhopal/services`). A "checked" date moves only while the page still says the words the answer rests on (`find` in `bhopal/services.json`). Nine more pages open only in a browser or in India: a person is asked to read those every 90 days.
+- Property tax: the page now sends people to the state's portal, enagarpalika.mp.gov.in, which the corporation's home page links. It used to say "pay only on bmconline.gov.in".
+- Machine translation: headline idioms that it turned into false statements ("MP asked for a bribe" for the state, "surrounded the government" for criticised, "cleanliness" for a clarification) are put in plain words first, and the last week is translated again. A translation the model itself scores as poor is no longer shown; the Hindi headline stands alone. A fluent mistake can still get through, so the label "Machine-translated" stays.
+- Dehradun has no representatives on the site yet, so there was nothing to check there.
+- Every live page was opened: 334 addresses and links, 320 pages at phone width. One link went through a redirect (the logo on `/reel`) and is fixed.
+
 ## 2026-12-29 — Hindi place pages, and sharing
 
 - Hindi versions of the power-cut page, the list of 85 councillors, and every ward and PIN page (119 pages), under `/hi/bhopal/`. Each pair names the other for search engines. Hindi zone pages now lead to Hindi ward and PIN pages.

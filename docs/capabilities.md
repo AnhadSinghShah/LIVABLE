@@ -161,3 +161,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-29 (Hindi place pages and sharing)
 - IMPLEMENTED IN CODE: Hindi ward, PIN, councillor and power-cut pages; WhatsApp sharing on each of them.
 - NOT TRIED YET: a fluent reader's check of the Hindi, and the share button on real phones.
+
+## Added 2026-12-29 (written answers and translations)
+- IMPLEMENTED: a daily reading of 11 official pages behind the written answers; plainer wording for, and a floor under, machine translations.
+- LIMITS: the floor catches unreadable text, not a fluent mistake. Nine source pages must still be read by a person. No payment was tried on enagarpalika.mp.gov.in.

@@ -84,11 +84,12 @@ def split_parts(title: str) -> tuple[list[str], list[str]]:
 # "surrounded the government on the streets" (criticised it), "Love will break the hands and legs of the jihadists", 33 dead cheetahs as leopards.
 PLAIN = [(re.compile(a), b) for a, b in (
     (r"बाल[\s\-–]*बाल(?=\s+बच)", "सुरक्षित"),
+    (r"^एमपी(?=\s)(?!\s+(?:में|के|की|का|से|को|ने|पर|हाई|सरकार|पुलिस|बोर्ड)(?!\w))", "मध्य प्रदेश:"),  # a place label, as Nai Dunia prints it
     (r"(?<!\w)(?:एमपी|MP)(?=\s|$)(?!\s+(?:News|Weather|Top|Madrasa|Board|\d+(?:st|nd|rd|th)))", "मध्य प्रदेश"),
-    (r"की सफाई(?=\s*[,;])|(?<=दी )सफाई|सफाई(?= (?:दी|में कहा))", lambda m: "का स्पष्टीकरण" if m[0].startswith("की") else "स्पष्टीकरण"),
+    (r"की सफाई(?=\s*[,;]?\s*(?:बोले|कहा))|(?<=दी )सफाई|सफाई(?= (?:दी|में कहा))", lambda m: "का स्पष्टीकरण" if m[0].startswith("की") else "स्पष्टीकरण"),
     (r"को घेरा(?!\w)", "की आलोचना की"),
     (r"की खैर नहीं", "पर कार्रवाई होगी"),
-    (r"लव जिहादियों", "लव जिहाद करने वालों"),
+    (r"लव जिहादियों", "Love Jihad करने वालों"),
     (r"(?<!साल की )मासूम(?=\s+(?:का|की|के|को|ने|से)\s)", "मासूम बच्चे"),
     (r"(?<!\w)चीत(?:ा|े|ों)(?!\w)", "cheetah"),
     (r"खूंखार", "खतरनाक"),

@@ -79,9 +79,14 @@ def split_parts(title: str) -> tuple[list[str], list[str]]:
     return [p.strip() for p in parts], seps
 
 
+# "बाल-बाल बचे" (escaped by a hair) came back as "survived by his children, was killed" about a living MLA (seen live 2026-12-29).
+# The model gets the plain words instead: "escaped safe".
+UNHURT = re.compile(r"बाल[\s\-–]*बाल(?=\s+बच)")
+
+
 def by_parts(translate: Translator) -> Translator:
     def run(titles: Sequence[str]) -> list[str]:
-        layout = [split_parts(t) for t in titles]
+        layout = [split_parts(UNHURT.sub("सुरक्षित", t)) for t in titles]
         flat = [p for parts, _ in layout for p in parts if p]
         done = iter(translate(flat) if flat else [])
         out = []

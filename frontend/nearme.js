@@ -334,7 +334,7 @@ function newPage(C){
 // ---------- today, only when it matters: a planned power cut in the news, or air in India's Poor band or worse. Silent otherwise, and silent offline.
 async function live(C){
  if(city!=='bhopal'||!CFG.supabaseUrl||!CFG.supabaseAnonKey)return;
- const ask=(f,o)=>{const u=new URL(CFG.supabaseUrl+'/rest/v1/rpc/'+f);for(const k in o)u.searchParams.set(k,o[k]);return fetch(u,{headers:{apikey:CFG.supabaseAnonKey},credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[])};
+ const ask=(f,o)=>{const u=new URL(CFG.readUrl+'/rest/v1/rpc/'+f);for(const k in o)u.searchParams.set(k,o[k]);return fetch(u,{headers:{apikey:CFG.supabaseAnonKey},credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[])};
  const [cut,air]=await Promise.all([
   Promise.all([script('power-cuts.js','cutDay'),ask('search_documents',{q:'"power cut"',city:'Bhopal',date_from:new Date(Date.now()-3*864e5).toISOString().slice(0,10),lim:20})]).then(([d,rows])=>rows.find(r=>d(r.title,r.published_at)===today())).catch(()=>null),
   ask('latest_air_quality',{city:'Bhopal'}).then(rows=>rows.filter(r=>r.pollutant==='pm25'&&r.is_measured!==false&&Date.now()-Date.parse(r.measured_at)<4*36e5).sort((a,b)=>b.value-a.value)[0]).catch(()=>null)]);
@@ -381,7 +381,7 @@ async function fillArea(C){
  if(!ws.length)return put('arNews',`<p>${w?L('This ward is named after a person or a temple, not a place, so headlines about it cannot be told apart yet.','इस वार्ड का नाम किसी व्यक्ति या मंदिर पर है, इसलिए इसकी खबरें अभी अलग नहीं की जा सकतीं।'):L('Pick your ward to see headlines that name it.','खबरें देखने के लिए अपना वार्ड चुनें।')}</p>`);
  try{
   if(!CFG.supabaseUrl||!CFG.supabaseAnonKey)throw new Error('no database');
-  const u=new URL(CFG.supabaseUrl+'/rest/v1/rpc/search_documents');
+  const u=new URL(CFG.readUrl+'/rest/v1/rpc/search_documents');
   for(const [k,v] of Object.entries({q:ws.map(x=>`"${x}"`).join(' or '),city:C.name,date_from:new Date(Date.now()-30*864e5).toISOString().slice(0,10),lim:30}))u.searchParams.set(k,v);
   const r=await fetch(u,{headers:{apikey:CFG.supabaseAnonKey},credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error(r.status);
   const rows=(await r.json()).filter(d=>names(d.title,ws)&&safe(d.url)).slice(0,5);

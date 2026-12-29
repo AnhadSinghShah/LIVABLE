@@ -12,7 +12,7 @@ const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
 const PAGE=50;let off=0,people=false;
 async function rpc(fn,params){
  if(!(CFG.supabaseUrl&&CFG.supabaseAnonKey))throw Object.assign(new Error('not configured'),{status:0});
- const u=new URL(`${CFG.supabaseUrl.replace(/\/$/,'')}/rest/v1/rpc/${fn}`);
+ const u=new URL(`${CFG.readUrl}/rest/v1/rpc/${fn}`);
  for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
  const r=await fetch(u,{headers:Object.assign({apikey:CFG.supabaseAnonKey,Accept:'application/json'},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{})});
  if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return r.json()}

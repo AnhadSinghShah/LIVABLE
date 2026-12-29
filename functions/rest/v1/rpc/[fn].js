@@ -1,0 +1,23 @@
+// GET /rest/v1/rpc/<name>?...: the website's public reads, kept for 5 minutes in Cloudflare's cache so that many visitors make one database call.
+// Only the read functions below, only GET. Complaints and counts that a tap changes are not here: they go straight to the database.
+const DB = 'https://zmpjzdvcmwggvpdovdzw.supabase.co/rest/v1/rpc/'; // the same address as supabaseUrl in frontend/config.js (tested)
+const READS = new Set(['search_documents', 'latest_air_quality', 'air_quality_series', 'crime_news_days', 'story_details', 'search_similar', 'search_archive', 'archive_coverage', 'public_corrections']);
+const say = (body, status, cache) => new Response(body, { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' } });
+
+export async function onRequestGet({ request, params, waitUntil }) {
+  if (!READS.has(params.fn)) return say('{"message":"not found"}', 404, 'no-store');
+  const url = new URL(request.url), cache = caches.default, key = new Request(url);
+  const kept = await cache.match(key);
+  if (kept) return kept;
+  let r;
+  try {
+    r = await fetch(DB + params.fn + url.search, { headers: { apikey: request.headers.get('apikey') || '', Accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+  } catch (e) {
+    return say('{"message":"the database did not answer"}', 504, 'no-store');
+  }
+  // a failed read is never kept, so it cannot be shown as an answer later
+  if (!r.ok) return say(await r.text(), r.status, 'no-store');
+  const out = say(await r.text(), 200, 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+  waitUntil(cache.put(key, out.clone()));
+  return out;
+}

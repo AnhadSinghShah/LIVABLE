@@ -22,7 +22,7 @@ const item=r=>`<li><a href="${esc(r.url)}" target="_blank" rel="noopener" lang="
 const list=rows=>`<ul class="ar-news">${rows.map(item).join('')}</ul>`;
 (async()=>{
  try{
-  const u=new URL(CFG.supabaseUrl+'/rest/v1/rpc/search_documents');
+  const u=new URL(CFG.readUrl+'/rest/v1/rpc/search_documents');
   for(const [k,v] of Object.entries({q:'"power cut"',city:'Bhopal',date_from:ist(Date.now()-8*864e5),lim:50}))u.searchParams.set(k,v);
   const r=await fetch(u,{headers:{apikey:CFG.supabaseAnonKey},signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error(r.status);
   const rows=(await r.json()).map(d=>({...d,day:cutDay(d.title,d.published_at)})).filter(d=>d.day&&/^https?:/i.test(d.url));

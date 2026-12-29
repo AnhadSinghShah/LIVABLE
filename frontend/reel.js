@@ -27,7 +27,7 @@ let follows=new Set(store.get('livable-follows',[]));
 /* ---------- database ---------- */
 async function rpc(fn,p){
  if(!(CFG.supabaseUrl&&CFG.supabaseAnonKey))throw new Error('not configured');
- const u=new URL(`${CFG.supabaseUrl.replace(/\/$/,'')}/rest/v1/rpc/${fn}`);
+ const u=new URL(`${CFG.readUrl}/rest/v1/rpc/${fn}`);
  for(const [k,v] of Object.entries(p))if(v!=null&&v!=='')u.searchParams.set(k,v);
  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
  try{const r=await fetch(u,{headers:Object.assign({apikey:CFG.supabaseAnonKey,Accept:'application/json'},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{}),signal:ac.signal});

@@ -105,16 +105,23 @@ jobs:
           fi
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/translate.yml/dispatches" -f ref=main
           echo "translation started"
-      # Its own 6-hourly schedule did not fire on the first night either, so it is started from here when the last run is that old.
-      - name: Start refresh-pages if the saved numbers are 6 hours old
+      # GitHub fires their own schedules hours late or not at all, so each is started from here when its last run is that old.
+      - name: Start the other jobs that are due
         if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          since=$(date -u -d '330 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
-          recent=$(gh api "repos/${{ github.repository }}/actions/workflows/refresh-pages.yml/runs?per_page=1&created=%3E$since" --jq '.total_count')
-          [ "$recent" = "0" ] || exit 0
-          gh api -X POST "repos/${{ github.repository }}/actions/workflows/refresh-pages.yml/dispatches" -f ref=main
+          start() {  # start <workflow> unless it has run since <time>
+            recent=$(gh api "repos/${{ github.repository }}/actions/workflows/$1/runs?per_page=1&created=%3E$2" --jq '.total_count')
+            [ "$recent" = "0" ] || return 0
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/$1/dispatches" -f ref=main && echo "started $1"
+          }
+          ago() { date -u -d "$1 minutes ago" +%Y-%m-%dT%H:%M:%SZ; }
+          start refresh-pages.yml "$(ago 330)"
+          start check-records.yml "$(ago 1410)"
+          start freshness.yml "$(ago 690)"
+          # 02:00 UTC is 7:30 am in India: once a day, in the first run after it
+          [ "$(date -u +%H)" -lt 2 ] || start pulse.yml "$(date -u +%Y-%m-%dT02:00:00Z)"
       - name: Start the timer for the next hourly run
         if: ${{ !cancelled() && steps.cfg.outputs.ready == 'true' }}
         env:

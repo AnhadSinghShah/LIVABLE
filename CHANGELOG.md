@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 — The power-cut page can be read by search engines
+
+- `/bhopal/power-cuts` said only "The lists load here" until a script ran, so a search result or a WhatsApp preview had no cut in it. The lists are now in the page when it is sent, and its title carries today's date when a list for today was found. If the lists do not come within 3 seconds, the page is sent as before.
+- The Pulse links to that page also on days with a cut; before, it sent readers only to the newspaper.
+
 ## 2026-12-29 — Correction: Public money's yearly total
 
 - The Public money card said no total for 2026-27 had been found since May. That was wrong: the Free Press Journal of 29 July 2026 gave ₹71.40 crore for 1 April to 26 July, against ₹60.43 crore a year earlier. The card now shows it with its source. Nothing later was found.

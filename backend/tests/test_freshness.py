@@ -184,6 +184,24 @@ def test_cached_reads_allow_only_public_reads_and_keep_no_failure(tmp_path):
     assert len(out["asked"]) == 3  # the second visitor's read never reached the database
 
 
+def test_the_power_cut_page_is_sent_with_its_lists_or_as_it_was(tmp_path):
+    for f in ("frontend/power-cuts.js", "functions/pulse.js", "functions/rest/v1/rpc/[fn].js", "functions/bhopal/power-cuts.js", "frontend/bhopal/power-cuts.html"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text((ROOT / f).read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "package.json").write_text('{"type":"module"}')
+    row = {"title": "Bhopal Power Cut December 29: <b>Kolar</b>", "published_at": "2026-12-28T14:00:00Z", "publisher": "Paper", "url": "https://x.test/1", "language": "en"}
+    out = json.loads(node(f"""import fs from 'fs';Date.now=()=>Date.parse('2026-12-29T05:00:00Z');const {{onRequestGet}}=await import({json.dumps((tmp_path / "functions/bhopal/power-cuts.js").as_uri())});
+      const html=fs.readFileSync({json.dumps(str(tmp_path / "frontend/bhopal/power-cuts.html"))},'utf8');globalThis.caches={{default:{{match:async()=>undefined,put:async()=>0}}}};
+      const go=async(status,rows)=>{{globalThis.fetch=async()=>new Response(JSON.stringify(rows),{{status}});const r=await onRequestGet({{request:new Request('https://livable.today/bhopal/power-cuts',{{headers:{{'if-none-match':'x'}}}}),waitUntil:p=>p,
+        next:async q=>new Response(html,{{headers:{{etag:'x','content-security-policy':'c',seen:String(q.headers.get('if-none-match'))}}}})}});return [await r.text(),r.headers.get('etag'),r.headers.get('content-security-policy'),r.headers.get('seen')]}};
+      console.log(JSON.stringify({{html,found:await go(200,[{json.dumps(row)}]),none:await go(200,[]),failed:await go(500,[])}}));process.exit()"""))
+    text, etag, csp, seen = out["found"]
+    assert "Today, Tuesday" in text and "&lt;b&gt;Kolar" in text and "<b>Kolar" not in text and "The lists load here" not in text and "Call <a href=\"tel:1912\"" in text
+    assert "<title>Bhopal power cut today, 29 December: areas and timings" in text and (etag, csp, seen) == (None, "c", "null")
+    assert "has not found a list for today" in out["none"][0] and "<title>Bhopal power cut today and tomorrow" in out["none"][0]
+    assert out["failed"][0] == out["html"]
+
+
 def test_the_functions_use_the_websites_own_database():
     cfg = (ROOT / "frontend/config.js").read_text(encoding="utf-8")
     url, key = (re.search(rf"{k}:'([^']+)'", cfg)[1] for k in ("supabaseUrl", "supabaseAnonKey"))

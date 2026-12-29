@@ -155,4 +155,5 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 
 ## Added 2026-12-29 (freshness and Pulse)
 - IMPLEMENTED IN CODE: retries, a daily check of official pages, a late-data alarm, a 5-minute cache for public reads (docs/freshness.md); `/pulse`, the morning message for the WhatsApp Channel. Posting it to WhatsApp is done by hand.
+- IMPLEMENTED IN CODE: `/bhopal/power-cuts` is sent with its lists and date already in it (`functions/bhopal/power-cuts.js`).
 - PENDING: Kolar dam and MP fund figures without a person; the source pages of the written answers (`bhopal/services.json`) are not re-read daily.

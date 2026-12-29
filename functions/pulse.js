@@ -2,7 +2,8 @@
 // nothing is paid for, stored or guessed. .github/workflows/pulse.yml sends it to the owner's Telegram after 7:30 am. A part that cannot be read says so.
 import '../frontend/power-cuts.js'; // cutDay(): the day of a planned cut, from the headline
 
-const DB = 'https://zmpjzdvcmwggvpdovdzw.supabase.co', KEY = 'sb_publishable_WBhp8ZDYloyJBWSKtMhkDg_7TAcFRi6'; // the public ones in frontend/config.js (tested)
+const DB = 'https://zmpjzdvcmwggvpdovdzw.supabase.co';
+export const KEY = 'sb_publishable_WBhp8ZDYloyJBWSKtMhkDg_7TAcFRi6'; // the public ones in frontend/config.js (tested)
 const SITE = 'https://livable.today', H = 36e5;
 const IST = (o) => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', ...o });
 const at = (v) => IST({ day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(v));
@@ -20,7 +21,7 @@ export function air(rows, now) {
 
 export function power(rows, now) {
   const r = rows.find((x) => globalThis.cutDay(x.title, x.published_at) === day(now));
-  return r ? `Planned cuts today: ${r.title}\n${r.publisher}: ${r.url}` : `No planned cuts found. That does not mean there are none.\nPower off? Call 1912. Lists: ${SITE}/bhopal/power-cuts`;
+  return r ? `Planned cuts today: ${r.title}\n${r.publisher}: ${r.url}\nEvery list, today and tomorrow: ${SITE}/bhopal/power-cuts` : `No planned cuts found. That does not mean there are none.\nPower off? Call 1912. Lists: ${SITE}/bhopal/power-cuts`;
 }
 
 export function news(rows) {

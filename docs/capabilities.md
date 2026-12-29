@@ -146,7 +146,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - NOT TRIED YET: real phones, the share sheet into WhatsApp and Instagram, Google's Rich Results test.
 - WAITING: a paying partner. The totals stay at zero until one is added.
 - IMPLEMENTED IN CODE: the Fix It count and area headlines are written into ward and PIN pages every six hours; the tracking page names who to call at the zone office (`frontend/zones.js`, built)
-- PROPOSED (not built): a paid data API with keys, Hindi ward and PIN pages, taking down free access to `search_documents()`.
+- PROPOSED (not built): a paid data API with keys, taking down free access to `search_documents()`.
 - NOT POSSIBLE YET: power cuts by zone, a log of live outages, how fast each ward gets things fixed. No source publishes them.
 
 ## Added 2026-12-29 (public money)
@@ -157,3 +157,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - IMPLEMENTED IN CODE: retries, a daily check of official pages, a late-data alarm, a 5-minute cache for public reads (docs/freshness.md); `/pulse`, the morning message for the WhatsApp Channel. Posting it to WhatsApp is done by hand.
 - IMPLEMENTED IN CODE: `/bhopal/power-cuts` is sent with its lists and date already in it (`functions/bhopal/power-cuts.js`).
 - PENDING: Kolar dam and MP fund figures without a person; the source pages of the written answers (`bhopal/services.json`) are not re-read daily.
+
+## Added 2026-12-29 (Hindi place pages and sharing)
+- IMPLEMENTED IN CODE: Hindi ward, PIN, councillor and power-cut pages; WhatsApp sharing on each of them.
+- NOT TRIED YET: a fluent reader's check of the Hindi, and the share button on real phones.

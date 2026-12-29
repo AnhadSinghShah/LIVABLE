@@ -23,6 +23,7 @@ TOPICS = {"air_pollution": "Air", "water_sanitation": "Water and drains", "lakes
           "power_electricity": "Electricity", "civic_governance": "City government", "crime_safety": "Crime and safety", "education": "Education"}
 LABELS = {"verified": "Verified", "officially_reported": "Officially reported", "independently_reported": "Independently reported", "citizen_submitted": "Citizen submitted",
           "unconfirmed": "Unconfirmed", "disputed": "Disputed", "no_public_update_found": "No public update found"}
+LABELS_HI = {"verified": "सत्यापित", "officially_reported": "आधिकारिक स्रोत से", "independently_reported": "स्वतंत्र रिपोर्ट", "citizen_submitted": "नागरिक ने भेजी", "unconfirmed": "अपुष्ट", "disputed": "विवादित", "no_public_update_found": "कोई सार्वजनिक अपडेट नहीं मिला"}
 MONTHS = "January February March April May June July August September October November December".split()
 MONTHS_HI = "जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर".split()
 
@@ -143,6 +144,11 @@ def clock(v):
     return f"{t.hour % 12 or 12}:{t:%M} {'am' if t.hour < 12 else 'pm'}, {t.day} {'Jan Feb Mar Apr May Jun Jul Aug Sept Oct Nov Dec'.split()[t.month - 1]}"
 
 
+def day_of(v, hi=False):
+    t = when(v).astimezone(IST)
+    return f"{t.day} {MONTHS_HI[t.month - 1]}" if hi else clock(v).split(", ")[1]
+
+
 def whole(v):
     return int(v + .5)  # rounds as JavaScript does
 
@@ -170,8 +176,10 @@ def english(d):
     return f'<span class="en" lang="en"><span class="enk">{by}</span> {esc(d["title_en"])}</span>'
 
 
-def story(d):
+def story(d, hi=False):
     link = f'<a href="{esc(d["url"])}" target="_blank" rel="noopener noreferrer">{title(d)}</a>' if re.match(r"https?://", d["url"]) else title(d)
+    if hi:  # on a Hindi page: no English topic, and no English translation of a Hindi headline
+        return f'<li><span class="when">{day_of(d["sort_date"], True)}</span><div>{link}<span class="small">{esc(d["publisher"])} {lab(d["verification"]).replace(LABELS.get(d["verification"], "Not yet labelled"), LABELS_HI.get(d["verification"], "अभी लेबल नहीं"))}</span></div></li>'
     topic = f' · {esc(TOPICS.get(d["topic"], d["topic"].replace("_", " ")))}' if d["topic"] else ""
     return f'<li><span class="when">{clock(d["sort_date"])}</span><div>{link}{english(d)}<span class="small">{esc(d["publisher"])}{topic} {lab(d["verification"])}</span></div></li>'
 
@@ -184,26 +192,33 @@ def fill(page, tag_, id_, inside, made):
     return page
 
 
-def area(page, kind, key, s):
-    """What is open on Fix It and in the news on one ward's or PIN code's page. Dated by day, so these 117 files change once a day and not at every run."""
-    seen, news = s["open"], s["area"]
-    on = {k: clock(s[k]["made"]).split(", ")[1] for k in ("open", "area")}
-    n, here = seen[kind].get(key, 0), "ward" if kind == "ward" else "PIN code"
-    wards = {key} if kind == "ward" else set(re.findall(r'href="\.\./ward/(\d+)"', page))
-    pins = re.findall(r'href="\.\./pin/(\d+)"', page) if kind == "ward" else []
+def area(page, kind, key, s, hi=False):
+    """What is open on Fix It and in the news on one ward's or PIN code's page. Dated by day, so these files change once a day and not at every run."""
+    seen, news, root = s["open"], s["area"], "../../../" if hi else "../../"
+    on = {k: day_of(s[k]["made"], hi) for k in ("open", "area")}
+    n, ward = seen[kind].get(key, 0), kind == "ward"
+    here = ("वार्ड" if ward else "पिन कोड") if hi else "ward" if ward else "PIN code"
+    wards = {key} if ward else set(re.findall(r'href="\.\./ward/(\d+)"', page))
+    pins = re.findall(r'href="\.\./pin/(\d+)"', page) if ward else []
     loose = sum(seen["no_ward"].get(p, 0) for p in pins)
-    text = f'{n} {"report" if n == 1 else "reports"} open in this {here} on {on["open"]}.' if n else f"No open report from this {here} on {on['open']}. That does not mean there is no problem."
-    more = f' {loose} more in {"its PIN code" if len(pins) == 1 else "its PIN codes"} did not say which ward.' if loose else ""
-    page = fill(page, "div", "areaOpen", f'<p>{text}{more} <a href="../../report">Report one</a>.</p>', seen["made"][:10])
+    if hi:
+        text = f"{on['open']} को इस {here} से {n} शिकायत खुली।" if n else f"{on['open']} को इस {here} से कोई शिकायत खुली नहीं। इसका मतलब यह नहीं कि समस्या नहीं है।"
+        more = f" इसके पिन कोड की {loose} और शिकायत में वार्ड नहीं लिखा था।" if loose else ""
+        report, none = "शिकायत करें", f'<li class="small">{on["area"]} तक के 30 दिनों में ऐसा कोई शीर्षक नहीं मिला जिसमें भोपाल और इस {here} की किसी जगह का नाम हो। <a href="{root}city#news">भोपाल की सभी खबरें</a>।</li>'
+    else:
+        text = f'{n} {"report" if n == 1 else "reports"} open in this {here} on {on["open"]}.' if n else f"No open report from this {here} on {on['open']}. That does not mean there is no problem."
+        more = f' {loose} more in {"its PIN code" if len(pins) == 1 else "its PIN codes"} did not say which ward.' if loose else ""
+        report, none = "Report one", f'<li class="small">No headline collected in the 30 days to {on["area"]} names Bhopal and a place in this {here}. <a href="{root}city#news">All Bhopal news</a>.</li>'
+    page = fill(page, "div", "areaOpen", f'<p>{text}{more} <a href="{root}report">{report}</a>{"।" if hi else "."}</p>', seen["made"][:10])
     rows = [(d, next(v for k, v in d["wards"].items() if k in wards)) for d in news["list"] if wards & set(d["wards"])][:3]
-    items = "".join(story(d).replace("</span></div></li>", f" · names {esc(place)}</span></div></li>") for d, place in rows)
-    return fill(page, "ol", "areaNews", items or f'<li class="small">No headline collected in the 30 days to {on["area"]} names Bhopal and a place in this {here}. <a href="../../city#news">All Bhopal news</a>.</li>', news["made"][:10])
+    items = "".join(story(d, hi).replace("</span></div></li>", f' · {"जगह:" if hi else "names"} {esc(place)}</span></div></li>') for d, place in rows)
+    return fill(page, "ol", "areaNews", items or none, news["made"][:10])
 
 
 def pages(name, page, s=None):
     s = s or json.loads(FILE.read_text(encoding="utf-8"))
-    if m := re.fullmatch(r"bhopal/(ward|pin)/(\d+)\.html", name):
-        return area(page, m[1], m[2], s)
+    if m := re.fullmatch(r"(hi/)?bhopal/(ward|pin)/(\d+)\.html", name):
+        return area(page, m[2], m[3], s, bool(m[1]))
     air, news, fix = s["air"], s["news"], s["fixit"]
     saved = {k: f"Saved {clock(v['made'])}" for k, v in s.items()}
     if name in ("index.html", "city.html"):

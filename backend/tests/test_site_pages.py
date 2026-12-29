@@ -217,13 +217,13 @@ def test_bhopal_lists_are_complete_and_linked():
 
 def search_pages():
     """Every page search engines are sent to for a Bhopal problem or zone, by its address."""
-    return {n[:-5]: t for n, t in build.build().items() if re.match(r"(hi/)?(fix/|bhopal/zone-)", n)}
+    return {n[:-5]: t for n, t in build.build().items() if re.match(r"(hi/)?(fix/|bhopal/(zone-|ward/|pin/|power-cuts|councillors))", n)}
 
 
 def test_every_answer_and_zone_has_a_page_in_both_languages_that_name_each_other():
     pages, sitemap = search_pages(), build.build()["sitemap.xml"]
     english = [p for p in pages if not p.startswith("hi/")]
-    assert len(english) == 13 + 21 and {"hi/" + p for p in english} == set(pages) - set(english)
+    assert len(english) == 13 + 21 + 85 + 32 + 2 and {"hi/" + p for p in english} == set(pages) - set(english)
     for path, page in pages.items():
         en = path.removeprefix("hi/")
         assert f'<html lang="{"hi" if en != path else "en"}">' in page, path
@@ -242,6 +242,8 @@ def test_structured_data_holds_only_official_numbers():
     b = build.load_data()["cities"]["bhopal"]
     official = {build.tel(p) for s in b["services"] if s["label"] == "officially_reported" for p in s["phones"]}
     for path, page in search_pages().items():
+        if not re.match(r"(hi/)?(fix/|bhopal/zone-)", path):  # the ward and PIN pages have a test of their own
+            continue
         [text] = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page)
         thing, trail = json.loads(text)["@graph"]
         numbers = [thing["telephone"]] if "zone-" in path else [x["telephone"] for x in thing["availableChannel"]["servicePhone"]]
@@ -282,11 +284,11 @@ def test_hindi_pages_are_written_in_hindi():
         if not path.startswith("hi/"):
             continue
         main = re.search(r"<main.*?</main>", page, re.S)[0]
-        main = re.sub(r'<a [^>]*lang="en">.*?</a>', "", main)
+        main = re.sub(r'<a [^>]*lang="en">.*?</a>|<ol class="chg".*?</ol>', "", main, flags=re.S)  # headlines stay as printed
         text = html.unescape(re.sub(r"<[^>]+>", " ", main))
-        for name in sorted(names | {"Bhopal Municipal Corporation, Telephone Directory: Zone Officers", "Free Press Journal, 6 Sep 2022"}, key=len, reverse=True):
+        for name in sorted(names | {"Bhopal Municipal Corporation, Telephone Directory: Zone Officers", "Free Press Journal, 6 Sep 2022", "Free Press Journal", "District Bhopal, Electricity; 1912 numbers from the MPCZ portal"}, key=len, reverse=True):
             text = text.replace(name, "")
-        english = set(re.findall(r"[A-Za-z][a-z]{2,}", re.sub(r"\S+\.gov\.in", "", text))) - {"Around", "Help", "Online", "Payment", "Open", "Street", "Map", "Data", "Meet"}
+        english = set(re.findall(r"[A-Za-z][a-z]{2,}", re.sub(r"\S+\.gov\.in", "", text))) - {"Around", "Help", "Online", "Payment", "Open", "Street", "Map", "Data", "Meet", "Whats", "App", "Fix"}
         assert not english, (path, english)
 
 
@@ -338,6 +340,19 @@ def test_every_ward_and_pin_code_has_its_own_page():
     for p, r in pins.items():
         assert set(map(int, re.findall(r'href="../ward/(\d+)"', files[f"bhopal/pin/{p}.html"]))) == set(r[0]) and f'data-pin="{p}"' in files[f"bhopal/pin/{p}.html"]
         assert any(f'pin/{p}"' in t for n, t in files.items() if n.startswith("bhopal/zone-")), p  # a way in for a reader and a search engine
+
+
+def test_hindi_place_pages_name_the_councillor_and_their_links_work():
+    names = build.councillors()[0]
+    pages = {p: t for p, t in search_pages().items() if re.match(r"hi/bhopal/(ward|pin|power|counc)", p)}
+    assert len(pages) == 85 + 32 + 2
+    for path, page in pages.items():
+        main = page.split("<main")[1].split("</main>")[0]
+        for link in re.findall(r'href="((?:\.\./)*[\w/-]+)"', main):
+            assert (ROOT / "frontend" / path).parent.joinpath(link + ".html").resolve().is_file(), (path, link)
+        share = re.search(r'href="https://wa\.me/\?text=([^"]+)"', main)[1]
+        assert share.endswith("https%3A//livable.today/" + path), path
+    assert all(build.esc(names[i - 1][1]) in pages[f"hi/bhopal/ward/{i}"] for i in range(1, 86))
 
 
 def test_hospitals_are_marked_up_from_the_official_list_only():

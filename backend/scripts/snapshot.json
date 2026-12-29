@@ -1,31 +1,42 @@
 {
  "air": {
-  "value": 139.66666666666666,
+  "value": 97.0,
   "n": 3,
-  "at": "2026-12-29T14:30:00+00:00",
+  "at": "2026-12-29T18:00:00+00:00",
   "unit": "µg/m³",
   "source": "OpenAQ API v3",
   "stations": [
    {
-    "name": "Idgah Hills",
-    "value": 156,
-    "at": "2026-12-29T14:00:00+00:00"
+    "name": "T T Nagar",
+    "value": 105,
+    "at": "2026-12-29T18:00:00+00:00"
    },
    {
-    "name": "T T Nagar",
-    "value": 137,
-    "at": "2026-12-29T14:30:00+00:00"
+    "name": "Idgah Hills",
+    "value": 94,
+    "at": "2026-12-29T18:00:00+00:00"
    },
    {
     "name": "Paryavaran Parisar",
-    "value": 126,
-    "at": "2026-12-29T14:15:00+00:00"
+    "value": 92,
+    "at": "2026-12-29T18:00:00+00:00"
    }
   ],
-  "made": "2026-12-29T22:11:36+05:30"
+  "made": "2026-12-30T03:14:51+05:30"
  },
  "news": {
   "top": [
+   {
+    "url": "https://www.jagran.com/madhya-pradesh/bhopal-mp-guest-teachers-protest-intensifies-4-on-hunger-strike-40485597.html",
+    "title": "MP में अतिथि शिक्षकों का आंदोलन तेज, 4 शिक्षक आमरण अनशन पर; कई जिलों में गैरहाजिर शिक्षकों को नोटिस",
+    "language": "hi",
+    "title_en": "Movement of guest teachers intensifies in Madhya Pradesh, 4 teachers on hunger strike; Notice to absent teachers in several districts",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "दैनिक जागरण",
+    "sort_date": "2026-12-29T16:53:45+00:00",
+    "verification": "unconfirmed",
+    "topic": "education"
+   },
    {
     "url": "https://www.amarujala.com/madhya-pradesh/bhopal-pleasant-winter-evening-traffic-jam-vip-road-mp-nagar-board-office-bada-talab-2026-12-29",
     "title": "भोपाल में मौसम खुशनुमा होते ही बढ़ी भीड़ वीआईपी रोड से बोर्ड ऑफिस तक लगा जाम, कई जगहों पर ट्रैफिक प्रभावित",
@@ -47,22 +58,11 @@
     "sort_date": "2026-12-29T14:38:02+00:00",
     "verification": "unconfirmed",
     "topic": "housing_land_construction"
-   },
-   {
-    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/two-faces-of-weather-in-mp-dense-fog-in-15-districts-visibility-in-bhopal-drops-below-50-meters-while-tempe-2026-12-29",
-    "title": "एमपी में मौसम के दो रंग 15 जिलों में घना कोहरा, भोपाल में विजिबिलिटी 50 मीटर से कम, 9 डिग्री तक लुढ़का पारा",
-    "language": "hi",
-    "title_en": "Two colors of weather in Madhya Pradesh Dense fog in 15 districts, visibility less than 50 meters in Bhopal, rolling hail up to 9 degrees",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "अमर उजाला",
-    "sort_date": "2026-12-29T13:46:49+00:00",
-    "verification": "unconfirmed",
-    "topic": "disaster_weather"
    }
   ],
-  "day": 100,
-  "more": true,
-  "made": "2026-12-29T22:11:36+05:30"
+  "day": 98,
+  "more": false,
+  "made": "2026-12-30T03:14:51+05:30"
  },
  "open": {
   "ward": {},
@@ -72,7 +72,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-29T22:11:36+05:30"
+  "made": "2026-12-30T03:14:51+05:30"
  },
  "area": {
   "list": [
@@ -223,6 +223,6 @@
     }
    }
   ],
-  "made": "2026-12-29T22:11:36+05:30"
+  "made": "2026-12-30T03:14:51+05:30"
  }
 }

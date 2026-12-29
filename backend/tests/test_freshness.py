@@ -129,6 +129,23 @@ def test_a_phone_number_gone_from_its_page_keeps_the_old_date():
 
 
 # ---------- the morning message and the cached reads
+def test_a_written_answers_date_moves_only_while_its_page_says_the_words():
+    file = (cr.FRONTEND / "bhopal/services.json").read_text(encoding="utf-8")
+    src = json.loads(file)["sources"]
+    assert all(isinstance(s.get("by_hand", True), bool) and not ("find" in s and "by_hand" in s) for s in src.values())
+    everything = " ".join(f for s in src.values() for f in s.get("find", []))
+    answer = lambda u: json.dumps({"d": {"results": [{"Designation": everything}]}}, ensure_ascii=False) if "TELEPHONE" in u else everything  # noqa: E731
+    machine = lambda told: [t for t in told if "a person must read" not in t]  # noqa: E731
+    text, told = cr.written(file, read(answer), DAY)
+    now = json.loads(text)["sources"]
+    assert not machine(told) and all((now[k]["checked"] == DAY) == ("find" in s) for k, s in src.items())
+    text, told = cr.written(file, read(lambda u: answer(u).replace("garbage collection, sweeping", "")), DAY)
+    assert len(machine(told)) == 1 and "no longer says “garbage collection, sweeping”" in machine(told)[0]
+    assert json.loads(text)["sources"]["bmc_health"]["checked"] == src["bmc_health"]["checked"]
+    text, told = cr.written(file, read(lambda u: 503), DAY)
+    assert text == file and "a person must read this page again" in " ".join(told) and "has not opened since" in " ".join(told)
+
+
 def node(code):
     return subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, check=True, cwd=ROOT).stdout
 

@@ -1,4 +1,73 @@
-from livable.translate import Nllb
-T = ["एमपी आंगनवाड़ी में 3125 भर्तियां होंगी, कल से आवेदन प्रक्रिया, 868 कार्यकर्ता और 2257 सहायिका के पद", "एमपी खेत में तालाब बनवाने को मांगी 10 हजार की रिश्वत, पंचायत सचिव तीन हजार लेते रंगे हाथों पकड़ाया", "भोपाल फॉर्च्यूनर हादसे पर बढ़ा विवाद, मसूद ने सिंगरौली पर घेरा,रामेश्वर बोले-लव जिहादियों के हाथ-पैर तोड़ेंगे", "एमपी 2 से 3 इंच की चूक से तोड़े जा रहे मेट्रो के 10 पिलर, एमडी बोले- दोबारा निर्माण का खर्च ठेकेदार उठाएगा", "एमपी सात साल बाद भी प्रदेश के 27 लाख ग्रामीण परिवारों तक नहीं पहुंचा नल जल, आंगनवाड़ियों की स्थिति खराब", "एमपी भोपाल के हिंदू युवा और मुस्लिम युवती की सुरक्षा सुनिश्चित करने के निर्देश, रात में हाईकोर्ट में सुनवाई", "एमपी उत्तरप्रदेश में सड़क हादसे का शिकार हुए भोपाल के विधायक भगवानदास सबनानी, बाल-बाल बचे", "एमपी में कांग्रेस ने सरकार को घेरा", "भोपाल में लव जिहादियों पर कार्रवाई की मांग"]
-for a, b in zip(T, Nllb().for_language("hi")(T)):
-    print("##T", a, "=>", b)
+"""Probe: which free, ungated Hindi->English model writes the best headlines on a free GitHub runner?
+
+Compares the model in use (NLLB-200 3.3B) with MADLAD-400 3B, both 8-bit through
+CTranslate2 so they fit the runner's memory and disk. Counts translations that lose a number, which
+is the easiest serious mistake to check. IndicTrans2 is left out: it is gated on
+Hugging Face and needs an account (see livable/translate.py).
+
+Usage (from backend/, after the installs in .github/workflows/translate-probe.yml):
+    python scripts/translate_probe.py
+Prints load time, time per headline and the translations. Stores nothing.
+"""
+
+from __future__ import annotations
+
+import re
+import time
+from pathlib import Path
+
+import httpx
+
+from livable.translate import Nllb, by_parts
+
+CONFIG = (Path(__file__).resolve().parents[2] / "frontend" / "config.js").read_text(encoding="utf-8")
+
+
+def headlines(n: int = 60) -> list[str]:
+    """The newest Hindi headlines on the public site, through its own read-only function."""
+    url, key = (re.search(rf"{k}:'([^']+)'", CONFIG).group(1) for k in ("supabaseUrl", "supabaseAnonKey"))
+    r = httpx.get(f"{url}/rest/v1/rpc/search_documents", params={"city": "Bhopal", "lang": "hi", "lim": n},
+                  headers={"apikey": key}, timeout=30)
+    r.raise_for_status()
+    return [d["title"] for d in r.json()]
+
+
+def digits(text: str) -> set[str]:
+    return {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
+
+
+def show(name: str, load, titles: list[str]) -> None:
+    t0 = time.time()
+    try:
+        run = load()
+        print(f"\n[{name}] loaded in {time.time() - t0:.0f}s")
+        t1 = time.time()
+        out = run(titles)
+        lost = [i for i, (src, en) in enumerate(zip(titles, out, strict=True)) if digits(src) - digits(en)]
+        print(f"\n== {name}: {(time.time() - t1) / len(titles):.1f}s each, {len(lost)} of {len(titles)} lost a number")
+        for i, (src, en) in enumerate(zip(titles, out)):
+            print(f"{'!' if i in lost else ' '} {src}\n    -> {en}")
+    except Exception as e:  # one model failing must not hide the others
+        print(f"\n[{name}] FAILED: {type(e).__name__}: {str(e)[:300]}")
+
+
+def madlad_ct2(repo: str):
+    import ctranslate2
+    import sentencepiece
+    from huggingface_hub import hf_hub_download, snapshot_download
+
+    model = ctranslate2.Translator(snapshot_download(repo), compute_type="int8")
+    sp = sentencepiece.SentencePieceProcessor(hf_hub_download("google/madlad400-3b-mt", "spiece.model"))
+
+    def run(titles):
+        src = [sp.encode(f"<2en> {t}", out_type=str) for t in titles]
+        res = model.translate_batch(src, beam_size=4, max_decoding_length=128, no_repeat_ngram_size=4)
+        return [sp.decode(r.hypotheses[0]) for r in res]
+
+    return run
+
+
+if __name__ == "__main__":
+    titles = headlines()
+    show("in use: NLLB-200 3.3B", lambda: Nllb().for_language("hi"), titles)
+    show("MADLAD-400 3B", lambda: by_parts(madlad_ct2("santhosh/madlad400-3b-ct2")), titles)

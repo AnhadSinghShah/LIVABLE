@@ -1,86 +1,68 @@
 {
  "air": {
-  "value": 153.0,
+  "value": 139.66666666666666,
   "n": 3,
-  "at": "2026-12-29T12:45:00+00:00",
+  "at": "2026-12-29T14:30:00+00:00",
   "unit": "µg/m³",
   "source": "OpenAQ API v3",
   "stations": [
    {
     "name": "Idgah Hills",
-    "value": 177,
-    "at": "2026-12-29T12:00:00+00:00"
+    "value": 156,
+    "at": "2026-12-29T14:00:00+00:00"
    },
    {
     "name": "T T Nagar",
-    "value": 146,
-    "at": "2026-12-29T12:45:00+00:00"
+    "value": 137,
+    "at": "2026-12-29T14:30:00+00:00"
    },
    {
     "name": "Paryavaran Parisar",
-    "value": 136,
-    "at": "2026-12-29T12:15:00+00:00"
+    "value": 126,
+    "at": "2026-12-29T14:15:00+00:00"
    }
   ],
-  "made": "2026-12-29T20:58:45+05:30"
+  "made": "2026-12-29T22:11:36+05:30"
  },
  "news": {
   "top": [
    {
-    "url": "https://navbharatlive.com/madhya-pradesh/bhopal/analysis-bhopal-fortuner-accident-love-jihad-angle-sudhir-dandotiya-srr21",
-    "title": "ANALYSIS: भोपाल फॉर्च्यूनर हादसे में लव जिहाद का एंगल, सुधीर दंडोतिया बोले- आशंका को नकारा नहीं जा सकता",
+    "url": "https://www.amarujala.com/madhya-pradesh/bhopal-pleasant-winter-evening-traffic-jam-vip-road-mp-nagar-board-office-bada-talab-2026-12-29",
+    "title": "भोपाल में मौसम खुशनुमा होते ही बढ़ी भीड़ वीआईपी रोड से बोर्ड ऑफिस तक लगा जाम, कई जगहों पर ट्रैफिक प्रभावित",
     "language": "hi",
-    "title_en": "analyzed: The angle of love jihad in the Bhopal Fortuner accident, said Sudhir Dandotia - The fear cannot be denied.",
+    "title_en": "As soon as the weather was good in Bhopal, the crowds increased from VIP Road to the Board Office, traffic affected in many places.",
     "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "Navbharat Live",
-    "sort_date": "2026-12-29T14:13:09.622+00:00",
+    "publisher": "अमर उजाला",
+    "sort_date": "2026-12-29T15:32:32+00:00",
     "verification": "unconfirmed",
-    "topic": ""
+    "topic": "disaster_weather"
+   },
+   {
+    "url": "https://www.freepressjournal.in/bhopal/bhopal-power-cut-december-30-power-to-remain-disrupted-in-amaltas-colony-sterling-parasper-colony-devki-nagar-more-check-full-list",
+    "title": "Bhopal Power Cut December 30: Power To Remain Disrupted In Amaltas Colony, Sterling, Parasper Colony, Devki Nagar & More; Check Full List",
+    "language": "en",
+    "title_en": null,
+    "title_en_method": null,
+    "publisher": "Free Press Journal",
+    "sort_date": "2026-12-29T14:38:02+00:00",
+    "verification": "unconfirmed",
+    "topic": "housing_land_construction"
    },
    {
     "url": "https://www.amarujala.com/madhya-pradesh/bhopal/two-faces-of-weather-in-mp-dense-fog-in-15-districts-visibility-in-bhopal-drops-below-50-meters-while-tempe-2026-12-29",
     "title": "एमपी में मौसम के दो रंग 15 जिलों में घना कोहरा, भोपाल में विजिबिलिटी 50 मीटर से कम, 9 डिग्री तक लुढ़का पारा",
     "language": "hi",
-    "title_en": "Two colors of weather in MP Dense fog in 15 districts, visibility less than 50 meters in Bhopal, rolling down to 9 degrees",
+    "title_en": "Two colors of weather in Madhya Pradesh Dense fog in 15 districts, visibility less than 50 meters in Bhopal, rolling hail up to 9 degrees",
     "title_en_method": "mt:nllb-200-3.3B",
     "publisher": "अमर उजाला",
     "sort_date": "2026-12-29T13:46:49+00:00",
     "verification": "unconfirmed",
     "topic": "disaster_weather"
-   },
-   {
-    "url": "https://www.jagran.com/madhya-pradesh/bhopal-digvijaya-singh-clarifies-supriya-sule-photo-slams-ncp-40485357.html",
-    "title": "सुप्रिया सुले संग तस्वीर पर दिग्विजय की सफाई, बोले- सामान्य मुलाकात को न दें सियासी रंग; परिसीमन बिल पर NCP का रुख निंदनीय",
-    "language": "hi",
-    "title_en": "Digvijaya's cleanliness on picture with Supriya Sule, said - Don 't give political colour to a normal meeting; NCP's stance on delimitation bill is reprehensible",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "दैनिक जागरण",
-    "sort_date": "2026-12-29T13:33:25+00:00",
-    "verification": "unconfirmed",
-    "topic": "waste_cleanliness"
    }
   ],
   "day": 100,
   "more": true,
-  "made": "2026-12-29T20:58:45+05:30"
- },
- "fixit": {
-  "counts": {
-   "new": 1,
-   "late": 0,
-   "open": 1,
-   "fixed": 0,
-   "closed": 0,
-   "marked": 0,
-   "median": null,
-   "late_of": 0,
-   "longest": 2,
-   "reopened": 0,
-   "no_update": 0
-  },
-  "month": "2026-12-01",
-  "on": "2026-12-29",
-  "made": "2026-12-29T20:58:45+05:30"
+  "made": "2026-12-29T22:11:36+05:30"
  },
  "open": {
   "ward": {},
@@ -90,7 +72,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-29T20:58:45+05:30"
+  "made": "2026-12-29T22:11:36+05:30"
  },
  "area": {
   "list": [
@@ -131,7 +113,7 @@
     "url": "https://www.naidunia.com/madhya-pradesh/bhopal-due-to-amit-shahs-visit-these-routes-in-bhopal-will-change-starting-at-10-am-today-8486014",
     "title": "अमित शाह का भोपाल दौरा: आज VIP रोड, एमपी नगर समेत कई मार्ग सुबह 10 बजे से रहेंगे डायवर्ट; देखें रूट प्लान",
     "language": "hi",
-    "title_en": "Visit of Amit Shah to Bhopal: Today, many routes including VIP Road, MP Nagar will be diverted from 10 am; see route plan",
+    "title_en": "Amit Shah's visit to Bhopal: Many routes including VIP Road, Madhya Pradesh Nagar will be diverted from 10 am today; see route plan",
     "title_en_method": "mt:nllb-200-3.3B",
     "publisher": "Nai Dunia",
     "sort_date": "2026-12-25T02:52:50+00:00",
@@ -241,6 +223,6 @@
     }
    }
   ],
-  "made": "2026-12-29T20:58:45+05:30"
+  "made": "2026-12-29T22:11:36+05:30"
  }
 }

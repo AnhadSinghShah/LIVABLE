@@ -1,24 +1,24 @@
-# LIVABLE Around
+# LIVABLE
 
-> Who to call for a civic problem in Bhopal, India: one need, one official number, with its source and the date it was checked. Independent, not a government website.
+> Every Bhopal civic problem, tracked publicly until it is fixed. Report a problem with one photo, follow every case in the open, and see who to call, with the source and the date it was checked. Independent. Livable is not the government.
 
 In danger, call 112. Numbers change: read the page for the current one, and give its source and checked date with it. "Officially reported" means an official page prints the number. It does not mean LIVABLE has called it. Which wards, colonies and PIN codes belong to a zone is likely, not confirmed by the corporation.
 
 ## Problems in Bhopal
 
-- [Water shortage or no supply](https://livable.today/fix/water): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/water
-- [Dirty or smelly tap water](https://livable.today/fix/water_dirty): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/water_dirty
-- [Sewage overflow or blocked sewer](https://livable.today/fix/sewage): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/sewage
-- [Garbage not collected](https://livable.today/fix/garbage): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/garbage
-- [Drainage or waterlogging](https://livable.today/fix/drainage): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/drainage
-- [Damaged road or pothole](https://livable.today/fix/roads): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/roads
-- [Streetlight not working](https://livable.today/fix/streetlight): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/streetlight
-- [Electricity outage at home](https://livable.today/fix/power): call 1912 (MPCZ complaints). Hindi: https://livable.today/hi/fix/power
-- [Wrong or high electricity bill, or a faulty meter](https://livable.today/fix/power_bill): call 1912 (MPCZ complaints). Hindi: https://livable.today/hi/fix/power_bill
-- [Stray dogs or cattle](https://livable.today/fix/animals): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/animals
-- [Other public infrastructure (parks, public toilets, encroachment)](https://livable.today/fix/other): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/other
-- [Shop or trade licence](https://livable.today/fix/licence): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/licence
-- [Property tax](https://livable.today/fix/tax): call 155304 (BMC Help). Hindi: https://livable.today/hi/fix/tax
+- [Water shortage or no supply](https://livable.today/guide/water-sewage): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/water-sewage
+- [Dirty or smelly tap water](https://livable.today/guide/water-sewage): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/water-sewage
+- [Sewage overflow or blocked sewer](https://livable.today/guide/water-sewage): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/water-sewage
+- [Garbage not collected](https://livable.today/guide/garbage): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/garbage
+- [Drainage or waterlogging](https://livable.today/guide/drainage): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/drainage
+- [Damaged road or pothole](https://livable.today/guide/roads): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/roads
+- [Streetlight not working](https://livable.today/guide/streetlights): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/streetlights
+- [Electricity outage at home](https://livable.today/guide/electricity): call 1912 (MPCZ complaints). Hindi: https://livable.today/hi/guide/electricity
+- [Wrong or high electricity bill, or a faulty meter](https://livable.today/guide/electricity): call 1912 (MPCZ complaints). Hindi: https://livable.today/hi/guide/electricity
+- [Stray dogs or cattle](https://livable.today/guide/stray-animals): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/stray-animals
+- [Other public infrastructure (parks, public toilets, encroachment)](https://livable.today/guide/public-spaces): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/public-spaces
+- [Shop or trade licence](https://livable.today/guide/tax-licences): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/tax-licences
+- [Property tax](https://livable.today/guide/tax-licences): call 155304 (BMC Help). Hindi: https://livable.today/hi/guide/tax-licences
 
 ## Zone offices of Bhopal Municipal Corporation
 
@@ -44,8 +44,15 @@ In danger, call 112. Numbers change: read the page for the current one, and give
 - [Zone 20](https://livable.today/bhopal/zone-20): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-20
 - [Zone 21](https://livable.today/bhopal/zone-21): officers, likely wards, colonies, PIN codes. Hindi: https://livable.today/hi/bhopal/zone-21
 
+## Cases
+
+- [Report a problem](https://livable.today/report): one photo, a public page for the case, no login. It does not file a government complaint.
+- [Open and fixed cases](https://livable.today/track). "Verified fixed" needs a photo LIVABLE has checked, or two residents. "Work claimed done" is only what somebody said.
+- [Scorecard](https://livable.today/scorecard): cases made on LIVABLE, not all complaints in the city
+
 ## Lists
 
+- [Every guide](https://livable.today/guide): hospitals, blood, licences and emergency numbers too
 - [Who fixes what](https://livable.today/bhopal/services): 42 problems, the office responsible and how sure LIVABLE is. As data: https://livable.today/bhopal/services.json
 - [All zone offices](https://livable.today/bhopal/zones)
 - [All 85 ward councillors](https://livable.today/bhopal/councillors). One ward: https://livable.today/bhopal/ward/45 (any number from 1 to 85): councillor, likely zone office, PIN code, open complaints

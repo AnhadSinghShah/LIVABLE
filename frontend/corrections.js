@@ -33,6 +33,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(
  for(const x of document.querySelectorAll('[data-who]'))x.setAttribute('aria-pressed',x===b);load(false)});
 $('#corrMore').addEventListener('click',()=>load(true));
 load(false);
+// the form: ?page= is filled in when somebody comes from a page that has a mistake
+const form=$('#corForm');form.page.value=(new URLSearchParams(location.search).get('page')||'').slice(0,200);
+form.addEventListener('submit',async e=>{e.preventDefault();const b=form.querySelector('button'),say=t=>{$('#corSay').textContent=t};b.disabled=true;say('Sending…');
+ try{const r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/correction_new',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000),headers:{apikey:CFG.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify({p_page:form.page.value.trim(),p_what:form.what.value.trim(),p_reply:form.reply.value.trim()||null})});
+  if(!r.ok)throw new Error((await r.json()).message);form.reset();say('Sent. Thank you. LIVABLE reads every one.')}
+ catch(x){say(x.message==='busy'?'Too many from this connection today. Please write to complaints@livable.today instead.':x.message==='bad_form'?'Please fill in the page and what is wrong.':'It could not be sent. Try again, or write to complaints@livable.today.')}
+ b.disabled=false});
 // finished months of complaint counts that came out different (public_receipt_changes); the part stays hidden while there are none
 const SAY={open:'open',new:'new',fixed:'fixed',median:'median days to fix',late_of:'official limits ended',late:'not fixed within the limit',closed:'closed by department, not confirmed',no_update:'no update',marked:'marked closed by department',reopened:'later reported still open',longest:'longest open, days'},PLACE={city:'whole city',dept:'department',zone:'zone',ward:'ward',pin:'PIN'};
 if(CFG.supabaseUrl)fetch(CFG.supabaseUrl+'/rest/v1/public_receipt_changes?order=id.desc&limit=100',{headers:{apikey:CFG.supabaseAnonKey}}).then(r=>r.ok?r.json():[]).then(rows=>{if(!rows.length)return;

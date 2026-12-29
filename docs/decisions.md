@@ -2,6 +2,13 @@
 
 Each entry: date, decision, why, and what would make us revisit it.
 
+## 2026-12-29 — The product is the public case, not the directory
+- **Why:** founder decision. "Every Bhopal civic problem, tracked publicly until it is fixed." Replaces "Around is the product" below.
+- **Effect:** three actions on the home page: Report, Track, Know Bhopal. `/fix/<need>` moved to `/guide/<topic>` with a 301. News and air sit below the cases. Bhopal only.
+- **Measured by:** verified fixes, not visits. "Verified fixed" never rests on a department's word alone.
+- **No phone number or one-time code:** the photo, the bot check, one report per phone in 3 days and the owner's look are the guards. Add a code only if abuse gets past them.
+- **Revisit when:** 100 real cases are in, or a department asks to answer on the page.
+
 ## 2026-12-29 — The emergency bar is deep blush, at the bottom, and never for sale
 - **Why:** the brief asked for terracotta, which the founder replaced on 23 December. The bottom of the screen is where a thumb reaches.
 - **Effect:** 112, 108, nearest hospital and "Send where I am" on every Around screen. The hospital list holds government hospitals only, ordered by distance. No ad beside words that sound like a risk to life.

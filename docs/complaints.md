@@ -1,6 +1,6 @@
-# Fix It: photo complaints, tracking and public accountability
+# Reports and public cases
 
-**Name.** The feature is called "Fix It" on every page, in English on the Hindi pages too. Subline: "Report it. Track it. Make them fix it." LIVABLE tracks and the department fixes, so every card and tracking page names the responsible department (`X.waits` in `civic.js`), says when it is only the likely one, and says when nobody has sent it to them yet.
+**Name.** "Report a problem" and "Track a problem" since 29 December 2026 (before that "Fix It"). LIVABLE tracks and the department fixes, so every card and tracking page names the responsible department (`X.waits` in `civic.js`), says when it is only the likely one, and says when nobody has sent it to them yet.
 
 Bhopal and Dehradun. Built in steps; this page grows with them. Open to visitors since 27 December 2026; `reportOpen: false` in `frontend/config.js` closes it.
 
@@ -8,7 +8,7 @@ Bhopal and Dehradun. Built in steps; this page grows with them. Open to visitors
 
 `frontend/<city>/channels.json` holds each department's official channels, which department takes which need, the next step (CM Helpline) and official time limits. The rules are at its top. LIVABLE sends to `official` email addresses only, and only the kinds of complaint listed in that file's `sending`.
 
-**The pilot.** Bhopal's `sending` is `["garbage"]`, so only garbage complaints may be emailed. They belong to BMC Sanitation, a department of its own here, and it has no address yet: **nothing is emailed until one is confirmed**, and garbage points to 181 like the rest. The general BMC address is not used in its place, because its page does not say it takes complaints and a call on 26 December 2026 did not reach the right person. When the right office gives an address, put it in `departments.bmc_sanitation.email` with the page that prints it. An address given only by phone has no page to check; ask for it in writing first. On that day also change step 2 of "How it works" (`X.steps` in `civic.js`, `report.html`, `index.html`): it says the department is emailed "once its address is confirmed". Every other kind can still be reported, tracked and counted, and its page offers CM Helpline 181 with ready text. To add a kind, put its name from `needs` in the list (for example `"streetlight"`) and run `python scripts/build_site_pages.py`. Nothing changes by itself after 3 weeks. Complaints of the new kind that are approved, still open and not yet sent go in the next email, old ones too.
+**The pilot.** Bhopal's `sending` is `["garbage"]`, so only garbage complaints may be emailed. They belong to BMC Sanitation, a department of its own here, and it has no address yet: **nothing is emailed until one is confirmed**, and garbage points to 181 like the rest. The general BMC address is not used in its place, because its page does not say it takes complaints and a call on 26 December 2026 did not reach the right person. When the right office gives an address, put it in `departments.bmc_sanitation.email` with the page that prints it. An address given only by phone has no page to check; ask for it in writing first. Every other kind can still be reported, tracked and counted, and its page offers CM Helpline 181 with ready text. To add a kind, put its name from `needs` in the list (for example `"streetlight"`) and run `python scripts/build_site_pages.py`. Nothing changes by itself after 3 weeks. Complaints of the new kind that are approved, still open and not yet sent go in the next email, old ones too.
 
 **Dehradun is off** through `reportCities` in `frontend/config.js`, and its pages say "Coming soon". Its channels file already has official emails, so the switch is separate. Only the pages are closed: the database would still take a Dehradun complaint sent by a script, and it would wait for approval and never be emailed.
 
@@ -93,7 +93,7 @@ One thing to check by hand in Supabase, Database Settings: "Log connections" sho
 
 `frontend/report.html`, `report.js` (the form), `photo.js` (photo checks), `civic.js` (shared by all complaint pages), `channels.js` (built from the two `channels.json`).
 
-- **Three screens:** what is wrong, two photos, check and send. A link with `?need=` starts at the photos. The six tiles cover every kind in the database: kinds that share a tile (No water / Dirty water) are a choice on the last screen, and "Other" is read from the typed line. The line is optional except for "Other"; left empty, the kind's name is stored.
+- **Three screens:** what is wrong, one photo (a second one of the place is optional), check and send. Under a minute on a phone. When an open case of the same kind and PIN exists, the form shows it with "I face this too", before the person sends a second one. A link with `?need=` starts at the photos. The six tiles cover every kind in the database: kinds that share a tile (No water / Dirty water) are a choice on the last screen, and "Other" is read from the typed line. The line is optional except for "Other"; left empty, the kind's name is stored.
 - **Camera:** the form opens it from a tap. Some browsers refuse a second opening without a tap, and none allows it when the page has just loaded, so a large "Open camera" area is always there.
 - **My location:** compared on the phone with the ward map and the nearest place in the site's own files. The position is never sent or stored. A ward can have several PIN codes, so the person picks one.
 - **Receipt:** one receipt after sending, on the tracking page and, smaller, on the board of open complaints. It says "Registered with LIVABLE, not the government". Its bars are decoration, not a scannable code.
@@ -106,7 +106,13 @@ One thing to check by hand in Supabase, Database Settings: "Log connections" sho
 
 ## Tracking
 
-`frontend/track.html` and `track.js`; `frontend/_redirects` sends every `/track/<code>` to it.
+`functions/track/` draws `/track` and `/track/<code>` on the server with the same scripts the browser uses (`civic.js`, `case.js`, `track.js`), so a case can be read, shared and indexed without JavaScript. If the database does not answer, the static page is sent.
+
+- **Status words:** Reported, Complaint registered (an official number is on record), Escalated (somebody says they sent the day 7 message or later), Work claimed done (the department's word), Verified fixed, Reopened.
+- **Ladder** (in `case.js` and `civic.js`): day 0 the office, 3 a reminder to it, 7 councillor and zone officer, 15 head of department or MLA, 21 CM Helpline 181, 30 MP or an RTI. The days are LIVABLE's suggestion and the page says so; 181 may be used on any day, and the page says that too. Each step has a Hindi and an English message. The person sends it. "I sent it" is recorded as what a resident says.
+- **Whose word it is:** every line of the timeline starts with Resident, Department or LIVABLE.
+- **Joining** needs no account: one tap per phone per case.
+- **Verify fixed** needs an after-photo the owner looks at, or two phones. **Not fixed after all** on a fixed case needs a photo or two phones and reopens it.
 
 - **Clocks:** the helpline's limits run from the day the helpline took the complaint, a department's from the day the department did. An email from LIVABLE starts neither, so without an official number the page suggests checking after 3 days, and an RTI after 15, both labelled LIVABLE's suggestion.
 - **181 first.** Until a CM Helpline number is there, every open complaint shows "Get an official complaint number" above everything else, with the text to use and, on the reporter's phone, a place for the number.
@@ -133,9 +139,8 @@ One thing to check by hand in Supabase, Database Settings: "Log connections" sho
 - A ward, zone, PIN or department has public figures only for a month with 20 or more new complaints; `public_receipts` itself gives none below that. The monthly email and the weekly Telegram list follow the same rule.
 - Every set of counts carries a line on how it is made and one inviting corrections. Set `correctionsEmail` in `frontend/config.js` once you have such an address; until then it links to the Corrections page.
 - Read in public through `public_receipts` and `public_receipt_changes`. They hold no code, typed text, name or photo.
-- Shown under the first screen of `/report` (`working.js`; Fix It is a section of its own, beside Around and Know your city), `/report/<city>/<yyyy-mm>` (`month.js`) and the councillors page (`wards.js`). All three stay empty until `reportOpen`.
+- Shown on `/scorecard`, `/report/<city>/<yyyy-mm>` (`month.js`) and the councillors page (`wards.js`). They stay empty until `reportOpen`. The weekly scorecard is counted live from the complaints themselves (`fixit_scorecard()`, migration 0044), not from these monthly rows; a department or ward is named there only from 20 cases in a month.
 - Dehradun has no ward boundaries in LIVABLE, so its places are PIN codes and it has no "most improved ward".
-- Fix It shows no news cards since 27 December 2026. The database function `civic_news(city)` is still there, unused.
 
 Letters (`livable/civic/letters.py`): the monthly email goes out in the first 10 days, once, to each department LIVABLE sends to that had 20 or more complaints. **No councillor gets one**: no official email for any councillor has been found, so there is no address to send to. The weekly list goes to the owner's own Telegram, Monday to Wednesday, once.
 
@@ -143,7 +148,9 @@ Letters (`livable/civic/letters.py`): the monthly email goes out in the first 10
 
 `frontend/admin.html` and `admin.js`, migration 0035. The page holds no secret: `complaint_admin()` checks in the database that the signed-in id is in `civic.admins`, on every call and every photo. The login lasts an hour and stays in one tab. Photos are read with the login itself, so no link to them is made.
 
-One complaint on each screen, both photos, and **Approve**, **Hold** and **Remove**. The number at the top is how many wait: not yet approved, an after-photo to judge, a burst, or an abuse report.
+**Numbers** (top of the page) shows reports started and sent, where visitors came from, WhatsApp shares, official numbers, joins, messages sent, fixed, reopened, days to fix, departments, wards, the oldest open cases and the log of status changes. **Corrections** lists what readers sent.
+
+One complaint on each screen, its photos, and **Approve**, **Hold** and **Remove**. The number at the top is how many wait: not yet approved, an after-photo to judge, a burst, or an abuse report.
 
 - **Approve** puts a garbage complaint in the next 6:30 pm email. Other kinds are not emailed; approving takes them off the list.
 - **Hold** keeps it out of the email and out of the count until you approve it. "Held" lists them.
@@ -158,7 +165,7 @@ Nothing below can be done by code in this repository. Do it in this order; the f
 
 1. **Merge** the open pull requests in order. The next collection run applies the migrations up to 0037.
 2. **Photo storage.** Supabase, Storage: check that a bucket `complaints` exists and is **private**, with two policies, "complaint photos in" and "complaint photos for the owner". If either is missing, run `SELECT civic.open_bucket(); SELECT civic.open_bucket_admin();` in the SQL editor.
-   **Bot check.** Cloudflare, Turnstile, "LIVABLE Fix It": copy the secret key. In the SQL editor run `SELECT vault.create_secret('<the secret>', 'turnstile_secret');`. Until this is done Fix It refuses every complaint, `/report?try` too.
+   **Bot check.** Cloudflare, Turnstile, "LIVABLE Fix It": copy the secret key. In the SQL editor run `SELECT vault.create_secret('<the secret>', 'turnstile_secret');`. Until this is done the form refuses every complaint, `/report?try` too.
 3. **Your login.** Supabase, Authentication, Users: add one user with your email and a long password that you use nowhere else. Tick "Auto Confirm User". Turn off new sign-ups in the Authentication settings. In the SQL editor run `INSERT INTO civic.admins SELECT id FROM auth.users WHERE email = '<your email>' ON CONFLICT DO NOTHING RETURNING id;`; it must show one row. Open `/admin` and sign in. If the password is lost, delete the user and do this step again; complaints are not touched.
 4. **Email.** Make an account at resend.com, add the domain `livable.today`, and put the DNS records it shows into Cloudflare. Wait until it says verified. Its free plan allowed 100 emails a day when this was written.
 5. **A reply address** that you read, for example `complaints@livable.today` through Cloudflare Email Routing. Departments answer there.

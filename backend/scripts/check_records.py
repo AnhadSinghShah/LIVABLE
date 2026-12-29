@@ -219,7 +219,7 @@ def channels(city, text, read, day):
 
 
 def written(text, read, day):
-    """The pages behind the written answers (/fix/ and /bhopal/services): do they still print the words the answers rest on?"""
+    """The pages behind the written answers (/guide/ and /bhopal/services): do they still print the words the answers rest on?"""
     out = []
     for key, src in json.loads(text)["sources"].items():
         if src.get("by_hand") and late(src["checked"], day, BY_HAND_DAYS):

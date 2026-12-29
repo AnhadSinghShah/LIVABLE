@@ -1,17 +1,17 @@
 # LIVABLE
 
-**Around: the trusted way to fix any civic problem in Bhopal.**
+**Every Bhopal civic problem, tracked publicly until it is fixed.** LIVABLE is not the government.
 
-No water, garbage not collected, a power cut, an overflowing drain: say what is wrong in Hindi,
-Hinglish or English, and Around gives the one official number to call, its source, and what to do
-if nobody answers. Live at [livable.today](https://livable.today).
+One photo makes a public case. Neighbours join it, residents get the message for the right office on
+days 0, 3, 7, 15, 21 and 30, and a case counts as fixed only after a checked photo or two people say so.
+Live at [livable.today](https://livable.today).
 
-- **Around** is the product and the home page.
-- **Know your city** is the record behind it: news, air, figures, public money and
-  representatives, each item with its source and date.
+- **Report** (`/report`), **Track** (`/track`, `/track/<code>`, `/scorecard`): docs/complaints.md.
+- **Know Bhopal** (`/city`, `/guide`, `/nearme`): who to call, news, air, public money and
+  representatives, each item with its source and date. It supports the first two.
 - **Bhopal first.** Dehradun, Delhi, Mumbai, Bengaluru and Lucknow are online in Beta and frozen:
   their data still updates, but no new work goes into them until Bhopal works.
-- **How it makes money:** it earns nothing yet. The plan is clearly marked ad spaces on Around,
+- **How it makes money:** it earns nothing yet. The plan is clearly marked ad spaces on the "who to call" pages,
   matched to the problem and never to the person. Official numbers cannot be bought.
 
 What is done, pending and proposed: [docs/capabilities.md](docs/capabilities.md).

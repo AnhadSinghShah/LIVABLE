@@ -130,7 +130,7 @@ def test_abuse_reports_reach_the_desk_and_leave_when_checked(db, desk):  # noqa:
 
 
 def test_the_page_is_private_and_every_reason_has_public_words():
-    html, js, track = ((SITE / f).read_text(encoding="utf-8") for f in ("admin.html", "admin.js", "track.js"))
+    html, js, track = ((SITE / f).read_text(encoding="utf-8") for f in ("admin.html", "admin.js", "case.js"))
     assert "noindex" in html and "cloudflareinsights" not in html and "/admin\n  X-Robots-Tag: noindex" in (SITE / "_headers").read_text(encoding="utf-8")
     assert "/admin" not in (SITE / "sitemap.xml").read_text(encoding="utf-8") and "sb_secret" not in js and "service_role" not in js
     keys = lambda t, name: set(re.findall(r"(\w+):[\['']", re.search(name + r"=\{(.*?)\};", t, re.S)[1]))  # noqa: E731

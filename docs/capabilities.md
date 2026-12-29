@@ -132,7 +132,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 
 ## Added 2026-12-28 (clearer for a first-time visitor)
 - IMPLEMENTED: one icon and purpose line per feature everywhere, "How it works" on Fix It, explanations behind ⓘ, and saved, dated numbers in the pages that show without JavaScript.
-- PENDING: a confirmed email address for BMC Sanitation. Until then Fix It says the department is emailed "once its address is confirmed", and nothing is emailed.
+- PENDING: a confirmed email address for BMC Sanitation. Until then nothing is emailed.
 
 ## Added 2026-12-29 (Around in an emergency)
 - IMPLEMENTED IN CODE: a bar with 112, 108, nearest hospital and "Send where I am" on every Around screen; government hospitals by distance from the phone or a typed area; Large text; "New to Bhopal?"; today's planned power cuts and bad air on the first screen; answers for check-ups, blood, medicines and passports; the paid card with "Sponsored" or "Sponsored · Verified".
@@ -165,3 +165,10 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 ## Added 2026-12-29 (written answers and translations)
 - IMPLEMENTED: a daily reading of 11 official pages behind the written answers; plainer wording for, and a floor under, machine translations.
 - LIMITS: the floor catches unreadable text, not a fluent mistake. Nine source pages must still be read by a person. No payment was tried on enagarpalika.mp.gov.in.
+
+## Added 2026-12-29 (public cases until fixed)
+- IMPLEMENTED: a home page with three actions; `/track`, `/track/<code>`, `/scorecard`, `/find` and 11 guides in English and Hindi, all readable without JavaScript; the day 0 to 30 ladder with messages in both languages; joining, verifying, reopening; duplicate check before sending; before and after photos in public only with consent and after a look; share pictures per case and guide; corrections form; terms, moderation and privacy pages; owner's numbers and status log.
+- NOT TRIED YET: the form on real low-end phones after this change, the Hindi with a fluent reader, a real verified fix from start to end.
+- WAITING FOR KEYS OR PEOPLE: browser reminders (VAPID pair), department email (Resend and a confirmed BMC Sanitation address), WhatsApp Business. Until then reminders are ready messages people send themselves.
+- NOT POSSIBLE YET: department and ward ranking (needs 20 cases in a month each), and reading the status of an official complaint number. No public interface was found for 181 or BMC.
+- PROPOSED (not built): Hindi versions of About, terms and moderation; an advanced map; money charts.

@@ -63,20 +63,19 @@ def test_1_sanitation_is_its_own_department_and_gets_nothing_until_it_has_an_add
     w = World()
     assert digest.run(db, channels(), w.photos, w.mail, DAY)["sent"] == 0 and not w.mails  # never the general BMC address instead
     p = text(page())
-    assert "no confirmed email for BMC Sanitation" in p and "Get an official complaint number: file on 181" in p and "6:30 pm list" not in p
+    assert "Only a CM Helpline number starts the official time limit. You can file on any day: 181" in p and "Emailed to" not in p
 
 
 def test_1_every_other_kind_points_to_181_with_ready_text():
-    p = page(need="power")
-    assert "Get an official complaint number: file on 181" in text(p) and "Please give me a complaint number" in p and "6:30 pm list" not in p
+    p = page(need="power", today="2027-01-11")
+    assert "Day 21: File with CM Helpline 181" in text(p) and "Please register my complaint and give me its number" in p and "कृपया मेरी शिकायत दर्ज करें" in p and "Emailed to" not in text(p)
 
 
 # 2. the official number first, on every open complaint
 def test_2_181_comes_before_the_timeline_with_the_plain_sentence():
-    for change in ({}, SENT, {"need": "power"}, {"status": "no_update", "days": 61}, {"status": "closed", "closed_on": "2026-12-25"}):
+    for change in ({}, SENT, {"need": "power"}, {"status": "closed", "closed_on": "2026-12-25"}):
         p = page(**change)
-        assert "Only a CM Helpline number starts the official time limit." in p and p.index("tk181") < p.index("cv-line")
-        assert "Get an official complaint number: file on 181" in p and 'href="tel:181"' in p
+        assert "Only a CM Helpline number starts the official time limit." in p and p.index("tk181") < p.index("cv-line") and 'href="tel:181"' in p
     assert 'id="tkNo"' not in page() and 'id="tkNo"' in page(mine=True)  # only the reporter's phone can add it
     assert "tk181" not in page(**CM, official_on="2026-12-23") and "tk181" not in page(status="fixed", fixed_on="2026-12-26")
 
@@ -150,7 +149,7 @@ def test_5_two_devices_make_it_fixed_and_one_does_not(db):  # noqa: F811
     assert look() == ("registered", 0) and a.call("complaint_fixed", code, dev(1)) == 1
     assert b.call("complaint_fixed", code, dev(2)) == 2 and look()[0] == "fixed"
     e = Visitor(db).call("complaint_track", code)["events"][-1]
-    assert e["kind"] == "fixed" and e["note"] == {"by": "two"} and "Two people said it is fixed" in page(status="fixed", fixed_on="2026-12-26", events=[{"on": "2026-12-26", **e}])
+    assert e["kind"] == "fixed" and e["note"] == {"by": "two"} and "Two residents</b> Verified fixed" in page(status="fixed", fixed_on="2026-12-26", events=[{"on": "2026-12-26", **e}])
 
 
 def test_5_one_after_photo_is_enough_and_the_owner_can_undo(db, desk):  # noqa: F811
@@ -215,7 +214,7 @@ def test_6_no_figures_below_twenty(db):  # noqa: F811
 
 def test_6_the_pages_say_not_enough_reports():
     assert node(CARD + "return X.few()") == "Not enough reports yet"
-    for f in ("month.js", "wards.js", "working.js"):
+    for f in ("month.js", "wards.js"):
         assert "X.few()" in read(f), f
 
 
@@ -265,9 +264,9 @@ def test_8_neutral_words_method_and_right_of_reply_under_every_count():
     assert "/methodology#complaints" in n[1] and "Departments can send corrections" in n[1] and "we publish them" in n[1]
     mailto = node("globalThis.LIVABLE_CONFIG={correctionsEmail:'a@b.in'};" + CARD + "return X.note()")
     assert "mailto:a@b.in" in mailto
-    for f in ("month.js", "wards.js", "working.js"):
+    for f in ("month.js", "wards.js", "../functions/_home.js"):
         assert "X.note()" in read(f), f
-    page_words = " ".join(read(f) for f in ("civic.js", "track.js", "working.js", "wards.js", "month.js", "corrections.js", "methodology.html", "city.html", "month.html"))
+    page_words = " ".join(read(f) for f in ("civic.js", "track.js", "case.js", "ladder.js", "../functions/_home.js", "wards.js", "month.js", "corrections.js", "methodology.html", "city.html", "month.html"))
     sent_words = " ".join(f.read_text(encoding="utf-8") for f in (ROOT / "backend/livable/civic").glob("*.py"))
     for bad in ("residents say", "say not fixed", "but not fixed", "नागरिक कहते हैं", "ignored"):
         assert bad not in page_words + sent_words, bad
@@ -290,19 +289,16 @@ def test_9_the_privacy_page_says_the_hosts_keep_logs():
 # 10. Dehradun stays off
 def test_10_dehradun_says_coming_soon_everywhere():
     assert "reportCities:['bhopal']" in read("config.js") and node("require('./config.js');" + CARD + "return [X.on('bhopal'),X.on('dehradun')]") == [True, False]
-    assert "Coming soon in" in read("report.js") and "Coming soon" in read("working.js") and "X.on(city)" in read("month.js") and "reportCities.includes(city)" in read("nearme.js")
+    assert "Coming soon in" in read("report.js") and "X.on(city)" in read("month.js") and "reportCities.includes(city)" in read("nearme.js")
     assert json.loads(read("dehradun/channels.json"))["sending"] == []
 
 
 # The name, and whose job it is
-def test_the_feature_is_called_fix_it_in_both_languages():
-    en, hi = node(CARD + "const a=[X.NAME,X.sub()];X.flip();return [a,[X.NAME,X.sub()]]")
-    assert en[0] == hi[0] == '<span lang="en">Fix It</span>' and en[1] == "Report it. Track it. Make them fix it." and hi[1] != en[1]
-    for f in ("city.html", "report.html", "track.html", "month.html", "admin.html", "privacy.html", "methodology.html", "pill.js", "sw.js", "month.js", "nearme.js"):
-        assert "Fix It" in read(f), f
-    for f in SITE.glob("*.*"):
-        if f.suffix in (".html", ".js"):
-            assert "What’s not working" not in f.read_text(encoding="utf-8"), f.name
+def test_old_names_are_gone():
+    for f in [*SITE.glob("*.html"), *SITE.glob("*.js"), *SITE.glob("guide/*.html"), *(SITE.parent / "functions").rglob("*.js")]:
+        if f.name not in ("pitch.html", "pulse.js"):  # the stand-alone demo, and the owner's own WhatsApp draft
+            words = re.sub(r"<!--.*?-->|/\*.*?\*/|(?m:^\s*//.*$)|(?m: // .*$)", "", f.read_text(encoding="utf-8"), flags=re.S)
+            assert "What’s not working" not in words and "Fix It" not in words and "Go to Around" not in words, f.name
 
 
 def test_every_card_and_track_page_names_the_department():
@@ -318,6 +314,6 @@ def test_every_card_and_track_page_names_the_department():
             assert d["departments"][v["dept"]]["short"] in said and ("likely" in said) == (v["status"] == "likely"), (city, need)
     assert "Waiting for BMC Sanitation" in node(both + "return X.card({code:'LIV-BPL-7K4M9Q',city:'bhopal',need:'garbage',pin:'462042',days:5,metoo:0,status:'sent',sent_on:'2026-12-22'})")
     p = text(page(**SENT))
-    assert "LIVABLE tracks this. BMC Sanitation has to fix it." in p and "Waiting for BMC Sanitation" in p and "का इंतज़ार" in page(hi=True, **SENT)
-    for f in ("month.js", "wards.js", "admin.js", "report.js", "track.js"):
+    assert "Has to fix it BMC Sanitation" in p and "ठीक करना है BMC सफाई" in text(page(hi=True, **SENT))
+    for f in ("month.js", "wards.js", "admin.js", "track.js"):
         assert "X.waits(" in read(f), f

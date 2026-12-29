@@ -224,7 +224,7 @@ function ad(place){
 
 // The complaint form, for the kinds of problem channels.json knows an office for. Closed until config.js opens it.
 const REPORT=['water','water_dirty','sewage','garbage','drainage','roads','streetlight','power','animals','other','municipal'];
-const report=n=>CFG.reportOpen&&CFG.reportCities.includes(city)&&REPORT.includes(n.id)?`<section class="pn mint ar-report"><p><span class="pill" lang="en"><i class="ic ic-fx" aria-hidden="true"></i>Fix It</span></p><h3>${L('Not fixed for days?','कई दिन से ठीक नहीं हुआ?')}</h3><p>${L('Report it with 2 photos. Everyone sees the days it’s open.','2 फ़ोटो के साथ शिकायत करें। सबको दिखेगा कितने दिन हुए।')}</p><p><a class="btn ink" href="${BASE}report?city=${city}&need=${n.id}">${L('Report it','शिकायत करें')}</a></p></section>`:'';
+const report=n=>CFG.reportOpen&&CFG.reportCities.includes(city)&&REPORT.includes(n.id)?`<section class="pn mint ar-report"><p><span class="pill"><i class="ic ic-fx" aria-hidden="true"></i>${L('Report a problem','समस्या बताएं')}</span></p><h3>${L('Not fixed for days?','कई दिन से ठीक नहीं हुआ?')}</h3><p>${L('Report it with one photo. Everyone sees the days it’s open.','एक फ़ोटो के साथ बताएं। सबको दिखेगा कितने दिन हुए।')}</p><p><a class="btn ink" href="${BASE}report?city=${city}&need=${n.id}">${L('Report it','शिकायत करें')}</a></p></section>`:'';
 
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // What a neighbour needs: the problem, the number on the card, the zone it is for, where the number was printed, and this answer. Never the ward or colony.
@@ -232,7 +232,7 @@ const shareText=(n,P)=>{const who=(P.callFor||'').replace(/[.।]$/,'').replace(
  P.call?L(`Call ${P.call.n} (${who})`,`कॉल करें: ${P.call.n} (${who})`):P.who,
  P.z?`${L('Zone:','ज़ोन:')} ${place||ward?L('likely ','संभावित '):''}${zoneName(P.z.area)}`:P.zoned?L('Zone: not needed for this number','ज़ोन: इस नंबर के लिए ज़रूरी नहीं'):'',
  P.from||P.srcs[0]?`${L('Source:','स्रोत:')} ${(P.from||P.srcs[0]).url}`:'',
- `${L('Next steps:','आगे के कदम:')} https://livable.today/${city==='bhopal'&&D.cities.bhopal.guides.some(g=>g.id===n.id)?`${L('','hi/')}fix/${n.id}`:`nearme/${city}?need=${n.id}`}`].filter(Boolean).join('\n')};
+ `${L('Next steps:','आगे के कदम:')} https://livable.today/${city==='bhopal'&&window.LIVABLE_SERVICES.pages[n.id]?`${L('','hi/')}guide/${window.LIVABLE_SERVICES.pages[n.id]}`:`nearme/${city}?need=${n.id}`}`].filter(Boolean).join('\n')};
 // One need, one answer, one tap: danger first, then the one number to call. Everything that explains or proves it is under "How we know".
 function answer(n,C,words,also,days,risk){
  const P=plan(n,C,words),id=n.id,x=C.next,cov=cover(P,C);
@@ -433,8 +433,8 @@ const SAY={water:['Paani nahi aaya','No water'],garbage:['Kachra nahi utha','Gar
  SAY_HI={water:'पानी नहीं आया',garbage:'कचरा नहीं उठा',power:'बिजली चली गई',sewage:'नाली जाम',hospital:'अस्पताल चाहिए',roads:'सड़क टूटी है'};
 const DESKS=()=>L('Shop, café or property','दुकान, कैफे या प्रॉपर्टी');
 const TONE=['lav','mint','','','lav','mint'];
-// a need with its own page (fix/<need>) is a link, so search engines and "open in new tab" find it; a plain tap still answers here
-const needEl=(id,cls,html)=>(D.cities[city].guides||[]).some(g=>g.id===id)?`<a class="${cls}" href="${BASE}${L('','hi/')}fix/${id}" data-g="${id}">${html}</a>`:`<button type="button" class="${cls}" data-g="${id}">${html}</button>`;
+// a need with a guide (guide/<slug>) is a link, so search engines and "open in new tab" find it; a plain tap still answers here
+const needEl=(id,cls,html)=>(D.cities[city].guides||[]).some(g=>g.id===id)&&window.LIVABLE_SERVICES.pages[id]?`<a class="${cls}" href="${BASE}${L('','hi/')}guide/${window.LIVABLE_SERVICES.pages[id]}" data-g="${id}">${html}</a>`:`<button type="button" class="${cls}" data-g="${id}">${html}</button>`;
 const pills=ids=>ids.map(id=>needEl(id,'btn',esc(L(byId(id).say,byId(id).name_hi)))).join('');
 const tiles=()=>`<ul class="ar-tiles">${TILES.map((id,i)=>`<li>${needEl(id,`pn ${TONE[i]}`,`<b>${L(SAY[id][0],SAY_HI[id])}</b><span>${L(SAY[id][1],esc(byId(id).name_hi))}</span>`)}</li>`).join('')}</ul>
  <div class="ar-pills" role="group" aria-label="${DESKS()}"><span>${DESKS()}</span>${pills(DESK)}</div>

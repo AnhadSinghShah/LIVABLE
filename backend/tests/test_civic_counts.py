@@ -176,16 +176,15 @@ CARD = "require('./civic.js');const X=LIVABLE_CIVIC;"
 def test_a_card_has_words_only_and_every_language():
     c = '{city:"bhopal",code:"LIV-BPL-7K4M9Q",need:"garbage",area:"Kolar <b>",pin:"462042",ward:80,zone:18,days:5,metoo:12,status:"sent"}'
     en, hi = node(CARD + f"const a=X.card({c});X.flip();return [a,X.card({c})]")
-    for part in ("Garbage piled up", "462042", "5 days", "12 others reported it too", "/track/LIV-BPL-7K4M9Q#abuse"):
+    for part in ("Garbage piled up", "462042", "5 days", "12 neighbours joined", "/track/LIV-BPL-7K4M9Q#abuse"):
         assert part in en
     assert "<img" not in en and "<b>&" not in en and "Kolar <b>" not in en
     assert hi != en
-    assert 'class="slip"' in en and all("X.slip(" in (SITE / f).read_text(encoding="utf-8") for f in ("report.js", "track.js"))  # the same receipt everywhere
+    assert 'class="slip"' in en and all("X.slip(" in (SITE / f).read_text(encoding="utf-8") for f in ("report.js", "case.js", "../functions/_home.js"))  # the same receipt everywhere
 
 
 def test_the_section_and_pages_stay_closed_until_the_owner_opens_them():
-    for f in ("working.js", "wards.js", "month.js"):
+    for f in ("report.js", "wards.js", "month.js"):
         assert "X.open" in (SITE / f).read_text(encoding="utf-8")
-    assert "if(!X.open){sec.classList.add('hide')" in (SITE / "working.js").read_text(encoding="utf-8") and "working" not in (SITE / "city.html").read_text(encoding="utf-8")  # Fix It is its own section, not part of Know your city
     assert "/report/:city/:month /month 200" in (SITE / "_redirects").read_text(encoding="utf-8")
     assert 'id="complaints"' in (SITE / "methodology.html").read_text(encoding="utf-8")

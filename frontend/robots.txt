@@ -1,5 +1,5 @@
 # Pages are open to every search engine and assistant: read them, and name the source and its date.
-# robots.txt is a request, not a lock. Nothing private is in these files; complaints and photos are behind the database's own rules.
+# robots.txt is a request, not a lock. Nothing private is in these files; names, typed lines and unpublished photos are behind the database's own rules.
 User-agent: *
 Allow: /
 
@@ -17,3 +17,4 @@ Disallow: /*.json$
 Allow: /
 
 Sitemap: https://livable.today/sitemap.xml
+Sitemap: https://livable.today/sitemap-cases.xml

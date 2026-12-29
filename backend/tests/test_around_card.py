@@ -89,7 +89,7 @@ def test_whatsapp_sends_problem_number_zone_and_source_and_no_ward():
     zone6 = next(s for s in DATA["cities"]["bhopal"]["services"] if s.get("area") == "Zone 6")
     number = next(p["n"] for p in zone6["phones"] if p["label"].startswith("Water works"))
     assert shared("show('no water')") == [
-        "Water supply, Bhopal", "Call 155304 (BMC Help)", "Zone: not needed for this number", f"Source: {home}", "Next steps: https://livable.today/fix/water"]
+        "Water supply, Bhopal", "Call 155304 (BMC Help)", "Zone: not needed for this number", f"Source: {home}", "Next steps: https://livable.today/guide/water-sewage"]
     text = shared("show('paani nahi ward 48')")
     assert text[1] == f"Call {number} (Water works and sewage, assistant engineer)" and text[2] == "Zone: likely Zone 6" and text[3] == f"Source: {zone6['src']['url']}"
     assert not re.search(r"ward|48\b", "\n".join(text[:3]), re.I)
@@ -99,8 +99,8 @@ def test_whatsapp_sends_problem_number_zone_and_source_and_no_ward():
 def test_a_hindi_page_opens_in_hindi_and_shares_and_links_hindi_pages():
     page = "document.documentElement.lang='hi';document.body.dataset.need='water'"
     hi, en = see("[els.nmTitle.textContent+els.nm.innerHTML+els.nmRes.innerHTML,(press({id:'arLang'}),els.nmTitle.textContent+els.nm.innerHTML)]", page)
-    assert "पानी की सप्लाई, भोपाल" in hi and "अभी यह करें" in hi and 'href="hi/fix/garbage"' in hi and "livable.today%2Fhi%2Ffix%2Fwater" in hi
-    assert "Water shortage or no supply in Bhopal" in en and 'href="fix/garbage"' in en
+    assert "पानी की सप्लाई, भोपाल" in hi and "अभी यह करें" in hi and 'href="hi/guide/garbage"' in hi and "livable.today%2Fhi%2Fguide%2Fwater-sewage" in hi
+    assert "Water shortage or no supply in Bhopal" in en and 'href="guide/garbage"' in en
 
 
 def test_numbers_are_grouped_for_the_eye_and_dialled_as_plain_digits():

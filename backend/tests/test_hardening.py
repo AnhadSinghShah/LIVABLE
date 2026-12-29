@@ -42,7 +42,7 @@ def test_every_page_has_a_strict_policy():
         found = re.findall(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)"', path.read_text(encoding="utf-8"))
         assert len(found) == 1, path.name
         rules = dict(r.strip().split(" ", 1) for r in found[0].split(";"))
-        assert rules["default-src"] == "'self'" and rules["base-uri"] == "'none'" and rules["form-action"] == "'none'", path.name
+        assert rules["default-src"] == "'self'" and rules["base-uri"] == "'none'" and rules["form-action"] == ("'self'" if path.relative_to(SITE).as_posix() in ("index.html", "hi/index.html", "find.html", "track.html") else "'none'"), path.name  # those four have a search form of ours
         assert "unsafe" not in found[0] and "*" not in found[0] and " http:" not in found[0], path.name
         assert ("challenges.cloudflare.com" in found[0]) == (path.name == "report.html"), path.name
 
@@ -151,9 +151,7 @@ def test_no_complaint_is_saved_without_a_fresh_yes_from_cloudflare(db):
 
 def test_the_form_asks_for_a_new_pass_on_every_try():
     js = (SITE / "report.js").read_text(encoding="utf-8")
-    assert "const pass=await human();ticket=await X.rpc('complaint_new',{p_human:pass," in js and "action:'fixit'" in js
-    # the page goes live before the database is updated: only an unknown function is tried again without the token
-    assert "if(!/find the function/.test(e.message))throw e;return X.rpc('complaint_new',c)" in js
+    assert "ticket=await X.rpc('complaint_new',{p_human:await human()," in js and "action:'fixit'" in js
     assert re.search(r"turnstileKey:'0x4\w+'", (SITE / "config.js").read_text(encoding="utf-8"))
 
 

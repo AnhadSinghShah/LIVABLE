@@ -10,11 +10,20 @@ window.LIVABLE_CONFIG={
  pushKey:'', // the public half of the Web Push key pair; empty hides "Tell me when it changes"
  turnstileKey:'0x4AAAAAAHEE6_l12lh1BV0m', // Cloudflare Turnstile's public site key for Fix It; its secret is in Supabase's vault only (docs/security.md)
  reportCities:['bhopal'], // where the complaint form is offered once open; other cities say "Coming soon"
- correctionsEmail:'', // where departments write to correct a figure; while empty, pages point to the Corrections page
+ correctionsEmail:'complaints@livable.today', // read by LIVABLE's owner (Cloudflare Email Routing)
  reportOpen:true // false closes the complaint form and its counts again; docs/complaints.md lists what must be ready first
 };
 // News, air and archive reads go through functions/rest/v1/rpc/[fn].js, which keeps each answer for 5 minutes. Anywhere but the live site they go straight to the database.
 LIVABLE_CONFIG.readUrl=typeof location==='object'&&/(^|\.)livable\.(today|pages\.dev)$/.test(location.hostname)?location.origin:LIVABLE_CONFIG.supabaseUrl;
+
+/* One is added to a day's total when a page is opened, a form is started or a case is shared: what, and the kind of site the person came from. Nothing about the person or the phone is sent or kept (docs/security.md).
+   A browser that asks not to be tracked is not counted. */
+window.LIVABLE_TALLY=(what,source)=>{try{
+ if(typeof document!=='object'||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||/^(localhost|127\.)/.test(location.hostname))return;
+ const once='livable-t-'+what+(source||'');if(sessionStorage.getItem(once))return;sessionStorage.setItem(once,'1');
+ const FROM={wa:'whatsapp',ig:'instagram',fb:'facebook',x:'x'},r=document.referrer?new URL(document.referrer).hostname:'';
+ let s=sessionStorage.getItem('livable-from');if(!s){s=FROM[new URLSearchParams(location.search).get('from')]||(!r?'direct':/(^|\.)google\./.test(r)?'google':/instagram/.test(r)?'instagram':/facebook|(^|\.)fb\./.test(r)?'facebook':/whatsapp/.test(r)?'whatsapp':/^(t\.co|x\.com|twitter\.com)$/.test(r)?'x':r===location.hostname?'site':'other');sessionStorage.setItem('livable-from',s)}
+ fetch(LIVABLE_CONFIG.supabaseUrl+'/rest/v1/rpc/fixit_tally',{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:LIVABLE_CONFIG.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify({p_what:what,p_source:source||s})}).catch(()=>{})}catch(e){}};
 
 /* On every page. SAY puts the menus and cards that carry both languages (data-hi, data-en) into one of them.
    INFO is the small ⓘ and the longer text behind it: a sheet on phones, a card on wider screens (styles.css). The browser opens it, no script needed; html must be safe already. */

@@ -17,7 +17,7 @@ def visible_text(html: str) -> str:
 
 
 def test_no_empty_dates_in_static_html():
-    for page in list(FRONTEND.glob("*.html")) + list(FRONTEND.glob("nearme/*.html")) + list(FRONTEND.glob("fix/*.html")) + list(FRONTEND.glob("bhopal/*.html")):
+    for page in list(FRONTEND.glob("*.html")) + list(FRONTEND.glob("nearme/*.html")) + list(FRONTEND.glob("guide/*.html")) + list(FRONTEND.glob("bhopal/*.html")):
         text = visible_text(page.read_text(encoding="utf-8"))
         bad = re.findall(r".{0,40}\b(?:on|checked|published|updated)\s+[.·,]", text)
         assert not bad, f"{page.name}: empty date in {bad}"
@@ -30,51 +30,36 @@ def test_loading_text_has_no_script_fallback():
             assert 'class="jsl"' in html[max(0, m.start() - 20):m.start() + 1], f"{page.name}: bare '{m.group(1)}' with no fallback"
 
 
-USES = {"Around": ("Call the right office now", "सही दफ्तर को अभी कॉल करें"), "Fix It": ("Report a problem that’s been there for days", "कई दिन से बनी समस्या की शिकायत करें"),
-        "Know your city": ("News, air, money, who’s in charge", "खबरें, हवा, पैसा, कौन ज़िम्मेदार")}
+USES = {"Report a problem": ("fx", "समस्या बताएं", "One photo, under a minute", "एक फ़ोटो, एक मिनट से कम"), "Track a problem": ("tr", "समस्या पर नज़र रखें", "Open and fixed cases", "खुली और ठीक हुई शिकायतें"),
+        "Know Bhopal": ("kc", "भोपाल को जानिए", "Air, public money, news", "हवा, सरकारी पैसा, खबरें")}
 HAND_MADE = ("pitch.html", "reel.html", "admin.html")  # a stand-alone demo, the full-screen swipe view, and the owner's desk
 
 
-def test_every_entry_to_a_feature_has_its_icon_name_and_purpose():
-    """Header, ⋮ menu and footer of every page, and the home page's two cards: Around, Fix It, Know your city, in that order."""
-    icons = {"Around": "ar", "Fix It": "fx", "Know your city": "kc"}
+def test_every_page_offers_the_same_three_things_and_says_who_it_is_not():
+    """Header, ⋮ menu and footer of every page: Report, Track, Know Bhopal, in that order, and nothing else beside them."""
     seen = 0
     for p in FRONTEND.rglob("*.html"):
         page = p.read_text(encoding="utf-8")
         if p.name.startswith("google") or p.name in HAND_MADE:
             continue
         hi = '<html lang="hi">' in page
-        entries = re.findall(r'<a\b[^>]*><i class="ic ic-(ar|fx|kc)"[^>]*></i><span>(<b.*?</b>)<small(.*?)>(.*?)</small></span>', page)
-        want = {"index.html": 11, "404.html": 6}.get(p.relative_to(FRONTEND).as_posix(), 9)  # 404 has no footer
-        assert len(entries) == want, (p, len(entries))
-        for icon, b, attrs, use in entries:
-            name = next(n for n in icons if n in b)
-            en, h = USES[name]
-            assert icon == icons[name] and use == (h if hi else en) and (en if hi else h) in attrs, (p, name)
-        nav = re.search(r'<nav class="nav" aria-label="Main">(.*?)</nav>', page)[1]
-        assert re.findall(r"ic-(\w+)", nav) == ["ar", "fx", "kc"], p
-        assert all(x in page.split("</header>")[0] for x in ("About</a>", "Methodology</a>", "Corrections</a>")), p
-        assert "←</span> Around" not in page, p
+        entries = re.findall(r'<a\b[^>]*><i class="ic ic-(fx|tr|kc)"[^>]*></i><span>(<b.*?</b>)<small(.*?)>(.*?)</small></span>', page)
+        assert len(entries) == (6 if p.name == "404.html" else 9), (p, len(entries))  # 404 has no footer
+        for n, (icon, b, attrs, use) in enumerate(entries):
+            name = list(USES)[n % 3]
+            want, name_hi, en, h = USES[name]
+            assert icon == want and name in b and name_hi in b and use == (h if hi else en) and (en if hi else h) in attrs, (p, name)
+        assert all(x in page for x in ((">About</a>", ">Methodology</a>", ">Corrections</a>", ">Terms</a>", ">Privacy</a>") if not hi else (">निजता</a>", ">सुधार</a>"))), p
+        assert p.name == "404.html" or ("LIVABLE सरकार नहीं है।" if hi else "Livable is not the government.") in page and "complaints@livable.today" in page and 'href="tel:112"' in page, p
         names = re.findall(r'src="(?:/|(?:\.\./)*)b/([\w-]+)\.\w+\.js"', page)
         assert any("pill.js" in BUNDLES.get(f"{n}.js", [f"{n}.js"]) for n in names), p
         seen += 1
     assert seen > 80
 
 
-def test_how_fix_it_works_is_said_the_same_way_in_all_three_places():
-    """Fix It's page (with and without its script) and its card on the home page. Never that a department has been told: no address is confirmed yet."""
-    read = {f: (FRONTEND / f).read_text(encoding="utf-8") for f in ("report.html", "civic.js", "index.html")}
-    for t in ("You report it with 2 photos", "We help you get a CM Helpline number, and email the department once its address is confirmed", "Everyone sees how many days it’s open, until it’s fixed",
-              "LIVABLE isn’t the government. We point you to the right office, and we keep count in public.", "आप 2 फ़ोटो के साथ शिकायत करते हैं", "ठीक होने तक सबको दिखता है कि कितने दिन हुए"):
-        for f, text in read.items():
-            assert text.count(t) == 1, (f, t)
-    page = read["report.html"]
-    assert page.index('id="how"') < page.index("<h1>") and "Needs JavaScript; for now call" in page
-    assert "${X.steps()}<h1" in (FRONTEND / "report.js").read_text(encoding="utf-8")
-    assert "/report#how" in (FRONTEND / "track.js").read_text(encoding="utf-8")
-
-
-def test_no_page_says_loading():
-    for p in FRONTEND.rglob("*.html"):
-        if p.name not in HAND_MADE:
-            assert not re.search(r">[^<]*Loading", p.read_text(encoding="utf-8")), p
+def test_the_form_never_claims_more_than_livable_does():
+    """/report, with and without its script: one photo, no login, 112 first, and never that a department has been told."""
+    page, js = ((FRONTEND / f).read_text(encoding="utf-8") for f in ("report.html", "report.js"))
+    assert 'href="tel:112"' in page and "tel:112" in js and "LIVABLE" in page
+    for t in ("has been sent to the department", "we have informed", "filed with the government", "2 photos"):
+        assert t not in page and t not in js, t

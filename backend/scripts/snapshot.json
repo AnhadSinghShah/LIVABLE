@@ -22,10 +22,21 @@
     "at": "2026-12-29T00:15:00+00:00"
    }
   ],
-  "made": "2026-12-29T07:13:09+05:30"
+  "made": "2026-12-29T07:35:45+05:30"
  },
  "news": {
   "top": [
+   {
+    "url": "https://www.patrika.com/gwalior-news/gwalior-diwali-sample-reports-stuck-lab-prt-21351145",
+    "title": "Gwalior News: दीपावली पर लिए 450 से ज्यादा सैंपलों की रिपोर्ट भोपाल लैब में अटकी",
+    "language": "hi",
+    "title_en": "Gwalior News: More than 450 samples taken on Diwali report stuck in Bhopal lab",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "Patrika News",
+    "sort_date": "2026-12-29T01:04:31+00:00",
+    "verification": "unconfirmed",
+    "topic": ""
+   },
    {
     "url": "https://www.freepressjournal.in/bhopal/bhopal-metro-10-faulty-pillars-to-be-rebuilt-construction-agency-to-bear-14-crore-loss-minister-sarang-warns-of-strict-action",
     "title": "Bhopal Metro: 10 Faulty Pillars To Be Rebuilt, Construction Agency To Bear ₹14 Crore Loss; Minister Sarang Warns Of Strict Action",
@@ -47,22 +58,11 @@
     "sort_date": "2026-12-28T19:19:10+00:00",
     "verification": "unconfirmed",
     "topic": ""
-   },
-   {
-    "url": "https://www.naidunia.com/madhya-pradesh/bhopal-ucc-to-be-implemented-in-mp-from-january-1-rush-for-nikah-ensues-a-tenfold-increase-8486997",
-    "title": "एमपी में 1 जनवरी से लागू होगा UCC! निकाह की मची होड़, 50 से बढ़कर रोजाना आ रहे 500 आवेदन; 10 गुना बढ़ोतरी",
-    "language": "hi",
-    "title_en": "UCC to be implemented in MPs from 1st January, 500 applications are coming from 50 per day; 10 times increase",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "Nai Dunia",
-    "sort_date": "2026-12-28T19:08:21+00:00",
-    "verification": "unconfirmed",
-    "topic": ""
    }
   ],
   "day": 96,
   "more": false,
-  "made": "2026-12-29T07:13:09+05:30"
+  "made": "2026-12-29T07:35:45+05:30"
  },
  "fixit": {
   "counts": {
@@ -80,7 +80,7 @@
   },
   "month": "2026-12-01",
   "on": "2026-12-28",
-  "made": "2026-12-29T07:13:09+05:30"
+  "made": "2026-12-29T07:35:45+05:30"
  },
  "open": {
   "ward": {},
@@ -90,7 +90,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-29T07:13:09+05:30"
+  "made": "2026-12-29T07:35:45+05:30"
  },
  "area": {
   "list": [
@@ -241,6 +241,6 @@
     }
    }
   ],
-  "made": "2026-12-29T07:13:09+05:30"
+  "made": "2026-12-29T07:35:45+05:30"
  }
 }

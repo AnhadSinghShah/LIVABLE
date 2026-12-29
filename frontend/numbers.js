@@ -27,7 +27,7 @@ const ROWS={ // the same rows, in the same order, for every crime figure
 let city=null,open=null,newsCache={},crime=null; // crime: a promise of this city's crime stories a day
 
 /* ---------- live news headline counts (LIVABLE's own collection) ---------- */
-const ask=async(fn,q)=>{const u=new URL(`${CFG.supabaseUrl.replace(/\/$/,'')}/rest/v1/rpc/${fn}`);
+const ask=async(fn,q)=>{const u=new URL(`${CFG.readUrl}/rest/v1/rpc/${fn}`);
  for(const k in q)u.searchParams.set(k,q[k]);
  const r=await fetch(u,{headers:Object.assign({apikey:CFG.supabaseAnonKey,Accept:'application/json'},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{})});
  if(!r.ok)throw 0;return r.json()};

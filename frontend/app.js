@@ -38,7 +38,7 @@ const configured=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
 class ApiError extends Error{constructor(m,status){super(m);this.status=status}}
 async function rpc(fn,params){
  if(!configured)throw new ApiError('not configured',0);
- const u=new URL(`${CFG.supabaseUrl.replace(/\/$/,'')}/rest/v1/rpc/${fn}`);
+ const u=new URL(`${CFG.readUrl}/rest/v1/rpc/${fn}`);
  for(const [k,v] of Object.entries(params))if(v!==null&&v!==undefined&&v!=='')u.searchParams.set(k,v);
  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
  try{const r=await fetch(u,{headers:Object.assign({apikey:CFG.supabaseAnonKey,Accept:'application/json'},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{}),signal:ac.signal});

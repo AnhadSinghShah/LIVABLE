@@ -4,6 +4,18 @@
 
 - The Public money card said no total for 2026-27 had been found since May. That was wrong: the Free Press Journal of 29 July 2026 gave ₹71.40 crore for 1 April to 26 July, against ₹60.43 crore a year earlier. The card now shows it with its source. Nothing later was found.
 
+## 2026-12-29 — Fresh data that says when it is not, and a morning Pulse
+
+- The news list took about 3 seconds, and "all cities" passed the database's time limit and failed. The query is rewritten; in a test copy with 12,000 stories it is about 100 times faster with the same answers.
+- Public reads are kept 5 minutes at Cloudflare, so many visitors make one database call. Failures and complaints are never kept.
+- A slow, dropped or 5xx answer is tried 3 times. The hourly job fails only when a source has had no clean read for a day: 10 of 30 runs were red because of one newspaper, which hid real trouble.
+- New daily check of the official pages behind MPs, councillors, the mayor, zone officers, helplines and complaint addresses. A "checked" date moves only when the page still agrees; MPs' counts are updated. What disagrees goes into one issue.
+- New alarm when any dataset is late (docs/freshness.md). It watches the data, not the jobs.
+- `/pulse`: the morning message for the WhatsApp Channel as plain text, also sent to the owner's Telegram after 7:30 am.
+- Machine translations of "बाल-बाल बचे" (escaped unhurt) said people had died. They are deleted and made again with plainer words.
+- "Around numbers to call" opened a new issue every night instead of updating one.
+- NOT AUTOMATED: the MP fund portal and the Kolar dam bulletin, which our machines may not or cannot open.
+
 ## 2026-12-29 — Beta cities stop looking broken, and nobody is left without a number
 
 - Switching from Bhopal to a Beta city painted its sky on a canvas measured while hidden: 320 by 61,440 pixels, seen as an empty dark panel and then a blurred patch of cloud. It is now measured from the frame around it.

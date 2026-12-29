@@ -77,7 +77,7 @@ BUNDLES = {
     "reel.js": ["reel-cards.js", "sky.js", "share-card.js", "reel.js", "pill.js"],
     "sky-worker.js": ["sky.js", "sky-worker.js"],
 }
-PAGES = ["/", "/city", "/report", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy", "/bhopal/services", "/bhopal/councillors", "/bhopal/zones", "/bhopal/power-cuts"]
+PAGES = ["/", "/city", "/report", "/reel", "/memory", "/about", "/methodology", "/corrections", "/privacy", "/bhopal/services", "/bhopal/zones"]
 
 
 def load_data():
@@ -459,19 +459,30 @@ def officers(s, calls, hi=False):
     return "".join(rows)
 
 
+def share(text, path, hi=False):
+    """A button that opens WhatsApp with this page's own words and address. The reader picks who gets it."""
+    return f'<a class="btn" href="https://wa.me/?text={quote(f"{text} {SITE}/{path}")}" target="_blank" rel="noopener">{"WhatsApp पर भेजें" if hi else "Share on WhatsApp"}</a>'
+
+
+def other_language(path, hi):
+    """The link to the same page in the other language. path: the English address; both pages are at the same depth below their language."""
+    up1 = "../" * (path.count("/") + hi)
+    return f'<a href="{up1}{"" if hi else "hi/"}{path}" hreflang="{"en" if hi else "hi"}" lang="{"en" if hi else "hi"}">{"This page in English" if hi else "यह पेज हिंदी में"}</a>'
+
+
 def zone_page(data, areas, s, hi):
     """One zone office: its officers from the corporation's directory, then its wards, colonies and PIN codes, which are likely and say so."""
     def t(en, h):
         return h if hi else en
     b, n = data["cities"]["bhopal"], int(s["area"].split()[1])
     w, calls, path = b["wards"], b.get("calls", {}), f"bhopal/zone-{n}"
-    zone_of, up2 = {x[0]: x[1] for x in w["list"]}, t("", "../../bhopal/")
+    zone_of = {x[0]: x[1] for x in w["list"]}
     mine = [x for x in w["list"] if x[1] == n]
-    wards = ", ".join(f'<a href="{up2}ward/{x[0]}">{x[0]} {esc(t(x[2], hindi_part(x[2]) or x[2]))}</a>' for x in mine)
+    wards = ", ".join(f'<a href="ward/{x[0]}">{x[0]} {esc(t(x[2], hindi_part(x[2]) or x[2]))}</a>' for x in mine)
 
     def split(rows):  # (all in this zone, partly in it), from [name, wards, 1 if part lies outside the city's wards]
         hit = [(name, {zone_of[x] for x in ws} == {n} and not out) for name, ws, out in rows if n in {zone_of[x] for x in ws}]
-        return [", ".join(f'<a href="{up2}pin/{x}">{x}</a>' if x in pin["list"] else esc(x) for x, whole in hit if whole == k) for k in (True, False)]
+        return [", ".join(f'<a href="pin/{x}">{x}</a>' if x in pin["list"] else esc(x) for x, whole in hit if whole == k) for k in (True, False)]
 
     col, pin = areas["colonies"], areas["pins"]
     near = []
@@ -484,7 +495,7 @@ def zone_page(data, areas, s, hi):
     fixes = ", ".join(f'<a href="../fix/{g["id"]}">{esc(t(g["title"].split(" (")[0], g["title_hi"]))}</a>' for g in b["guides"] if g.get("zoned"))
     others = ", ".join(f'<a href="zone-{k}">{k}</a>' for k in range(1, 22) if k != n)
     x = b["next"]
-    body = f""" <p class="small"><a href="{t("../", "../../")}">Around</a> › <a href="{up2}zones">{t("Bhopal zone offices", "भोपाल के ज़ोन दफ्तर")}</a> › {t("Zone", "ज़ोन")} {n}</p>
+    body = f""" <p class="small"><a href="{t("../", "../../")}">Around</a> › <a href="{t("", "../../bhopal/")}zones">{t("Bhopal zone offices", "भोपाल के ज़ोन दफ्तर")}</a> › {t("Zone", "ज़ोन")} {n}</p>
  <h1>{t(f"Bhopal Zone {n} office", f"भोपाल ज़ोन {n} कार्यालय")}</h1>
  <p class="lede">{t(f"Who to call in Zone {n} of Bhopal Municipal Corporation (nagar nigam).", f"भोपाल नगर निगम के ज़ोन {n} में किसे कॉल करें।")}</p>
  <table class="mt-table">
@@ -524,99 +535,128 @@ def area_names(b, areas):
     return [(name, [x for x in spell.split(" | ") if x not in vague], wards) for name, spell, wards in rows]
 
 
-def area_sources(b, areas):
+def area_sources(b, areas, hi=False):
     """Where the ward, zone and PIN links come from, the same words on every ward and PIN page."""
     w, pin, m, (p, seen) = b["wards"], areas["pins"], areas["wardmap"], next((s["src"], s["checked"]) for s in b["services"] if s.get("area") == "Zone 1")
     names, url, checked = councillors()
+    if hi:
+        return f""" <h2>यह जानकारी कहां से है</h2>
+ <p>पार्षद: <a href="{esc(url)}">भोपाल नगर निगम की पार्षद सूची</a>। आधिकारिक स्रोत से, जांचा {day(checked, True)}। ज़ोन अधिकारी: <a href="{esc(p["url"])}">{esc(p["name"])}</a>। आधिकारिक स्रोत से, जांचा {day(seen, True)}।</p>
+ <p>वार्ड किस ज़ोन में है: <a href="{esc(w["src"]["url"])}">{esc(w["src"]["name"])}</a>। स्वतंत्र रिपोर्ट, जांचा {day(w["checked"], True)}। निगम ने इसकी पुष्टि नहीं की है, इसलिए पहले पूछें।</p>
+ <p>पिन कोड और कॉलोनी: LIVABLE ने <a href="{esc(areas["colonies"]["src"]["url"])}">OpenStreetMap</a> की सीमाओं और <a href="{esc(pin["src"]["url"])}">डाकघर क्षेत्रों</a> को <a href="{esc(m["url"])}">BMC के पुराने वार्ड नक्शे (DataMeet)</a> पर रखकर निकाला है, जांचा {day(pin["checked"], True)}। संभावित, आधिकारिक नहीं।</p>"""
     return f""" <h2>Where this comes from</h2>
  <p>Councillors: <a href="{esc(url)}">Bhopal Municipal Corporation, corporators list</a>. {LABELS["officially_reported"]}, checked {day(checked)}. Zone officers: <a href="{esc(p["url"])}">{esc(p["name"])}</a>. {LABELS["officially_reported"]}, checked {day(seen)}.</p>
  <p>Which zone a ward is in: <a href="{esc(w["src"]["url"])}">{esc(w["src"]["name"])}</a>. {LABELS[w["label"]]}, checked {day(w["checked"])}. The corporation has not confirmed it, so ask first.</p>
  <p>PIN codes and colonies: worked out by LIVABLE by laying <a href="{esc(pin["src"]["url"])}">post office areas</a> and <a href="{esc(areas["colonies"]["src"]["url"])}">OpenStreetMap</a> outlines on <a href="{esc(m["url"])}">{esc(m["name"])}</a>, checked {day(pin["checked"])}. Likely, not official.</p>"""
 
 
-def area_page(path, title, desc, name, h1, lede, qa, below, office, trail, attrs=""):
-    """A ward or PIN page. qa: (question, answer HTML), shown as headings. No FAQPage data: Google stopped showing FAQ results in May 2026."""
-    body = (f' <p class="small"><a href="../../">Around</a> › <a href="../zones">Bhopal zone offices</a> › {esc(name)}</p>\n <h1>{esc(h1)}</h1>\n <p class="lede">{lede}</p>\n'
-            + "\n".join(f" <h2>{esc(q)}</h2>\n <p>{a}</p>" for q, a in qa) + f"\n{below}")
-    s = list_page(path, title, desc, body).replace('<main id="main" class="wrap doc">', f'<main id="main" class="wrap doc"{attrs}>', 1)
-    tags = '<link rel="stylesheet" href="../../civic.css">\n<script src="../../config.js" defer></script>\n<script src="../../councillors.js" defer></script>\n'
-    place = {"@type": "AdministrativeArea", "name": f"{name}, Bhopal", "containedInPlace": {"@type": "City", "name": "Bhopal"}}
-    return s.replace("</head>", tags + ld(place, *office, crumbs(("Around", ""), ("Bhopal zone offices", "bhopal/zones"), (trail, path))) + "</head>", 1)
+def area_page(path, hi, title, desc, name, h1, lede, qa, below, office, trail, sent, attrs=""):
+    """A ward or PIN page. path: its English address. qa: (question, answer HTML), shown as headings. sent: the words of the WhatsApp message.
+    No FAQPage data: Google stopped showing FAQ results in May 2026."""
+    here, root = ("hi/" if hi else "") + path, "../../../" if hi else "../../"
+    offices = "भोपाल के ज़ोन दफ्तर" if hi else "Bhopal zone offices"
+    body = (f' <p class="small"><a href="{root}">Around</a> › <a href="{root}bhopal/zones">{offices}</a> › {esc(name)}</p>\n <h1>{esc(h1)}</h1>\n <p class="lede">{lede}</p>\n <p>{share(sent, here, hi)}</p>\n'
+            + "\n".join(f" <h2>{esc(q)}</h2>\n <p>{a}</p>" for q, a in qa) + f"\n{below}\n <p>{other_language(path, hi)}</p>")
+    s = list_page(here, title, desc, body).replace('<main id="main" class="wrap doc">', f'<main id="main" class="wrap doc"{attrs}>', 1)
+    tags = f'<link rel="stylesheet" href="{root}civic.css">\n<script src="{root}config.js" defer></script>\n<script src="{root}councillors.js" defer></script>\n'
+    city = "भोपाल" if hi else "Bhopal"
+    place = {"@type": "AdministrativeArea", "name": f"{name}, {city}", "containedInPlace": {"@type": "City", "name": city}}
+    s = s.replace("</head>", tags + twins(path) + ld(place, *office, crumbs(("Around", ""), (offices, "bhopal/zones"), (trail, here))) + "</head>", 1)
+    return swap(s, *HI_SHELL) if hi else s
 
 
-def office_ld(n, s):
-    return {"@type": "GovernmentOffice", "name": f"Bhopal Municipal Corporation, Zone {n}", "telephone": s["phones"][0]["n"],
-            "parentOrganization": {"@type": "GovernmentOrganization", "name": "Bhopal Municipal Corporation"}, "url": f"{SITE}/bhopal/zone-{n}"}
+def office_ld(n, s, hi=False):
+    return {"@type": "GovernmentOffice", "name": f"नगर पालिक निगम, भोपाल, ज़ोन {n}" if hi else f"Bhopal Municipal Corporation, Zone {n}", "telephone": s["phones"][0]["n"],
+            "parentOrganization": {"@type": "GovernmentOrganization", "name": "नगर पालिक निगम, भोपाल" if hi else "Bhopal Municipal Corporation"}, "url": f"{SITE}/{'hi/' if hi else ''}bhopal/zone-{n}"}
 
 
-def area_pages(data, areas):
-    """bhopal/ward/<1-85> and bhopal/pin/<pin>. English with Hindi names; Hindi twins wait for a fluent reader."""
+def area_pages(data, areas, hi=False):
+    """bhopal/ward/<1-85> and bhopal/pin/<pin>, or their Hindi twins under hi/. The Hindi reuses the words of the zone pages; a fluent reader has not checked it yet."""
+    def t(en, h):
+        return h if hi else en
     b = data["cities"]["bhopal"]
     names, calls, x = councillors()[0], b.get("calls", {}), b["next"]
     zones = {int(s["area"].split()[1]): s for s in b["services"] if s.get("area")}
-    zone_of, ward_name = {w[0]: w[1] for w in b["wards"]["list"]}, {w[0]: w[2] for w in b["wards"]["list"]}
-    pins, colonies = areas["pins"]["list"], areas["colonies"]["list"]
-    note = area_sources(b, areas)
-    fixes = ", ".join(f'<a href="../../fix/{g["id"]}">{esc(g["title"].split(" (")[0])}</a>' for g in b["guides"] if g.get("zoned"))
-    city_line = (f'Call the city-wide number, <a href="tel:155304" aria-label="1 5 5 3 0 4">155304</a>. Still not fixed? Call the CM Helpline, {phone_a(x)}, open {x["hours"]}.')
+    zone_of, ward_name = {w[0]: w[1] for w in b["wards"]["list"]}, {w[0]: t(w[2], hindi_part(w[2]) or w[2]) for w in b["wards"]["list"]}
+    pins, colonies = areas["pins"]["list"], [[t(c[0], hindi_part(c[1]) or c[0]), *c[1:]] for c in areas["colonies"]["list"]]
+    note, stop, W, Z = area_sources(b, areas, hi), t(".", "।"), t("Ward", "वार्ड"), t("Zone", "ज़ोन")
+    ask = t("so check your own address: ", "इसलिए अपना पता देखकर मिलाएं: ")
+    fixes = ", ".join(f'<a href="../../fix/{g["id"]}">{esc(t(g["title"].split(" (")[0], g["title_hi"]))}</a>' for g in b["guides"] if g.get("zoned"))
+    all_city = '<a href="tel:155304" aria-label="1 5 5 3 0 4">155304</a>'
+    city_line = t(f'Call the city-wide number, {all_city}. Still not fixed? Call the CM Helpline, {phone_a(x)}, open {x["hours"]}.',
+                  f'पूरे शहर का नंबर: {all_city}। फिर भी ठीक न हो तो सीएम हेल्पलाइन: {phone_a(x)}, {x["hours_hi"]}।')
+    nobody = t("What if nobody answers?", "कोई न उठाए तो?")
 
     def person(n):
-        return f'{esc(names[n - 1][0])} (<span lang="hi">{esc(names[n - 1][1])}</span>)'
-    out = {}
+        return f'{esc(names[n - 1][1])}' if hi else f'{esc(names[n - 1][0])} (<span lang="hi">{esc(names[n - 1][1])}</span>)'
+
+    def lists(where):
+        return f""" <h2 id="fixit">{t(f"Open on Fix It in {where}", f"{where} में Fix It पर खुली शिकायतें")}</h2>
+ <div id="areaOpen"></div>
+ <h2>{t("In the news", "खबरों में")}</h2>
+ <ol class="chg" id="areaNews"></ol>
+ <h2>{t("What do you need?", "क्या काम है?")}</h2>
+ <p>{fixes}{stop}</p>"""
+    out, root = {}, t("", "hi/")
     for n, z in zone_of.items():
         s, first = zones[z], zones[z]["phones"][0]
         mine = sorted(p for p, r in pins.items() if n in r[0])
         whole = [c[0] for c in colonies if c[2] == [n] and len(c) < 5]
         part = [c[0] for c in colonies if n in c[2] and c[0] not in whole]
-        pin_text = ("Likely " if len(mine) == 1 else "It crosses more than one, so check your own address: ") + ", ".join(f'<a href="../pin/{p}">{p}</a>' for p in mine) + "." if mine else "LIVABLE could not match a PIN code to this ward."
-        area = f' <h2>Colonies</h2>\n <p>{f"Likely in this ward: {esc(", ".join(whole))}. " if whole else ""}{f"Partly in it, so ask first: {esc(", ".join(part))}. " if part else ""}Only the 50 biggest colonies are on this list.</p>\n' if whole or part else " <h2>Colonies</h2>\n <p>None of the 50 biggest colonies LIVABLE has mapped falls in this ward.</p>\n"
-        out[f"bhopal/ward/{n}.html"] = area_page(
-            f"bhopal/ward/{n}", f"Bhopal Ward {n} councillor (parshad), zone office and PIN code · LIVABLE",
-            f"Bhopal ward {n}: councillor {names[n - 1][0].title()}, likely Zone {z} office ({num(first['n'])}), PIN code, and problems open on Fix It.",
-            f"Ward {n}", f"Ward {n}, Bhopal", f"{esc(ward_name[n])}. Councillor, zone office and PIN code, each with its source.",
-            [(f"Who is the councillor of Ward {n}?", f'{person(n)}. For a phone number, open <a href="{esc(councillors()[1])}">the corporation’s own list</a>. A councillor does not run the department that fixes a problem.'),
-             (f"Which zone office serves Ward {n}?", f'Likely <a href="../zone-{z}">Zone {z}</a>. Zonal officer: {phone_a(first)}{called(first, calls)}.'),
-             (f"What is the PIN code of Ward {n}?", pin_text),
-             ("What if nobody answers?", city_line)],
-            f""" <h2>Officers of Zone {z}</h2>
+        links = ", ".join(f'<a href="../pin/{p}">{p}</a>' for p in mine)
+        pin_text = (t("Likely ", "संभावित: ") if len(mine) == 1 else t("It crosses more than one, ", "यह एक से ज़्यादा पिन कोड में आता है, ") + ask) + links + stop if mine else t("LIVABLE could not match a PIN code to this ward.", "LIVABLE इस वार्ड से कोई पिन कोड नहीं मिला पाया।")
+        near = (t(f"Likely in this ward: {esc(', '.join(whole))}. ", f"संभवतः इसी वार्ड में: {esc(', '.join(whole))}। ") if whole else "") + (t(f"Partly in it, so ask first: {esc(', '.join(part))}. ", f"सिर्फ कुछ हिस्सा इसमें, इसलिए पहले पूछें: {esc(', '.join(part))}। ") if part else "")
+        near += t("Only the 50 biggest colonies are on this list.", "इस सूची में सिर्फ 50 सबसे बड़ी कॉलोनियां हैं।") if near else t("None of the 50 biggest colonies LIVABLE has mapped falls in this ward.", "LIVABLE ने जो 50 सबसे बड़ी कॉलोनियां मिलाई हैं, उनमें से कोई इस वार्ड में नहीं है।")
+        who = t(names[n - 1][0].title(), names[n - 1][1])
+        out[f"{root}bhopal/ward/{n}.html"] = area_page(
+            f"bhopal/ward/{n}", hi, t(f"Bhopal Ward {n} councillor (parshad), zone office and PIN code · LIVABLE", f"भोपाल वार्ड {n}: पार्षद, ज़ोन दफ्तर और पिन कोड · LIVABLE"),
+            t(f"Bhopal ward {n}: councillor {who}, likely Zone {z} office ({num(first['n'])}), PIN code, and problems open on Fix It.",
+              f"भोपाल वार्ड {n}: पार्षद {who}, संभावित ज़ोन {z} दफ्तर ({num(first['n'])}), पिन कोड और Fix It पर खुली शिकायतें।"),
+            f"{W} {n}", t(f"Ward {n}, Bhopal", f"वार्ड {n}, भोपाल"), t(f"{esc(ward_name[n])}. Councillor, zone office and PIN code, each with its source.", f"{esc(ward_name[n])}। पार्षद, ज़ोन दफ्तर और पिन कोड, हर एक अपने स्रोत के साथ।"),
+            [(t(f"Who is the councillor of Ward {n}?", f"वार्ड {n} के पार्षद कौन हैं?"),
+              t(f'{person(n)}. For a phone number, open <a href="{esc(councillors()[1])}">the corporation’s own list</a>. A councillor does not run the department that fixes a problem.',
+                f'{person(n)}। फ़ोन नंबर के लिए <a href="{esc(councillors()[1])}">निगम की अपनी सूची</a> खोलें। समस्या ठीक करने वाला विभाग पार्षद नहीं चलाते।')),
+             (t(f"Which zone office serves Ward {n}?", f"वार्ड {n} किस ज़ोन दफ्तर में आता है?"),
+              t(f'Likely <a href="../zone-{z}">Zone {z}</a>. Zonal officer: {phone_a(first)}{called(first, calls)}.', f'संभवतः <a href="../zone-{z}">ज़ोन {z}</a>। ज़ोन अधिकारी: {phone_a(first)}{called(first, calls, True)}।')),
+             (t(f"What is the PIN code of Ward {n}?", f"वार्ड {n} का पिन कोड क्या है?"), pin_text),
+             (nobody, city_line)],
+            f""" <h2>{t(f"Officers of Zone {z}", f"ज़ोन {z} के अधिकारी")}</h2>
  <table class="mt-table">
-  <thead><tr><th scope="col">Job</th><th scope="col">Officer</th><th scope="col">Phone</th></tr></thead>
-  <tbody>{officers(s, calls)}</tbody>
+  <thead><tr><th scope="col">{t("Job", "काम")}</th><th scope="col">{t("Officer", "अधिकारी")}</th><th scope="col">{t("Phone", "फ़ोन")}</th></tr></thead>
+  <tbody>{officers(s, calls, hi)}</tbody>
  </table>
-{area} <h2 id="fixit">Open on Fix It in Ward {n}</h2>
- <div id="areaOpen"></div>
- <h2>In the news</h2>
- <ol class="chg" id="areaNews"></ol>
- <h2>What do you need?</h2>
- <p>{fixes}.</p>
- <p>Next wards: {", ".join(f'<a href="{k}">{k}</a>' for k in (n - 1, n + 1) if k in zone_of)}. <a href="../councillors">All 85 wards</a>.</p>
-{note}""", [office_ld(z, s)], f"Ward {n}", f' data-ward="{n}"')
+ <h2>{t("Colonies", "कॉलोनियां")}</h2>
+ <p>{near}</p>
+{lists(f"{W} {n}")}
+ <p>{t("Next wards", "पास के वार्ड")}: {", ".join(f'<a href="{k}">{k}</a>' for k in (n - 1, n + 1) if k in zone_of)}{stop} <a href="../councillors">{t("All 85 wards", "सभी 85 वार्ड")}</a>{stop}</p>
+{note}""", [office_ld(z, s, hi)], f"{W} {n}",
+            t(f"Ward {n}, Bhopal: councillor {who}, likely Zone {z} office {num(first['n'])}. Who to call and what is still open:", f"वार्ड {n}, भोपाल: पार्षद {who}, संभावित ज़ोन {z} दफ्तर {num(first['n'])}। किसे कॉल करें और क्या अब भी खुला है:"),
+            f' data-ward="{n}"')
     for pin, r in sorted(pins.items()):
         zs = sorted({zone_of[w] for w in r[0]})
-        rows = "".join(f'<tr><td><a href="../ward/{w}">{w}. {esc(ward_name[w])}</a></td><td>{person(w)}</td><td><a href="../zone-{zone_of[w]}">Zone {zone_of[w]}</a></td></tr>' for w in r[0])
-        offices = "; ".join(f'<a href="../zone-{z}">Zone {z}</a>, {phone_a(zones[z]["phones"][0])}' for z in zs)
-        one = len(r[0]) == 1
-        out[f"bhopal/pin/{pin}.html"] = area_page(
-            f"bhopal/pin/{pin}", f"PIN code {pin} Bhopal: ward, councillor and zone office · LIVABLE",
-            f"{pin} in Bhopal: likely ward{'' if one else 's'} {', '.join(map(str, r[0][:8]))}{' and more' if len(r[0]) > 8 else ''}, with councillors and the zone office numbers to call.",
-            f"PIN {pin}", f"PIN code {pin}, Bhopal", f"Which ward and zone office serve {pin}, and who to call.",
-            [(f"Which ward is {pin} in?", (f'Likely <a href="../ward/{r[0][0]}">Ward {r[0][0]}</a>.' if one else f"It crosses {len(r[0])} wards, so check your own address: " + ", ".join(f'<a href="../ward/{w}">{w}</a>' for w in r[0]) + ".")
-              + (" Part of this PIN code is outside the city’s wards." if len(r) > 1 else "")),
-             (f"Which nagar nigam zone office serves {pin}?", f"Likely {offices}." if len(zs) == 1 else f"It depends on your ward: {offices}."),
-             ("What if nobody answers?", city_line)],
-            f""" <h2>Wards and councillors in {pin}</h2>
+        rows = "".join(f'<tr><td><a href="../ward/{w}">{w}. {esc(ward_name[w])}</a></td><td>{person(w)}</td><td><a href="../zone-{zone_of[w]}">{Z} {zone_of[w]}</a></td></tr>' for w in r[0])
+        offices = "; ".join(f'<a href="../zone-{z}">{Z} {z}</a>, {phone_a(zones[z]["phones"][0])}' for z in zs)
+        one, some, more = len(r[0]) == 1, ", ".join(map(str, r[0][:8])), len(r[0]) > 8
+        links = ", ".join(f'<a href="../ward/{w}">{w}</a>' for w in r[0])
+        out[f"{root}bhopal/pin/{pin}.html"] = area_page(
+            f"bhopal/pin/{pin}", hi, t(f"PIN code {pin} Bhopal: ward, councillor and zone office · LIVABLE", f"पिन कोड {pin} भोपाल: वार्ड, पार्षद और ज़ोन दफ्तर · LIVABLE"),
+            t(f"{pin} in Bhopal: likely ward{'' if one else 's'} {some}{' and more' if more else ''}, with councillors and the zone office numbers to call.",
+              f"भोपाल का {pin}: संभावित वार्ड {some}{' और अन्य' if more else ''}, पार्षदों के नाम और ज़ोन दफ्तर के नंबर।"),
+            t(f"PIN {pin}", f"पिन {pin}"), t(f"PIN code {pin}, Bhopal", f"पिन कोड {pin}, भोपाल"), t(f"Which ward and zone office serve {pin}, and who to call.", f"{pin} किस वार्ड और ज़ोन दफ्तर में आता है, और किसे कॉल करें।"),
+            [(t(f"Which ward is {pin} in?", f"{pin} किस वार्ड में है?"),
+              (t(f'Likely <a href="../ward/{r[0][0]}">Ward {r[0][0]}</a>.', f'संभवतः <a href="../ward/{r[0][0]}">वार्ड {r[0][0]}</a>।') if one else t(f"It crosses {len(r[0])} wards, ", f"यह {len(r[0])} वार्डों में फैला है, ") + ask + links + stop)
+              + (t(" Part of this PIN code is outside the city’s wards.", " इस पिन कोड का कुछ हिस्सा शहर के वार्डों से बाहर है।") if len(r) > 1 else "")),
+             (t(f"Which nagar nigam zone office serves {pin}?", f"{pin} में नगर निगम का कौन सा ज़ोन दफ्तर है?"), (t("Likely ", "संभवतः ") if len(zs) == 1 else t("It depends on your ward: ", "यह आपके वार्ड पर निर्भर है: ")) + offices + stop),
+             (nobody, city_line)],
+            f""" <h2>{t(f"Wards and councillors in {pin}", f"{pin} के वार्ड और पार्षद")}</h2>
  <table class="mt-table">
-  <thead><tr><th scope="col">Ward</th><th scope="col">Councillor</th><th scope="col">Likely zone</th></tr></thead>
+  <thead><tr><th scope="col">{W}</th><th scope="col">{t("Councillor", "पार्षद")}</th><th scope="col">{t("Likely zone", "संभावित ज़ोन")}</th></tr></thead>
   <tbody>{rows}</tbody>
  </table>
- <h2 id="fixit">Open on Fix It in {pin}</h2>
- <div id="areaOpen"></div>
- <h2>In the news</h2>
- <ol class="chg" id="areaNews"></ol>
- <h2>What do you need?</h2>
- <p>{fixes}.</p>
- <p>Other PIN codes: {", ".join(f'<a href="{p}">{p}</a>' for p in sorted(pins) if p != pin)}.</p>
-{note}""", [office_ld(z, zones[z]) for z in zs], pin, f' data-pin="{pin}"')
+{lists(pin)}
+ <p>{t("Other PIN codes", "दूसरे पिन कोड")}: {", ".join(f'<a href="{p}">{p}</a>' for p in sorted(pins) if p != pin)}{stop}</p>
+{note}""", [office_ld(z, zones[z], hi) for z in zs], pin,
+            t(f"PIN code {pin}, Bhopal: its wards, councillors and zone office numbers:", f"पिन कोड {pin}, भोपाल: वार्ड, पार्षद और ज़ोन दफ्तर के नंबर:"), f' data-pin="{pin}"')
     return out
 
 
@@ -721,6 +761,7 @@ def bhopal_lists(data):
         f'<td><a href="zone-{z}">Zone {z}</a></td></tr>' for n, z, ward, _ in w["list"])
     people = f""" <h1>Bhopal ward councillors: all 85 wards</h1>
  <p class="lede">Your councillor (parshad, पार्षद) represents your ward in Bhopal nagar nigam (नगर निगम), the municipal corporation.</p>
+ <p>{share("Who is your parshad? All 85 Bhopal wards, with the councillor and zone office:", "bhopal/councillors")}</p>
  <p>For a phone number, open <a href="{esc(url)}">the corporation’s own list</a>. For water, garbage or a broken road, <a href="../">call the office that fixes it</a> first.</p>
  <table class="mt-table">
   <thead><tr><th scope="col">Ward</th><th scope="col">Councillor</th><th scope="col">Likely zone</th></tr></thead>
@@ -730,7 +771,23 @@ def bhopal_lists(data):
  </table>
  <h2>Where this comes from</h2>
  <p>Councillors: <a href="{esc(url)}">Bhopal Municipal Corporation, corporators list</a>. {LABELS["officially_reported"]}, checked {day(checked)}. The list shows no date and no party. Names are spelled as the corporation prints them.</p>
- <p>{zone_note}</p>"""
+ <p>{zone_note}</p>
+ <p>{other_language("bhopal/councillors", False)}</p>"""
+    rows_hi = "\n".join(f'  <tr id="ward-{n}"><td><a href="ward/{n}">{n}. {esc(hindi_part(ward) or ward)}</a></td><td>{esc(names[n - 1][1])}</td><td><a href="zone-{z}">ज़ोन {z}</a></td></tr>' for n, z, ward, _ in w["list"])
+    people_hi = f""" <h1>भोपाल के पार्षद: सभी 85 वार्ड</h1>
+ <p class="lede">पार्षद भोपाल नगर निगम में आपके वार्ड के चुने हुए प्रतिनिधि हैं।</p>
+ <p>{share("आपके पार्षद कौन हैं? भोपाल के सभी 85 वार्ड, पार्षद और ज़ोन दफ्तर:", "hi/bhopal/councillors", True)}</p>
+ <p>फ़ोन नंबर के लिए <a href="{esc(url)}">निगम की अपनी सूची</a> खोलें। पानी, कचरा या खराब सड़क के लिए पहले <a href="../fix/water">उसे ठीक करने वाले दफ्तर</a> को कॉल करें।</p>
+ <table class="mt-table">
+  <thead><tr><th scope="col">वार्ड</th><th scope="col">पार्षद</th><th scope="col">संभावित ज़ोन</th></tr></thead>
+  <tbody>
+{rows_hi}
+  </tbody>
+ </table>
+ <h2>यह जानकारी कहां से है</h2>
+ <p>पार्षद: <a href="{esc(url)}">भोपाल नगर निगम की पार्षद सूची</a>। आधिकारिक स्रोत से, जांचा {day(checked, True)}। सूची में तारीख और पार्टी नहीं लिखी है। नाम वैसे ही लिखे हैं जैसे निगम ने छापे हैं।</p>
+ <p>वार्ड किस ज़ोन में है: {zone_src}। यह परिषद की 2022 की सूची पर है। स्वतंत्र रिपोर्ट, जांचा {day(w["checked"], True)}। निगम ने इसकी पुष्टि नहीं की है, इसलिए पहले पूछें।</p>
+ <p>{other_language("bhopal/councillors", True)}</p>"""
     zones = [s for s in b["services"] if s.get("area")]
     blocks = []
     for s in zones:
@@ -748,37 +805,44 @@ def bhopal_lists(data):
  <p>{zone_note}</p>"""
     return {
         "bhopal/councillors.html": with_civic(list_page("bhopal/councillors", "Bhopal ward councillor (parshad) list: all 85 wards · LIVABLE",
-                                             "Who is the parshad of your ward in Bhopal? All 85 nagar nigam councillors by ward number, in English and Hindi, with the source and date.", people)),
+                                             "Who is the parshad of your ward in Bhopal? All 85 nagar nigam councillors by ward number, in English and Hindi, with the source and date.", people)).replace("</head>", twins("bhopal/councillors") + "</head>", 1),
+        "hi/bhopal/councillors.html": swap(list_page("hi/bhopal/councillors", "भोपाल पार्षद सूची: सभी 85 वार्ड · LIVABLE", "भोपाल में आपके वार्ड के पार्षद कौन हैं? नगर निगम के सभी 85 पार्षद, वार्ड नंबर के हिसाब से, स्रोत और तारीख के साथ।", people_hi)
+                                           .replace("</head>", twins("bhopal/councillors") + "</head>", 1), *HI_SHELL),
         "bhopal/zones.html": list_page("bhopal/zones", "Bhopal nagar nigam zone office numbers: all 21 zones · LIVABLE",
                                        "Phone numbers for all 21 Bhopal nagar nigam zones, with the likely wards of each, from the corporation’s own directory.", offices),
     }
 
 
-def power_cuts_page(data):
-    """Today's and tomorrow's newspaper lists, filled in by power-cuts.js; who to call is written in the page."""
+def power_cuts_page(data, hi=False):
+    """Today's and tomorrow's newspaper lists, filled in by functions/bhopal/power-cuts.js or, without it, by power-cuts.js; who to call is written in the page."""
+    def t(en, h):
+        return h if hi else en
     [g] = [g for g in data["cities"]["bhopal"]["guides"] if g["id"] == "power"]
-    phones = " or ".join(phone_a(p) for p in g["phones"])
-    share = quote(f"Bhopal power cuts, today and tomorrow (bijli kab jayegi): {SITE}/bhopal/power-cuts")
-    body = f""" <h1>Bhopal power cuts: today and tomorrow</h1>
- <p class="lede">Which areas have a planned power cut (बिजली कटौती), as the newspapers list them. Open a list to see every area and its hours.</p>
- <div id="cuts" class="ar" aria-live="polite"><p>The lists load here. If they do not, call <a href="tel:1912" aria-label="1 9 1 2">1912</a>.</p></div>
- <p><a class="btn" href="https://wa.me/?text={share}" target="_blank" rel="noopener">Share on WhatsApp</a></p>
- <h2>Power gone, and your area is not listed?</h2>
- <p>Call {phones}, the power company’s complaint numbers. Keep your bill or consumer number handy. <a href="../fix/power">What to do if it is not fixed</a>.</p>
- <p class="small">{LABELS["officially_reported"]}, checked {day(g["checked"])}: <a href="{esc(g["src"][0]["url"])}">{esc(g["src"][0]["name"])}</a>.</p>
- <h2>Where this comes from</h2>
- <p>These are headlines from Free Press Journal and Nai Dunia. Each names only a few of the areas; the full list is in the article. LIVABLE has not confirmed them with the power company, and plans can change on the day. {LABELS["unconfirmed"]}.</p>"""
-    s = list_page("bhopal/power-cuts", "Bhopal power cut today and tomorrow: areas and timings · LIVABLE",
-                  "Planned power cuts in Bhopal today and tomorrow: the newspaper lists of areas and hours, and the official number to call, 1912.", body)
-    return s.replace("</head>", '<link rel="preconnect" href="https://zmpjzdvcmwggvpdovdzw.supabase.co" crossorigin>\n<script src="../config.js" defer></script>\n<script src="../power-cuts.js" defer></script>\n</head>', 1)
+    phones, path, here = t(" or ", " या ").join(phone_a(p) for p in g["phones"]), "bhopal/power-cuts", t("", "hi/") + "bhopal/power-cuts"
+    call = '<a href="tel:1912" aria-label="1 9 1 2">1912</a>'
+    seen = f'<a href="{esc(g["src"][0]["url"])}">{esc(g["src"][0]["name"])}</a>'
+    body = f""" <h1>{t("Bhopal power cuts: today and tomorrow", "भोपाल में बिजली कटौती: आज और कल")}</h1>
+ <p class="lede">{t("Which areas have a planned power cut (बिजली कटौती), as the newspapers list them. Open a list to see every area and its hours.", "किन इलाकों में बिजली कटौती तय है, अखबारों की सूची के अनुसार। हर इलाका और समय देखने के लिए सूची खोलें।")}</p>
+ <div id="cuts" class="ar" aria-live="polite"><p>{t(f"The lists load here. If they do not, call {call}.", f"सूची यहां खुलेगी। न खुले तो {call} पर कॉल करें।")}</p></div>
+ <p>{share(t("Bhopal power cuts, today and tomorrow (bijli kab jayegi):", "भोपाल में बिजली कटौती, आज और कल:"), here, hi)}</p>
+ <h2>{t("Power gone, and your area is not listed?", "बिजली गई है, और आपका इलाका सूची में नहीं है?")}</h2>
+ <p>{t(f"Call {phones}, the power company’s complaint numbers. Keep your bill or consumer number handy.", f"{phones} पर कॉल करें, ये बिजली कंपनी के शिकायत नंबर हैं। बिल या उपभोक्ता नंबर पास रखें।")} <a href="../fix/power">{t("What to do if it is not fixed", "ठीक न हो तो क्या करें")}</a>{t(".", "।")}</p>
+ <p class="small">{t(LABELS["officially_reported"], "आधिकारिक स्रोत से")}, {t("checked", "जांचा")} {day(g["checked"], hi)}: {seen}{t(".", "।")}</p>
+ <h2>{t("Where this comes from", "यह जानकारी कहां से है")}</h2>
+ <p>{t(f"These are headlines from Free Press Journal and Nai Dunia. Each names only a few of the areas; the full list is in the article. LIVABLE has not confirmed them with the power company, and plans can change on the day. {LABELS['unconfirmed']}.", "ये Free Press Journal और नई दुनिया के शीर्षक हैं। हर शीर्षक में कुछ ही इलाकों के नाम होते हैं; पूरी सूची खबर में है। LIVABLE ने बिजली कंपनी से इनकी पुष्टि नहीं की है, और योजना उसी दिन बदल सकती है। अपुष्ट।")}</p>
+ <p>{other_language(path, hi)}</p>"""
+    s = list_page(here, t("Bhopal power cut today and tomorrow: areas and timings · LIVABLE", "भोपाल बिजली कटौती आज और कल: इलाके और समय · LIVABLE"),
+                  t("Planned power cuts in Bhopal today and tomorrow: the newspaper lists of areas and hours, and the official number to call, 1912.", "भोपाल में आज और कल कहां बिजली कटौती तय है: अखबारों की सूची में इलाके और समय, और शिकायत का आधिकारिक नंबर 1912।"), body)
+    base = "../" * here.count("/")
+    s = s.replace("</head>", twins(path) + f'<link rel="preconnect" href="https://zmpjzdvcmwggvpdovdzw.supabase.co" crossorigin>\n<script src="{base}config.js" defer></script>\n<script src="{base}power-cuts.js" defer></script>\n</head>', 1)
+    return swap(s, *HI_SHELL) if hi else s
 
 
 def sitemap(data, areas):
     """No lastmod: a date nobody updates is worse than none, and search engines treat it as optional."""
     urls = [SITE + p for p in PAGES]
-    twice = [f"fix/{g['id']}" for g in data["cities"]["bhopal"]["guides"]] + [f"bhopal/zone-{n}" for n in range(1, 22)]
+    twice = [f"fix/{g['id']}" for g in data["cities"]["bhopal"]["guides"]] + [f"bhopal/zone-{n}" for n in range(1, 22)] + ["bhopal/power-cuts", "bhopal/councillors"] + [f"bhopal/ward/{n}" for n in range(1, 86)] + [f"bhopal/pin/{p}" for p in sorted(areas)]
     urls[1:1] = [f"{SITE}/{hi}{x}" for x in twice for hi in ("", "hi/")]
-    urls += [f"{SITE}/bhopal/ward/{n}" for n in range(1, 86)] + [f"{SITE}/bhopal/pin/{p}" for p in sorted(areas)]
     urls.append(f"{SITE}/nearme/bhopal")  # the other cities are Beta: they stay open, and come back here when they match Bhopal
     rows = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
@@ -908,10 +972,10 @@ def build():
     files |= {f"fix/{g['id']}.html": fix_page(template, data, g) for g in data["cities"]["bhopal"]["guides"]}
     files |= {f"hi/fix/{g['id']}.html": fix_page_hi(template, data, g) for g in data["cities"]["bhopal"]["guides"]}
     files |= bhopal_lists(data)
-    files["bhopal/power-cuts.html"] = power_cuts_page(data)
+    files |= {f"{h}bhopal/power-cuts.html": power_cuts_page(data, bool(h)) for h in ("", "hi/")}
     areas = load_areas()
     files |= {f"{h}bhopal/zone-{s['area'].split()[1]}.html": zone_page(data, areas, s, bool(h)) for s in data["cities"]["bhopal"]["services"] if s.get("area") for h in ("", "hi/")}
-    files |= area_pages(data, areas)
+    files |= area_pages(data, areas) | area_pages(data, areas, True)
     files["llms.txt"] = llms(data)
     services = load_services()
     files["nearme-services.js"] = services_js(services)
@@ -936,7 +1000,7 @@ def build():
 
 
 if __name__ == "__main__":
-    for d in ("nearme", "fix", "bhopal", "bhopal/ward", "bhopal/pin", "hi/fix", "hi/bhopal", "b"):
+    for d in ("nearme", "fix", "bhopal", "bhopal/ward", "bhopal/pin", "hi/fix", "hi/bhopal", "hi/bhopal/ward", "hi/bhopal/pin", "b"):
         (FRONTEND / d).mkdir(parents=True, exist_ok=True)
     if "--fresh" in sys.argv:
         snapshot.fetch(area_names(load_data()["cities"]["bhopal"], load_areas()))

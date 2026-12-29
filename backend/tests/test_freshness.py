@@ -202,6 +202,12 @@ def test_the_power_cut_page_is_sent_with_its_lists_or_as_it_was(tmp_path):
     assert out["failed"][0] == out["html"]
 
 
+def test_the_power_cut_lists_come_in_hindi_too():
+    row = {"title": "Bhopal Power Cut December 29: Kolar", "published_at": "2026-12-28T14:00:00Z", "publisher": "Paper", "url": "https://x.test/1", "language": "en"}
+    text = node(f"await import({json.dumps((ROOT / 'frontend/power-cuts.js').as_uri())});console.log(cuts.show([{json.dumps(row)}],Date.parse('2026-12-29T05:00:00Z'),true).html)")
+    assert "आज, मंगलवार, 29 दिसंबर" in text and "छपी" in text and "अभी सूची नहीं आई" in text and "Today" not in text
+
+
 def test_the_functions_use_the_websites_own_database():
     cfg = (ROOT / "frontend/config.js").read_text(encoding="utf-8")
     url, key = (re.search(rf"{k}:'([^']+)'", cfg)[1] for k in ("supabaseUrl", "supabaseAnonKey"))

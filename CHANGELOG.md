@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 — Hindi place pages, and sharing
+
+- Hindi versions of the power-cut page, the list of 85 councillors, and every ward and PIN page (119 pages), under `/hi/bhopal/`. Each pair names the other for search engines. Hindi zone pages now lead to Hindi ward and PIN pages.
+- On the Hindi pages a Hindi headline stands alone: no English machine translation beside it.
+- "Share on WhatsApp" on the ward, PIN and councillor pages, in both languages, with a message about that place.
+- NOT CHECKED: the Hindi, by a fluent reader. It reuses the wording of the zone pages where it can.
+
 ## 2026-12-29 — The power-cut page can be read by search engines
 
 - `/bhopal/power-cuts` said only "The lists load here" until a script ran, so a search result or a WhatsApp preview had no cut in it. The lists are now in the page when it is sent, and its title carries today's date when a list for today was found. If the lists do not come within 3 seconds, the page is sent as before.

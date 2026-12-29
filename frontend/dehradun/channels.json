@@ -16,7 +16,7 @@
   "nnd_contact": {
    "name": "Nagar Nigam Dehradun, Contact us",
    "url": "https://nndehradun.uk.gov.in/contact-us/",
-   "checked": "2026-12-26",
+   "checked": "2026-12-29",
    "find": [
     "nagarnigam.ddn@gmail.com"
    ]
@@ -24,7 +24,7 @@
   "nnd_home": {
    "name": "Nagar Nigam Dehradun website, home page",
    "url": "https://nndehradun.uk.gov.in/",
-   "checked": "2026-12-26",
+   "checked": "2026-12-29",
    "find": [
     "18001804571",
     "7817939719"
@@ -33,7 +33,7 @@
   "nnd_services": {
    "name": "Nagar Nigam Dehradun, Services",
    "url": "https://nndehradun.uk.gov.in/services/",
-   "checked": "2026-12-26",
+   "checked": "2026-12-29",
    "find": [
     "Light Complaint",
     "Drainage Complaint"
@@ -42,7 +42,7 @@
   "ujs_home": {
    "name": "Uttarakhand Jal Sansthan website, home page",
    "url": "https://ujs.uk.gov.in/",
-   "checked": "2026-12-26",
+   "checked": "2026-12-29",
    "find": [
     "Consumercomplaintform",
     "1916"
@@ -51,7 +51,7 @@
   "ujs_contact": {
    "name": "Uttarakhand Jal Sansthan, Contact us",
    "url": "https://ujs.uk.gov.in/contact-us/",
-   "checked": "2026-12-26",
+   "checked": "2026-12-29",
    "find": [
     "seurban-ujs-uk@nic.in"
    ]
@@ -59,7 +59,7 @@
   "upcl_home": {
    "name": "UPCL website, home page",
    "url": "https://upcl.uk.gov.in/",
-   "checked": "2026-12-26",
+   "checked": "2026-12-29",
    "find": [
     "customercare@upcl.org",
     "1912"

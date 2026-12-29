@@ -1,68 +1,68 @@
 {
  "air": {
-  "value": 119.66666666666667,
+  "value": 136.0,
   "n": 3,
-  "at": "2026-12-29T05:30:00+00:00",
+  "at": "2026-12-29T11:30:00+00:00",
   "unit": "µg/m³",
   "source": "OpenAQ API v3",
   "stations": [
    {
     "name": "Idgah Hills",
-    "value": 138,
-    "at": "2026-12-29T05:00:00+00:00"
+    "value": 147,
+    "at": "2026-12-29T11:00:00+00:00"
    },
    {
     "name": "T T Nagar",
-    "value": 120,
-    "at": "2026-12-29T05:30:00+00:00"
+    "value": 141,
+    "at": "2026-12-29T11:30:00+00:00"
    },
    {
     "name": "Paryavaran Parisar",
-    "value": 101,
-    "at": "2026-12-29T05:15:00+00:00"
+    "value": 120,
+    "at": "2026-12-29T11:15:00+00:00"
    }
   ],
-  "made": "2026-12-29T13:09:36+05:30"
+  "made": "2026-12-29T19:14:45+05:30"
  },
  "news": {
   "top": [
    {
-    "url": "https://www.patrika.com/bhopal-news/buying-a-home-in-bhopal-has-become-more-expensive-land-prices-have-increased-tenfold-over-the-last-10-years-21357457",
-    "title": "भोपाल में घर खरीदना हुआ महंगा, 10 गुना बढ़ें जमीन के रेट, 7 हजार वाली अब ’50 हजार’ रुपए वर्गमीटर",
-    "language": "hi",
-    "title_en": "Buying a house in Bhopal has become expensive, 10 times increase the rate of land, 7 thousand is now 50 thousand rupees per square meter",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "Patrika News",
-    "sort_date": "2026-12-29T06:11:22+00:00",
+    "url": "https://news.webindia123.com/news/Articles/India/20261229/4538147.html",
+    "title": "MP : Congress MLA Masood accuses state govt of double standards over Bhopal , Singrauli incidents ; BJP hits back",
+    "language": "en",
+    "title_en": null,
+    "title_en_method": null,
+    "publisher": "news.webindia123.com",
+    "sort_date": "2026-12-29T13:15:00+00:00",
     "verification": "unconfirmed",
-    "topic": "housing_land_construction"
+    "topic": ""
    },
    {
-    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/mp-10-metro-pillars-to-be-rebuilt-over-alignment-error-contractor-to-bear-the-cost-says-md-2026-12-29",
-    "title": "एमपी 2 से 3 इंच की चूक से तोड़े जा रहे मेट्रो के 10 पिलर, एमडी बोले- दोबारा निर्माण का खर्च ठेकेदार उठाएगा",
-    "language": "hi",
-    "title_en": "10 pillars of Metro being broken by MP 2 to 3 inch gap, MD said - The cost of reconstruction will be borne by the contractor.",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "अमर उजाला",
-    "sort_date": "2026-12-29T06:02:50+00:00",
+    "url": "https://www.prokerala.com/news/articles/a1854958.html",
+    "title": "Bhopal Fortuner crash : MP minister seeks hostel SOP amid  love jihad  allegations",
+    "language": "en",
+    "title_en": null,
+    "title_en_method": null,
+    "publisher": "prokerala.com",
+    "sort_date": "2026-12-29T13:00:00+00:00",
     "verification": "unconfirmed",
-    "topic": "roads_transport"
+    "topic": ""
    },
    {
-    "url": "https://www.mpbreakingnews.in/bhopal/jaiavardhan-singh-targets-mp-government-over-bhopal-roads-condition-952547",
-    "title": "जहां भरोसा किया, वहीं गड्ढा: जयवर्धन सिंह ने भोपाल की सड़कों पर सरकार को घेरा, बोले- सिर्फ भ्रष्टाचार पथ",
+    "url": "https://navbharatlive.com/madhya-pradesh/bhopal/bhopal-fortuner-accident-sit-love-jihad-angle-rameshwar-sharma-statement-srr21",
+    "title": "भोपाल फॉर्च्यूनर हादसे में SIT की बैठक में लव जिहाद एंगल पर चर्चा, रामेश्वर शर्मा ने जताई बड़े गिरोह की आशंका",
     "language": "hi",
-    "title_en": "Where there is trust, there is a pit.: Jayawardhan Singh surrounded the government on the streets of Bhopal, said - only corruption path",
+    "title_en": "Love Jihad angle discussed at SIT meeting in Bhopal Fortuneer accident, Rameshwar Sharma fears big gang",
     "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "MP Breaking News",
-    "sort_date": "2026-12-29T05:51:49+00:00",
+    "publisher": "Navbharat Live",
+    "sort_date": "2026-12-29T12:38:32.317+00:00",
     "verification": "unconfirmed",
-    "topic": "roads_transport"
+    "topic": ""
    }
   ],
-  "day": 94,
-  "more": false,
-  "made": "2026-12-29T13:09:36+05:30"
+  "day": 100,
+  "more": true,
+  "made": "2026-12-29T19:14:45+05:30"
  },
  "fixit": {
   "counts": {
@@ -80,7 +80,7 @@
   },
   "month": "2026-12-01",
   "on": "2026-12-29",
-  "made": "2026-12-29T13:09:36+05:30"
+  "made": "2026-12-29T19:14:45+05:30"
  },
  "open": {
   "ward": {},
@@ -90,7 +90,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-29T13:09:36+05:30"
+  "made": "2026-12-29T19:14:45+05:30"
  },
  "area": {
   "list": [
@@ -241,6 +241,6 @@
     }
    }
   ],
-  "made": "2026-12-29T13:09:36+05:30"
+  "made": "2026-12-29T19:14:45+05:30"
  }
 }

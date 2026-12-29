@@ -2,9 +2,9 @@
    Database answers are never cached: stale public records would be shown as current.
    V, AROUND and REEL are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-7fee4037d9';
-const CITY={"bhopal":"b/around-bhopal.dc0fb1bd5a.js","dehradun":"b/around-dehradun.59bd28e6e1.js","delhi":"b/around-delhi.13ccf9a6bb.js","mumbai":"b/around-mumbai.518603b6c8.js","bengaluru":"b/around-bengaluru.17f1ff6056.js","lucknow":"b/around-lucknow.acfc7c0a61.js"};
-const AROUND=["./","b/around.706cdee372.css","b/home.374be37c22.css","b/config.e45719b7d6.js","b/around-bhopal.dc0fb1bd5a.js","b/home-later.1236054cc6.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2","b/map-data.2655b466e3.js","b/map-places.32dd0cca1f.js"];
+const V='livable-9412aa6207';
+const CITY={"bhopal":"b/around-bhopal.ea1610f762.js","dehradun":"b/around-dehradun.f7108643f9.js","delhi":"b/around-delhi.885dd7add2.js","mumbai":"b/around-mumbai.8bffe9dd09.js","bengaluru":"b/around-bengaluru.739d05752b.js","lucknow":"b/around-lucknow.268180be59.js"};
+const AROUND=["./","b/around.706cdee372.css","b/home.374be37c22.css","b/config.e45719b7d6.js","b/around-bhopal.ea1610f762.js","b/home-later.1236054cc6.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2","b/map-data.2655b466e3.js","b/map-places.32dd0cca1f.js"];
 const REEL=["reel","b/reel.4b5aa46eb9.css","b/config.e45719b7d6.js","b/reel.25d6fb5c8b.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
 // Only what this phone opened is saved: Around with the page and city on screen, the reel, or both.
 self.addEventListener('install',e=>e.waitUntil((async()=>{

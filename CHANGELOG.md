@@ -11,6 +11,9 @@
 - New: terms, moderation rules, a corrections form, "Report abuse" on every case, share pictures for cases and guides, a sitemap of cases.
 - "Needs JavaScript" is gone from every page.
 - For the owner: photo consent, corrections, numbers and a log of status changes on `/admin`.
+- Email addresses can be read without JavaScript: Cloudflare used to replace them with "[email protected]".
+- A page whose script fails adds one to a daily total on `/admin` (migration 0045). No message or phone is recorded.
+- The hourly photo job is started by the collection job when GitHub skips its schedule.
 - Fixed: on the Hindi pages a case title could be replaced by the page's general title.
 - Audit before the work: [docs/audit-2026-12-29.md](docs/audit-2026-12-29.md).
 

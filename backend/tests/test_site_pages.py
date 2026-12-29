@@ -310,7 +310,7 @@ def test_know_bhopal_is_named_the_same_everywhere():
         if path.suffix in (".html", ".js", ".txt"):
             assert "city memory" not in path.read_text(encoding="utf-8").lower(), path
     city = (ROOT / "frontend" / "city.html").read_text(encoding="utf-8")
-    assert "<title>Know your city: Bhopal air, news, representatives and numbers | LIVABLE</title>" in city and "https://livable.today/city</loc>" in build.build()["sitemap.xml"]
+    assert "<title>Know Bhopal: air, news, representatives and numbers | LIVABLE</title>" in city and "https://livable.today/city</loc>" in build.build()["sitemap.xml"]
 
 
 def graph(page):
@@ -404,3 +404,10 @@ def test_the_tracking_page_knows_the_office_of_every_ward_and_pin_code():
     for s in (s for s in b["services"] if s.get("area")):
         assert [n for _, n in z["zones"][s["area"].split()[1]]] == [p["n"] for p in s["phones"]]
         assert [build.officer(p)[0] for p in s["phones"]] == list(build.ROLE_HI)  # track.js names the three jobs by this order
+
+
+def test_addresses_are_not_hidden_by_cloudflare():
+    """Its email protection shows "[email protected]" to anyone without JavaScript."""
+    for name, page in build.build().items():
+        if name.endswith(".html") and "mailto:" in page:
+            assert page.index("<!--email_off-->") < page.index("mailto:", page.index("<body")) < page.index("<!--/email_off-->"), name

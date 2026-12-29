@@ -43,7 +43,7 @@ if(typeof addEventListener==='function')(()=>{
   const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=hi?'रीफ़्रेश करें':'Refresh';b.addEventListener('click',()=>fresh(b));
   el.setAttribute('role','alert');el.replaceChildren(hi?'इस पेज को रीफ़्रेश करना होगा। ':'This page needs a refresh. ',b)}};
  // a part that is only slow draws over the message when it arrives
- const wait=()=>{if(set)return;set=true;const go=()=>setTimeout(tell,1500);document.readyState==='complete'?go():addEventListener('load',go)};
+ const wait=()=>{if(set)return;set=true;LIVABLE_TALLY('broken');const go=()=>setTimeout(tell,1500);document.readyState==='complete'?go():addEventListener('load',go)};
  addEventListener('error',e=>{if(e.target===window?ours(e.filename):e.target.tagName==='SCRIPT'&&ours(e.target.src))wait()},true);
  addEventListener('unhandledrejection',e=>{const r=e.reason;if((r instanceof TypeError||r instanceof ReferenceError)&&!/fetch|load|network/i.test(r.message))wait()});
  // What is below the first screen (script type="later") is fetched once the page is on the screen. A link to a section there lands on it again when it has been drawn.

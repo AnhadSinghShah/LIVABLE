@@ -184,7 +184,7 @@ def test_the_scorecard_counts_only_what_is_there(db, desk):  # noqa: F811
 
 def test_daily_totals_and_the_owners_numbers(db, desk):  # noqa: F811
     v = Visitor(db)
-    for what, source in (("start", "whatsapp"), ("start", "google"), ("sent", "whatsapp"), ("share", "direct")):
+    for what, source in (("start", "whatsapp"), ("start", "google"), ("sent", "whatsapp"), ("share", "direct"), ("broken", "direct")):
         v.call("fixit_tally", what, source)
     for bad in (("steal", "google"), ("start", "https://x"), (None, "google"), ("start", None)):
         with refused("bad_form"):
@@ -193,7 +193,7 @@ def test_daily_totals_and_the_owners_numbers(db, desk):  # noqa: F811
     older(db, 4)
     v.call("complaint_step", code, v.device, 3)
     n = desk.call("complaint_admin_stats")
-    assert n["tally"] == {"start": 2, "sent": 1, "share": 1} and n["sources"] == {"whatsapp": 1, "google": 1} and n["steps"] == {"3": 1}
+    assert n["tally"] == {"start": 2, "sent": 1, "share": 1, "broken": 1} and n["sources"] == {"whatsapp": 1, "google": 1} and n["steps"] == {"3": 1}
     assert n["cases"] == 1 and n["wards"][0]["ward"] == 80 and n["oldest"][0]["code"] == code and n["average"] is None and n["audit"]
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         v.call("complaint_admin_stats")

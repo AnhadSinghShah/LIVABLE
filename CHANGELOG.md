@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Correction: Public money's yearly total
+
+- The Public money card said no total for 2026-27 had been found since May. That was wrong: the Free Press Journal of 29 July 2026 gave ₹71.40 crore for 1 April to 26 July, against ₹60.43 crore a year earlier. The card now shows it with its source. Nothing later was found.
+
 ## 2026-12-29 — Fresh data that says when it is not, and a morning Pulse
 
 - The news list took about 3 seconds, and "all cities" passed the database's time limit and failed. The query is rewritten; in a test copy with 12,000 stories it is about 100 times faster with the same answers.

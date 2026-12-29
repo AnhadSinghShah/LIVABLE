@@ -63,6 +63,7 @@ Row-level security is on for every table of ours, and no table has a rule that l
 | `civic`: Fix It | `complaints`, `complaint_events`, `metoo`, `fixvotes`, `phones`, `acts`, `reports`, `pushes`, `areas`, `sends`, `receipts`, `receipt_changes`, `admins`, `channel_checks`, `photo_checks`, `openvotes`, `steps`, `corrections`, `audit`, `tally` | No access. The hosted API does not serve this schema at all |
 | `radar`: private story radar | `stories`, `readings`, `blocks`, `followups`, `state` | No access. Not served |
 | Safe views | `public_complaints`, `public_receipts`, `public_receipt_changes` | Read only |
+| Public photo bucket | `cases` | Anyone can open a file by its exact random name; nobody can list, add or change one. Only `publish.py` writes there, with the secret key |
 | PostGIS's own | `spatial_ref_sys` | Read. **Was writable until 0037**; it belongs to Supabase, so a trigger refuses visitors' changes |
 
 Signing up is off. `/admin` works only for a login whose id is in `civic.admins`; the database checks that on every call.

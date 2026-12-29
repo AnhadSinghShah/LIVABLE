@@ -2,10 +2,10 @@
    Database answers are never cached: stale public records would be shown as current.
    V, AROUND and REEL are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-868fe744dc';
-const CITY={"bhopal":"b/around-bhopal.51b53a3cbd.js","dehradun":"b/around-dehradun.645cd5a889.js","delhi":"b/around-delhi.a2f546707e.js","mumbai":"b/around-mumbai.ab3da58b0c.js","bengaluru":"b/around-bengaluru.97292ce105.js","lucknow":"b/around-lucknow.17d802feab.js"};
-const AROUND=["./","b/around.706cdee372.css","b/home.374be37c22.css","b/config.28e4cc6a31.js","b/around-bhopal.51b53a3cbd.js","b/home-later.e05352870c.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2","b/map-data.2655b466e3.js","b/map-places.32dd0cca1f.js"];
-const REEL=["reel","b/reel.4b5aa46eb9.css","b/config.28e4cc6a31.js","b/reel.24bc78a01a.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
+const V='livable-b01a1294dc';
+const CITY={"bhopal":"b/around-bhopal.9a80983e3d.js","dehradun":"b/around-dehradun.99e21ccfa3.js","delhi":"b/around-delhi.0da6a8f333.js","mumbai":"b/around-mumbai.16ab3b123f.js","bengaluru":"b/around-bengaluru.5373c47cf7.js","lucknow":"b/around-lucknow.fa4af904f0.js"};
+const AROUND=["./","b/around.706cdee372.css","b/home.374be37c22.css","b/config.28e4cc6a31.js","b/around-bhopal.9a80983e3d.js","b/home-later.dbe57e909d.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2","b/map-data.2655b466e3.js","b/map-places.32dd0cca1f.js"];
+const REEL=["reel","b/reel.4b5aa46eb9.css","b/config.28e4cc6a31.js","b/reel.c44abc6b7d.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
 // Only what this phone opened is saved: Around with the page and city on screen, the reel, or both.
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const open=(await self.clients.matchAll({includeUncontrolled:true,type:'window'})).map(c=>new URL(c.url).pathname),had=u=>caches.match(u,{ignoreSearch:true});

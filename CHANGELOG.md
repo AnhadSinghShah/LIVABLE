@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Correction: Public money's yearly total
+
+- The Public money card said no total for 2026-27 had been found since May. That was wrong: the Free Press Journal of 29 July 2026 gave ₹71.40 crore for 1 April to 26 July, against ₹60.43 crore a year earlier. The card now shows it with its source. Nothing later was found.
+
 ## 2026-12-29 — Beta cities stop looking broken, and nobody is left without a number
 
 - Switching from Bhopal to a Beta city painted its sky on a canvas measured while hidden: 320 by 61,440 pixels, seen as an empty dark panel and then a blurred patch of cloud. It is now measured from the frame around it.

@@ -25,10 +25,10 @@ def test_translates_only_untranslated_non_sensitive_hindi(conn):
     assert row == ("EN(सिंथेटिक: भोपाल में सड़क)", "mt:nllb-200-3.3B")
 
 
-def test_empty_output_is_not_stored(conn):
+def test_empty_output_is_not_counted(conn):
     _doc(conn, "https://x.test/4", "सिंथेटिक", "hi")
     assert translate_pending(conn, lambda ts: ["  " for _ in ts], METHOD) == 0
-    assert len(pending(conn, 10)) == 1
+    assert pending(conn, 10) == []
 
 
 def test_english_view_includes_translated_hindi(conn):
@@ -89,3 +89,35 @@ def test_tidy_joins_what_the_model_split():
 
     assert tidy("11.33 लाख, ई-बस", "11. 33 lakh cases, Indore 's e - bus") == "11.33 lakh cases, Indore's e-bus"
     assert tidy("2027 में 30", "expected in 2027. 30 cubs") == "expected in 2027. 30 cubs"
+
+
+def test_idioms_that_became_accusations_reach_the_model_in_plain_words():
+    from livable.translate import plain
+
+    for hindi, words in (("एमपी में रिश्वत", "मध्य प्रदेश में रिश्वत"), ("सरकार को घेरा , बोले", "सरकार की आलोचना की , बोले"), ("दिग्विजय की सफाई, बोले", "दिग्विजय का स्पष्टीकरण, बोले"),
+                         ("लव जिहादियों के हाथ", "Love Jihad करने वालों के हाथ"), ("एमपी खेत में तालाब", "मध्य प्रदेश: खेत में तालाब"), ("33 चीतों ने", "33 cheetah ने"), ("शान - ए - भोपाल 2 - 3 दिन", "शान-ए-भोपाल 2-3 दिन")):
+        assert plain(hindi) == words
+    for same in ("सफाई कर्मचारियों की हड़ताल", "MP News: भोपाल", "शहर की सफाई, 5 करोड़ खर्च", "भोपाल - इंदौर"):
+        assert plain(same) == same
+
+
+def test_a_translation_the_model_was_unsure_of_is_not_shown_or_tried_again(conn):
+    from livable.translate import by_parts
+
+    doc = _doc(conn, "https://x.test/14", "सिंथेटिक: अजीब- ठीक", "hi")
+    unsure = by_parts(lambda parts: ["" if "अजीब" in p else f"EN({p})" for p in parts])
+    assert unsure(["ठीक: अजीब", "ठीक: सही"]) == ["", "EN(ठीक): EN(सही)"]
+    assert translate_pending(conn, unsure, METHOD) == 0
+    assert pending(conn, 10) == []
+    assert conn.execute("SELECT title_en FROM public_documents WHERE id = %s", (doc,)).fetchone() == (None,)
+
+
+def test_last_weeks_wrong_idioms_are_translated_again(conn):
+    from pathlib import Path
+
+    state = _doc(conn, "https://x.test/15", "सिंथेटिक एमपी में सड़क", "hi")
+    fine = _doc(conn, "https://x.test/16", "सिंथेटिक सड़क", "hi")
+    for doc in (state, fine):
+        conn.execute("INSERT INTO document_translations (document_id, target_lang, title, method) VALUES (%s, 'en', 'x', %s)", (doc, METHOD))
+    conn.execute((Path(__file__).parents[2] / "db/migrations/0043_redo_idioms.sql").read_text(encoding="utf-8"))
+    assert [r[0] for r in pending(conn, 10)] == [state]

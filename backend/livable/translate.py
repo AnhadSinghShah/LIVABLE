@@ -53,7 +53,7 @@ def pending(conn: psycopg.Connection, limit: int, languages: Sequence[str] = ("h
         SELECT d.id, d.title FROM documents d
           LEFT JOIN LATERAL (SELECT count(*) AS n, bool_or(t.method = %s OR t.method LIKE 'human:%%') AS good
                                FROM document_translations t
-                              WHERE t.document_id = d.id AND t.target_lang = 'en') tr ON true
+                              WHERE t.document_id = d.id AND t.target_lang IN ('en', 'en-unsure')) tr ON true
          WHERE d.language = ANY(%s)
            AND (tr.n = 0 OR (NOT tr.good AND coalesce(d.published_at, d.source_seen_at, d.collected_at)
                                              > now() - make_interval(days => %s)))
@@ -79,19 +79,45 @@ def split_parts(title: str) -> tuple[list[str], list[str]]:
     return [p.strip() for p in parts], seps
 
 
-# "बाल-बाल बचे" (escaped by a hair) came back as "survived by his children, was killed" about a living MLA (seen live 2026-12-29).
-# The model gets the plain words instead: "escaped safe".
-UNHURT = re.compile(r"बाल[\s\-–]*बाल(?=\s+बच)")
+# Headline idioms the model gets wrong, some of them into an accusation, and the plain words it is given instead (all seen live, 2026-12-29):
+# "MP asked for a bribe" (the state, not a member of parliament), a living MLA "was killed", "Digvijaya's cleanliness" (his clarification),
+# "surrounded the government on the streets" (criticised it), "Love will break the hands and legs of the jihadists", 33 dead cheetahs as leopards.
+PLAIN = [(re.compile(a), b) for a, b in (
+    (r"बाल[\s\-–]*बाल(?=\s+बच)", "सुरक्षित"),
+    (r"^एमपी(?=\s)(?!\s+(?:में|के|की|का|से|को|ने|पर|हाई|सरकार|पुलिस|बोर्ड)(?!\w))", "मध्य प्रदेश:"),  # a place label, as Nai Dunia prints it
+    (r"(?<!\w)(?:एमपी|MP)(?=\s|$)(?!\s+(?:News|Weather|Top|Madrasa|Board|\d+(?:st|nd|rd|th)))", "मध्य प्रदेश"),
+    (r"की सफाई(?=\s*[,;]?\s*(?:बोले|कहा))|(?<=दी )सफाई|सफाई(?= (?:दी|में कहा))", lambda m: "का स्पष्टीकरण" if m[0].startswith("की") else "स्पष्टीकरण"),
+    (r"को घेरा(?!\w)", "की आलोचना की"),
+    (r"की खैर नहीं", "पर कार्रवाई होगी"),
+    (r"लव जिहादियों", "Love Jihad करने वालों"),
+    (r"(?<!साल की )मासूम(?=\s+(?:का|की|के|को|ने|से)\s)", "मासूम बच्चे"),
+    (r"(?<!\w)चीत(?:ा|े|ों)(?!\w)", "cheetah"),
+    (r"खूंखार", "खतरनाक"),
+    (r"क्या बोली सरकार", "सरकार ने क्या कहा"),
+    (r"(?<=समय) - (?=सारणी)|(?<=\d) - (?=\d)|(?<=\w) - (?=ए - )|(?<= - ए) - ", "-"),
+)]
+# The model's own score of a part (mean log probability of its words). Of 103 headlines, the four below this were the least readable.
+# It catches gibberish, not a fluent mistake, so the site still puts the Hindi first and says "Machine-translated".
+UNSURE = -0.9
+
+
+def plain(title: str) -> str:
+    for pattern, words in PLAIN:
+        title = pattern.sub(words, title)
+    return title
 
 
 def by_parts(translate: Translator) -> Translator:
     def run(titles: Sequence[str]) -> list[str]:
-        layout = [split_parts(UNHURT.sub("सुरक्षित", t)) for t in titles]
+        layout = [split_parts(plain(t)) for t in titles]
         flat = [p for parts, _ in layout for p in parts if p]
         done = iter(translate(flat) if flat else [])
         out = []
         for parts, seps in layout:
             en = [next(done).strip().rstrip(":-–—|").strip() if p else "" for p in parts]
+            if any(p and not e for p, e in zip(parts, en)):  # one part it was not sure of spoils the whole
+                out.append("")
+                continue
             text = en[0]
             for sep, piece in zip(seps, en[1:]):
                 text += (": " if sep == ":" else f" {sep} ") + piece
@@ -121,14 +147,12 @@ def translate_pending(conn: psycopg.Connection, translate: Translator, method: s
         outputs = translate([title for _, title in chunk])
         for (doc_id, _), en in zip(chunk, outputs, strict=True):
             en = " ".join((en or "").split())
-            if not en:
-                continue
-            conn.execute(
+            conn.execute(  # an empty one is kept apart from the site's 'en', so that it is neither shown nor tried again
                 """INSERT INTO document_translations (document_id, target_lang, title, method)
-                   VALUES (%s, 'en', %s, %s) ON CONFLICT DO NOTHING""",
-                (doc_id, en, method),
+                   VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING""",
+                (doc_id, "en" if en else "en-unsure", en, method),
             )
-            saved += 1
+            saved += bool(en)
         conn.commit()  # keep finished batches even if a later one fails
     return saved
 
@@ -175,8 +199,9 @@ class Nllb:
         def run(titles: Sequence[str]) -> list[str]:
             src = [tok.convert_ids_to_tokens(tok.encode(t, truncation=True, max_length=128)) for t in titles]
             out = self.model.translate_batch(src, target_prefix=[["eng_Latn"]] * len(src), beam_size=4,
-                                             max_decoding_length=128)
-            return [tidy(t, tok.decode(tok.convert_tokens_to_ids(o.hypotheses[0][1:]), skip_special_tokens=True))
+                                             max_decoding_length=128, return_scores=True)
+            return ["" if o.scores[0] < UNSURE else
+                    tidy(t, tok.decode(tok.convert_tokens_to_ids(o.hypotheses[0][1:]), skip_special_tokens=True))
                     for t, o in zip(titles, out, strict=True)]
 
         return by_parts(run)

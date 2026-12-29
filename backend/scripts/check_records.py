@@ -2,7 +2,8 @@
 
   python scripts/check_records.py REPORT.md
 Reads MPs and their counts (sansad.in), the corporation's own lists of councillors, zone officers and commissioner (bmconline.gov.in), the day of the assembly's
-member list (mpvidhansabha.nic.in), and every phone number in nearme-data/ and address in channels.json on the page it was copied from. A page that did not open,
+member list (mpvidhansabha.nic.in), and every phone number in nearme-data/ and address in channels.json on the page it was copied from, and the words
+that the written answers in bhopal/services.json rest on. A page that did not open,
 or that no longer agrees, keeps its old date and goes into REPORT.md, which .github/workflows/check-records.yml keeps in one open issue.
 Only MPs' counts are ever changed here, and never downwards. A name or a number is for a person to change. Nothing else that the pages print is stored or logged:
 sansad.in also shows MPs' personal phones, addresses and family.
@@ -24,7 +25,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).parent))
 import build_site_pages as site  # noqa: E402
-from check_channels import plain  # noqa: E402
+from check_channels import BY_HAND_DAYS, plain  # noqa: E402
 from livable.fetch import USER_AGENT, HttpFetcher, RobotsDisallowed, check_robots  # noqa: E402
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
@@ -217,6 +218,32 @@ def channels(city, text, read, day):
     return text, []
 
 
+def written(text, read, day):
+    """The pages behind the written answers (/fix/ and /bhopal/services): do they still print the words the answers rest on?"""
+    out = []
+    for key, src in json.loads(text)["sources"].items():
+        if src.get("by_hand") and late(src["checked"], day, BY_HAND_DAYS):
+            out.append(f"{src['name']}: a person must read this page again, last read {src['checked']}. {src['url']}")
+        if not src.get("find") or src["checked"] >= day:
+            continue
+        kind = {"ZoneOfficer": "02", "BMCOfficer": "01"}.get(src["url"].rpartition("#/")[2])
+        try:
+            if kind:
+                page = " ".join(r["Designation"] for r in telephone(read, kind))
+            else:
+                page = read.get(BMC_HOME if "zbmcprdhome" in src["url"] else src["url"]).content.decode("utf-8", "replace")
+        except Gone as e:
+            if late(src["checked"], day):
+                out.append(f"{src['name']}: its page has not opened since {src['checked']} ({e}). {src['url']}")
+            continue
+        page = plain(page)
+        if gone := [f for f in src["find"] if not (prints(page, f) if f.isdigit() else plain(f) in page)]:
+            out.append(f"{src['name']}: the page no longer says “{'”, “'.join(gone)}”, which a written answer rests on. {src['url']}")
+        else:
+            text = dated(text, text.index(f'"{key}":{{"name"'), day)
+    return text, out
+
+
 def late(checked, day, days=QUIET_DAYS):
     return (datetime.date.fromisoformat(day) - datetime.date.fromisoformat(checked)).days >= days
 
@@ -236,7 +263,7 @@ def by_hand(day):
 def main(out):
     day = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).date().isoformat()
     # one line of work for each official site, so that a slow one does not hold up the others
-    jobs = [(REPS, "sansad.in", members), (REPS, "bmconline.gov.in", corporation), (REPS, "mpvidhansabha.nic.in", assembly)]
+    jobs = [(REPS, "sansad.in", members), (REPS, "bmconline.gov.in", corporation), (REPS, "mpvidhansabha.nic.in", assembly), (FRONTEND / "bhopal/services.json", "written answers", written)]
     jobs += [(FRONTEND / f"nearme-data/{c}.js", c, lambda t, r, d, c=c: services(c, t, r, d)) for c in site.CITIES]
     jobs += [(FRONTEND / c / "channels.json", c, lambda t, r, d, c=c: channels(c, t, r, d)) for c in ("bhopal", "dehradun")]
 

@@ -1,39 +1,39 @@
 {
  "air": {
-  "value": 104.33333333333333,
+  "value": 100.33333333333333,
   "n": 3,
-  "at": "2026-12-28T18:00:00+00:00",
+  "at": "2026-12-29T00:30:00+00:00",
   "unit": "µg/m³",
   "source": "OpenAQ API v3",
   "stations": [
    {
-    "name": "Paryavaran Parisar",
-    "value": 119,
-    "at": "2026-12-28T18:00:00+00:00"
+    "name": "Idgah Hills",
+    "value": 118,
+    "at": "2026-12-29T00:00:00+00:00"
    },
    {
     "name": "T T Nagar",
-    "value": 98,
-    "at": "2026-12-28T18:00:00+00:00"
+    "value": 93,
+    "at": "2026-12-29T00:30:00+00:00"
    },
    {
-    "name": "Idgah Hills",
-    "value": 96,
-    "at": "2026-12-28T18:00:00+00:00"
+    "name": "Paryavaran Parisar",
+    "value": 90,
+    "at": "2026-12-29T00:15:00+00:00"
    }
   ],
-  "made": "2026-12-29T04:02:40+05:30"
+  "made": "2026-12-29T07:13:09+05:30"
  },
  "news": {
   "top": [
    {
-    "url": "https://www.livehindustan.com/madhya-pradesh/mp-news-flaws-in-construction-of-10-bhopal-metro-pillars-demands-for-action-what-say-govt-201798483708920.html",
-    "title": "भोपाल मेट्रो के 10 खंभों के निर्माण में खामियां , ऐक्शन की मांग , क्या बोली सरकार ?",
-    "language": "hi",
-    "title_en": "Gaps in the construction of 10 pillars of Bhopal Metro, demand for action, did the bid government?",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "livehindustan.com",
-    "sort_date": "2026-12-28T20:00:00+00:00",
+    "url": "https://www.freepressjournal.in/bhopal/bhopal-metro-10-faulty-pillars-to-be-rebuilt-construction-agency-to-bear-14-crore-loss-minister-sarang-warns-of-strict-action",
+    "title": "Bhopal Metro: 10 Faulty Pillars To Be Rebuilt, Construction Agency To Bear ₹14 Crore Loss; Minister Sarang Warns Of Strict Action",
+    "language": "en",
+    "title_en": null,
+    "title_en_method": null,
+    "publisher": "Free Press Journal",
+    "sort_date": "2026-12-29T00:30:00+00:00",
     "verification": "unconfirmed",
     "topic": "roads_transport"
    },
@@ -60,9 +60,9 @@
     "topic": ""
    }
   ],
-  "day": 97,
+  "day": 96,
   "more": false,
-  "made": "2026-12-29T04:02:40+05:30"
+  "made": "2026-12-29T07:13:09+05:30"
  },
  "fixit": {
   "counts": {
@@ -80,7 +80,7 @@
   },
   "month": "2026-12-01",
   "on": "2026-12-28",
-  "made": "2026-12-29T04:02:40+05:30"
+  "made": "2026-12-29T07:13:09+05:30"
  },
  "open": {
   "ward": {},
@@ -90,7 +90,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-29T04:02:40+05:30"
+  "made": "2026-12-29T07:13:09+05:30"
  },
  "area": {
   "list": [
@@ -241,6 +241,6 @@
     }
    }
   ],
-  "made": "2026-12-29T04:02:40+05:30"
+  "made": "2026-12-29T07:13:09+05:30"
  }
 }

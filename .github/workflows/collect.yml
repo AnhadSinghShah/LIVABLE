@@ -111,13 +111,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          start() {  # start <workflow> unless it has run since <time>
+          start() {  # start <workflow> unless it has run since <time>, with [an input]
             recent=$(gh api "repos/${{ github.repository }}/actions/workflows/$1/runs?per_page=1&created=%3E$2" --jq '.total_count')
             [ "$recent" = "0" ] || return 0
-            gh api -X POST "repos/${{ github.repository }}/actions/workflows/$1/dispatches" -f ref=main && echo "started $1"
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/$1/dispatches" -f ref=main ${3:+-f "$3"} && echo "started $1"
           }
           ago() { date -u -d "$1 minutes ago" +%Y-%m-%dT%H:%M:%SZ; }
           start refresh-pages.yml "$(ago 330)"
+          start complaints.yml "$(ago 50)" "inputs[job]=photos"   # photos people agreed to show, and the case pictures
           start check-records.yml "$(ago 1410)"
           start freshness.yml "$(ago 690)"
           # 02:00 UTC is 7:30 am in India: once a day, in the first run after it

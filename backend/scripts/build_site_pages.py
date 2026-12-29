@@ -378,7 +378,9 @@ def shell(name, page):
            f'<span data-hi="LIVABLE सरकार नहीं है।">Livable is not the government.</span> <a href="mailto:{MAIL}">{MAIL}</a>. <span data-hi="इमरजेंसी:">Emergency:</span> <a href="tel:112">112</a>')
     page, n = re.subn(r'  (?:<div class="fts">[^\n]*</div>\n  )?<p[^>]*><a href="[^\n]*(?:Privacy|निजता)</a></p>\n(?:  <p class="gov">[^\n]*</p>\n)?(?=.*</footer>)', lambda _: f'  <div class="fts">{all3}</div>\n  <p class="fl">{" · ".join(more)}</p>\n  <p class="gov">{say}</p>\n', page, count=1, flags=re.S)
     assert n == 1 or "<footer" not in page, f"{name}: the footer's links were not found"
-    return page
+    # Cloudflare otherwise replaces every address with "[email protected]", which only JavaScript turns back
+    page = re.sub(r"<!--/?email_off-->\n?", "", page)
+    return re.sub(r"(<body[^>]*>\n?)", r"\1<!--email_off-->\n", page, count=1).replace("</body>", "<!--/email_off-->\n</body>", 1)
 
 
 ROLE_HI = {"Zonal officer": "ज़ोन अधिकारी", "Sanitation and garbage in-charge (AHO)": "सफाई और कचरा प्रभारी (AHO)", "Water works and sewage, assistant engineer": "जल और सीवेज, सहायक यंत्री"}

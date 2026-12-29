@@ -18,7 +18,7 @@ TIMEOUT_SECONDS = 30.0
 # Hosts not listed get a polite default.
 HOST_MIN_INTERVAL = {"api.gdeltproject.org": 30.0}
 DEFAULT_MIN_INTERVAL = 1.0
-MAX_429_RETRIES = 2
+MAX_429_RETRIES = 2  # also for a timeout, a dropped connection or a server error (5xx)
 
 
 @dataclass(frozen=True)
@@ -67,13 +67,13 @@ class HttpFetcher:
             self._wait_for_host(host)
             try:
                 r = self._client.get(url, headers=headers)
-            except (httpx.RemoteProtocolError, httpx.ConnectError, httpx.ReadError):
-                # Some servers (GDELT) drop the connection instead of answering 429.
+            except httpx.TransportError:
+                # A slow or dropped connection. GDELT also drops it instead of answering 429.
                 if attempt == MAX_429_RETRIES:
                     raise
                 self._sleep(30.0 * (attempt + 1))
                 continue
-            if r.status_code != 429 or attempt == MAX_429_RETRIES:
+            if not (r.status_code == 429 or r.status_code >= 500) or attempt == MAX_429_RETRIES:
                 break
             retry_after = r.headers.get("retry-after", "")
             delay = float(retry_after) if retry_after.isdigit() else 30.0 * (attempt + 1)
@@ -88,13 +88,13 @@ class RobotsDisallowed(Exception):
 def check_robots(fetcher: Fetcher, url: str) -> None:
     """Raise RobotsDisallowed if the site's robots.txt forbids fetching url.
 
-    A missing robots.txt (404) means no restrictions. Any other failure to read it
+    A missing robots.txt (404, or 204: nothing in it) means no restrictions. Any other failure to read it
     is treated as a refusal: we do not guess that we are allowed.
     """
     parts = urlsplit(url)
     robots_url = f"{parts.scheme}://{parts.netloc}/robots.txt"
     resp = fetcher.get(robots_url)
-    if resp.status == 404:
+    if resp.status in (404, 204):
         return
     if resp.status != 200:
         raise RobotsDisallowed(f"could not read {robots_url} (HTTP {resp.status})")

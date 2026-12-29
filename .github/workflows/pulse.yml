@@ -1,0 +1,28 @@
+name: pulse
+# Sends today's Bhopal Pulse, ready to paste into the WhatsApp Channel, to the owner's private Telegram. The text is https://livable.today/pulse (functions/pulse.js).
+# collect.yml starts it in the first hourly run after 7:30 am India time: GitHub's own scheduler was up to 7 hours late in December 2026.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: pulse
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - run: |
+          [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ] || { echo "A Telegram secret is not set yet; skipping."; exit 0; }
+          curl -fsS --retry 4 --retry-all-errors --max-time 40 https://livable.today/pulse -o pulse.txt
+          if grep -q 'Could not be read' pulse.txt; then sleep 90; curl -fsS --max-time 40 https://livable.today/pulse -o pulse.txt; fi
+          curl -fs --retry 3 --max-time 30 -o /dev/null "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
+            --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text@pulse.txt" -d 'link_preview_options={"is_disabled":true}' || { echo "Telegram did not accept it."; exit 1; }
+          echo "Sent."

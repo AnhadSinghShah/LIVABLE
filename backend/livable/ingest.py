@@ -27,7 +27,7 @@ from livable.storage import (
     sha256_hex,
 )
 
-FAILURE_ALERT_THRESHOLD = 3
+ALERT_HOURS = 24  # the job fails, and GitHub emails, when a source has had no clean run for this long
 
 
 @dataclass
@@ -129,6 +129,16 @@ def consecutive_failures(conn: psycopg.Connection, slug: str) -> int:
     return count
 
 
+def hours_since_clean(conn: psycopg.Connection, slug: str) -> float:
+    """Hours since this source was last read without an error, or since it was first tried."""
+    return conn.execute(
+        """SELECT extract(epoch FROM now() - coalesce(max(r.finished_at) FILTER (WHERE r.error IS NULL), min(r.started_at)))::float8 / 3600
+             FROM fetch_runs r JOIN sources s ON s.id = r.source_id
+            WHERE s.slug = %s""",
+        (slug,),
+    ).fetchone()[0] or 0.0
+
+
 def due_sources(conn: psycopg.Connection) -> list[str]:
     """Active sources whose poll interval has passed since their last run started."""
     rows = conn.execute(
@@ -141,6 +151,16 @@ def due_sources(conn: psycopg.Connection) -> list[str]:
             ORDER BY s.slug"""
     ).fetchall()
     return [slug for (slug,) in rows if slug in ADAPTERS or slug in (OPENAQ_SLUG, METRO_SLUG)]
+
+
+def report_failure(conn: psycopg.Connection, slug: str, error: str, asked_for: bool) -> int:
+    """Log one failed read. 1 (fail the job) only when the source has been silent for a day: the next hourly run tries again,
+    and three small failures in a row at one newspaper used to turn every run red and hide the ones that mattered."""
+    hours = hours_since_clean(conn, slug)
+    late = hours >= ALERT_HOURS
+    print(f"{slug}: FAILED ({error}); {consecutive_failures(conn, slug)} failure(s) in a row, last clean read {hours:.0f} h ago"
+          + ("  ALERT: no clean read for a day" if late else ""))
+    return int(late or asked_for)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -204,10 +224,7 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     aq = run_openaq(conn, fetcher, store, key)
                 if aq.error:
-                    failures = consecutive_failures(conn, slug)
-                    if failures >= FAILURE_ALERT_THRESHOLD or args.source:
-                        exit_code = 1
-                    print(f"{slug}: FAILED ({aq.error}); {failures} failure(s) in a row")
+                    exit_code |= report_failure(conn, slug, aq.error, bool(args.source))
                 else:
                     print(f"{slug}: {aq.stations} stations, {aq.readings_new} new readings")
                 continue
@@ -217,14 +234,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             result = run_source(conn, ADAPTERS[slug](), fetcher, store)
             if result.error:
-                failures = consecutive_failures(conn, slug)
-                # One failed run is logged, not alarmed: sources like GDELT throttle
-                # shared cloud IPs. Fail the job (and email the owner) only when a
-                # source keeps failing.
-                if failures >= FAILURE_ALERT_THRESHOLD or args.source:
-                    exit_code = 1
-                flag = "  ALERT: failing repeatedly" if failures >= FAILURE_ALERT_THRESHOLD else ""
-                print(f"{slug}: FAILED ({result.error}); {failures} failure(s) in a row{flag}")
+                exit_code |= report_failure(conn, slug, result.error, bool(args.source))
             else:
                 print(f"{slug}: {result.items_seen} seen, {result.items_new} new")
     return exit_code

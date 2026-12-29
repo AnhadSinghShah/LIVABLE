@@ -9,6 +9,7 @@
    - Only Lok Sabha seats whose name places them inside the city are listed. Seats that are only partly
      in the city are named in the city note, not listed as the city's MP.
    - Never store personal phone numbers, home addresses or family details, even though sansad.in shows them.
+   - backend/scripts/check_records.py reads the official pages again every day. It moves `checked` and `p.on`, and raises the p counts. The rest is changed by hand.
    - q counts are what sansad.in shows for the 18th Lok Sabha (from June 2024). A question asked jointly
      counts for every MP named on it, so the page says "named on", not "asked". */
 'use strict';
@@ -52,7 +53,7 @@ cities:{
   local:{body:'Bhopal Municipal Corporation (Nagar Palik Nigam, Bhopal)',status:'officially_reported',checked:'2026-12-22',
    people:[
     {role:'Mayor (Mahapaur), elected',name:'Malti Rai',src:'bmcMayor',note:'Bharatiya Janata Party, as her page on the corporation\'s site says.'},
-    {role:'Municipal Commissioner (Nagar Ayukt), state-appointed officer',name:'Ramprakash Ahirwar, IAS',src:'bmcOfficers',note:'First name on the corporation\'s officer list. The site\'s separate Commissioner page still shows the previous commissioner, Sanskriti Jain; newspapers reported the transfer in October 2026.'},
+    {role:'Municipal Commissioner (Nagar Ayukt), state-appointed officer',name:'Ramprakash Ahirwar, IAS',hi:'रामप्रकाश अहिरवार',src:'bmcOfficers',note:'First name on the corporation\'s officer list. The site\'s separate Commissioner page still shows the previous commissioner, Sanskriti Jain; newspapers reported the transfer in October 2026.'},
     {role:'Council president (Chairman), elected by councillors',name:'Kishan Suryavanshi',src:'bmcChairman',note:'Councillor for ward 28.'}],
    wards:{text:'The corporation lists one councillor (parshad) for each of its 85 wards. The list shows no date and no party. LIVABLE cannot yet tell you which ward you live in: it has no official ward map it can search. Names are spelled as the corporation prints them.',url:'https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html#/Corporator',name:'Corporators list, with a contact number for each ward',
     // [English, Hindi], in ward order: the first is ward 1

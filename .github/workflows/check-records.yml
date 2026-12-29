@@ -1,0 +1,54 @@
+name: check-records
+# Once a day, reads the official pages the site's hand-copied facts came from (MPs, councillors, zone officers, helplines, complaint addresses).
+# A "checked" date moves only when the page still agrees. What does not agree, or is due for a person to read, is kept in one open issue,
+# "Official records to read again", rewritten each time and closed when there is nothing left (backend/scripts/check_records.py).
+on:
+  schedule:
+    - cron: "20 20 * * *"   # 01:50 India time; only a backup: collect.yml starts this job when the last run is about a day old
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-pages   # the same as refresh-pages.yml: both write the pages and push to main
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commits the new dates
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - name: Read the official pages
+        working-directory: backend
+        run: |
+          uv venv && uv pip install -e ".[dev]"
+          uv run --no-sync python scripts/check_records.py ../records.md
+      - name: Write the pages and test them
+        working-directory: backend
+        run: |
+          uv run --no-sync python scripts/build_site_pages.py
+          uv run --no-sync pytest -q
+      - name: Commit what changed
+        run: |
+          git add frontend
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Official pages read again: move the dates of those that still agree"
+          git push
+      - name: Keep what a person must read in one issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Official records to read again"
+          n=$(gh api "repos/${{ github.repository }}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --jq "map(select(.title == \"$title\"))[0].number // empty")
+          if [ -s records.md ]; then
+            if [ -n "$n" ]; then gh issue edit "$n" --body-file records.md; else gh issue create --title "$title" --body-file records.md; fi
+          elif [ -n "$n" ]; then gh issue close "$n" --comment "Everything agrees."
+          fi

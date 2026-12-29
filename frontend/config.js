@@ -13,6 +13,8 @@ window.LIVABLE_CONFIG={
  correctionsEmail:'', // where departments write to correct a figure; while empty, pages point to the Corrections page
  reportOpen:true // false closes the complaint form and its counts again; docs/complaints.md lists what must be ready first
 };
+// News, air and archive reads go through functions/rest/v1/rpc/[fn].js, which keeps each answer for 5 minutes. Anywhere but the live site they go straight to the database.
+LIVABLE_CONFIG.readUrl=typeof location==='object'&&/(^|\.)livable\.(today|pages\.dev)$/.test(location.hostname)?location.origin:LIVABLE_CONFIG.supabaseUrl;
 
 /* On every page. SAY puts the menus and cards that carry both languages (data-hi, data-en) into one of them.
    INFO is the small ⓘ and the longer text behind it: a sheet on phones, a card on wider screens (styles.css). The browser opens it, no script needed; html must be safe already. */

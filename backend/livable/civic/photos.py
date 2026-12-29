@@ -16,6 +16,7 @@ def check(conn, photos) -> dict:
                 # not listed as checked: while a complaint is still being sent, another file may come under the same name
                 conn.execute("UPDATE civic.complaints SET hold = 'a photo was not a real picture', approved_on = NULL WHERE status <> 'uploading' AND %s IN (photo || '.jpg', photo_place || '.jpg')", (name,))
                 conn.execute("UPDATE civic.complaints SET photo_after = NULL, after_on = NULL WHERE photo_after || '.jpg' = %s", (name,))
+                conn.execute("UPDATE civic.complaints SET photo_still = NULL, still_on = NULL WHERE photo_still || '.jpg' = %s", (name,))
                 out["photos_refused"] += 1
             else:
                 conn.execute("INSERT INTO civic.photo_checks (name) VALUES (%s) ON CONFLICT DO NOTHING", (name,))

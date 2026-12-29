@@ -51,7 +51,14 @@ Migration 0032. Tables sit in the private schema `civic`, which the hosted REST 
 |---|---|---|
 | City, kind of problem, area, PIN, ward, dates, status | `civic.complaints` | Kept. Only city, kind, PIN, ward, zone, dates, status, me-too count and an approved place name are public (`public_complaints`) |
 | The line typed, a name if typed, an official number if added | `civic.complaints` | Removed with the photos |
-| Two or three photos | private bucket `complaints` | 90 days after it is fixed or marked closed, or 150 days with no news |
+| One to four photos | private bucket `complaints` | 90 days after it is fixed or marked closed, or 150 days with no news |
+| A smaller copy of the before and after photo, only if the reporter said yes and the owner looked at it | public bucket `cases`, under a new random name | Until the reporter takes it back, the complaint is removed, or the private photos go. The hourly job deletes copies |
+| The share picture of a case: words only | public bucket `cases` | Drawn again when the case changes |
+| "I sent this message", per step of the ladder and phone, scrambled | `civic.steps` | Kept as the count |
+| "Not fixed after all" taps, scrambled | `civic.openvotes` | Until the case opens again |
+| Every change of status, with the side that made it (owner, resident, job), never text, names or numbers | `civic.audit` | Kept |
+| A correction a reader sends, with an address only if they give one | `civic.corrections` | The address goes when the owner marks it done, the rest 90 days later |
+| Daily totals: how many opened, started and sent the form, and from which kind of site | `civic.tally` | Kept. Totals only, no visitor |
 | A scramble of the secret on the reporter's phone | `civic.complaints.owner` | Kept; it proves who may mark it fixed |
 | A scramble of a random mark the phone made up | `civic.phones`, not linked to any complaint | 3 days |
 | The same mark mixed with the code, for a "me too" | `civic.metoo` | Kept as the count |

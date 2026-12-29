@@ -5,17 +5,17 @@ import sys
 import httpx
 import psycopg
 
-from livable.civic import channels, digest, letters, nightly, receipts, today
+from livable.civic import channels, digest, letters, nightly, publish, receipts, today
 from livable.civic import photos as photo_check
-from livable.civic.outside import Mail, OutsideError, Photos, Push
+from livable.civic.outside import PUBLIC, Mail, OutsideError, Photos, Push
 from livable.migrate import database_url
 from livable.radar.telegram import Telegram
 
 env = os.environ.get
 
 
-def photos(http):
-    return Photos(env("SUPABASE_URL"), env("SUPABASE_SECRET_KEY"), http) if env("SUPABASE_URL") and env("SUPABASE_SECRET_KEY") else None
+def photos(http, *bucket):
+    return Photos(env("SUPABASE_URL"), env("SUPABASE_SECRET_KEY"), http, *bucket) if env("SUPABASE_URL") and env("SUPABASE_SECRET_KEY") else None
 
 
 def tell(http, text):
@@ -31,6 +31,10 @@ def look(conn, http):
     store = photos(http)
     n = photo_check.check(conn, store) if store else {"photos_failed": 0}
     print(n)
+    if store:
+        shown = publish.run(conn, store, photos(http, PUBLIC))
+        print(shown)
+        n["photos_failed"] += shown["publish_failed"]
     return n["photos_failed"]
 
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 — Database for public case pages
+
+- Migration 0044, used by the new pages that follow: one photo is enough, a ladder of messages residents say they sent (day 0, 3, 7, 15, 21, 30), "still not fixed" with a photo, reopening a fixed case, corrections, a log of every status change, daily totals without visitors, and a scorecard worked out from the complaints themselves.
+- Before and after photos can be shown in public only when the reporter agreed and the owner looked. A copy without phone details goes to a separate public bucket under a new name; the private photo is never linked. Taking consent back deletes the copy within the hour.
+- Each case gets a share picture with words only, drawn from the record.
+
 ## 2026-12-29 — Written answers read again daily, and fewer wrong translations
 
 - The daily check of official pages now also reads the 11 pages behind the written answers (`/fix/`, `/bhopal/services`). A "checked" date moves only while the page still says the words the answer rests on (`find` in `bhopal/services.json`). Nine more pages open only in a browser or in India: a person is asked to read those every 90 days.

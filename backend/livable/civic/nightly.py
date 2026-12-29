@@ -15,6 +15,7 @@ def tidy(conn, photos) -> dict:
         conn.execute("SELECT civic.log(%s, 'no_update')", (cid,))
     out["no_update"] = len(quiet)
     conn.execute("DELETE FROM civic.phones WHERE on_day <= civic.today() - 3")
+    conn.execute("DELETE FROM civic.corrections WHERE done AND on_day <= civic.today() - %s::int", (KEEP_DAYS,))
     conn.execute("DELETE FROM civic.pushes p USING civic.complaints c WHERE c.id = p.complaint_id AND c.status IN ('fixed', 'removed') AND NOT p.due")
     # what a person typed goes with the photos; a complaint the owner removed is emptied the same night
     out["emptied"] = conn.execute("""UPDATE civic.complaints c SET emptied_on = civic.today(), what = '', name = NULL, official_no = NULL, area = CASE WHEN area_ok THEN area ELSE '' END
@@ -25,7 +26,7 @@ def tidy(conn, photos) -> dict:
     if photos:
         # every photo no complaint needs any more: closed ones, unfinished ones, and after-photos replaced by a newer one
         gone = [n for (n,) in conn.execute("""SELECT o.name FROM storage.objects o WHERE o.bucket_id = 'complaints' AND o.created_at < now() - interval '1 day' AND NOT EXISTS (
-            SELECT 1 FROM civic.complaints c WHERE c.emptied_on IS NULL AND o.name IN (c.photo || '.jpg', c.photo_place || '.jpg', c.photo_after || '.jpg'))""")]
+            SELECT 1 FROM civic.complaints c WHERE c.emptied_on IS NULL AND o.name IN (c.photo || '.jpg', c.photo_place || '.jpg', c.photo_after || '.jpg', c.photo_still || '.jpg'))""")]
         photos.delete(gone)
         out["photos_deleted"] = len(gone)
         conn.execute("DELETE FROM civic.photo_checks k WHERE NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'complaints' AND o.name = k.name)")

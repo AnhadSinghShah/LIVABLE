@@ -121,7 +121,7 @@ def test_the_story_picture_breaks_lines_inside_its_width():
 
 def test_a_complaint_livable_cannot_email_names_who_to_call():
     one = page()
-    assert one.count('href="tel:9424499918"') == 1 and "Likely Zone 18, so ask first" in one and 'href="tel:9424499818"' in one and "checked 19 Dec 2026" in text(one)  # the zonal officer, and for garbage the sanitation in-charge
+    assert one.count('href="tel:9424499918"') == 1 and "Likely Zone 18, so ask first" in one and 'href="tel:9424499818"' in one and re.search(r"checked \d{1,2} [A-Z][a-z]{2} \d{4}", text(one))  # the date moves daily (check_records.py); the zonal officer, and for garbage the sanitation in-charge
     pin = page(ward=None, zone=None, pin="462016")
     assert "crosses 3 zones" in pin and all(f"/bhopal/zone-{z}" in pin for z in (6, 8, 10)) and "Likely Zone" not in pin
     many = page(ward=None, zone=None, pin="462001", need="roads")

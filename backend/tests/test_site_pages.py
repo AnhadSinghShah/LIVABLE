@@ -33,34 +33,35 @@ def test_city_pages_carry_their_city_and_entries():
         assert (f"https://livable.today/nearme/{city}</loc>" in files["sitemap.xml"]) == (city == "bhopal")
 
 
-def test_home_is_around_for_bhopal_and_each_answer_has_its_own_card():
+def test_every_need_has_a_guide_that_answers_it():
     data, files = build.load_data(), build.build()
-    home = files["index.html"]
-    assert "data-home" in home and "What’s wrong?" in home and "<title>LIVABLE Bhopal: know your city, fix it with Around</title>" in home
-    assert 'href="city#news"' in home and '"@type": "WebSite"' in home and "What’s wrong?" not in (ROOT / "frontend" / "city.html").read_text(encoding="utf-8")
-    for g in data["cities"]["bhopal"]["guides"]:
-        page = files[f"fix/{g['id']}.html"]
-        assert f'data-need="{g["id"]}"' in page and 'src="../b/around-bhopal.' in page and f"https://livable.today/fix/{g['id']}</loc>" in files["sitemap.xml"]
-        assert f'<title>{build.TITLES[g["id"]][0]}: {g["phones"][0]["n"]}' in page and build.esc(g["aka"]) in page
-        assert f'<h1 id="nmTitle">{build.esc(g["title"])} in Bhopal</h1>' in page
-        assert f'href="fix/{g["id"]}"' in home and f'href="../fix/{g["id"]}"' in files["nearme/bhopal.html"]
+    assert {g["id"] for g in data["cities"]["bhopal"]["guides"]} <= set(build.SLUG)
+    for slug, (needs, _, title, h1, desc, keep) in build.GUIDES.items():
+        for hi, path in ((0, f"guide/{slug}"), (1, f"hi/guide/{slug}")):
+            page = files[f"{path}.html"]
+            text = html.unescape(page)
+            assert f"https://livable.today/{path}</loc>" in files["sitemap.xml"] and h1[hi] in text and "{n}" not in page, path
+            assert f'https://livable.today/img/guide/{slug}.png' in page and (ROOT / f"frontend/img/guide/{slug}.png").is_file()
+            assert all(k in text for k in keep[hi]) and re.search(r"(checked|जांचा) \d+ ", text), path  # what to keep ready, and a date on every source
+            for g in (g for g in data["cities"]["bhopal"]["guides"] if g["id"] in needs):
+                assert all(f'href="tel:{p["n"]}"' in page for p in g["phones"]) and html.escape(g["authority_hi" if hi else "authority"]) in page, path
+            if slug not in ("health", "emergency", "tax-licences"):  # the offices a case can be tracked with
+                assert 'id="gdCases"' in page and all(re.search(rf"(Day|दिन) {d}<", page) for d in (0, 3, 7, 15, 21, 30)) and 'href="tel:181"' in page and "report?need=" in page, path
 
 
-def test_home_opens_on_bhopal_then_around_then_the_other_two_features():
-    home = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    order = [home.index(x) for x in ('id="h-hero">Bhopal', 'id="nmTitle"', 'class="wrap duo"', "Today in Bhopal", "How Bhopal is doing")]
-    assert order == sorted(order) and home.count("<section") == 5
-    assert '<link rel="canonical" href="https://livable.today/">' in home and '<a class="on" aria-current="page" href="./">' in home
-    # the same versions of Around's scripts as every other Around page
-    scripts = r'<script src="(b/\S+)" defer'
-    assert re.findall(scripts, home.split("</head>")[0]) == re.findall(scripts, (ROOT / "frontend" / "nearme.html").read_text(encoding="utf-8"))
+def test_home_puts_reporting_first_and_news_last():
+    for name, words in (("index.html", ("Report a problem", "Livable is not the government.")), ("hi/index.html", ("समस्या बताएं", "LIVABLE सरकार नहीं है।"))):
+        home = (ROOT / "frontend" / name).read_text(encoding="utf-8")
+        order = [home.index(x) for x in ("<h1", 'class="btn iv', 'id="hQ"', 'href="tel:112"', 'id="hReceipt"', 'id="hProof"', 'id="hNear"', 'id="hFixed"', 'class="hm-how"', 'id="hScore"', 'id="hHelp"', 'id="hToday"')]
+        assert order == sorted(order) and all(home.count(f'id="{i}"') == 1 for i in ("hReceipt", "hProof", "hNear", "hFixed", "hScore", "hHelp", "hToday")), name
+        assert all(w in home for w in words) and home.count("<!--in-->") == home.count("<!--/in-->") == 5, name
+    # one list of problems, on /report; one list of offices, on /guide
+    assert "ar-tiles" not in home and home.count("<h1") == 1
 
 
-def test_home_script_matches_city_memory():
-    # home.js repeats app.js line for line, so the air bands and labels cannot drift apart
-    app = set((ROOT / "frontend" / "app.js").read_text(encoding="utf-8").splitlines())
-    copied = (ROOT / "frontend" / "home.js").read_text(encoding="utf-8").split("// ---- copied from app.js\n")[1].split("// ---- end of copy")[0]
-    assert [x for x in copied.splitlines() if x not in app] == []
+def test_no_page_tells_a_visitor_to_switch_on_scripts():
+    for path in (ROOT / "frontend").rglob("*.html"):
+        assert not re.search(r"needs? javascript|enable javascript|requires javascript", path.read_text(encoding="utf-8"), re.I), path
 
 
 def test_the_written_list_survives_the_script():
@@ -71,13 +72,13 @@ def test_the_written_list_survives_the_script():
 
 def test_first_paint_is_the_finished_page():
     # the scripts sit in the head and hold the first paint; at the end of the body they made the page jump on slow phones
-    page = build.build()["fix/water.html"]
+    page = build.build()["nearme/bhopal.html"]
     head, body = page.split("</head>")
     assert head.count(' defer blocking="render"></script>') == 2 and "around-bhopal" in head and "around-bhopal" not in body
 
 
 def around_pages():
-    return {n: t for n, t in build.build().items() if n.startswith(("index.html", "nearme.html", "nearme/", "fix/", "hi/fix/"))}
+    return {n: t for n, t in build.build().items() if n.startswith(("nearme.html", "nearme/"))}
 
 
 def scripts_and_styles(page):
@@ -118,17 +119,15 @@ def test_each_page_loads_few_scripts_and_only_its_own():
         later = re.findall(r'<script type="later" src="([^"]+)"', page)
         assert len(scripts) - len(later) <= (3 if path.name in ("power-cuts.html", "councillors.html") or path.parent.name in ("ward", "pin") else 2) and len(later) <= 1, (path.name, scripts)
     assert not [n for n in build.BUNDLES if n != "around-dehradun.js" and "nearme-data/dehradun.js" in build.BUNDLES[n]]
-    # Around's search and 112 come first; the swipe cards, the moving picture and the pill wait until the page is on the screen
-    home = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert re.search(r'<script type="later" src="b/home-later\.', home) and "nearme.js" in build.BUNDLES["around-bhopal.js"]
-    assert {"reel-cards.js", "hero.js", "pill.js", "home.js"} <= set(build.BUNDLES["home-later.js"])
+    # the home page is finished before any script: counts and cases are written in by functions/index.js
+    assert build.BUNDLES["home.js"] == ["home.js", "pill.js"] and "nearme.js" in build.BUNDLES["around-bhopal.js"]
 
 
 def test_pages_that_ask_the_database_at_once_open_the_connection_early():
     # not /report and /admin: they ask only after someone types, and the browser drops an unused connection within seconds
     site = ROOT / "frontend"
     host = re.search(r"supabaseUrl:'([^']+)'", (site / "config.js").read_text(encoding="utf-8"))[1]
-    for name in ("index", "nearme", "nearme/delhi", "fix/water", "hi/fix/water", "city", "reel", "track", "month", "corrections", "bhopal/power-cuts"):
+    for name in ("nearme", "nearme/delhi", "city", "reel", "month", "bhopal/power-cuts"):
         assert f'<link rel="preconnect" href="{host}" crossorigin>' in (site / f"{name}.html").read_text(encoding="utf-8"), name
 
 
@@ -202,28 +201,28 @@ def test_home_does_not_repeat_the_bhopal_list():
     files = build.build()
     hospital = next(s["name"] for s in build.load_data()["cities"]["bhopal"]["services"] if s["cat"] == "hospital")
     assert build.esc(hospital) in files["nearme/bhopal.html"] and build.esc(hospital) not in files["index.html"]
-    assert 'href="nearme/bhopal">All official numbers' in files["index.html"]
+    assert files["index.html"].count("<!--saved-->") == 1  # the air and headlines, once
 
 
 def test_bhopal_lists_are_complete_and_linked():
     files = build.build()
     people, zones = files["bhopal/councillors.html"], files["bhopal/zones.html"]
     assert [int(n) for n in re.findall(r'<tr id="ward-(\d+)"', people)] == list(range(1, 86))
-    assert [int(n) for n in re.findall(r'<h2 id="zone-(\d+)"', zones)] == list(range(1, 22))
+    assert [int(n) for n in re.findall(r'<tr id="zone-(\d+)"', zones)] == list(range(1, 22))
     assert sorted(int(n) for n in re.findall(r'href="ward/(\d+)"', zones)) == list(range(1, 86))
     assert not re.search(r"(?<!\d)[6-9]\d{9}(?!\d)", people), "no councillor's personal number"
-    assert 'href="bhopal/councillors"' in files["index.html"] and 'href="../bhopal/zones"' in files["fix/water.html"]
+    assert 'href="ward/45"' in zones and 'href="../bhopal/zones"' in files["guide/water-sewage.html"]
 
 
 def search_pages():
     """Every page search engines are sent to for a Bhopal problem or zone, by its address."""
-    return {n[:-5]: t for n, t in build.build().items() if re.match(r"(hi/)?(fix/|bhopal/(zone-|ward/|pin/|power-cuts|councillors))", n)}
+    return {n[:-5]: t for n, t in build.build().items() if re.match(r"(hi/)?(guide|bhopal/(zone|ward/|pin/|power-cuts|councillors))", n)}
 
 
 def test_every_answer_and_zone_has_a_page_in_both_languages_that_name_each_other():
     pages, sitemap = search_pages(), build.build()["sitemap.xml"]
     english = [p for p in pages if not p.startswith("hi/")]
-    assert len(english) == 13 + 21 + 85 + 32 + 2 and {"hi/" + p for p in english} == set(pages) - set(english)
+    assert len(english) == 12 + 22 + 85 + 32 + 2 and {"hi/" + p for p in english} == set(pages) - set(english)
     for path, page in pages.items():
         en = path.removeprefix("hi/")
         assert f'<html lang="{"hi" if en != path else "en"}">' in page, path
@@ -242,18 +241,20 @@ def test_structured_data_holds_only_official_numbers():
     b = build.load_data()["cities"]["bhopal"]
     official = {build.tel(p) for s in b["services"] if s["label"] == "officially_reported" for p in s["phones"]}
     for path, page in search_pages().items():
-        if not re.match(r"(hi/)?(fix/|bhopal/zone-)", path):  # the ward and PIN pages have a test of their own
+        if not re.match(r"(hi/)?(guide/|bhopal/zone-)", path) or path.endswith(("/health", "/emergency")):  # the ward and PIN pages have a test of their own
             continue
         [text] = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page)
-        thing, trail = json.loads(text)["@graph"]
-        numbers = [thing["telephone"]] if "zone-" in path else [x["telephone"] for x in thing["availableChannel"]["servicePhone"]]
-        assert thing["@type"] == ("GovernmentOffice" if "zone-" in path else "GovernmentService")
-        assert numbers and set(numbers) <= official and all(f'href="tel:{n}"' in page for n in numbers), path
-        assert thing["subjectOf"]["url"].startswith("https://") and html.escape(thing["subjectOf"]["url"]) in page, path
+        *things, trail = json.loads(text)["@graph"]
+        assert things, path
+        for thing in things:
+            numbers = [thing["telephone"]] if "zone-" in path else [x["telephone"] for x in thing["availableChannel"]["servicePhone"]]
+            assert thing["@type"] == ("GovernmentOffice" if "zone-" in path else "GovernmentService")
+            assert numbers and set(numbers) <= official and all(f'href="tel:{n}"' in page for n in numbers), path
+            assert thing["subjectOf"]["url"].startswith("https://") and html.escape(thing["subjectOf"]["url"]) in page, path
         assert trail["@type"] == "BreadcrumbList" and [x["position"] for x in trail["itemListElement"]] == [1, 2, 3]
         assert trail["itemListElement"][2]["item"] == f"https://livable.today/{path}"
     # who keeps a road, a park or a public toilet is not confirmed, so the markup names the help line and not the problem
-    assert '"name": "BMC Help", "provider"' in search_pages()["fix/roads"] and '"name": "BMC Help", "provider"' in search_pages()["fix/other"]
+    assert '"name": "BMC Help", "provider"' in search_pages()["guide/roads"] and '"name": "BMC Help", "provider"' in search_pages()["guide/public-spaces"]
 
 
 def test_zone_pages_carry_their_officers_and_say_what_is_missing():
@@ -280,13 +281,15 @@ def test_zone_pages_carry_their_officers_and_say_what_is_missing():
 
 def test_hindi_pages_are_written_in_hindi():
     names = {x["name"] for x in build.load_services()["sources"].values()}
+    hospitals = {s[k] for s in build.load_data()["cities"]["bhopal"]["services"] if s["cat"] == "hospital" for k in ("name", "address") if s[k]}
     for path, page in search_pages().items():
         if not path.startswith("hi/"):
             continue
         main = re.search(r"<main.*?</main>", page, re.S)[0]
         main = re.sub(r'<a [^>]*lang="en">.*?</a>|<ol class="chg".*?</ol>', "", main, flags=re.S)  # headlines stay as printed
-        text = html.unescape(re.sub(r"<[^>]+>", " ", main))
-        for name in sorted(names | {"Bhopal Municipal Corporation, Telephone Directory: Zone Officers", "Free Press Journal, 6 Sep 2022", "Free Press Journal", "District Bhopal, Electricity; 1912 numbers from the MPCZ portal"}, key=len, reverse=True):
+        main = re.sub(r"<h2>स्रोत</h2>\s*<ul>.*?</ul>", "", main, flags=re.S)  # the names of official pages, as they are printed
+        text = re.sub(r"\S+@\S+", "", html.unescape(re.sub(r"<[^>]+>", " ", main)))
+        for name in sorted(names | hospitals | {f"Free Press Journal, {d}" for d in ("Aug 2026", "Jan 2026")} | {"Bhopal Municipal Corporation, Telephone Directory: Zone Officers", "Free Press Journal, 6 Sep 2022", "Free Press Journal", "District Bhopal, Electricity; 1912 numbers from the MPCZ portal"}, key=len, reverse=True):
             text = text.replace(name, "")
         english = set(re.findall(r"[A-Za-z][a-z]{2,}", re.sub(r"\S+\.gov\.in", "", text))) - {"Around", "Help", "Online", "Payment", "Open", "Street", "Map", "Data", "Meet", "Whats", "App", "Fix"}
         assert not english, (path, english)
@@ -298,11 +301,11 @@ def test_llms_txt_lists_the_pages_that_exist():
     assert len(links) > 2 * 34 and all((ROOT / "frontend" / x).exists() or (ROOT / "frontend" / f"{x}.html").exists() for x in links)
 
 
-def test_know_your_city_is_named_the_same_everywhere():
+def test_know_bhopal_is_named_the_same_everywhere():
     for name, page in build.build().items():
         assert "city memory" not in page.lower(), name
         if name.startswith("hi/"):
-            assert page.count('<b lang="hi" data-en="Know your city">अपने शहर को जानिए</b>') == 3 and "Know your city<" not in page, name
+            assert page.count('<b lang="hi" data-en="Know Bhopal">भोपाल को जानिए</b>') == 3 and "Know your city<" not in page, name
     for path in (ROOT / "frontend").rglob("*"):
         if path.suffix in (".html", ".js", ".txt"):
             assert "city memory" not in path.read_text(encoding="utf-8").lower(), path
@@ -362,9 +365,17 @@ def test_hospitals_are_marked_up_from_the_official_list_only():
 
 
 def test_old_and_guessed_addresses_lead_to_the_one_page():
-    rules = [x.split() for x in (ROOT / "frontend" / "_redirects").read_text(encoding="utf-8").splitlines() if x and x[0] != "#"]
-    assert ["/fix/:need/bhopal", "/fix/:need", "301"] in rules and ["/bhopal/power-cuts/:zone", "/bhopal/power-cuts", "302"] in rules
-    assert [r[0] for r in rules].index("/fix/hospital/bhopal") < [r[0] for r in rules].index("/fix/:need/bhopal")
+    rules = {a: (b, c) for a, b, c in (x.split() for x in (ROOT / "frontend" / "_redirects").read_text(encoding="utf-8").splitlines() if x and x[0] != "#")}
+    for need, slug in build.SLUG.items():
+        for lang in ("", "/hi"):
+            if need in {g["id"] for g in build.load_data()["cities"]["bhopal"]["guides"]} - {"hospital"}:
+                assert rules[f"{lang}/fix/{need}"] == rules[f"{lang}/fix/{need}/bhopal"] == (f"{lang}/guide/{slug}", "301"), need
+    assert rules["/fix/hospital/bhopal"][0] == "/guide/health" and rules["/bhopal/power-cuts/:zone"] == ("/bhopal/power-cuts", "302")
+    for to, _ in rules.values():
+        if ":" not in to and not to.startswith("http"):
+            f = to.split("?")[0].split("#")[0].strip("/") or "index"
+            assert (ROOT / f"frontend/{f}.html").is_file(), to
+    assert not (ROOT / "frontend/fix").exists() and not (ROOT / "frontend/hi/fix").exists()
 
 
 def test_training_crawlers_get_pages_but_not_data_files_and_search_gets_all():

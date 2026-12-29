@@ -42,7 +42,7 @@ def rows(conn, now):
 def saved():
     """What is written into the pages: the date each part was really read (snapshot.py), and the day the official pages last agreed."""
     snap = json.loads((ROOT / "backend/scripts/snapshot.json").read_text(encoding="utf-8"))
-    names = {"air": "air", "news": "headlines", "fixit": "Fix It counts", "open": "open complaints by ward", "area": "headlines by ward"}
+    names = {"air": "air", "news": "headlines", "open": "open complaints by ward", "area": "headlines by ward"}
     out = [(f"Saved in the pages: {names.get(k, k)} (every 6 hours)", datetime.datetime.fromisoformat(v["made"]), SAVED) for k, v in snap.items()]
     for name, file, pattern in (("Zone officers' numbers", "nearme-data/bhopal.js", r'"bpl-zone-\d+".*?"checked":\s*"([\d-]+)"'),
                                 ("Bhopal councillors, mayor and commissioner", "representatives-data.js", r"local:\{body:'Bhopal Municipal.*?checked:'([\d-]+)'"),

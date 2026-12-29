@@ -1,9 +1,63 @@
-# One page answers for every complaint: /track/LIV-BPL-7K4M9Q
+# /track/LIV-BPL-7K4M9Q is written by functions/track/[code].js; this is what answers if functions are off.
 /track/* /track 200
 # One page answers for every monthly report: /report/bhopal/2027-01
 /report/:city/:month /month 200
-# Bhopal is the only city with answer pages, so /fix/water is the address and /fix/water/bhopal leads to it: two copies of one page compete with each other.
-/fix/hospital/bhopal /nearme/bhopal 301
-/fix/:need/bhopal /fix/:need 301
+# The answer pages (/fix/<problem>) became the guides, one for each kind of office. backend/tests/test_site_pages.py compares this list with guide_data.py.
+/fix/hospital/bhopal /guide/health 301
+/fix/water /guide/water-sewage 301
+/fix/water/bhopal /guide/water-sewage 301
+/fix/water_dirty /guide/water-sewage 301
+/fix/water_dirty/bhopal /guide/water-sewage 301
+/fix/sewage /guide/water-sewage 301
+/fix/sewage/bhopal /guide/water-sewage 301
+/fix/garbage /guide/garbage 301
+/fix/garbage/bhopal /guide/garbage 301
+/fix/drainage /guide/drainage 301
+/fix/drainage/bhopal /guide/drainage 301
+/fix/roads /guide/roads 301
+/fix/roads/bhopal /guide/roads 301
+/fix/streetlight /guide/streetlights 301
+/fix/streetlight/bhopal /guide/streetlights 301
+/fix/power /guide/electricity 301
+/fix/power/bhopal /guide/electricity 301
+/fix/power_bill /guide/electricity 301
+/fix/power_bill/bhopal /guide/electricity 301
+/fix/other /guide/public-spaces 301
+/fix/other/bhopal /guide/public-spaces 301
+/fix/animals /guide/stray-animals 301
+/fix/animals/bhopal /guide/stray-animals 301
+/fix/licence /guide/tax-licences 301
+/fix/licence/bhopal /guide/tax-licences 301
+/fix/tax /guide/tax-licences 301
+/fix/tax/bhopal /guide/tax-licences 301
+/hi/fix/water /hi/guide/water-sewage 301
+/hi/fix/water/bhopal /hi/guide/water-sewage 301
+/hi/fix/water_dirty /hi/guide/water-sewage 301
+/hi/fix/water_dirty/bhopal /hi/guide/water-sewage 301
+/hi/fix/sewage /hi/guide/water-sewage 301
+/hi/fix/sewage/bhopal /hi/guide/water-sewage 301
+/hi/fix/garbage /hi/guide/garbage 301
+/hi/fix/garbage/bhopal /hi/guide/garbage 301
+/hi/fix/drainage /hi/guide/drainage 301
+/hi/fix/drainage/bhopal /hi/guide/drainage 301
+/hi/fix/roads /hi/guide/roads 301
+/hi/fix/roads/bhopal /hi/guide/roads 301
+/hi/fix/streetlight /hi/guide/streetlights 301
+/hi/fix/streetlight/bhopal /hi/guide/streetlights 301
+/hi/fix/power /hi/guide/electricity 301
+/hi/fix/power/bhopal /hi/guide/electricity 301
+/hi/fix/power_bill /hi/guide/electricity 301
+/hi/fix/power_bill/bhopal /hi/guide/electricity 301
+/hi/fix/other /hi/guide/public-spaces 301
+/hi/fix/other/bhopal /hi/guide/public-spaces 301
+/hi/fix/animals /hi/guide/stray-animals 301
+/hi/fix/animals/bhopal /hi/guide/stray-animals 301
+/hi/fix/licence /hi/guide/tax-licences 301
+/hi/fix/licence/bhopal /hi/guide/tax-licences 301
+/hi/fix/tax /hi/guide/tax-licences 301
+/hi/fix/tax/bhopal /hi/guide/tax-licences 301
+/fix /guide 301
+/fix/* /guide 301
+/hi/fix/* /hi/guide 301
 # No source gives power cuts by zone, so there is one page for the city.
 /bhopal/power-cuts/:zone /bhopal/power-cuts 302

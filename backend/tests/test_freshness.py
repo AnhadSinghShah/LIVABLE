@@ -71,7 +71,7 @@ def test_late_data_is_listed(conn, capsys):
     old = check_freshness.late(check_freshness.rows(conn, now), now)
     assert [x.split(",")[0] for x in old] == ["Bhopal PM2.5", "Bhopal news"]  # nothing collected yet; the source itself is fine
     parts = check_freshness.saved()
-    assert len(parts) == 8 and all(last is None or last.tzinfo for _, last, _ in parts)
+    assert len(parts) == 7 and all(last is None or last.tzinfo for _, last, _ in parts)
 
 
 @pytest.mark.parametrize("page,number,there", [

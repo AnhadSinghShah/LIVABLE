@@ -8,7 +8,7 @@ What is protected, how, and what to do when something goes wrong. Checked agains
 
 | What happened | Do this |
 |---|---|
-| Fix It is being abused, or complaints leak | Set `reportOpen: false` in `frontend/config.js` and merge. That hides the form. To stop scripts too, run in Supabase's SQL editor: `REVOKE EXECUTE ON FUNCTION complaint_new(text,text,text,text,text,text,text,int,int,text,text) FROM anon, authenticated;` To open it again, the same line with `GRANT` and `TO`. |
+| Reporting is being abused, or complaints leak | Set `reportOpen: false` in `frontend/config.js` and merge. That hides the form. To stop scripts too, run in Supabase's SQL editor: `REVOKE EXECUTE ON FUNCTION complaint_new(text,text,text,text,text,text,text,int,int,text,text,boolean) FROM anon, authenticated;` To open it again, the same line with `GRANT` and `TO`. |
 | A key was posted somewhere or you are not sure | Change it now, using the table below. Deleting the post is not enough. |
 | The website shows something we did not write | Cloudflare, Workers & Pages, livable, Deployments: pick the last good one, Rollback. Then change your GitHub and Cloudflare passwords and look at the latest commits. |
 | Somebody else is in one of your accounts | Change the password, sign out all sessions, turn on two-step login, then change every key that account could see. |
@@ -42,7 +42,7 @@ Public on purpose, and not secrets: `sb_publishable_…`, the Turnstile site key
 
 ## The website
 
-- **Headers** for every page are in `frontend/_headers`: HTTPS only for a year, no guessing of file types, no other site may frame a page, short referrers. Camera and location are allowed on `/report` only. The microphone is allowed for our own pages because Around can listen; the form page has it off.
+- **Headers** for every page are in `frontend/_headers`: HTTPS only for a year, no guessing of file types, no other site may frame a page, short referrers. Camera and location are allowed on `/report` only. The microphone is allowed for our own pages, because the search and the form's "Speak" button can listen through the browser.
 - **Content policy.** Every page has a strict one: only our own scripts and styles, nothing inline, plus Cloudflare's visit counter. `/report` may also load Cloudflare's bot check.
 - **Text from the database** is escaped before it is shown, and links must be `https`.
 
@@ -60,7 +60,7 @@ Row-level security is on for every table of ours, and no table has a rule that l
 |---|---|---|
 | `public`: news and air | `sources`, `documents`, `document_places`, `document_translations`, `labels`, `places`, `stories`, `story_documents`, `outlet_owners`, `record_history`, `fetch_runs`, `raw_snapshots`, `snapshot_blobs`, `aq_stations`, `aq_readings`, `archive_records`, `tenders`, `schema_migrations` | No access. The site reads through functions such as `search_documents()` |
 | `public`: Around's counts | `around_counts`, `around_use`, `partner_counts`, `around_seen`, `around_salt` | No access. Functions can add one to a count |
-| `civic`: Fix It | `complaints`, `complaint_events`, `metoo`, `fixvotes`, `phones`, `acts`, `reports`, `pushes`, `areas`, `sends`, `receipts`, `receipt_changes`, `admins`, `channel_checks`, `photo_checks`, `openvotes`, `steps`, `corrections`, `audit`, `tally` | No access. The hosted API does not serve this schema at all |
+| `civic`: reports and cases | `complaints`, `complaint_events`, `metoo`, `fixvotes`, `phones`, `acts`, `reports`, `pushes`, `areas`, `sends`, `receipts`, `receipt_changes`, `admins`, `channel_checks`, `photo_checks`, `openvotes`, `steps`, `corrections`, `audit`, `tally` | No access. The hosted API does not serve this schema at all |
 | `radar`: private story radar | `stories`, `readings`, `blocks`, `followups`, `state` | No access. Not served |
 | Safe views | `public_complaints`, `public_receipts`, `public_receipt_changes` | Read only |
 | Public photo bucket | `cases` | Anyone can open a file by its exact random name; nobody can list, add or change one. Only `publish.py` writes there, with the secret key |

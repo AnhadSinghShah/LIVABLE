@@ -21,7 +21,7 @@ def part(name, tag, id_):
 
 
 def test_every_saved_value_carries_its_source_and_time():
-    for page in ("index.html", "city.html"):
+    for page in ("city.html",):
         for tag, id_ in (("p", "hfact"), ("div", "airp")):
             text = part(page, tag, id_)
             assert re.search(r"\d+", text) and re.search(TIME, text) and snapshot.esc(SAVED["air"]["source"]) in text and "Saved " in text, (page, id_)
@@ -31,10 +31,10 @@ def test_every_saved_value_carries_its_source_and_time():
             assert re.search(TIME, s) and snapshot.esc(d["publisher"]) in s and 'class="lab' in s and snapshot.esc(d["url"]) in s
             assert ("Machine-translated" in s) == (bool(d["title_en"]) and d["language"] != "en" and not (d["title_en_method"] or "").startswith("human:"))
         assert re.search(f"Saved {TIME}", part(page, "p", "swMade"))
-    assert re.search(TIME, part("index.html", "p", "fixN"))
-    assert re.search(rf">{SAVED['news']['day']}\+? local stories.*{TIME}", part("index.html", "p", "cityN"))
-    counts = part("report.html", "div", "wkBody")
-    assert re.search(f"Saved {TIME}", counts) and f"<dd>{SAVED['fixit']['counts']['fixed']}</dd>" in counts and "<dd></dd>" not in counts
+    for page in ("index.html", "hi/index.html"):  # the home page: one reading and three headlines, in the language they were printed in
+        text = part(page, "div", "hToday")
+        assert f"<b>{snapshot.whole(SAVED['air']['value'])}</b>" in text and snapshot.esc(SAVED["air"]["source"]) in text and text.count("<li>") == len(SAVED["news"]["top"]) and "Machine-translated" not in text
+        assert all(snapshot.esc(d["publisher"]) in text and snapshot.esc(d["url"]) in text for d in SAVED["news"]["top"]) and text.count('class="lab') == len(SAVED["news"]["top"])
 
 
 def test_bands_topics_and_labels_match_the_script():
@@ -58,8 +58,8 @@ def test_air_is_the_average_of_stations_that_reported_together():
 def test_stories_are_one_per_event_readable_and_never_crime():
     def d(title, lang="en", en=None, topics=()):
         return {"url": "https://x.in/a", "title": title, "language": lang, "title_en": en, "title_en_method": None, "publisher": "X", "sort_date": "2026-12-28T10:00:00+00:00", "verification": "unconfirmed", "topics": list(topics)}
-    got = snapshot.pick_stories([d("Water supply stops across Kolar today"), d("Kolar water supply stops today"), d("बिना अनुवाद", "hi"), d("Man held", topics=["crime_safety"]), d("New bridge opens")], datetime.fromisoformat("2026-12-28T12:00:00+00:00"))
-    assert [x["title"] for x in got["top"]] == ["Water supply stops across Kolar today", "New bridge opens"] and got["day"] == 5
+    got = snapshot.pick_stories([d("Water supply stops across Kolar today", topics=["water_sanitation"]), d("Kolar water supply stops today", topics=["water_sanitation"]), d("बिना अनुवाद", "hi", topics=["health"]), d("Man held", topics=["crime_safety"]), d("Two hurt in accident on VIP Road", topics=["roads_transport"]), d("A film opens"), d("New bridge opens", topics=["roads_transport"])], datetime.fromisoformat("2026-12-28T12:00:00+00:00"))
+    assert [x["title"] for x in got["top"]] == ["Water supply stops across Kolar today", "New bridge opens"] and got["day"] == 7
 
 
 def test_a_part_that_cannot_be_read_keeps_its_old_value(monkeypatch, tmp_path):

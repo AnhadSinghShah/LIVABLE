@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Air (OpenAQ, MPPCB stations) | hourly for Bhopal and Dehradun, about every 4 hours for the metros | `collect.yml` | Bhopal's newest PM2.5 is over 6 hours old, or a source has had no clean read for 24 hours |
 | News, topic counts, power-cut headlines | hourly | `collect.yml` | a source has had no clean read for 24 hours |
-| Numbers saved in the pages (air, headlines, Fix It counts, ward and PIN pages) | every 6 hours | `refresh-pages.yml` | any part is over 13 hours old |
+| Numbers saved in the pages (air, headlines, ward and PIN pages) | every 6 hours | `refresh-pages.yml` | any part is over 13 hours old |
 | MPs and their counts, 85 councillors, mayor, commissioner, zone officers, helplines, complaint addresses | daily | `check-records.yml` | the page no longer agrees (one open issue), or no clean check for 7 days |
 | MP fund (MPLADS) | by hand | its robots.txt does not open for our machines | weekly line in that issue |
 | Kolar dam (Central Water Commission, Thursdays) | by hand | the site answers 401 from outside India | line in that issue once a bulletin is 8 days old |

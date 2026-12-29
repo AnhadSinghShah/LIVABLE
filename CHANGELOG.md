@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-29 — LIVABLE is now about cases, tracked in public until fixed
+
+- New home page with three actions: Report a problem, Track a problem, Know Bhopal. One search box in English, Hindi and Hinglish. Only real counts; news and air sit below. The repeated lists of problems are gone.
+- Every case has a page that works without JavaScript: status, days open, who has to fix it, a timeline that says whose word each line is, and the next step with its date. Messages in Hindi and English for days 0, 3, 7, 15, 21 and 30, which people read and send themselves.
+- "I face this too" without an account. The form shows an open case of the same kind and PIN before a second one is sent. One photo is enough.
+- "Verified fixed" needs a checked photo or two people. A fixed case can be reopened.
+- `/scorecard`: this week's new and fixed cases, the oldest open one, and repeat places. Departments and wards are compared only from 20 cases a month.
+- 11 guides in English and Hindi (`/guide`) replace `/fix/`; the old addresses redirect.
+- New: terms, moderation rules, a corrections form, "Report abuse" on every case, share pictures for cases and guides, a sitemap of cases.
+- "Needs JavaScript" is gone from every page.
+- For the owner: photo consent, corrections, numbers and a log of status changes on `/admin`.
+- Fixed: on the Hindi pages a case title could be replaced by the page's general title.
+- Audit before the work: [docs/audit-2026-12-29.md](docs/audit-2026-12-29.md).
+
 ## 2026-12-29 — Database for public case pages
 
 - Migration 0044, used by the new pages that follow: one photo is enough, a ladder of messages residents say they sent (day 0, 3, 7, 15, 21, 30), "still not fixed" with a photo, reopening a fixed case, corrections, a log of every status change, daily totals without visitors, and a scorecard worked out from the complaints themselves.

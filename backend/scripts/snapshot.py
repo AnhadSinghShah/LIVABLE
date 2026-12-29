@@ -1,7 +1,7 @@
 """The latest numbers, written into the pages themselves so that they show before JavaScript runs, and still show if it never does.
 
 fetch() reads what the website reads (LIVABLE's public database views) into snapshot.json. pages() writes that file into the home page,
-Know your city and Fix It. Every value carries its own source and time, and the time it was saved; the pages' scripts then replace it with live ones.
+Know your city and the ward and PIN pages. Every value carries its own source and time, and the time it was saved; the pages' scripts then replace it with live ones.
 Used by build_site_pages.py: "--fresh" fetches first (.github/workflows/refresh-pages.yml does so every six hours).
 """
 import html
@@ -16,6 +16,8 @@ from urllib.parse import urlencode
 FILE = Path(__file__).with_name("snapshot.json")
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 IST = timezone(timedelta(hours=5, minutes=30))
+# headlines about a crime, an accident, an arrest or a death stay off the home page and the ward pages, also when no topic was set
+PEOPLE = re.compile(r"\bFIR\b|accident|jihad|\brape|police|arrest|abscond|murder|stabb|theft|robb|\bdies\b|\bdead\b|death|killed|suicide|पुलिस|हादसा|हादसे|दुर्घटना|जिहाद|दुष्कर्म|थाने|थाना|गिरफ्तार|फरार|हत्या|चोरी|लूट|मौत|आत्महत्या|शव", re.I)
 # the same bands, topic names and labels as app.js (test_snapshot.py compares them)
 BANDS = [(30, "Good", "b1"), (60, "Satisfactory", "b2"), (90, "Moderate", "b3"), (120, "Poor", "b4"), (250, "Very poor", "b5"), (float("inf"), "Severe", "b6")]
 TOPICS = {"air_pollution": "Air", "water_sanitation": "Water and drains", "lakes_rivers": "Lakes and rivers", "trees_forests_wildlife": "Trees and wildlife", "waste_cleanliness": "Garbage",
@@ -52,27 +54,18 @@ def pick_air(rows):
 
 
 def pick_stories(rows, now):
-    """The newest three stories, one per event, as dedupe() in app.js. Crime stories are left out of the saved copy, because it stays in this public repository's history."""
+    """The newest three stories, one per event, as dedupe() in app.js. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
     def words(d):
         return set(re.findall(r"[a-zऀ-ॿ]{4,}", (d["title_en"] or d["title"]).lower()))
     out = []
     for d in rows:
-        if d["language"] not in (None, "en") and not d["title_en"] or "crime_safety" in (d["topics"] or []):
+        if d["language"] not in (None, "en") and not d["title_en"] or not d["topics"] or "crime_safety" in d["topics"] or PEOPLE.search(f"{d['title']} {d['title_en'] or ''}"):
             continue
         w = words(d)
         if all(len(w & o) / max(1, min(len(w), len(o))) < .5 for o, _ in out):
             out.append((w, {k: d[k] for k in ("url", "title", "language", "title_en", "title_en_method", "publisher", "sort_date", "verification")} | {"topic": (d["topics"] or [""])[0]}))
     day = sum(now - when(d["sort_date"]) <= timedelta(hours=24) for d in rows)
     return {"top": [d for _, d in out[:3]], "day": day, "more": day == len(rows) >= 100} if out else None
-
-
-def pick_fixit(rows):
-    r = next((r for r in rows if r["counts"]), None)
-    return r and {"counts": r["counts"], "month": r["month"], "on": r["made_on"]}
-
-
-# a ward's page is about the place: headlines about a crime, an arrest or a death there stay off it, also when no topic was set
-PEOPLE = re.compile(r"\bFIR\b|police|arrest|abscond|murder|stabb|theft|robb|\bdies\b|\bdead\b|death|killed|suicide|पुलिस|थाने|थाना|गिरफ्तार|फरार|हत्या|चोरी|लूट|मौत|आत्महत्या|शव", re.I)
 
 
 def pick_area_stories(rows, names, now):
@@ -121,7 +114,6 @@ def fetch(names=()):
     old = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
     for part, read in (("air", lambda: pick_air(ask("rpc/latest_air_quality", city="Bhopal"))),
                        ("news", lambda: pick_stories(ask("rpc/search_documents", city="Bhopal", date_from=(now.astimezone(timezone.utc) - timedelta(days=1)).date().isoformat(), lim=100), now)),
-                       ("fixit", lambda: pick_fixit(ask("public_receipts", city="eq.bhopal", scope="eq.city", order="month.desc", limit=1))),
                        ("open", lambda: pick_open(ask("public_complaints", city="eq.bhopal", status="in.(registered,sent,escalated)", select="ward,pin", limit=1000))),
                        ("area", lambda: pick_area_stories(month_of_news(now), names, now))):
         try:
@@ -131,6 +123,7 @@ def fetch(names=()):
             continue
         if got:
             old[part] = got | {"made": now.isoformat()}
+    old.pop("fixit", None)  # the home page reads its counts when it is opened (functions/_home.js)
     FILE.write_text(json.dumps(old, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
@@ -193,7 +186,7 @@ def fill(page, tag_, id_, inside, made):
 
 
 def area(page, kind, key, s, hi=False):
-    """What is open on Fix It and in the news on one ward's or PIN code's page. Dated by day, so these files change once a day and not at every run."""
+    """What is open on LIVABLE and in the news on one ward's or PIN code's page. Dated by day, so these files change once a day and not at every run."""
     seen, news, root = s["open"], s["area"], "../../../" if hi else "../../"
     on = {k: day_of(s[k]["made"], hi) for k in ("open", "area")}
     n, ward = seen[kind].get(key, 0), kind == "ward"
@@ -215,13 +208,28 @@ def area(page, kind, key, s, hi=False):
     return fill(page, "ol", "areaNews", items or none, news["made"][:10])
 
 
+BANDS_HI = {"b1": "अच्छी", "b2": "संतोषजनक", "b3": "मध्यम", "b4": "खराब", "b5": "बहुत खराब", "b6": "गंभीर"}
+
+
+def today(air, news, hi=False):
+    """The home page's "Bhopal today": the air and three headlines, each with its source and time. A headline stays in its own language; no machine translation."""
+    root, v = "../" if hi else "", air["value"]
+    where = (f"{air['n']} स्टेशनों का औसत" if hi else f"average of {air['n']} stations") if air["n"] > 1 else esc(air["stations"][0]["name"])
+    word = BANDS_HI[band(v)[2]] if hi else band(v)[1]
+    rows = "".join(story(d, True) if hi else story(d | {"title_en": None}) for d in news["top"])
+    return (f'<p class="hm-air"><b>{whole(v)}</b> <span>µg/m³ · {word}<br><a href="{root}city#air">{"हवा में बारीक धूल (PM2.5)" if hi else "Fine dust in the air (PM2.5)"}</a>, {where}<br><span class="small">{esc(air["source"])}, {day_of(air["at"], True) if hi else clock(air["at"])}</span></span></p>'
+            f'<ol class="chg">{rows}</ol><p class="small">{"खबरें इकट्ठी की गईं" if hi else "Headlines collected"} {day_of(news["made"], True) if hi else clock(news["made"])}. <a href="{root}city#news">{"सभी खबरें" if hi else "All news"}</a></p>')
+
+
 def pages(name, page, s=None):
     s = s or json.loads(FILE.read_text(encoding="utf-8"))
     if m := re.fullmatch(r"(hi/)?bhopal/(ward|pin)/(\d+)\.html", name):
         return area(page, m[2], m[3], s, bool(m[1]))
-    air, news, fix = s["air"], s["news"], s["fixit"]
-    saved = {k: f"Saved {clock(v['made'])}" for k, v in s.items()}
-    if name in ("index.html", "city.html"):
+    air, news = s["air"], s["news"]
+    saved = {k: f"Saved {clock(s[k]['made'])}" for k in ("air", "news")}
+    if name in ("index.html", "hi/index.html"):
+        return fill(page, "div", "hToday", today(air, news, name.startswith("hi/")), air["made"])
+    if name == "city.html":
         v, made = air["value"], air["made"]
         where = f"average of {air['n']} stations" if air["n"] > 1 else esc(air["stations"][0]["name"])
         page = fill(page, "p", "hfact", f'<span class="hfk" title="{saved["air"]}">Latest air</span><b>{whole(v)} µg/m³ · {band(v)[1]}</b> <a href="#air">{clock(air["at"])} · {esc(air["source"])}</a>', made)
@@ -232,25 +240,12 @@ def pages(name, page, s=None):
         stories = "".join(map(story, news["top"]))
         page = fill(page, "ol", "swList", stories, news["made"])
         page = fill(page, "p", "swMade", f"<span>{saved['news']}</span>", news["made"])
-    if name == "city.html":
         cards = [f'<span class="swk">Air · official stations</span><span class="swv"><b>{whole(v)}</b> µg/m³</span><span class="swh">Fine dust: {band(v)[1].lower()}</span><span class="sws">{where[:1].upper() + where[1:]} · {clock(air["at"])}</span>']
         cards += [f'<span class="swk">{esc(TOPICS.get(d["topic"], "Local news"))} · {clock(d["sort_date"])}</span><span class="swh">{title(d)}</span>{english(d)}<span class="sws">{esc(d["publisher"])} {lab(d["verification"])}</span>' for d in news["top"]]
         page = fill(page, "span", "swCards", "".join(f'<span class="swc">{c}</span>' for c in cards), news["made"])
         page = fill(page, "ol", "tdLatest", stories, news["made"])
         page = fill(page, "ul", "tdList", f'<li><span class="k">Air</span><p><b>{whole(v)} µg/m³ · {band(v)[1]}</b> <span class="small">{clock(air["at"])}.</span></p><a class="go" href="#air" aria-label="More: Air">→</a></li>'
                     f'<li><span class="k">News</span><p><b>{news["day"]}{"+" if news["more"] else ""}</b> local stories in the 24 hours to {clock(news["made"])}.</p><a class="go" href="#news" aria-label="More: News">→</a></li>', made)
-    c, (year, month) = fix["counts"], fix["month"].split("-")[:2]
-    if name == "index.html":
-        hi = f"अभी {c['open']} खुली · {MONTHS_HI[int(month) - 1]} में {c['new']} नई, {c['fixed']} ठीक"
-        page = fill(page, "p", "fixN", f'<span data-hi="{hi}">{c["open"]} open now · {c["new"]} new, {c["fixed"]} fixed in {MONTHS[int(month) - 1]}</span> <span class="made">{clock(fix["made"])}</span>', fix["made"])
-        n = f'{news["day"]}{"+" if news["more"] else ""}'
-        page = fill(page, "p", "cityN", f'<span data-hi="24 घंटे में {n} स्थानीय खबरें">{n} local stories in 24 hours</span> <span class="made">{clock(news["made"])}</span>', news["made"])
-    if name == "report.html":
-        tiles = [("Open now", c["open"]), ("New", c["new"]), ("Fixed (resident-confirmed)", c["fixed"]), ("Closed by department (not confirmed)", c["closed"]), ("No update", c["no_update"]),
-                 ("Median days to fix", "–" if c["median"] is None else c["median"])]
-        page = fill(page, "div", "wkBody", f'<div id="wkCounts"><div class="pn dkp"><h3>{MONTHS[int(month) - 1]} {year}, so far</h3><dl class="cv-counts">'
-                    + "".join(f"<div><dt>{k}</dt><dd>{esc(n)}</dd></div>" for k, n in tiles)
-                    + f'</dl><p class="small">Only complaints made on LIVABLE. {saved["fixit"]}. <a href="/methodology#complaints">How this is counted</a></p></div></div>', fix["made"])
     return page
 
 

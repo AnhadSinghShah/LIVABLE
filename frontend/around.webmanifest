@@ -1,7 +1,7 @@
 {
- "name": "LIVABLE: know your city",
+ "name": "LIVABLE: report and track civic problems",
  "short_name": "LIVABLE",
- "description": "Who to call for a civic problem in Bhopal, photo complaints you can track, and the city in a minute. Every fact with its source.",
+ "description": "Report a civic problem in Bhopal with one photo and track it in public until it is fixed. Not a government website.",
  "lang": "en-IN",
  "categories": ["utilities", "news"],
  "start_url": "/?source=pwa",
@@ -33,10 +33,10 @@
   }
  ],
  "shortcuts": [
-  {"name": "Report a problem", "short_name": "Fix It", "url": "/report?source=pwa"},
+  {"name": "Report a problem", "short_name": "Report", "url": "/report?source=pwa"},
+  {"name": "Track a problem", "short_name": "Track", "url": "/track?source=pwa"},
   {"name": "Power cuts today", "url": "/bhopal/power-cuts?source=pwa"},
-  {"name": "Bhopal in a minute", "url": "/reel?city=bhopal&source=pwa"},
-  {"name": "All official numbers", "url": "/nearme/bhopal?source=pwa"}
+  {"name": "Who to call", "url": "/guide?source=pwa"}
  ],
  "id": "/nearme"
 }

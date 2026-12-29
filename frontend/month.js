@@ -11,8 +11,8 @@ const table=(rows,s,cap)=>rows.length?`<section class="pn dkp cv-sheet" tabindex
 function better(now,was){const f=now.filter(r=>r.scope==='ward'&&r.counts&&(was.find(x=>x.scope_id===r.scope_id)||{}).counts).map(r=>({id:r.scope_id,fell:((was.find(x=>x.scope==='ward'&&x.scope_id===r.scope_id)||{counts:{open:0}}).counts.open)-r.counts.open,open:r.counts.open,fixed:r.counts.fixed})).filter(x=>x.fell>0&&x.fixed>0),top=Math.max(...f.map(x=>x.fell));return f.filter(x=>x.fell===top)}
 async function draw(){
  document.documentElement.lang=L('en','hi');
- if(!X.CH[city]||!X.on(city)||!month||!X.open){$('mrT').textContent=L('No report here','यहाँ कोई रिपोर्ट नहीं है');box.innerHTML=`<p><a class="btn iv" href="/city">${L('Know your city','अपने शहर को जानिए')}</a></p>`;return}
- const title=L(`Fix It report: ${X.cityName(city)}, ${X.month(month+'-01')}`,`Fix It रिपोर्ट: ${X.cityName(city)}, ${X.month(month+'-01')}`);$('mrT').textContent=title;document.title=title+' · LIVABLE';
+ if(!X.CH[city]||!X.on(city)||!month||!X.open){$('mrT').textContent=L('No report here','यहाँ कोई रिपोर्ट नहीं है');box.innerHTML=`<p><a class="btn iv" href="/city">${L('Know Bhopal','भोपाल को जानिए')}</a></p>`;return}
+ const title=L(`Civic report: ${X.cityName(city)}, ${X.month(month+'-01')}`,`नागरिक रिपोर्ट: ${X.cityName(city)}, ${X.month(month+'-01')}`);$('mrT').textContent=title;document.title=title+' · LIVABLE';
  let now,was,open;const last=new Date(Date.parse(back(month,-1)+'-01')-864e5).toISOString().slice(0,10),day=last<X.today()?last:X.today();
  try{[now,was,open]=await Promise.all([X.list({city:'eq.'+city,month:`eq.${month}-01`},'public_receipts'),X.list({city:'eq.'+city,month:`eq.${back(month,1)}-01`,scope:'eq.ward'},'public_receipts'),
    X.list({city:'eq.'+city,made_on:'lte.'+day,status:X.OPEN,order:'made_on.asc,code.asc',limit:10})])}

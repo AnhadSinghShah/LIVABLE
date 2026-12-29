@@ -1,68 +1,68 @@
 {
  "air": {
-  "value": 136.0,
+  "value": 153.0,
   "n": 3,
-  "at": "2026-12-29T11:30:00+00:00",
+  "at": "2026-12-29T12:45:00+00:00",
   "unit": "µg/m³",
   "source": "OpenAQ API v3",
   "stations": [
    {
     "name": "Idgah Hills",
-    "value": 147,
-    "at": "2026-12-29T11:00:00+00:00"
+    "value": 177,
+    "at": "2026-12-29T12:00:00+00:00"
    },
    {
     "name": "T T Nagar",
-    "value": 141,
-    "at": "2026-12-29T11:30:00+00:00"
+    "value": 146,
+    "at": "2026-12-29T12:45:00+00:00"
    },
    {
     "name": "Paryavaran Parisar",
-    "value": 120,
-    "at": "2026-12-29T11:15:00+00:00"
+    "value": 136,
+    "at": "2026-12-29T12:15:00+00:00"
    }
   ],
-  "made": "2026-12-29T19:14:45+05:30"
+  "made": "2026-12-29T20:58:45+05:30"
  },
  "news": {
   "top": [
    {
-    "url": "https://news.webindia123.com/news/Articles/India/20261229/4538147.html",
-    "title": "MP : Congress MLA Masood accuses state govt of double standards over Bhopal , Singrauli incidents ; BJP hits back",
-    "language": "en",
-    "title_en": null,
-    "title_en_method": null,
-    "publisher": "news.webindia123.com",
-    "sort_date": "2026-12-29T13:15:00+00:00",
-    "verification": "unconfirmed",
-    "topic": ""
-   },
-   {
-    "url": "https://www.prokerala.com/news/articles/a1854958.html",
-    "title": "Bhopal Fortuner crash : MP minister seeks hostel SOP amid  love jihad  allegations",
-    "language": "en",
-    "title_en": null,
-    "title_en_method": null,
-    "publisher": "prokerala.com",
-    "sort_date": "2026-12-29T13:00:00+00:00",
-    "verification": "unconfirmed",
-    "topic": ""
-   },
-   {
-    "url": "https://navbharatlive.com/madhya-pradesh/bhopal/bhopal-fortuner-accident-sit-love-jihad-angle-rameshwar-sharma-statement-srr21",
-    "title": "भोपाल फॉर्च्यूनर हादसे में SIT की बैठक में लव जिहाद एंगल पर चर्चा, रामेश्वर शर्मा ने जताई बड़े गिरोह की आशंका",
+    "url": "https://navbharatlive.com/madhya-pradesh/bhopal/analysis-bhopal-fortuner-accident-love-jihad-angle-sudhir-dandotiya-srr21",
+    "title": "ANALYSIS: भोपाल फॉर्च्यूनर हादसे में लव जिहाद का एंगल, सुधीर दंडोतिया बोले- आशंका को नकारा नहीं जा सकता",
     "language": "hi",
-    "title_en": "Love Jihad angle discussed at SIT meeting in Bhopal Fortuneer accident, Rameshwar Sharma fears big gang",
+    "title_en": "analyzed: The angle of love jihad in the Bhopal Fortuner accident, said Sudhir Dandotia - The fear cannot be denied.",
     "title_en_method": "mt:nllb-200-3.3B",
     "publisher": "Navbharat Live",
-    "sort_date": "2026-12-29T12:38:32.317+00:00",
+    "sort_date": "2026-12-29T14:13:09.622+00:00",
     "verification": "unconfirmed",
     "topic": ""
+   },
+   {
+    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/two-faces-of-weather-in-mp-dense-fog-in-15-districts-visibility-in-bhopal-drops-below-50-meters-while-tempe-2026-12-29",
+    "title": "एमपी में मौसम के दो रंग 15 जिलों में घना कोहरा, भोपाल में विजिबिलिटी 50 मीटर से कम, 9 डिग्री तक लुढ़का पारा",
+    "language": "hi",
+    "title_en": "Two colors of weather in MP Dense fog in 15 districts, visibility less than 50 meters in Bhopal, rolling down to 9 degrees",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "अमर उजाला",
+    "sort_date": "2026-12-29T13:46:49+00:00",
+    "verification": "unconfirmed",
+    "topic": "disaster_weather"
+   },
+   {
+    "url": "https://www.jagran.com/madhya-pradesh/bhopal-digvijaya-singh-clarifies-supriya-sule-photo-slams-ncp-40485357.html",
+    "title": "सुप्रिया सुले संग तस्वीर पर दिग्विजय की सफाई, बोले- सामान्य मुलाकात को न दें सियासी रंग; परिसीमन बिल पर NCP का रुख निंदनीय",
+    "language": "hi",
+    "title_en": "Digvijaya's cleanliness on picture with Supriya Sule, said - Don 't give political colour to a normal meeting; NCP's stance on delimitation bill is reprehensible",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "दैनिक जागरण",
+    "sort_date": "2026-12-29T13:33:25+00:00",
+    "verification": "unconfirmed",
+    "topic": "waste_cleanliness"
    }
   ],
   "day": 100,
   "more": true,
-  "made": "2026-12-29T19:14:45+05:30"
+  "made": "2026-12-29T20:58:45+05:30"
  },
  "fixit": {
   "counts": {
@@ -80,7 +80,7 @@
   },
   "month": "2026-12-01",
   "on": "2026-12-29",
-  "made": "2026-12-29T19:14:45+05:30"
+  "made": "2026-12-29T20:58:45+05:30"
  },
  "open": {
   "ward": {},
@@ -90,7 +90,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-29T19:14:45+05:30"
+  "made": "2026-12-29T20:58:45+05:30"
  },
  "area": {
   "list": [
@@ -241,6 +241,6 @@
     }
    }
   ],
-  "made": "2026-12-29T19:14:45+05:30"
+  "made": "2026-12-29T20:58:45+05:30"
  }
 }

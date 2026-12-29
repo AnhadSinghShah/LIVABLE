@@ -31,8 +31,9 @@ def rows(conn, city: str, needs: list[str], where: str, args=()):
     return [dict(zip(names, r)) for r in cur]
 
 
-def names(code: str) -> tuple[str, str]:
-    return f"{code}-problem.jpg", f"{code}-place.jpg"
+def names(r) -> list[str]:
+    """The files of one complaint; the photo of the place is only there when one was sent."""
+    return [f"{r['code']}-problem.jpg"] + ([f"{r['code']}-place.jpg"] if r["photo_place"] else [])
 
 
 def letter(city: str, dept: dict, new: list, old: list, day: datetime.date) -> tuple[str, str, str]:
@@ -40,8 +41,8 @@ def letter(city: str, dept: dict, new: list, old: list, day: datetime.date) -> t
     en, hi = CITY[city]
     n = len(new)
     subject = f"LIVABLE Fix It: {n} new civic complaint{'s' if n > 1 else ''}, {en}, {d(day)} | {n} नई शिकायत"
-    intro_hi = f"महोदय/महोदया, {hi} के नागरिकों ने LIVABLE पर {dept['name_hi']} से जुड़ी {n} नई शिकायत दर्ज की है। कृपया इन्हें देखें। हर शिकायत की दो फ़ोटो साथ लगी हैं, समस्या की और जगह की। फ़ोटो पर शिकायत का कोड लिखा है।"
-    intro_en = f"Dear Sir or Madam, residents of {en} have registered {n} new complaint{'s' if n > 1 else ''} with LIVABLE that concern{'' if n > 1 else 's'} {dept['name']}. Please look into {'them' if n > 1 else 'it'}. Two photos of each are attached, one of the problem and one of the place, marked with its code."
+    intro_hi = f"महोदय/महोदया, {hi} के नागरिकों ने LIVABLE पर {dept['name_hi']} से जुड़ी {n} नई शिकायत दर्ज की है। कृपया इन्हें देखें। हर शिकायत की फ़ोटो साथ लगी है, और जहां भेजी गई, वहां जगह की भी। फ़ोटो पर शिकायत का कोड लिखा है।"
+    intro_en = f"Dear Sir or Madam, residents of {en} have registered {n} new complaint{'s' if n > 1 else ''} with LIVABLE that concern{'' if n > 1 else 's'} {dept['name']}. Please look into {'them' if n > 1 else 'it'}. A photo of each is attached, and one of the place where it was sent, marked with its code."
     ask_hi = "अगर आप इसका शिकायत नंबर दें या बताएं कि काम हो गया, तो इसी ईमेल का जवाब दें और कोड लिखें। LIVABLE उसे शिकायत के पेज पर दिखाएगा।"
     ask_en = "To give a complaint number, or to say the work is done, reply to this email with the code. LIVABLE will show it on the complaint’s page."
     who_hi = "LIVABLE नागरिकों की एक स्वतंत्र परियोजना है, सरकारी वेबसाइट नहीं। यह पता आपकी आधिकारिक वेबसाइट से लिया गया है। अगर शिकायतें किसी दूसरे पते पर भेजनी हों, तो कृपया बताएं।"
@@ -52,7 +53,7 @@ def letter(city: str, dept: dict, new: list, old: list, day: datetime.date) -> t
         url = f"https://livable.today/track/{r['code']}"
         facts = [("कोड / Code", r["code"]), ("समस्या / Problem", f"{nh} / {ne}"), ("विवरण / Details", r["what"]), ("जगह / Place", place(r)), ("तारीख / Date", d(r["made_on"])),
                  ("कितने दिन से / Days open", str(r["days"])), ("और कितनों ने कहा / Others who said the same", str(r["metoo"]))] + ([("नाम / Name", r["name"])] if r["name"] else [])
-        pics = [("फ़ोटो / Photos", ", ".join(names(r["code"])))]
+        pics = [("फ़ोटो / Photos", ", ".join(names(r)))]
         h.append("<table cellpadding='6' style='border-collapse:collapse;border-top:2px solid #111;margin:0 0 18px;width:100%'>" + "".join(f"<tr><td style='color:#555;width:38%;vertical-align:top'>{k}</td><td>{escape(v)}</td></tr>" for k, v in [*facts, *pics])
                  + f"<tr><td colspan='2'><a href='{url}'>{url}</a></td></tr></table>")
         t.append("\n".join(f"{k}: {v}" for k, v in [*facts, *pics, ("पेज / Page", url)]))
@@ -68,11 +69,11 @@ def letter(city: str, dept: dict, new: list, old: list, day: datetime.date) -> t
 
 
 def attach(conn, photos, new: list) -> tuple[list, dict[str, bytes]]:
-    """The complaints whose two photos can be sent, and the files. One whose photo is missing or unreadable goes back to the owner."""
+    """The complaints whose photos can be sent, and the files. One whose photo is missing or unreadable goes back to the owner."""
     good, files, most = [], {}, min(PHOTO_MOST, EMAIL_MOST // (2 * len(new)))
     for r in new:
         try:
-            pair = [stamped(photos.read(r[k]), r["code"], most) for k in ("photo", "photo_place")]
+            pair = [stamped(photos.read(r[k]), r["code"], most) for k in ("photo", "photo_place") if r[k]]
         except (OutsideError, ValueError) as exc:
             if isinstance(exc, OutsideError) and "HTTP 40" not in str(exc):
                 raise
@@ -80,7 +81,7 @@ def attach(conn, photos, new: list) -> tuple[list, dict[str, bytes]]:
             conn.commit()
         else:
             good.append(r)
-            files.update(zip(names(r["code"]), pair))
+            files.update(zip(names(r), pair))
     return good, files
 
 

@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-BUCKET = "complaints"
+BUCKET, PUBLIC = "complaints", "cases"  # the private photos, and the copies the reporter let LIVABLE show (publish.py)
 
 
 class OutsideError(Exception):
@@ -27,20 +27,23 @@ def _ask(client, what, method, url, **kw):
 
 
 class Photos:
-    """The private bucket, with the project's secret key (docs/complaints.md, "Set up by hand")."""
+    """One of the two buckets, with the project's secret key (docs/complaints.md, "Set up by hand")."""
 
-    def __init__(self, url: str, key: str, client: httpx.Client) -> None:
-        self._url, self._client, self._head = url.rstrip("/"), client, {"apikey": key}
+    def __init__(self, url: str, key: str, client: httpx.Client, bucket: str = BUCKET) -> None:
+        self._url, self._client, self._head, self._bucket = url.rstrip("/"), client, {"apikey": key}, bucket
 
     def read(self, name: str) -> bytes:
-        return _ask(self._client, "photo", "GET", f"{self._url}/storage/v1/object/{BUCKET}/{name}", headers=self._head).content
+        return _ask(self._client, "photo", "GET", f"{self._url}/storage/v1/object/{self._bucket}/{name}", headers=self._head).content
 
     def write(self, name: str, photo: bytes) -> None:
-        _ask(self._client, "photo write", "PUT", f"{self._url}/storage/v1/object/{BUCKET}/{name}", headers=self._head | {"Content-Type": "image/jpeg"}, content=photo)
+        _ask(self._client, "photo write", "PUT", f"{self._url}/storage/v1/object/{self._bucket}/{name}", headers=self._head | {"Content-Type": "image/jpeg"}, content=photo)
+
+    def add(self, name: str, picture: bytes, kind: str = "image/jpeg") -> None:
+        _ask(self._client, "photo add", "POST", f"{self._url}/storage/v1/object/{self._bucket}/{name}", headers=self._head | {"Content-Type": kind, "x-upsert": "true", "Cache-Control": "max-age=86400"}, content=picture)
 
     def delete(self, names: list[str]) -> None:
         for i in range(0, len(names), 100):
-            _ask(self._client, "photo delete", "DELETE", f"{self._url}/storage/v1/object/{BUCKET}", headers=self._head, json={"prefixes": names[i:i + 100]})
+            _ask(self._client, "photo delete", "DELETE", f"{self._url}/storage/v1/object/{self._bucket}", headers=self._head, json={"prefixes": names[i:i + 100]})
 
 
 def opened(photo: bytes):
@@ -54,10 +57,10 @@ def opened(photo: bytes):
     return im
 
 
-def clean(photo: bytes) -> bytes:
+def clean(photo: bytes, side: int = 1600) -> bytes:
     """The photo as it stays in the private bucket: drawn again, at most 1600 px like the page makes it."""
     im = opened(photo)
-    im.thumbnail((1600, 1600))
+    im.thumbnail((side, side))
     im.save(b := io.BytesIO(), "JPEG", quality=85)
     return b.getvalue()
 

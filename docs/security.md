@@ -60,7 +60,7 @@ Row-level security is on for every table of ours, and no table has a rule that l
 |---|---|---|
 | `public`: news and air | `sources`, `documents`, `document_places`, `document_translations`, `labels`, `places`, `stories`, `story_documents`, `outlet_owners`, `record_history`, `fetch_runs`, `raw_snapshots`, `snapshot_blobs`, `aq_stations`, `aq_readings`, `archive_records`, `tenders`, `schema_migrations` | No access. The site reads through functions such as `search_documents()` |
 | `public`: Around's counts | `around_counts`, `around_use`, `partner_counts`, `around_seen`, `around_salt` | No access. Functions can add one to a count |
-| `civic`: Fix It | `complaints`, `complaint_events`, `metoo`, `fixvotes`, `phones`, `acts`, `reports`, `pushes`, `areas`, `sends`, `receipts`, `receipt_changes`, `admins`, `channel_checks`, `photo_checks` | No access. The hosted API does not serve this schema at all |
+| `civic`: Fix It | `complaints`, `complaint_events`, `metoo`, `fixvotes`, `phones`, `acts`, `reports`, `pushes`, `areas`, `sends`, `receipts`, `receipt_changes`, `admins`, `channel_checks`, `photo_checks`, `openvotes`, `steps`, `corrections`, `audit`, `tally` | No access. The hosted API does not serve this schema at all |
 | `radar`: private story radar | `stories`, `readings`, `blocks`, `followups`, `state` | No access. Not served |
 | Safe views | `public_complaints`, `public_receipts`, `public_receipt_changes` | Read only |
 | PostGIS's own | `spatial_ref_sys` | Read. **Was writable until 0037**; it belongs to Supabase, so a trigger refuses visitors' changes |

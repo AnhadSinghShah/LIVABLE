@@ -31,7 +31,7 @@ def test_every_source_is_an_official_page_with_a_date():
     for d in DATA.values():
         for s in d["sources"].values():
             assert OFFICIAL.search(urlparse(s["url"]).hostname) and s["url"].startswith("https://"), s["url"]
-            assert datetime.date.fromisoformat(s["checked"]) <= datetime.date.today()
+            assert datetime.date.fromisoformat(s["checked"]) <= datetime.date.today() + datetime.timedelta(days=1)  # India is ahead of the server
             assert bool(s.get("by_hand")) != bool(s.get("find")), s["name"]
 
 

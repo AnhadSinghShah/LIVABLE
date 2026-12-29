@@ -16,7 +16,7 @@ import check_records as cr  # noqa: E402
 
 from livable.fetch import MAX_429_RETRIES, HttpFetcher, Response  # noqa: E402
 
-DAY = "2027-01-02"
+DAY = "2099-01-02"  # later than any date the daily check will write
 REPS = cr.REPS.read_text(encoding="utf-8")
 
 

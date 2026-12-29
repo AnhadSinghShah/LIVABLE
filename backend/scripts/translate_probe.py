@@ -1,73 +1,69 @@
-"""Probe: which free, ungated Hindi->English model writes the best headlines on a free GitHub runner?
-
-Compares the model in use (NLLB-200 3.3B) with MADLAD-400 3B, both 8-bit through
-CTranslate2 so they fit the runner's memory and disk. Counts translations that lose a number, which
-is the easiest serious mistake to check. IndicTrans2 is left out: it is gated on
-Hugging Face and needs an account (see livable/translate.py).
-
-Usage (from backend/, after the installs in .github/workflows/translate-probe.yml):
-    python scripts/translate_probe.py
-Prints load time, time per headline and the translations. Stores nothing.
-"""
-
-from __future__ import annotations
-
+"""One-off: are doubtful translations separable, and what do the corporation's pages print? Stores nothing."""
+import json
 import re
-import time
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import httpx
 
-from livable.translate import Nllb, by_parts
+sys.path.insert(0, str(Path(__file__).parent))
+import check_records as cr
+from check_channels import plain
+from livable.translate import NLLB_TOKENIZER, Nllb, split_parts
 
-CONFIG = (Path(__file__).resolve().parents[2] / "frontend" / "config.js").read_text(encoding="utf-8")
+CONFIG = (cr.FRONTEND / "config.js").read_text(encoding="utf-8")
 
-
-def headlines(n: int = 60) -> list[str]:
-    """The newest Hindi headlines on the public site, through its own read-only function."""
-    url, key = (re.search(rf"{k}:'([^']+)'", CONFIG).group(1) for k in ("supabaseUrl", "supabaseAnonKey"))
-    r = httpx.get(f"{url}/rest/v1/rpc/search_documents", params={"city": "Bhopal", "lang": "hi", "lim": n},
-                  headers={"apikey": key}, timeout=30)
-    r.raise_for_status()
-    return [d["title"] for d in r.json()]
+S = json.loads((cr.FRONTEND / "bhopal/services.json").read_text())["sources"]
 
 
-def digits(text: str) -> set[str]:
-    return {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
-
-
-def show(name: str, load, titles: list[str]) -> None:
-    t0 = time.time()
+def page(k):
     try:
-        run = load()
-        print(f"\n[{name}] loaded in {time.time() - t0:.0f}s")
-        t1 = time.time()
-        out = run(titles)
-        lost = [i for i, (src, en) in enumerate(zip(titles, out, strict=True)) if digits(src) - digits(en)]
-        print(f"\n== {name}: {(time.time() - t1) / len(titles):.1f}s each, {len(lost)} of {len(titles)} lost a number")
-        for i, (src, en) in enumerate(zip(titles, out)):
-            print(f"{'!' if i in lost else ' '} {src}\n    -> {en}")
-    except Exception as e:  # one model failing must not hide the others
-        print(f"\n[{name}] FAILED: {type(e).__name__}: {str(e)[:300]}")
+        return k, plain(re.sub(r"<(script|style).*?</\1>|<[^>]+>", " ", cr.Read().get(S[k]["url"]).content.decode("utf-8", "replace"), flags=re.S | re.I))[:3500]
+    except Exception as e:
+        return k, f"FAILED {type(e).__name__} {e}"
 
 
-def madlad_ct2(repo: str):
-    import ctranslate2
-    import sentencepiece
-    from huggingface_hub import hf_hub_download, snapshot_download
+with ThreadPoolExecutor(6) as p:
+    for k, t in p.map(page, [k for k in S if "zbmcprdhome" not in S[k]["url"] and "fpj" not in k and "district" not in k and not S[k]["url"].endswith(".pdf")]):
+        print("##PAGE", k, len(t), t)
+try:
+    js = cr.Read().get(cr.BMC_HOME).content.decode("utf-8", "replace")
+    print("##JS", len(js))
+    for w in ("Building Permission", "New Water Connection", "public light", "Street Light", "sweeping", "malaria", "dengue", "flood", "Govardhan", "Kanji", "Encroachment", "Property Tax", "Licen", "Fire Brigade", "Registrar", "register", "without", "penalty", "155304", "drain"):
+        for m in list(re.finditer(re.escape(w), js, re.I))[:3]:
+            print("##W", w, "|", js[max(0, m.start() - 130):m.end() + 130].replace("\n", " "))
+except Exception as e:
+    print("##JS FAILED", e)
+for kind in ("01", "02", "03", "04", "05"):
+    try:
+        rows = cr.telephone(cr.Read(), kind)
+        print("##TEL", kind, len(rows), sorted({r["Designation"].strip() for r in rows})[:90])
+    except Exception as e:
+        print("##TEL", kind, "FAILED", e)
 
-    model = ctranslate2.Translator(snapshot_download(repo), compute_type="int8")
-    sp = sentencepiece.SentencePieceProcessor(hf_hub_download("google/madlad400-3b-mt", "spiece.model"))
+from transformers import AutoTokenizer  # noqa: E402
 
-    def run(titles):
-        src = [sp.encode(f"<2en> {t}", out_type=str) for t in titles]
-        res = model.translate_batch(src, beam_size=4, max_decoding_length=128, no_repeat_ngram_size=4)
-        return [sp.decode(r.hypotheses[0]) for r in res]
-
-    return run
+url, key = (re.search(rf"{k}:'([^']+)'", CONFIG).group(1) for k in ("supabaseUrl", "supabaseAnonKey"))
+rows = httpx.get(f"{url}/rest/v1/rpc/search_documents", params={"city": "Bhopal", "lang": "hi", "lim": 100}, headers={"apikey": key}, timeout=60).json()
+titles = [r["title"] for r in rows] + ["घिरी निगम की कार्रवाई छत पर", "गरजा निगम का बुलडोजर", "खूंखार बाघ रसोई में घुसा, मां-बेटी ने भागकर बचाई जान"]
+model = Nllb().model
+hi, en = AutoTokenizer.from_pretrained(NLLB_TOKENIZER, src_lang="hin_Deva"), AutoTokenizer.from_pretrained(NLLB_TOKENIZER, src_lang="eng_Latn")
 
 
-if __name__ == "__main__":
-    titles = headlines()
-    show("in use: NLLB-200 3.3B", lambda: Nllb().for_language("hi"), titles)
-    show("MADLAD-400 3B", lambda: by_parts(madlad_ct2("santhosh/madlad400-3b-ct2")), titles)
+def go(tok, target, texts):
+    src = [tok.convert_ids_to_tokens(tok.encode(t, truncation=True, max_length=128)) for t in texts]
+    out = model.translate_batch(src, target_prefix=[[target]] * len(src), beam_size=4, max_decoding_length=128, return_scores=True, max_batch_size=16)
+    return [(tok.decode(tok.convert_tokens_to_ids(o.hypotheses[0][1:]), skip_special_tokens=True), o.scores[0]) for o in out]
+
+
+flat = [(i, p) for i, t in enumerate(titles) for p in split_parts(t)[0] if p]
+fwd = go(hi, "eng_Latn", [p for _, p in flat])
+back = go(en, "hin_Deva", [t for t, _ in fwd])
+words = lambda s: re.findall(r"[\wऀ-ॿ]+", s)  # noqa: E731
+for i, t in enumerate(titles):
+    parts = [(p, f, b) for (j, p), f, b in zip(flat, fwd, back) if j == i]
+    a, z = words(" ".join(p for p, _, _ in parts)), words(" ".join(b[0] for _, _, b in parts))
+    shared = 2 * len(set(a) & set(z)) / (len(set(a)) + len(set(z)) or 1)
+    print("##T", json.dumps([i, round(min(f[1] for _, f, _ in parts), 3), round(min(b[1] for _, _, b in parts), 3), round(shared, 3), round(SequenceMatcher(None, " ".join(a), " ".join(z)).ratio(), 3), t, " | ".join(f[0] for _, f, _ in parts), " | ".join(b[0] for _, _, b in parts)], ensure_ascii=False))

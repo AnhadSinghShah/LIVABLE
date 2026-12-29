@@ -7,6 +7,7 @@
 - "I face this too" without an account. The form shows an open case of the same kind and PIN before a second one is sent. One photo is enough.
 - "Verified fixed" needs a checked photo or two people. A fixed case can be reopened.
 - `/scorecard`: this week's new and fixed cases, the oldest open one, and repeat places. Departments and wards are compared only from 20 cases a month.
+- Around is a button of its own again, in the bar at the top of every page.
 - 11 guides in English and Hindi (`/guide`) replace `/fix/`; the old addresses redirect.
 - New: terms, moderation rules, a corrections form, "Report abuse" on every case, share pictures for cases and guides, a sitemap of cases.
 - "Needs JavaScript" is gone from every page.

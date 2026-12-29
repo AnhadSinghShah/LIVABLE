@@ -337,13 +337,15 @@ HI_SHELL = (('<html lang="en">', '<html lang="hi">'), ('content="en_IN"', 'conte
 # The three things to do here: icon, address, name, what it is for. Written into every page's header, menu and footer by shell().
 FEATURES = [("fx", "report", ("Report a problem", "समस्या बताएं"), ("One photo, under a minute", "एक फ़ोटो, एक मिनट से कम")),
             ("tr", "track", ("Track a problem", "समस्या पर नज़र रखें"), ("Open and fixed cases", "खुली और ठीक हुई शिकायतें")),
-            ("kc", "city", ("Know Bhopal", "भोपाल को जानिए"), ("Air, public money, news", "हवा, सरकारी पैसा, खबरें"))]
+            ("kc", "city", ("Know Bhopal", "भोपाल को जानिए"), ("Air, public money, news", "हवा, सरकारी पैसा, खबरें")),
+            ("ar", "nearme/bhopal", ("Around", "Around"), ("The right number to call", "सही नंबर, अभी कॉल करें"))]
+SHORT = {"fx": ("Report", "बताएं"), "tr": ("Track", "नज़र रखें"), "kc": ("Know Bhopal", "भोपाल जानिए"), "ar": ("Around", "Around")}  # four fit in one row on a phone
 # the other pages, for the menu and the footer; True: the page has a Hindi twin under hi/
 MORE = [("guide", ("Who to call", "किसे कॉल करें"), True), ("scorecard", ("Scorecard", "स्कोरकार्ड"), False), ("memory", ("Upper Lake timeline", "बड़े तालाब का रिकॉर्ड"), False), ("about", ("About", "LIVABLE के बारे में"), False), ("methodology", ("Methodology", "हम कैसे गिनते हैं"), False),
         ("moderation", ("What we publish", "हम क्या छापते हैं"), False), ("corrections", ("Corrections", "सुधार"), False), ("terms", ("Terms", "शर्तें"), False), ("privacy", ("Privacy", "निजता"), False)]
 
 
-def feature(f, base, hi, here=""):
+def feature(f, base, hi, here=None):
     """One feature as a link: icon, name, purpose. The other language travels in data-hi or data-en, for the pages that change language in place (LIVABLE_SAY in config.js)."""
     key, path, name, use = f
 
@@ -351,7 +353,7 @@ def feature(f, base, hi, here=""):
         en, h = pair
         return f"<{tag}>{en}</{tag}>" if not h else f'<{tag} lang="hi" data-en="{en}">{h}</{tag}>' if hi else f'<{tag} data-hi="{h}">{en}</{tag}>'
     on = ' class="on" aria-current="page"' if here == key else ""
-    return f'<a{on} href="{base}{path}{"?hi=1" if hi and key != "kc" else ""}"><i class="ic ic-{key}" aria-hidden="true"></i><span>{say("b", name)}{say("small", use)}</span></a>'
+    return f'<a{on} href="{base}{path}{"?hi=1" if hi and key != "kc" else ""}"><i class="ic ic-{key}" aria-hidden="true"></i><span>{say("b", name)}{"" if here is None else say("em", SHORT[key])}{say("small", use)}</span></a>'
 
 
 DOTS = '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg>'
@@ -363,8 +365,8 @@ def shell(name, page):
         return page
     base = re.search(r'<a class="brand" href="([^"]*)"', page)[1].removeprefix("./")
     hi, city = '<html lang="hi">' in page, name == "city.html"
-    here = "fx" if name == "report.html" else "tr" if name in ("track.html", "month.html", "scorecard.html") else "kc" if city else ""
-    nav, all3 = ("".join(feature(f, base, hi, at) for f in FEATURES) for at in (here, ""))
+    here = "fx" if name == "report.html" else "tr" if name in ("track.html", "month.html", "scorecard.html") else "kc" if city else "ar" if name.startswith("nearme") else ""
+    nav, all3 = ("".join(feature(f, base, hi, at) for f in FEATURES) for at in (here, None))
     top = f'  <nav class="nav" aria-label="Main">{nav}</nav>\n'
     more = [f'<a href="{base}{"hi/" if hi and twin else ""}{x}"' + (f">{h}</a>" if hi else f' data-hi="{h}">{en}</a>') for x, (en, h), twin in MORE]
     page = re.sub(r'<div class="fts">.*?</div>', lambda _: f'<div class="fts">{all3}</div>', page, flags=re.S)

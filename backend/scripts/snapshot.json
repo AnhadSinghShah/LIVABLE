@@ -1,68 +1,68 @@
 {
  "air": {
-  "value": 100.33333333333333,
+  "value": 119.66666666666667,
   "n": 3,
-  "at": "2026-12-29T00:30:00+00:00",
+  "at": "2026-12-29T05:30:00+00:00",
   "unit": "µg/m³",
   "source": "OpenAQ API v3",
   "stations": [
    {
     "name": "Idgah Hills",
-    "value": 118,
-    "at": "2026-12-29T00:00:00+00:00"
+    "value": 138,
+    "at": "2026-12-29T05:00:00+00:00"
    },
    {
     "name": "T T Nagar",
-    "value": 93,
-    "at": "2026-12-29T00:30:00+00:00"
+    "value": 120,
+    "at": "2026-12-29T05:30:00+00:00"
    },
    {
     "name": "Paryavaran Parisar",
-    "value": 90,
-    "at": "2026-12-29T00:15:00+00:00"
+    "value": 101,
+    "at": "2026-12-29T05:15:00+00:00"
    }
   ],
-  "made": "2026-12-29T07:35:45+05:30"
+  "made": "2026-12-29T13:09:36+05:30"
  },
  "news": {
   "top": [
    {
-    "url": "https://www.patrika.com/gwalior-news/gwalior-diwali-sample-reports-stuck-lab-prt-21351145",
-    "title": "Gwalior News: दीपावली पर लिए 450 से ज्यादा सैंपलों की रिपोर्ट भोपाल लैब में अटकी",
+    "url": "https://www.patrika.com/bhopal-news/buying-a-home-in-bhopal-has-become-more-expensive-land-prices-have-increased-tenfold-over-the-last-10-years-21357457",
+    "title": "भोपाल में घर खरीदना हुआ महंगा, 10 गुना बढ़ें जमीन के रेट, 7 हजार वाली अब ’50 हजार’ रुपए वर्गमीटर",
     "language": "hi",
-    "title_en": "Gwalior News: More than 450 samples taken on Diwali report stuck in Bhopal lab",
+    "title_en": "Buying a house in Bhopal has become expensive, 10 times increase the rate of land, 7 thousand is now 50 thousand rupees per square meter",
     "title_en_method": "mt:nllb-200-3.3B",
     "publisher": "Patrika News",
-    "sort_date": "2026-12-29T01:04:31+00:00",
+    "sort_date": "2026-12-29T06:11:22+00:00",
     "verification": "unconfirmed",
-    "topic": ""
+    "topic": "housing_land_construction"
    },
    {
-    "url": "https://www.freepressjournal.in/bhopal/bhopal-metro-10-faulty-pillars-to-be-rebuilt-construction-agency-to-bear-14-crore-loss-minister-sarang-warns-of-strict-action",
-    "title": "Bhopal Metro: 10 Faulty Pillars To Be Rebuilt, Construction Agency To Bear ₹14 Crore Loss; Minister Sarang Warns Of Strict Action",
-    "language": "en",
-    "title_en": null,
-    "title_en_method": null,
-    "publisher": "Free Press Journal",
-    "sort_date": "2026-12-29T00:30:00+00:00",
+    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/mp-10-metro-pillars-to-be-rebuilt-over-alignment-error-contractor-to-bear-the-cost-says-md-2026-12-29",
+    "title": "एमपी 2 से 3 इंच की चूक से तोड़े जा रहे मेट्रो के 10 पिलर, एमडी बोले- दोबारा निर्माण का खर्च ठेकेदार उठाएगा",
+    "language": "hi",
+    "title_en": "10 pillars of Metro being broken by MP 2 to 3 inch gap, MD said - The cost of reconstruction will be borne by the contractor.",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "अमर उजाला",
+    "sort_date": "2026-12-29T06:02:50+00:00",
     "verification": "unconfirmed",
     "topic": "roads_transport"
    },
    {
-    "url": "https://www.naidunia.com/madhya-pradesh/bhopal-ucc-notification-may-be-issued-in-mp-on-january-1-rules-to-be-drafted-within-10-to-15-days-8486999",
-    "title": "MP में 1 जनवरी को जारी हो सकती है UCC की अधिसूचना, ST समुदाय दायरे से बाहर, 10-15 दिन में तैयार होंगे नियम",
+    "url": "https://www.mpbreakingnews.in/bhopal/jaiavardhan-singh-targets-mp-government-over-bhopal-roads-condition-952547",
+    "title": "जहां भरोसा किया, वहीं गड्ढा: जयवर्धन सिंह ने भोपाल की सड़कों पर सरकार को घेरा, बोले- सिर्फ भ्रष्टाचार पथ",
     "language": "hi",
-    "title_en": "UCC notification may be issued on January 1 in MP, out of scope of ST community, rules will be ready in 10-15 days",
+    "title_en": "Where there is trust, there is a pit.: Jayawardhan Singh surrounded the government on the streets of Bhopal, said - only corruption path",
     "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "Nai Dunia",
-    "sort_date": "2026-12-28T19:19:10+00:00",
+    "publisher": "MP Breaking News",
+    "sort_date": "2026-12-29T05:51:49+00:00",
     "verification": "unconfirmed",
-    "topic": ""
+    "topic": "roads_transport"
    }
   ],
-  "day": 96,
+  "day": 94,
   "more": false,
-  "made": "2026-12-29T07:35:45+05:30"
+  "made": "2026-12-29T13:09:36+05:30"
  },
  "fixit": {
   "counts": {
@@ -74,13 +74,13 @@
    "marked": 0,
    "median": null,
    "late_of": 0,
-   "longest": 1,
+   "longest": 2,
    "reopened": 0,
    "no_update": 0
   },
   "month": "2026-12-01",
-  "on": "2026-12-28",
-  "made": "2026-12-29T07:35:45+05:30"
+  "on": "2026-12-29",
+  "made": "2026-12-29T13:09:36+05:30"
  },
  "open": {
   "ward": {},
@@ -90,7 +90,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-29T07:35:45+05:30"
+  "made": "2026-12-29T13:09:36+05:30"
  },
  "area": {
   "list": [
@@ -241,6 +241,6 @@
     }
    }
   ],
-  "made": "2026-12-29T07:35:45+05:30"
+  "made": "2026-12-29T13:09:36+05:30"
  }
 }

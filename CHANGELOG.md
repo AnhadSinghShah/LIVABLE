@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31 — Headlines about accused people stay out of the automatic lists
+
+- "Latest changes", the swipe cards, "Read today's stories as a list", "For you" and "Crores in the news" on `/city`, and the reel, show only stories on a city subject, and none about a crime, an accident, an arrest or a death. The saved copy already did this; the live script then put the other headlines back. Both now use one list of words (`frontend/calm.js`, compared with `snapshot.py` by a test), and the list is longer.
+- `/city` says that crime and accident reports are only in the full feed.
+- NOT DONE: the full news feed at the bottom of `/city` still lists every headline. The rule is a list of words, so an unusual headline can still pass.
+
 ## 2026-12-30 — Art direction: a painted lake, a headline serif, no outlines
 
 - The Upper Lake at the top of `/`, `/hi/` and `/city` is now a painting, and it fades into the page. Software paints it (`backend/art/paint_lake.py`) from the founder's photograph; the asterisk beside "Bhopal" says so. The photograph's files are gone from the site and stay in git history. Other cities keep their drawn skies, and never show the lake.

@@ -1,6 +1,7 @@
 """The numbers written into the pages (scripts/snapshot.py): each with its source and time, and the same sums as the pages' scripts."""
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -39,6 +40,20 @@ def test_bands_topics_and_labels_match_the_script():
         assert f"[{'Infinity' if limit > 1e9 else limit},'{name}','{css}']" in js
     for names in (snapshot.TOPICS, snapshot.LABELS):
         assert all(f"{k}:'{v}'" in js for k, v in names.items())
+
+
+def test_the_live_lists_leave_out_the_same_headlines_as_the_saved_copy():
+    """Seen on 30 December 2026: the live script put headlines naming accused people back at the top of /city, because only the saved copy left them out."""
+    file = ROOT / "frontend" / "calm.js"
+    assert f"/{snapshot.PEOPLE.pattern}/i" in file.read_text(encoding="utf-8")
+    cases = [("Kolar road to be rebuilt", None, ["roads_transport"], True), ("हत्या", "A road story", ["roads_transport"], False), ("Shop robbed", None, ["roads_transport", "crime_safety"], False),
+             ("Man accused of hiding his name on Kolar road", None, ["roads_transport"], False), ("Lived for three years under another name", None, [], False), ("A film opens", None, None, False)]
+    code = "globalThis.window={};require(process.argv[1]);console.log(JSON.stringify(JSON.parse(process.argv[2]).map(([title,title_en,topics])=>window.LIVABLE_CALM({title,title_en,topics}))))"
+    out = subprocess.run(["node", "-e", code, str(file), json.dumps(cases)], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    assert json.loads(out) == [c[3] for c in cases]
+    for name in ("app.js", "reel.js"):  # every list a person did not search for
+        text = (ROOT / "frontend" / name).read_text(encoding="utf-8")
+        assert "LIVABLE_CALM(d)" in text and "filter(readable)" not in text
 
 
 def row(value, at, **more):

@@ -221,7 +221,9 @@ def pages(name, page, s=None):
     if name == "city.html":
         v, made = air["value"], air["made"]
         where = f"average of {air['n']} stations" if air["n"] > 1 else esc(air["stations"][0]["name"])
-        page = fill(page, "p", "hfact", f'<span class="hfk" title="{saved["air"]}">Latest air</span><b>{whole(v)} µg/m³ · {band(v)[1]}</b> <a href="#air">{clock(air["at"])} · {esc(air["source"])}</a>', made)
+        page = fill(page, "em", "ixAir", f'<span title="{saved["air"]}">{whole(v)}</span>', made)
+        page = fill(page, "span", "ixAirS", f'<span>Fine dust: {band(v)[1].lower()}. {clock(air["at"])}</span>', made)
+        page = fill(page, "em", "ixNews", f'<span title="{saved["news"]}">{news["day"]}{"+" if news["more"] else ""}</span>', news["made"])
         rows = "".join(f'<tr><td>{esc(x["name"])}</td><td><b>{whole(x["value"])}</b> <span class="small">{band(x["value"])[1]}, {clock(x["at"])}</span></td></tr>' for x in air["stations"])
         page = fill(page, "div", "airp", f'<div><div class="airn"><div class="big">{whole(v)}</div>{tag(v)}</div><p class="unit">{esc(air["unit"])} fine dust (PM2.5), {where}<br>{clock(air["at"])}</p></div>'
                     f'<div><div class="chart ld jsl" aria-hidden="true"></div><table class="stations"><thead><tr><th>Station</th><th>PM2.5</th></tr></thead><tbody>{rows}</tbody></table></div>'
@@ -229,10 +231,6 @@ def pages(name, page, s=None):
         stories = "".join(map(story, news["top"]))
         page = fill(page, "ol", "swList", stories, news["made"])
         page = fill(page, "p", "swMade", f"<span>{saved['news']}</span>", news["made"])
-        cards = [f'<span class="swk">Air · official stations</span><span class="swv"><b>{whole(v)}</b> µg/m³</span><span class="swh">Fine dust: {band(v)[1].lower()}</span><span class="sws">{where[:1].upper() + where[1:]} · {clock(air["at"])}</span>']
-        cards += [f'<span class="swk">{esc(TOPICS.get(d["topic"], "Local news"))} · {clock(d["sort_date"])}</span><span class="swh">{title(d)}</span>{english(d)}<span class="sws">{esc(d["publisher"])} {lab(d["verification"])}</span>' for d in news["top"]]
-        page = fill(page, "span", "swCards", "".join(f'<span class="swc">{c}</span>' for c in cards), news["made"])
-        page = fill(page, "ol", "tdLatest", stories, news["made"])
         page = fill(page, "ul", "tdList", f'<li><span class="k">Air</span><p><b>{whole(v)} µg/m³ · {band(v)[1]}</b> <span class="small">{clock(air["at"])}.</span></p><a class="go" href="#air" aria-label="More: Air">→</a></li>'
                     f'<li><span class="k">News</span><p><b>{news["day"]}{"+" if news["more"] else ""}</b> local stories in the 24 hours to {clock(news["made"])}.</p><a class="go" href="#news" aria-label="More: News">→</a></li>', made)
     return page

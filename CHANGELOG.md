@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-31 — A new version: the slip
+
+- Three places instead of three product names and a ⋮ menu: Get help, My slips, Bhopal. On a phone they are along the bottom. Every address is unchanged. The new page `/everything` (and `/hi/everything`) lists every page; the footer is six links.
+- Get help: twelve problems on the first screen, then search, and one line for the rest. An answer is a paper slip: the number large, one Call button, what to say, who fixes it, what happened, what to do next. On a laptop the problems stay beside it. "What to say" is LIVABLE's own plain wording.
+- My slips (`/track`): the complaint numbers saved on this phone, one mark for each day they have waited, then your reported cases and the public list. The numbers were kept before, but only shown on the home page.
+- Bhopal (`/city`): an index where each line already has its answer (air, open promises, public money, news today). A line opens one section. The moving sky and the swipe preview are gone from this page; the reel is unchanged. `/city#news` and the other section links work, except `#swipe`, which opens the index.
+- Labels: the border shows how firm a fact is, beside the word.
+- Text follows the reader's own size setting (sizes are in rem).
+- Checked with a script in Chromium: 36 pages at two widths with axe (WCAG 2.2 A and AA rules), 320 pixels wide with text at 200%, keyboard on the home page, no script, database down, English and Hindi.
+- NOT DONE: `/city` in Hindi has its index and main headings in Hindi; the text inside the sections is still English, and the page says so. At 320 pixels with 200% text, a few tables, the city figures and the MP panel still scroll sideways.
+- NOT CHECKED: real phones, a screen reader, or any resident. Nobody outside LIVABLE has tried this version.
+
 ## 2026-12-31 — Headlines about accused people stay out of the automatic lists
 
 - "Latest changes", the swipe cards, "Read today's stories as a list", "For you" and "Crores in the news" on `/city`, and the reel, show only stories on a city subject, and none about a crime, an accident, an arrest or a death. The saved copy already did this; the live script then put the other headlines back. Both now use one list of words (`frontend/calm.js`, compared with `snapshot.py` by a test), and the list is longer.

@@ -7,6 +7,7 @@ The full guide (type, layout, voice, reels) is the "LIVABLE design language and 
 | Night | `#0B0B0A` | `--bg` | Page background |
 | Elevated surface | `#151514` | `--bg2` | A card on night, with no outline. Never one card inside another |
 | Ivory | `#ECE6D9` | `--iv` | Text on dark, main light panel |
+| Paper | `#EFE9DC` | `.paper` | What a person acts on or keeps: an answer, a saved number, a case. Ink `#111110`, second text `#55514A` |
 | Stone | `#A29C90` | `--mut` | Secondary text on dark |
 | Blush | `#F1BDB4` | `--blush` | Accent on dark: asterisk, focus ring, "No public update found" |
 | Deep blush | `#96434F` | `--deep` | Accent on ivory: over the limit, chart highlights; the emergency panel, with ivory text |

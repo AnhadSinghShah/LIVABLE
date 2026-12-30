@@ -8,6 +8,7 @@
 window.LIVABLE_REEL_CARDS=[
 {
  id:'ngt-ncap-192',kind:'record',city:'bhopal',type:'followup',
+ index:['₹79 crore','Clean-air money received, not spent'],
  kicker:'Follow-up',title:'₹283 crore for cleaner air, ₹79 crore of it unspent. A tribunal wants to know what was done.',
  body:'On 18 December 2026 the Bhopal Municipal Corporation told the National Green Tribunal it had received ₹283.05 crore for clean air between 2019-20 and 2025-26 and spent ₹203.66 crore, or 72%. The bench asked for a further action-taken report within two weeks. In May the same bench had asked the corporation and the state pollution board to account for ₹192 crore received under the National Clean Air Programme alone; the new total also counts 15th Finance Commission grants, so the two figures are not the same thing.',
  facts:[['Received, 2019-20 to 2025-26','₹283.05 crore'],['Spent','₹203.66 crore (72%)'],['Who asked','NGT Central Zone Bench'],['Petitioners','Bhopal Citizens Forum and Rashid Noor Khan']],
@@ -22,6 +23,7 @@ window.LIVABLE_REEL_CARDS=[
 },
 {
  id:'bmc-budget-vs-collection',kind:'record',city:'bhopal',type:'money',
+ index:['₹25 to 29 crore','City dues paid on 12 Dec, two figures'],
  kicker:'City taxes',title:'₹25 to ₹29 crore of city dues paid in one day. Latest total for the year found: ₹71 crore, to 26 July.',
  body:'At the National Lok Adalat on 12 December 2026, people cleared old property and water tax with part of the surcharge waived. Vistaar News, citing the Bhopal Municipal Corporation, put the day at ₹25 crore, above its earlier record of ₹19 crore. Two days later Mediasaheb, citing the state urban development department, gave ₹29.41 crore. For the year as a whole, the latest count found runs from 1 April to 26 July 2026: ₹71.40 crore, against ₹60.43 crore in the same months of 2025, as the Free Press Journal reported from the corporation’s records. An earlier count, for April and May, was ₹56.82 crore. The year before, 2025-26, closed well short of its ₹700 crore own-revenue target: ₹536 crore by 30 March in one paper, ₹517 crore after the year ended in another.',
  facts:[['12 Dec 2026, state’s figure','₹29.41 crore'],['12 Dec 2026, city’s figure','₹25 crore'],['2026-27, 1 Apr to 26 Jul','₹71.40 crore'],['2026-27, Apr and May','₹56.82 crore'],['2025-26, by 30 Mar 2026','₹536 crore of a ₹700 crore target'],['2025-26, reported after year end','₹517 crore'],['2026-27 budget proposed','₹3,938.45 crore']],

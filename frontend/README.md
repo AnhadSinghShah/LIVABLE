@@ -1,7 +1,7 @@
 # LIVABLE public website (`frontend/`)
 
 A static site, with a few pages drawn by Cloudflare Functions (`functions/`: cases, guides, scorecard, search). Its files are committed as served; after an edit to Around, `backend/scripts/build_site_pages.py` joins each page's scripts into `b/` (never edit that folder) and rewrites the parts it generates: `index.html` (the home page: Around for Bhopal, built from `nearme.html`), `city.html` (Know Bhopal), `styles.css`,
-`app.js`, `sky.js` (painted city skies; `PHOTO`/`PHOTO_CREDIT` can swap in a photograph; Bhopal uses one), `hero.js` (half a screen high; the moving layer and parallax over the hero; decoration, not data), `config.js` and the self-hosted Inter Tight font.
+`app.js`, `sky.js` (drawn city skies, used only by the reel), `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows
 - **City in numbers** (`numbers.js`, figures in `city-numbers.js`): murders, rapes, kidnappings and abductions,
@@ -12,8 +12,11 @@ A static site, with a few pages drawn by Cloudflare Functions (`functions/`: cas
 - **Who represents the city** (`representatives.js`, figures in `representatives-data.js`): each Lok Sabha MP
   whose seat is named after the city, with tabs for overview, Parliament activity, MP fund (MPLADS allocated limit, works recommended, sanctioned, completed and money paid)
   and sources. Collected by hand from sansad.in and the MPLADS dashboard; rules at the top of the data file.
-- **Swipe through today band** (`#swipe`, `drawSwipe` in `app.js`): a preview deck of the city's swipe view built from Pulse's air reading and stories, linking to `reel.html?city=`.
-- **Header, ⋮ menu and footer**: Around, Fix It and Know Your City, each with its icon and purpose, written into every page by `build_site_pages.py` (`FEATURES`, `shell()`); change the words there.
+- **Three tabs**: Get help (`/`), My slips (`/track`) and Bhopal (`/city`), at the top on a laptop and along the bottom on a phone. Written into every page by `build_site_pages.py` (`FEATURES`, `shell()`), with the language link, 112 and a short footer. Every other page is listed on `/everything` (`EVERYTHING`): add a new page there.
+- **The slip**: what a person acts on is on paper (`.paper` in `styles.css`, which turns the colours over); what they look at stays on night. An answer, a saved complaint number and a public case are slips. One mark (`.ticks`) is one day of waiting, 60 at most. "Say this" is LIVABLE's own wording (`SAYIT` in `nearme.js`), not an official script.
+- **Labels**: the border says how firm a fact is (solid block verified, thick officially reported, thin independently reported, dashed unconfirmed, dotted citizen submitted, double disputed). The word is always there.
+- **Bhopal's index** (`city.html`, `drawIndex` in `app.js`): each line carries its own answer and opens one section (`:target` in `styles.css`, so it works without a script). A card's short answer is `index` in `reel-cards.js`, with its label beside it.
+- **Sizes** are written in px in `styles.css`; `scale()` in `build_site_pages.py` turns them into rem, so the reader's own text size counts.
 - **ⓘ**: one line stays in view, the rest is behind it. `LIVABLE_INFO` (config.js) in scripts, or the same markup by hand. It is a native popover, so it opens without a script. Never put a source, date or label only there.
 - **Saved numbers** (`backend/scripts/snapshot.py`, `snapshot.json`): the latest air, and three headlines, written into `city.html` between `<!--saved-->` marks. Scripts replace them with live ones; if they cannot, the saved ones stay. `build_site_pages.py --fresh` renews them; the `refresh-pages` workflow does so every six hours. Cloudflare Pages has no build step: what is committed is what is served.
 - **Air**: the average of the latest PM2.5 readings (stations within 3 hours of the newest), the highest

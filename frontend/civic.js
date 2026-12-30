@@ -11,7 +11,8 @@ const X={hi:/[?&]hi\b/.test(location.search)||keep.get('livable-lang')==='hi',es
 const L=X.L=(en,h)=>X.hi?h:en,T=X.T=(o,k)=>X.hi&&o[k+'_hi']||o[k];
 X.flip=()=>{X.hi=!X.hi;keep.set('livable-lang',X.hi?'hi':'');X.say()};
 X.say=()=>window.LIVABLE_SAY&&LIVABLE_SAY(X.hi); // the menu, in the page's language
-X.langBtn=()=>`<button type="button" class="btn" id="cvLang" lang="${L('hi','en')}">${L('हिंदी','English')}</button>`;
+// not shown: the header's language link presses it (config.js)
+X.langBtn=()=>`<button type="button" class="btn" id="cvLang" hidden lang="${L('hi','en')}">${L('हिंदी','English')}</button>`;
 X.today=()=>new Date(Date.now()+198e5).toISOString().slice(0,10); // the date in India
 X.day=v=>/^\d{4}-\d\d-\d\d/.test(v||'')?new Intl.DateTimeFormat(L('en-IN','hi-IN'),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(Date.parse(v.slice(0,10))):esc(v);
 X.days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);

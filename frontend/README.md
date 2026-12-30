@@ -1,6 +1,6 @@
 # LIVABLE public website (`frontend/`)
 
-A static site, with a few pages drawn by Cloudflare Functions (`functions/`: home, cases, guides, scorecard, search). Its files are committed as served; after an edit to Around, `backend/scripts/build_site_pages.py` joins each page's scripts into `b/` (never edit that folder) and rewrites the parts it generates: `index.html` (the home page: report, search, live cases; written by hand), `city.html` (Know Bhopal), `styles.css`,
+A static site, with a few pages drawn by Cloudflare Functions (`functions/`: cases, guides, scorecard, search). Its files are committed as served; after an edit to Around, `backend/scripts/build_site_pages.py` joins each page's scripts into `b/` (never edit that folder) and rewrites the parts it generates: `index.html` (the home page: Around for Bhopal, built from `nearme.html`), `city.html` (Know Bhopal), `styles.css`,
 `app.js`, `sky.js` (painted city skies; `PHOTO`/`PHOTO_CREDIT` can swap in a photograph; Bhopal uses one), `hero.js` (half a screen high; the moving layer and parallax over the hero; decoration, not data), `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows
@@ -13,9 +13,9 @@ A static site, with a few pages drawn by Cloudflare Functions (`functions/`: hom
   whose seat is named after the city, with tabs for overview, Parliament activity, MP fund (MPLADS allocated limit, works recommended, sanctioned, completed and money paid)
   and sources. Collected by hand from sansad.in and the MPLADS dashboard; rules at the top of the data file.
 - **Swipe through today band** (`#swipe`, `drawSwipe` in `app.js`): a preview deck of the city's swipe view built from Pulse's air reading and stories, linking to `reel.html?city=`.
-- **Header, ⋮ menu and footer**: Report a problem, Track a problem and Know Bhopal, each with its icon and purpose, written into every page by `build_site_pages.py` (`FEATURES`, `shell()`); change the words there.
+- **Header, ⋮ menu and footer**: Around, Fix It and Know Your City, each with its icon and purpose, written into every page by `build_site_pages.py` (`FEATURES`, `shell()`); change the words there.
 - **ⓘ**: one line stays in view, the rest is behind it. `LIVABLE_INFO` (config.js) in scripts, or the same markup by hand. It is a native popover, so it opens without a script. Never put a source, date or label only there.
-- **Saved numbers** (`backend/scripts/snapshot.py`, `snapshot.json`): the latest air, and three headlines, written into `index.html` and `city.html` between `<!--saved-->` marks. Scripts replace them with live ones; if they cannot, the saved ones stay. `build_site_pages.py --fresh` renews them; the `refresh-pages` workflow does so every six hours. Cloudflare Pages has no build step: what is committed is what is served.
+- **Saved numbers** (`backend/scripts/snapshot.py`, `snapshot.json`): the latest air, and three headlines, written into `city.html` between `<!--saved-->` marks. Scripts replace them with live ones; if they cannot, the saved ones stay. `build_site_pages.py --fresh` renews them; the `refresh-pages` workflow does so every six hours. Cloudflare Pages has no build step: what is committed is what is served.
 - **Air**: the average of the latest PM2.5 readings (stations within 3 hours of the newest), the highest
   station, and every station, from `latest_air_quality(city)`, each with India's AQI band as a rough guide; and the last
   24 hours for the station with the most readings from `air_quality_series(city, pollutant, hours)`.

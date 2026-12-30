@@ -65,7 +65,7 @@
 .fx .slip h1{font-size:var(--h1);font-weight:500;margin:2px 0 0 -.04em;letter-spacing:-.03em}.sl-h{font-size:var(--b);font-weight:500;letter-spacing:-.03em;line-height:1.05}
 .slip dl{margin:0;display:grid;gap:8px}.slip dl div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px}.slip dt{color:var(--mut2);font-size:var(--s);line-height:1.35}.slip dd{margin:0;text-align:right;font-size:var(--s);font-weight:500;line-height:1.25}.sl-time{white-space:nowrap}
 .sl-sum{padding:12px 0;border-block:1.5px dashed var(--ink);font-size:var(--h2);font-weight:500;letter-spacing:-.03em;line-height:1.02}
-.sl-bars{display:block;width:100%;height:46px;fill:var(--ink)}.slip .cv-code{font-size:var(--h1);letter-spacing:.06em;text-align:center;line-height:1}.cv .slip .sl-fine{font-size:var(--s);color:var(--mut2);text-align:center}
+.sl-bars{display:block;width:100%;height:46px;fill:var(--ink)}.slip .cv-code{font-size:34px;letter-spacing:.06em;white-space:nowrap;text-align:center;line-height:1}.cv .slip .sl-fine{font-size:var(--s);color:var(--mut2);text-align:center}
 /* the board: open complaints as receipts, in a plain grid */
 .cv-board{list-style:none!important;margin:0!important;padding:0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:20px 14px;align-items:start}
 .cv-card{position:relative;margin:0!important;transition:transform .2s var(--ease)}

@@ -26,7 +26,7 @@ what was typed -> need (nearme-needs.js) -> service category -> the city's entry
 - Search pages: `zone_page()` and `guide_page()` in `build_site_pages.py` write `bhopal/zone-<n>`, `hi/bhopal/zone-<n>` and `guide/<slug>`, `hi/guide/<slug>`; `llms.txt` and the sitemap come from the same data. Hindi for the written text sits beside the English in `services.json` (`gap_hi`, `steps_hi`, `first_hi`, `officer_hi`). A zone office gets an address only when an official page prints one: put it in `address` in `nearme-data/bhopal.js` and the page shows it.
 - A Beta city goes back into the sitemap in `sitemap()` once it matches Bhopal.
 - Hindi: every label in `nearme.js` is written as `L('English','हिंदी')`; data uses a twin field (`name_hi`, `tip_hi`) read by `T()`. The choice is `livable-lang` in the browser. `test_around_card.py` fails if a card shows an English word in Hindi, so add both when adding a label.
-- `nearme/<city>` is built from `nearme.html` by `build_site_pages.py`. The home page (`index.html`) is written by hand, and the script fills in its contact list; the script also writes every address in `b/`, so type the plain name (`report.js`) and run it. `fix/<need>` exists so a WhatsApp share shows that answer's own title.
+- `nearme/<city>`, and for Bhopal the home page (`index.html`, `hi/index.html`), are built from `nearme.html` by `build_site_pages.py`; the script also writes every address in `b/`, so type the plain name (`report.js`) and run it. `fix/<need>` exists so a WhatsApp share shows that answer's own title.
 - The five investor numbers, for the last 28 days (paste in the Supabase SQL editor). A phone's "first" and "back" can fall in different windows, so the return share is approximate until both have run for two months:
 
 ```sql

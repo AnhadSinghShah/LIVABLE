@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-30 — Design overhaul: Around is the home page
+
+- `/` and `/hi/` are Around. One search box, four equal emergency pills, six problems with line icons, "Bhopal ▾" as the city menu. The answer shows the number to call and the zone first. The case-first home page of 29 December is gone; `/track` and `/scorecard` are unchanged.
+- One brand board: the exact colours, five text sizes, full pills for buttons, 6-pixel tags for labels, an arrow on everything that opens, no box inside a box. Mint is only air, lavender only public money.
+- English pages are in English and Hindi pages in Hindi. Search still understands "paani", "bijli", "kachra" and "naali".
+- A refresh keeps the problem, city, language, tab, open folds and place on the page. A half-filled report is kept in the tab until it is sent.
+- A case that LIVABLE has not emailed shows the zone officers' names and phones, the ward page and 181.
+- `/city`: the news list tries three times, then shows the last saved stories, and never "Could not load news stories just now". Beta cities have one notice and no empty cards.
+- A map of the site in every footer; Back on every page; `sitemap.xml` has all 117 ward and PIN pages.
+- Data: the scorecard's month counts hourly (were nightly), metro air every 3 hours (was 4), pages may be cached for a minute (were never).
+- Fixed: tests now cover the last-good-answer read, the footer map, the sitemap and Back links.
+- NOT DONE: the Kolar dam figure stays weekly and by hand (see docs/freshness.md). Ivory panels on `/city` stay.
+- NOT CHECKED: real phones, a screen reader, the new Hindi by a fluent reader.
+
 ## 2026-12-30 — Around keeps your place
 
 First part of the two-click redesign: what was broken.

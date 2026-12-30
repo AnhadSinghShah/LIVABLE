@@ -5,7 +5,7 @@ const CODE = /^LIV-(BPL|DDN)-[A-HJ-NP-Z2-9]{6}$/;
 
 export async function onRequestGet({ request, env, params }) {
   const url = new URL(request.url), code = String(params.code).toUpperCase(), hi = url.searchParams.has('hi');
-  const got = CODE.test(code) ? await read('rpc/complaint_track', { p_code: code, p_owner: null }) : { ok: false };
+  const got = CODE.test(code) ? await read('rpc/complaint_track', { p_code: code, p_owner: null }, 0, true) : { ok: false };
   X.hi = hi; // nothing is awaited between here and the last drawn word, so another request cannot change it
   const form = X.find();
   if (!got) return page(env, url, '/track', { parts: { tkT: code, tkL: X.L('This case could not be read just now. Try again in a minute.', 'यह शिकायत अभी नहीं खुल सकी। एक मिनट में फिर कोशिश करें।'), tk: form }, status: 503, index: false, hi, list: false });

@@ -264,9 +264,9 @@ def test_8_neutral_words_method_and_right_of_reply_under_every_count():
     assert "/methodology#complaints" in n[1] and "Departments can send corrections" in n[1] and "we publish them" in n[1]
     mailto = node("globalThis.LIVABLE_CONFIG={correctionsEmail:'a@b.in'};" + CARD + "return X.note()")
     assert "mailto:a@b.in" in mailto
-    for f in ("month.js", "wards.js", "../functions/_home.js"):
+    for f in ("month.js", "wards.js", "../functions/scorecard.js"):
         assert "X.note()" in read(f), f
-    page_words = " ".join(read(f) for f in ("civic.js", "track.js", "case.js", "ladder.js", "../functions/_home.js", "wards.js", "month.js", "corrections.js", "methodology.html", "city.html", "month.html"))
+    page_words = " ".join(read(f) for f in ("civic.js", "track.js", "case.js", "ladder.js", "../functions/scorecard.js", "wards.js", "month.js", "corrections.js", "methodology.html", "city.html", "month.html"))
     sent_words = " ".join(f.read_text(encoding="utf-8") for f in (ROOT / "backend/livable/civic").glob("*.py"))
     for bad in ("residents say", "say not fixed", "but not fixed", "नागरिक कहते हैं", "ignored"):
         assert bad not in page_words + sent_words, bad
@@ -298,7 +298,7 @@ def test_old_names_are_gone():
     for f in [*SITE.glob("*.html"), *SITE.glob("*.js"), *SITE.glob("guide/*.html"), *(SITE.parent / "functions").rglob("*.js")]:
         if f.name not in ("pitch.html", "pulse.js"):  # the stand-alone demo, and the owner's own WhatsApp draft
             words = re.sub(r"<!--.*?-->|/\*.*?\*/|(?m:^\s*//.*$)|(?m: // .*$)", "", f.read_text(encoding="utf-8"), flags=re.S)
-            assert "What’s not working" not in words and "Fix It" not in words and "Go to Around" not in words, f.name
+            assert "What’s not working" not in words and "Go to Around" not in words, f.name
 
 
 def test_every_card_and_track_page_names_the_department():

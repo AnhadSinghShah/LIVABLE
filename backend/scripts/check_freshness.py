@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 UTC = datetime.timezone.utc
 H, D = 1, 24
 # hours without news before the owner is told; the usual rhythm is in the name
-AIR, NEWS, SAVED, RECORDS = 6 * H, 24 * H, 13 * H, 7 * D
+AIR, NEWS, SAVED, RECORDS = 6 * H, 24 * H, 13 * H, 3 * D
 
 
 def rows(conn, now):

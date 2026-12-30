@@ -65,8 +65,13 @@ def night(conn, http):
     print(nightly.tidy(conn, photos(http)))
 
 
+def hourly(conn, http):
+    print(receipts.make(conn, channels(), today()))  # the scorecard's month counts; making them again changes nothing that is the same
+    return look(conn, http)
+
+
 def main():
-    job = {"daily": daily, "nightly": night, "photos": look}[sys.argv[1]]
+    job = {"daily": daily, "nightly": night, "photos": hourly}[sys.argv[1]]
     with psycopg.connect(database_url()) as conn, httpx.Client(timeout=60) as http:
         try:
             sys.exit(1 if job(conn, http) else 0)

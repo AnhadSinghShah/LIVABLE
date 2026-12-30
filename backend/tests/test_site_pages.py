@@ -24,13 +24,14 @@ def test_city_pages_carry_their_city_and_entries():
     data = build.load_data()
     files = build.build()
     for city, c in data["cities"].items():
-        page = files[f"nearme/{city}.html"]
-        assert f'<link rel="canonical" href="https://livable.today/nearme/{city}">' in page
-        assert f'data-city="{city}"' in page and 'href="../b/around.' in page and f'src="../b/around-{city}.' in page
+        home = city == "bhopal"  # Bhopal's Around is the home page
+        page, up = files["index.html" if home else f"nearme/{city}.html"], "" if home else "../"
+        assert f'<link rel="canonical" href="https://livable.today/{"" if home else "nearme/" + city}">' in page
+        assert f'data-city="{city}"' in page and f'href="{up}b/around.' in page and f'src="{up}b/around-{city}.' in page
         for s in c["services"]:
             assert build.esc(s["name"]) in page, s["id"]
         # the other cities are Beta: their pages stay open but are not offered to search engines yet
-        assert (f"https://livable.today/nearme/{city}</loc>" in files["sitemap.xml"]) == (city == "bhopal")
+        assert f"https://livable.today/nearme/{city}</loc>" not in files["sitemap.xml"]
 
 
 def test_every_need_has_a_guide_that_answers_it():
@@ -49,14 +50,31 @@ def test_every_need_has_a_guide_that_answers_it():
                 assert 'id="gdCases"' in page and all(re.search(rf"(Day|दिन) {d}<", page) for d in (0, 3, 7, 15, 21, 30)) and 'href="tel:181"' in page and "report?need=" in page, path
 
 
-def test_home_puts_reporting_first_and_news_last():
-    for name, words in (("index.html", ("Report a problem", "Livable is not the government.")), ("hi/index.html", ("समस्या बताएं", "LIVABLE सरकार नहीं है।"))):
-        home = (ROOT / "frontend" / name).read_text(encoding="utf-8")
-        order = [home.index(x) for x in ("<h1", 'class="btn iv', 'id="hQ"', 'href="tel:112"', 'id="hReceipt"', 'id="hProof"', 'id="hNear"', 'id="hFixed"', 'class="hm-how"', 'id="hScore"', 'id="hHelp"', 'id="hToday"')]
-        assert order == sorted(order) and all(home.count(f'id="{i}"') == 1 for i in ("hReceipt", "hProof", "hNear", "hFixed", "hScore", "hHelp", "hToday")), name
-        assert all(w in home for w in words) and home.count("<!--in-->") == home.count("<!--/in-->") == 5, name
-    # one list of problems, on /report; one list of offices, on /guide
-    assert "ar-tiles" not in home and home.count("<h1") == 1
+def test_home_is_around_with_every_number_before_a_script_runs():
+    files = build.build()
+    for name, words in (("index.html", ("Who to call in Bhopal", "Livable is not the government.")), ("hi/index.html", ("भोपाल", "LIVABLE सरकार नहीं है।"))):
+        home = files[name]
+        assert home.count("<h1") == 1 and all(w in home for w in words) and all(f'href="tel:{n}"' in home for n in (112, 100, 101, 108, *(() if "hi/" in name else (155304, 1912)))), name
+    assert not (ROOT / "functions/index.js").exists()  # nothing stands between a visitor and the page
+
+
+def test_the_footer_map_and_the_sitemap_hold_every_core_page():
+    files = build.build()
+    urls = re.findall(r"<loc>https://livable\.today/([^<]*)</loc>", files["sitemap.xml"])
+    core = {"", "hi/", "report", "track", "scorecard", "city", "reel", "memory", "bhopal/councillors", "bhopal/zones", "bhopal/services", "bhopal/power-cuts", "guide", "about", "methodology", "privacy"}
+    assert core <= set(urls) and any(re.fullmatch(r"report/bhopal/\d{4}-\d\d", u) for u in urls) and len(urls) == len(set(urls))
+    assert sum(bool(re.fullmatch(r"bhopal/(ward|pin)/\d+", u)) for u in urls) == 117
+    for name in ("index.html", "about.html", "bhopal/ward/1.html", "city.html", "report.html"):
+        band = re.search(r'<nav class="map".*?</nav>', files.get(name) or (ROOT / "frontend" / name).read_text(encoding="utf-8"), re.S)[0]
+        assert re.findall(r">([^<>]+)</a>", band) == ["Around", "Fix It", "Know Your City", "85 Wards", "21 Zones", "Upper Lake Memory", "Monthly Report", "Methodology", "About", "Privacy"], name
+
+
+def test_every_sub_page_has_one_way_back():
+    for path in (ROOT / "frontend").rglob("*.html"):
+        name = path.relative_to(ROOT / "frontend").as_posix()
+        if name.startswith("google") or name in ("index.html", "hi/index.html", "city.html", "reel.html", "pitch.html", "admin.html", "404.html", "nearme.html", "report.html") or name.startswith("nearme/"):  # the three front pages; Around and the report form draw their own Back
+            continue
+        assert path.read_text(encoding="utf-8").count('<p class="bk">') == 1, name
 
 
 def test_no_page_tells_a_visitor_to_switch_on_scripts():
@@ -65,14 +83,14 @@ def test_no_page_tells_a_visitor_to_switch_on_scripts():
 
 
 def test_the_written_list_survives_the_script():
-    # search engines read the page after nearme.js has drawn over it
+    # when Around cannot draw, the list in the page comes back
     js = (ROOT / "frontend" / "nearme.js").read_text(encoding="utf-8")
-    assert "${fallback}</details>" in js and "const fallback=box.innerHTML" in js
+    assert "box.innerHTML=fallback" in js and "const fallback=box.innerHTML" in js
 
 
 def test_first_paint_is_the_finished_page():
     # the scripts sit in the head and hold the first paint; at the end of the body they made the page jump on slow phones
-    page = build.build()["nearme/bhopal.html"]
+    page = build.build()["index.html"]
     head, body = page.split("</head>")
     assert head.count(' defer blocking="render"></script>') == 2 and "around-bhopal" in head and "around-bhopal" not in body
 
@@ -119,8 +137,7 @@ def test_each_page_loads_few_scripts_and_only_its_own():
         later = re.findall(r'<script type="later" src="([^"]+)"', page)
         assert len(scripts) - len(later) <= (3 if path.name in ("power-cuts.html", "councillors.html") or path.parent.name in ("ward", "pin") else 2) and len(later) <= 1, (path.name, scripts)
     assert not [n for n in build.BUNDLES if n != "around-dehradun.js" and "nearme-data/dehradun.js" in build.BUNDLES[n]]
-    # the home page is finished before any script: counts and cases are written in by functions/index.js
-    assert build.BUNDLES["home.js"] == ["home.js", "pill.js"] and "nearme.js" in build.BUNDLES["around-bhopal.js"]
+    assert "nearme.js" in build.BUNDLES["around-bhopal.js"]
 
 
 def test_pages_that_ask_the_database_at_once_open_the_connection_early():
@@ -138,7 +155,7 @@ def test_cache_rules():
             rule = rules[line] = []
         elif line.startswith("  "):
             rule.append(line.strip())
-    assert "Cache-Control: no-cache" in rules["/*"]
+    assert "Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=600" in rules["/*"]
     for path, r in rules.items():  # Cloudflare joins the values of every rule that fits, so each one drops the page rule first
         own = [i for i, x in enumerate(r) if x.startswith("Cache-Control")]
         assert path == "/*" or not own or r.index("! Cache-Control") < own[0], path
@@ -195,13 +212,6 @@ def test_descriptions_fit_a_search_result():
     for path in [*(ROOT / "frontend").glob("*.html"), *(ROOT / "frontend").glob("*/**/*.html")]:
         for d in re.findall(r'<meta name="description" content="([^"]*)"', path.read_text(encoding="utf-8")):
             assert len(d) <= 160, f"{path.name}: {len(d)}"
-
-
-def test_home_does_not_repeat_the_bhopal_list():
-    files = build.build()
-    hospital = next(s["name"] for s in build.load_data()["cities"]["bhopal"]["services"] if s["cat"] == "hospital")
-    assert build.esc(hospital) in files["nearme/bhopal.html"] and build.esc(hospital) not in files["index.html"]
-    assert files["index.html"].count("<!--saved-->") == 1  # the air and headlines, once
 
 
 def test_bhopal_lists_are_complete_and_linked():
@@ -305,7 +315,7 @@ def test_know_bhopal_is_named_the_same_everywhere():
     for name, page in build.build().items():
         assert "city memory" not in page.lower(), name
         if name.startswith("hi/"):
-            assert page.count('<b lang="hi" data-en="Know Bhopal">भोपाल को जानिए</b>') == 3 and "Know your city<" not in page, name
+            assert page.count('<b lang="hi" data-en="Know Your City">अपना शहर जानिए</b>') == 2 and "Know Your City<" not in page, name
     for path in (ROOT / "frontend").rglob("*"):
         if path.suffix in (".html", ".js", ".txt"):
             assert "city memory" not in path.read_text(encoding="utf-8").lower(), path
@@ -352,7 +362,7 @@ def test_hindi_place_pages_name_the_councillor_and_their_links_work():
     for path, page in pages.items():
         main = page.split("<main")[1].split("</main>")[0]
         for link in re.findall(r'href="((?:\.\./)*[\w/-]+)"', main):
-            assert (ROOT / "frontend" / path).parent.joinpath(link + ".html").resolve().is_file(), (path, link)
+            assert (ROOT / "frontend" / path).parent.joinpath(link + ("index.html" if link.endswith("/") else ".html")).resolve().is_file(), (path, link)
         share = re.search(r'href="https://wa\.me/\?text=([^"]+)"', main)[1]
         assert share.endswith("https%3A//livable.today/" + path), path
     assert all(build.esc(names[i - 1][1]) in pages[f"hi/bhopal/ward/{i}"] for i in range(1, 86))
@@ -360,7 +370,7 @@ def test_hindi_place_pages_name_the_councillor_and_their_links_work():
 
 def test_hospitals_are_marked_up_from_the_official_list_only():
     b, files = build.load_data()["cities"]["bhopal"], build.build()
-    marked = graph(files["nearme/bhopal.html"])
+    marked = [x for x in graph(files["index.html"]) if x["@type"] == "Hospital"]
     assert [(h["@type"], h["name"], h["telephone"]) for h in marked] == [("Hospital", s["name"], s["phones"][0]["n"]) for s in b["services"] if s["cat"] == "hospital"]
 
 

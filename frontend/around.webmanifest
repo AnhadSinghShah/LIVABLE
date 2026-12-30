@@ -1,7 +1,7 @@
 {
- "name": "LIVABLE: report and track civic problems",
+ "name": "LIVABLE: who to call in your city",
  "short_name": "LIVABLE",
- "description": "Report a civic problem in Bhopal with one photo and track it in public until it is fixed. Not a government website.",
+ "description": "Who to call for every civic problem in Bhopal, and a public record of each one until it is fixed. Not a government website.",
  "lang": "en-IN",
  "categories": ["utilities", "news"],
  "start_url": "/?source=pwa",

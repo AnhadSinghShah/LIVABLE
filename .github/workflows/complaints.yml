@@ -1,5 +1,5 @@
 name: complaints
-# 6:30 pm: complaints the owner approved go to each department in the pilot, at its official address. Night: photos past their date are deleted, and the public counts are made. Every hour: new photos are opened and drawn again without camera notes.
+# 6:30 pm: complaints the owner approved go to each department in the pilot, at its official address. Night: photos past their date are deleted, and the public counts are made. Every hour: the scorecard's counts are made again, and new photos are opened and drawn again without camera notes.
 # Does nothing until its secrets are set (docs/complaints.md, "Set up by hand"). This log is public: the programs print counts only.
 on:
   schedule:

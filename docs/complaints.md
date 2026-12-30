@@ -133,9 +133,9 @@ One thing to check by hand in Supabase, Database Settings: "Log connections" sho
 
 ## The counts
 
-`livable/civic/receipts.py` makes them every night from the raw records into `civic.receipts` (one row per month and city, department, zone, ward or PIN). The rules are in its first lines and, in plain words, in `methodology.html#complaints`. `tests/test_civic_counts.py` checks them against records with answers worked out by hand.
+`livable/civic/receipts.py` makes them every hour from the raw records into `civic.receipts` (one row per month and city, department, zone, ward or PIN). The rules are in its first lines and, in plain words, in `methodology.html#complaints`. `tests/test_civic_counts.py` checks them against records with answers worked out by hand.
 
-- The current month changes nightly. The last three finished months are counted again each night; a difference is written to `civic.receipt_changes` and shows on the Corrections page.
+- The current month is counted again every hour. The last three finished months are counted again too; a difference is written to `civic.receipt_changes` and shows on the Corrections page.
 - A ward, zone, PIN or department has public figures only for a month with 20 or more new complaints; `public_receipts` itself gives none below that. The monthly email and the weekly Telegram list follow the same rule.
 - Every set of counts carries a line on how it is made and one inviting corrections. Set `correctionsEmail` in `frontend/config.js` once you have such an address; until then it links to the Corrections page.
 - Read in public through `public_receipts` and `public_receipt_changes`. They hold no code, typed text, name or photo.

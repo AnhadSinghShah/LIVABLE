@@ -8,19 +8,20 @@ const ask=new URLSearchParams(location.search),CITIES=['bhopal','dehradun'],TOUC
 let city=[ask.get('city'),X.keep.get('livable-city'),'bhopal'].find(c=>CITIES.includes(c));
 // what the person gave so far; it survives going back a screen
 const F={shots:{},what:'',show:false,map:'',mapOn:false,need:X.needs.includes(ask.get('need'))?ask.get('need'):'',picked:X.needs.includes(ask.get('need')),area:X.keep.get('livable-place-'+city).replace(/^\d{6}$/,''),pin:(X.keep.get('livable-place-'+city).match(/^\d{6}$/)||[''])[0],ward:0,name:'',named:false};
+const held={}; // the photos as text, for a refresh
 let ticket=null,busy=false,at=F.need?2:1,sent=false,near=0;
 const last=X.mine()[0];
 const PIN={bhopal:/^46[23]\d{3}$/,dehradun:/^248\d{3}$/};
 // eight tiles hold all the kinds the database knows; a tile with more than one asks which on the last screen
 const TILES=[
- {id:'garbage',en:'Garbage',hi:'कचरा',say:'Kachra nahi utha',say_hi:'कचरा नहीं उठा',art:'<path class="hi" d="M22 13V8c0-3 2-5 5-5h6c3 0 5 2 5 5v5h-5V8h-6v5z"/><rect x="4" y="13" width="52" height="9" rx="3"/><path d="M8 25h44l-4 39H12z"/><path class="lo" d="M18 32h3.500l1.500 22h-3.200zM28.300 32h3.400v22h-3.400zM38.500 32H42l-1.800 22H37z"/>'},
- {id:'roads',en:'Road',hi:'सड़क',say:'Road toot gayi',say_hi:'सड़क टूटी है',art:'<path d="M-6 43h31l2 6 4 2 1 4h13l2-5 4-1 2-6h17v26H-6z"/><g transform="translate(-1 5) rotate(17 24 26) scale(.9)"><path class="hi" d="M2 29c0-3 2-4 5-5l5-1 6-9c1-2 3-3 5-3h13c3 0 4 1 6 3l7 8 7 2c3 1 4 3 4 5v7H2z"/><path class="lo" d="M17 22l4-6c.6-1 1.500-1 2.500-1H28v7zM31 15h5c1 0 2 .3 3 1l5 6H31z"/><circle cx="14" cy="36" r="8"/><circle class="lo" cx="14" cy="36" r="3"/><circle cx="46" cy="37" r="8"/><circle class="lo" cx="46" cy="37" r="3"/></g>'},
- {id:'sewage',en:'Sewage, drain',hi:'सीवर, नाली',say:'Naali jaam',say_hi:'नाली जाम',more:['sewage','drainage'],art:'<path d="M4 10h28a14 14 0 0 1 14 14v6h4v9H28v-9h4v-5a1 1 0 0 0-1-1H4z"/><path class="hi" d="M39 43v5" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M4 56c5-6 9-6 14 0s9 6 14 0 9-6 14 0 9 6 14 0v5H4z"/>'},
- {id:'water',en:'Water',hi:'पानी',say:'Paani nahi aaya',say_hi:'पानी नहीं आया',more:['water','water_dirty'],art:'<path d="M20 6h20v6h-6v6h6a16 16 0 0 1 16 16v5H44v-4a4 4 0 0 0-4-4H6V18h20v-6h-6z"/><path class="hi" d="M50 45c4 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-5 6-10z" stroke="none"/>'},
- {id:'streetlight',en:'Streetlight',hi:'स्ट्रीट लाइट',say:'Light band hai',say_hi:'लाइट बंद है',art:'<path d="M9 64V22C9 10 16 5 27 5h6v6h-6c-8 0-11 3-11 11v42z"/><path d="M4 53h17v11H4z"/><path d="M30 4h14c7 0 11 4 12 10H30z"/><path class="hi" d="M34 16h19c-1 6-5 8.500-9.500 8.500S35 22 34 16z"/>'},
- {id:'power',en:'Electricity',hi:'बिजली',say:'Bijli nahi hai',say_hi:'बिजली नहीं है',art:'<path d="M37 1L10 37h17l-5 26 29-38H33z"/><path class="hi" d="M50 44l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>'},
- {id:'animals',en:'Stray animals',hi:'आवारा जानवर',say:'Aawara kutte',say_hi:'आवारा कुत्ते',art:'<ellipse cx="13" cy="29" rx="7" ry="9"/><ellipse cx="26" cy="15" rx="7" ry="10"/><ellipse class="hi" cx="42" cy="16" rx="7" ry="10"/><ellipse cx="54" cy="31" rx="7" ry="9"/><path d="M33 31c10 0 20 14 20 23 0 6-5 8-9 7-5-1-8-2-11-2s-6 1-11 2c-4 1-9-1-9-7 0-9 10-23 20-23z"/>'},
- {id:'other',en:'Other',hi:'कुछ और',say:'Kuch aur kharab hai',say_hi:'कुछ और खराब है',more:['other','power','animals'],art:'<path d="M27 5h10l-1.500 18.500L52 13l5 8.700L40 30l17 8.300-5 8.700-15.500-10.500L37 55H27l1.500-18.500L13 47l-5-8.700L25 30 8 21.700 13 13l15.500 10.500z"/>'}];
+ {id:'garbage',en:'Garbage',hi:'कचरा',say:'Not picked up',say_hi:'कचरा नहीं उठा',art:'<path class="hi" d="M22 13V8c0-3 2-5 5-5h6c3 0 5 2 5 5v5h-5V8h-6v5z"/><rect x="4" y="13" width="52" height="9" rx="3"/><path d="M8 25h44l-4 39H12z"/><path class="lo" d="M18 32h3.500l1.500 22h-3.200zM28.300 32h3.400v22h-3.400zM38.500 32H42l-1.800 22H37z"/>'},
+ {id:'roads',en:'Road',hi:'सड़क',say:'Broken or potholed',say_hi:'सड़क टूटी है',art:'<path d="M-6 43h31l2 6 4 2 1 4h13l2-5 4-1 2-6h17v26H-6z"/><g transform="translate(-1 5) rotate(17 24 26) scale(.9)"><path class="hi" d="M2 29c0-3 2-4 5-5l5-1 6-9c1-2 3-3 5-3h13c3 0 4 1 6 3l7 8 7 2c3 1 4 3 4 5v7H2z"/><path class="lo" d="M17 22l4-6c.6-1 1.500-1 2.500-1H28v7zM31 15h5c1 0 2 .3 3 1l5 6H31z"/><circle cx="14" cy="36" r="8"/><circle class="lo" cx="14" cy="36" r="3"/><circle cx="46" cy="37" r="8"/><circle class="lo" cx="46" cy="37" r="3"/></g>'},
+ {id:'sewage',en:'Sewage, drain',hi:'सीवर, नाली',say:'Blocked or overflowing',say_hi:'नाली जाम',more:['sewage','drainage'],art:'<path d="M4 10h28a14 14 0 0 1 14 14v6h4v9H28v-9h4v-5a1 1 0 0 0-1-1H4z"/><path class="hi" d="M39 43v5" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M4 56c5-6 9-6 14 0s9 6 14 0 9-6 14 0 9 6 14 0v5H4z"/>'},
+ {id:'water',en:'Water',hi:'पानी',say:'None, or dirty',say_hi:'पानी नहीं आया',more:['water','water_dirty'],art:'<path d="M20 6h20v6h-6v6h6a16 16 0 0 1 16 16v5H44v-4a4 4 0 0 0-4-4H6V18h20v-6h-6z"/><path class="hi" d="M50 45c4 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-5 6-10z" stroke="none"/>'},
+ {id:'streetlight',en:'Streetlight',hi:'स्ट्रीट लाइट',say:'Not working',say_hi:'लाइट बंद है',art:'<path d="M9 64V22C9 10 16 5 27 5h6v6h-6c-8 0-11 3-11 11v42z"/><path d="M4 53h17v11H4z"/><path d="M30 4h14c7 0 11 4 12 10H30z"/><path class="hi" d="M34 16h19c-1 6-5 8.500-9.500 8.500S35 22 34 16z"/>'},
+ {id:'power',en:'Electricity',hi:'बिजली',say:'No power',say_hi:'बिजली नहीं है',art:'<path d="M37 1L10 37h17l-5 26 29-38H33z"/><path class="hi" d="M50 44l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>'},
+ {id:'animals',en:'Stray animals',hi:'आवारा जानवर',say:'Dogs or cattle',say_hi:'आवारा कुत्ते',art:'<ellipse cx="13" cy="29" rx="7" ry="9"/><ellipse cx="26" cy="15" rx="7" ry="10"/><ellipse class="hi" cx="42" cy="16" rx="7" ry="10"/><ellipse cx="54" cy="31" rx="7" ry="9"/><path d="M33 31c10 0 20 14 20 23 0 6-5 8-9 7-5-1-8-2-11-2s-6 1-11 2c-4 1-9-1-9-7 0-9 10-23 20-23z"/>'},
+ {id:'other',en:'Other',hi:'कुछ और',say:'Something else',say_hi:'कुछ और खराब है',more:['other','power','animals'],art:'<path d="M27 5h10l-1.500 18.500L52 13l5 8.700L40 30l17 8.300-5 8.700-15.500-10.500L37 55H27l1.500-18.500L13 47l-5-8.700L25 30 8 21.700 13 13l15.500 10.500z"/>'}];
 const OTHER=TILES[TILES.length-1],tile=()=>TILES.find(t=>t.id===F.need)||TILES.find(t=>(t.more||[]).includes(F.need))||OTHER; // municipal sits under Other
 const art=t=>`<svg class="fx-art" viewBox="0 0 64 64" aria-hidden="true">${t.art}</svg>`;
 const kept=()=>last&&X.days(last.on,X.today())<3;
@@ -83,11 +84,11 @@ function speak(b){const r=new SPEAK(),was=b.textContent;r.lang=L('en-IN','hi-IN'
  r.onend=()=>{b.disabled=false;b.textContent=was};b.disabled=true;b.textContent=L('Listening…','सुन रहे हैं…');r.start()}
 
 // ---------- the screens
-const top=back=>`<div class="fx-bar" role="progressbar" aria-label="${L('Steps','चरण')}" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${at}"><i class="fx-p${at}"></i></div><div class="fx-top">${back?`<button type="button" class="btn" id="cvBack"><span aria-hidden="true">←</span> ${L('Back','वापस')}</button>`:`<b>${L('Report a problem','समस्या बताएं')}</b>`}<span>${X.cityName(city)}</span></div>`;
+const top=back=>`<div class="fx-bar" role="progressbar" aria-label="${L('Steps','चरण')}" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${at}"><i class="fx-p${at}"></i></div><div class="fx-top">${back?`<button type="button" class="btn" id="cvBack"><span aria-hidden="true">←</span> ${L('Back','वापस')}</button>`:`<p class="bk"><a class="btn" href="${L('/','/hi/')}"><span aria-hidden="true">←</span> ${L('Back','वापस')}</a></p>`}<span>${X.cityName(city)}</span></div>`;
 const shut=(h,p,href)=>`<div class="fx-top"><b>${L('Report a problem','समस्या बताएं')}</b><span>${X.cityName(city)}</span></div><h1 id="fxH" tabindex="-1">${h}</h1><section class="pn"><p>${p}</p><p><a class="btn ink" href="${href}">${L('See who to call','किसे कॉल करें, देखें')}</a></p></section>`;
 const one=()=>`${top()}<h1 id="fxH" tabindex="-1">${L('What’s wrong?','क्या खराब है?')}</h1>
  ${kept()?`<p class="fx-note">${L('One complaint every 3 days from a phone.','एक फ़ोन से 3 दिन में एक शिकायत।')} <a href="/track">${L('See yours','अपनी देखें')}</a></p>`:''}
- <ul class="fx-tiles">${TILES.map(t=>`<li><button type="button" class="pn dkp" data-need="${t.id}"><b>${L(t.en,t.hi)}</b><span${X.hi?'':' lang="hi-Latn"'}>${L(t.say,t.say_hi)}</span>${art(t)}</button></li>`).join('')}</ul>
+ <ul class="fx-tiles">${TILES.map(t=>`<li><button type="button" class="pn dkp" data-need="${t.id}"><b>${L(t.en,t.hi)}</b><span>${L(t.say,t.say_hi)}</span>${art(t)}</button></li>`).join('')}</ul>
  <p class="fx-sos">${L('Someone in danger? Do not file here.','किसी की जान को खतरा है? यहाँ न लिखें।')} <a href="tel:112">${L('Call 112','112 पर कॉल करें')}</a></p>`;
 const SHOT={photo:()=>[L('The problem','समस्या'),L('Show it clearly','साफ दिखाएं')],place:()=>[L('The place','जगह'),L('A shop, gate or landmark. Optional','दुकान, गेट या कोई पहचान। ज़रूरी नहीं')]};
 // the inputs stay for the whole screen, so a tap on a tile can open the camera at once
@@ -128,7 +129,7 @@ const say=(id,t,ok)=>{const e=$(id);if(!e)return;e.textContent=t||'';e.classList
 
 async function take(t){const k=t.dataset.shot,f=t.files[0],need=F.need,o=F.shots[k==='photo'?'place':'photo'];if(!f)return;
  say('m_'+k,L('Checking the photo…','फ़ोटो जांच रहे हैं…'),1);ticket=null;
- try{const s=await P.prepare(f);if(o&&P.same(o.look,s.look))throw new Error('twice');const m=await P.belongs(s,need,k);if(need!==F.need)return;if(m==='no')throw new Error('other');F.shots[k]=s;if(at===2)shots();else pics0(k);
+ try{const s=await P.prepare(f);if(o&&P.same(o.look,s.look))throw new Error('twice');const m=await P.belongs(s,need,k);if(need!==F.need)return;if(m==='no')throw new Error('other');F.shots[k]=s;const rd=new FileReader();rd.onload=()=>{held[k]=rd.result};rd.readAsDataURL(s.blob);if(at===2)shots();else pics0(k);
   say('m_'+k,m==='unsure'&&k==='photo'?L('Hard to see the problem in this one. A clearer photo helps.','इसमें समस्या साफ नहीं दिख रही। साफ फ़ोटो से मदद मिलेगी।'):'',1);
   }
  catch(e){t.value='';say('m_'+k,e.message==='other'?k==='photo'?L(`This does not look like “${X.need(need)}”. Take a photo of the problem.`,`यह “${X.need(need)}” जैसी नहीं लगती। समस्या की फ़ोटो लें।`):L('This does not look like a place. Take a shop, gate or street nearby.','यह कोई जगह नहीं लगती। पास की दुकान, गेट या सड़क की फ़ोटो लें।'):e.message==='twice'?L('Same photo twice. This one should show the place.','दोनों फ़ोटो एक जैसी हैं। एक में जगह दिखनी चाहिए।'):X.wrong(e))}}
@@ -191,5 +192,12 @@ box.addEventListener('change',e=>{const t=e.target;
  else if(t.id==='cvShow'){F.show=t.checked;ticket=null}
  else if(t.id==='cvMap')F.mapOn=t.checked;
  else if(t.id==='cvAnon'){F.named=!t.checked;$('cvNameP').hidden=!F.named;ticket=null;if(F.named)$('cvName').focus()}});
-cityData().then(()=>draw());
+// A refresh returns to the same screen with the same answers and photos. Kept for this tab only, until it is sent or the tab is closed.
+const DRAFT='livable-draft',put=o=>{try{sessionStorage.setItem(DRAFT,JSON.stringify(o));return true}catch(e){return false}};
+addEventListener('pagehide',()=>{if(sent)return sessionStorage.removeItem(DRAFT);const d={city,at,y:scrollY,f:{...F,shots:{}}};if(!put({...d,held}))put(d)}); // no room for the photos: the words alone
+async function back(){let d=null;try{const n=performance.getEntriesByType('navigation')[0];if(n&&n.type!=='navigate')d=JSON.parse(sessionStorage.getItem(DRAFT))}catch(e){}
+ if(!d)return;if(CITIES.includes(d.city))city=d.city;Object.assign(F,d.f);at=d.at;
+ for(const [k,u] of Object.entries(d.held||{}))try{const b=new Blob([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'});F.shots[k]={...await P.prepare(b),blob:b};held[k]=u}catch(e){}
+ return d.y}
+back().then(y=>cityData().then(()=>{draw();if(y)scrollTo(0,y)}));
 })();

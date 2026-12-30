@@ -19,7 +19,7 @@ NEW_YEAR = "Date.now=()=>Date.parse('2027-01-01T06:00:00Z');LIVABLE_NEARME.citie
 
 
 def water(calls="{}", extra=""):
-    page = browse(HTML, NEW_YEAR % calls + ";" + extra)
+    page = re.sub(r"<svg.*?</svg>", "", browse(HTML, NEW_YEAR % calls + ";" + extra))
     main = re.search(r'class="ar-call[^"]*" href="tel:(\d+)"[^>]*>[^<]*</a>(?:<small class="ar-called">(.*?)</small>)?', page)
     return main[1], main[2] or "", re.findall(r'<li><a class="btn" href="tel:(\d+)"', re.search(r'<ul class="ar-ph">(.*?)</ul>', page, re.S)[1])
 

@@ -324,7 +324,7 @@ function wherePage(){
 // the city's own helpline of a kind, from its official list
 const lineOf=(C,re)=>(C.services.find(s=>s.cat==='emergency')||{phones:[]}).phones.filter(p=>re.test(p.label));
 // the emergency numbers: always on the first screen, four of the same shape, and never sold
-const sosBar=C=>`<nav class="ar-bar" aria-label="${L('Emergency','इमरजेंसी')}">${[[{n:'112'},L('Emergency','इमरजेंसी')],...[[/police/i,L('Police','पुलिस')],[/fire/i,L('Fire','आग')],[/ambulance/i,L('Ambulance','एम्बुलेंस')]].map(([re,s])=>[lineOf(C,re)[0],s])].filter(([p])=>p).map(([p,s])=>`<a href="tel:${esc(tel(p))}" aria-label="${callTo(p.n,say)}. ${s}"><b>${PHONE}${esc(num(p.n))}</b><span>${s}</span></a>`).join('')}</nav>`;
+const sosBar=C=>`<nav class="ar-bar" aria-label="${L('Emergency','इमरजेंसी')}">${[[{n:'112'},L('Emergency','इमरजेंसी')],...[[/police/i,L('Police','पुलिस')],[/fire/i,L('Fire','आग')],[/ambulance/i,L('Ambulance','एम्बुलेंस')]].map(([re,s])=>[lineOf(C,re)[0],s])].filter(([p])=>p).map(([p,s])=>`<a href="tel:${esc(tel(p))}" aria-label="${callTo(p.n,say)}. ${s}"><b>${esc(num(p.n))}</b><span>${s}</span></a>`).join('')}</nav>`;
 
 // ---------- new to the city: the few numbers and places to know first. Every line is from the same lists as the rest of the page.
 function newPage(C){
@@ -434,12 +434,13 @@ function allNumbers(C){const areas=[...new Set(C.services.map(s=>s.area).filter(
  ${areas.length?`<section>${tag(z?L('Zone offices','ज़ोन दफ्तर'):L('Area offices','इलाके के दफ्तर'))}<p><label class="sr" for="arArea">${z?L('Zone','ज़ोन'):L('Area','इलाका')}</label><select id="arArea"><option value="">${z?L('Choose a zone','ज़ोन चुनें'):L('Choose an area','इलाका चुनें')}</option>${areas.map(a=>`<option value="${esc(a)}">${esc(zoneName(a))}</option>`).join('')}</select></p><ul class="ar-list" id="arAreaL"></ul></section>`:''}`}
 
 // ---------- the page
-const TILES=['water','garbage','power','sewage','hospital','roads'],MORE=['water_dirty','power_bill','drainage','streetlight','animals','other'],DESK=['food','licence','tax'];
+const TILES=['water','power','garbage','sewage','hospital','roads'],MORE=['water_dirty','power_bill','drainage','streetlight','animals','other'],DESK=['food','licence','tax'];
 // a problem in a resident's own words. English is "say" in bhopal/services.json; the search still reads paani, bijli and kachra
 const SAY_HI={water:'पानी नहीं आया',garbage:'कचरा नहीं उठा',power:'बिजली चली गई',sewage:'नाली जाम',hospital:'अस्पताल चाहिए',roads:'सड़क टूटी है'},label=n=>L(n.say||n.name,SAY_HI[n.id]||n.name_hi);
 // a need with a guide (guide/<slug>) is a link, so search engines and "open in new tab" find it; a plain tap still answers here
 const needEl=(id,cls,html)=>(D.cities[city].guides||[]).some(g=>g.id===id)&&window.LIVABLE_SERVICES.pages[id]?`<a class="${cls}" href="${BASE}${L('','hi/')}guide/${window.LIVABLE_SERVICES.pages[id]}" data-g="${id}">${html}</a>`:`<button type="button" class="${cls}" data-g="${id}">${html}</button>`;
-const tile=id=>`<li>${needEl(id,'ar-t',`${icon(DRAW[id])}<b>${esc(label(byId(id)))}</b>`)}</li>`;
+const UP=icon('<path d="M6 14L14 6M7.500 6H14v6.500"/>'),TOP=['water','power'];
+const tile=id=>`<li>${TOP.includes(id)?needEl(id,'ar-t top',`<span>${icon(DRAW[id])}${UP}</span><b>${esc(label(byId(id)))}</b>`):needEl(id,'ar-t',`${icon(DRAW[id])}<b>${esc(label(byId(id)))}</b>`)}</li>`;
 const tiles=()=>`<ul class="ar-tiles">${TILES.map(tile).join('')}</ul>
  <details class="ar-morep"><summary class="btn ar-dd"><span>${L('More problems','और समस्याएं')}</span>${CHEV}</summary><ul class="ar-tiles">${[...MORE,...DESK,...CHIPS].map(tile).join('')}</ul></details>`;
 const CHIPS=['police','women','blood','medicine','passport'];
@@ -463,6 +464,7 @@ function render(){
  const C=D.cities[city];
  const at=document.querySelector('.nav [aria-current]');if(at)at.href=city==='bhopal'?L('/','/hi/'):BASE+'nearme/'+city;
  if(window.LIVABLE_SAY)LIVABLE_SAY(hi); // the menu and the cards, in the language chosen
+ document.documentElement.classList.toggle('lake',city==='bhopal'); // the painting is Bhopal's lake
  document.documentElement.classList.toggle('lg',lg);recall();one='';typed=false;box.lang=$('nmTitle').lang=L('en','hi');
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading
  if(HOME)document.title=L('Who to call in Bhopal for water, garbage, power and roads · LIVABLE','भोपाल में किसे कॉल करें: पानी, कचरा, बिजली, सड़क · LIVABLE');else if(!PAGE)document.title=`${C.name} helpline numbers: who to call · LIVABLE`;
@@ -532,7 +534,7 @@ const enter=()=>{if(history.state&&history.state.on)return;clearTimeout(timer);h
 const home=()=>{settle();$('arSaved').innerHTML=keptCards();pick='';q='';all=mine=false;one='';$('nmQ').value='';results();top(0)};
 const show=()=>{top(0);const h=$('arRead');if(h)h.focus({preventScroll:true})};
 addEventListener('popstate',e=>{settle();$('arSaved').innerHTML=keptCards();restore(e.state||{})});
-addEventListener('scroll',later,{passive:true});addEventListener('pagehide',save);
+addEventListener('scroll',later,{passive:true});const hd=document.querySelector('.hd'),shade=()=>hd&&hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',shade,{passive:true});shade();addEventListener('pagehide',save);
 function go(c){
  if(c==='bhopal'&&city!==c){keep.set('livable-city',c);const r=pick;location.href=(hi?'/hi/':'/')+(OPEN(byId(r))?'?need='+r:'');return}
  if(PAGE&&!/\/nearme\//.test(location.pathname)){const r=pick||(q.length>2&&(lookup(D.cities[city]).need||{}).id);location.href=BASE+'nearme/'+c+(r&&OPEN(byId(r))?'?need='+r:'');return} // the home page is always Bhopal

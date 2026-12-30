@@ -8,9 +8,9 @@ Three pillars, no more: **Around** (who to call), **Fix It** (report and track),
 |---|---|---|
 | Side space | `max(4vw, 16px)` (`--g`) | same; content at most 1180px (`--w`), Around 920px |
 | Header | logo and ⋮, then three equal tabs | logo, three tabs with a line of purpose, ⋮ |
-| Around | 2 columns of problems, 60px high; page 1,195px, under 1.5 screens | 3 columns |
+| Around | Water and Power 136px high, four more at 60px, 2 columns; page 1,197px, under 1.5 screens | Water and Power across two columns each, the other four in one row |
 | Answer | call card, then area, then who fixes it | call card beside area and who |
-| Footer map | 2 columns | one row |
+| Footer map | 2 columns; on `/` two centred rows of three | one row |
 
 Order on an answer: Back, search, emergency pills, problem, **Call**, other numbers ▾, zone, who fixes it, "Did the call work?", What to do next ▾, report it, source and date.
 
@@ -18,14 +18,18 @@ Order on an answer: Back, search, emergency pills, problem, **Call**, other numb
 | Token | Value | Use |
 |---|---|---|
 | `--bg` | `#0B0B0A` | canvas |
-| `--bg2`, `--ld` | `#141413`, `rgba(236,230,217,.09)` | a surface and its hairline; never one inside another |
+| `--bg2` | `#151514` | a surface, with no outline; never one inside another |
+| `--hov` | `#1C1B19` | the same surface under a mouse, lifted 2px (`--lift`: .25s `cubic-bezier(.22,1,.36,1)`) |
+| `--ld` | `rgba(236,230,217,.07)` | divider between rows and sections only |
+| `--sf`, `--hs` | Instrument Serif, 42px, 60px on laptop | page headlines. In Hindi: the phone's Devanagari at `--h1` |
+| `.hword` | 72px to 168px | the city's name on `/city` only |
 | `--iv` | `#ECE6D9` | text, main button |
 | `--mut` | `#A29C90` | secondary text on night. On ivory use `--mut2` `#58544C`: stone is too pale there |
 | `--deep` | `#96434F` | accent on ivory only |
 | `--blush` | `#F1BDB4` | accent on night, emergency |
 | `--mint` / `--lav` | `#D5E4D7` / `#CDC5E0` | air only / public money only |
 | `--bd` | `rgba(236,230,217,.28)` | outline of a second button |
-| `--h1` | 34px, 44px on laptop, -0.03em | one per page |
+| `--h1` | 34px, 44px on laptop, -0.03em | figures, and Hindi headlines |
 | `--h2` | 20px, 22px on laptop | sections |
 | `--b` | 17px, line 1.55 | body, card titles, buttons |
 | `--s` | 15px | smallest readable text |
@@ -42,7 +46,7 @@ Order on an answer: Back, search, emergency pills, problem, **Call**, other numb
 | Emergency pill | `.ar-bar a` | 112, 100, 101, 108 identical: `rgba(241,189,180,.12)`, blush text, phone icon |
 | Problem tile | `.ar-t` | 20px icon, 1.5px line, one colour, plain English or plain Hindi |
 | Back | `.bk a`, `#nmBack` | first thing on every page but the three front pages |
-| Footer map | `footer .map` | ten links, written by `BAND` in `build_site_pages.py` |
+| Footer map | `footer .map` | ten links, written by `BAND`; six on `/` and `/hi/`, by `HOME_BAND`, in `build_site_pages.py` |
 | Not emailed | `.tk-direct` | officer, phone, ward, 155304, 181. More than three zones: folded |
 
 ## States

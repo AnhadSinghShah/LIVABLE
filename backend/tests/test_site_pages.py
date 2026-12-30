@@ -64,7 +64,11 @@ def test_the_footer_map_and_the_sitemap_hold_every_core_page():
     core = {"", "hi/", "report", "track", "scorecard", "city", "reel", "memory", "bhopal/councillors", "bhopal/zones", "bhopal/services", "bhopal/power-cuts", "guide", "about", "methodology", "privacy"}
     assert core <= set(urls) and any(re.fullmatch(r"report/bhopal/\d{4}-\d\d", u) for u in urls) and len(urls) == len(set(urls))
     assert sum(bool(re.fullmatch(r"bhopal/(ward|pin)/\d+", u)) for u in urls) == 117
-    for name in ("index.html", "about.html", "bhopal/ward/1.html", "city.html", "report.html"):
+    menu = re.search(r'<nav class="mn".*?</nav>', files["index.html"], re.S)[0]
+    for name, places in (("index.html", ["Around", "Fix It", "Know Your City", "Wards", "Memory", "About"]), ("hi/index.html", ["आस-पास", "ठीक कराएं", "अपना शहर जानिए", "वार्ड", "शहर की याद", "परिचय"])):
+        assert re.findall(r">([^<>]+)</a>", re.search(r'<footer.*?</nav>', files[name], re.S)[0].split('class="map"')[1]) == places, name
+    assert all(f">{x}</a>" in menu for x in ("21 Zones", "Monthly Report", "Methodology", "Privacy", "Corrections", "Terms", "Track a problem"))  # what the home page's short footer leaves out
+    for name in ("about.html", "bhopal/ward/1.html", "city.html", "report.html"):
         band = re.search(r'<nav class="map".*?</nav>', files.get(name) or (ROOT / "frontend" / name).read_text(encoding="utf-8"), re.S)[0]
         assert re.findall(r">([^<>]+)</a>", band) == ["Around", "Fix It", "Know Your City", "85 Wards", "21 Zones", "Upper Lake Memory", "Monthly Report", "Methodology", "About", "Privacy"], name
 

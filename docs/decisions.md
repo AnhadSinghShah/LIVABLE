@@ -2,6 +2,11 @@
 
 Each entry: date, decision, why, and what would make us revisit it.
 
+## 2026-12-30 — A painting instead of the photograph, and one serif for headlines
+- **Why:** founder decision, after the brand board: calm surfaces and editorial headlines. Replaces "one typeface" and the Bhopal photograph of 22 December.
+- **Limits:** the painting comes from a photograph whose photographer and date are not recorded, and the page says so. Bhopal's lake is shown for Bhopal only.
+- **Revisit when:** the photograph's owner is known, or a Devanagari serif is wanted for Hindi headlines.
+
 ## 2026-12-30 — Around is the home page again; three pillars, no new features
 - **Why:** founder decision: every problem's answer within two taps of `/`. Replaces the case-first home page of 29 December. Cases stay at `/track` and `/scorecard`.
 - **Effect:** `/` and `/hi/` are Around for Bhopal; `/nearme/bhopal` redirects. The bar is Around, Fix It, Know Your City.

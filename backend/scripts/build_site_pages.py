@@ -332,6 +332,7 @@ FEATURES = [("ar", "", ("Around", "आस-पास"), ("Who to call, now", "क
 # The footer's map of the site; True: the page has a Hindi twin under hi/. The report is the month of the saved counts (snapshot.json), so it moves on by itself.
 BAND = [("bhopal/councillors", ("85 Wards", "85 वार्ड"), True), ("bhopal/zones", ("21 Zones", "21 ज़ोन"), True), ("memory", ("Upper Lake Memory", "बड़े तालाब का रिकॉर्ड"), False), (f"report/bhopal/{snapshot.month()}", ("Monthly Report", "मासिक रिपोर्ट"), False),
         ("methodology", ("Methodology", "हम कैसे गिनते हैं"), False), ("about", ("About", "LIVABLE के बारे में"), False), ("privacy", ("Privacy", "निजता"), False)]
+HOME_BAND = [("bhopal/councillors", ("Wards", "वार्ड"), True), ("memory", ("Memory", "शहर की याद"), False), ("about", ("About", "परिचय"), False)]
 # the other pages, for the menu and the footer; True: the page has a Hindi twin under hi/
 MORE = [("track", ("Track a problem", "समस्या पर नज़र रखें"), False), ("guide", ("Every guide", "सभी गाइड"), True), ("bhopal/power-cuts", ("Power cuts", "बिजली कटौती"), True), ("scorecard", ("Scorecard", "स्कोरकार्ड"), False),
         ("moderation", ("What we publish", "हम क्या छापते हैं"), False), ("corrections", ("Corrections", "सुधार"), False), ("terms", ("Terms", "शर्तें"), False)]
@@ -379,6 +380,10 @@ def shell(name, page):
         return [f'<a href="{base}{"hi/" if hi and twin else ""}{x}"' + (f">{h}</a>" if hi else f' data-hi="{h}">{en}</a>') for x, (en, h), twin in links]
     pillars = [("hi/" if hi and not path else path or "./", names, False) for _, path, names, _ in FEATURES]
     band = "".join(small([(x if base == "" or x != "./" else "", names, twin) for x, names, twin in pillars + BAND]))
+    foot = f'  <p class="fl">{" · ".join(small(MORE))}</p>\n'
+    if name in ("index.html", "hi/index.html"):  # the home page: one calm line; everything else is in the ⋮ menu and in the footer of every other page
+        band, foot = "".join(small([(x if base == "" or x != "./" else "", names, twin) for x, names, twin in pillars + HOME_BAND])), ""
+        page = page.replace("<footer>", '<footer class="home1">').replace('<div class="wrap fb">', '<div class="wrap">')
     page = re.sub(r'<div class="fts">.*?</div>', lambda _: f'<div class="fts">{all3}</div>', page, flags=re.S)
     if city:
         page = re.sub(r'  <nav class="nav" aria-label="Main">.*?</nav>\n', lambda _: top, page, count=1)
@@ -389,7 +394,7 @@ def shell(name, page):
     say = (f'LIVABLE सरकार नहीं है। <a href="mailto:{MAIL}">{MAIL}</a>। इमरजेंसी: <a href="tel:112">112</a>' if hi else
            f'<span data-hi="LIVABLE सरकार नहीं है।">Livable is not the government.</span> <a href="mailto:{MAIL}">{MAIL}</a>. <span data-hi="इमरजेंसी:">Emergency:</span> <a href="tel:112">112</a>')
     page, n = re.subn(r'(<footer.*?)  (?:<div class="fts">|<nav class="map"|<p[^>]*><a href="[^\n]*(?:Privacy|निजता)</a></p>).*?( </div>\n</footer>)',
-                      lambda m: f'{m[1]}  <nav class="map" aria-label="Site map">{band}</nav>\n  <p class="fl">{" · ".join(small(MORE))}</p>\n  <p class="gov">{say}</p>\n{m[2]}', page, count=1, flags=re.S)
+                      lambda m: f'{m[1]}  <nav class="map" aria-label="Site map">{band}</nav>\n{foot}  <p class="gov">{say}</p>\n{m[2]}', page, count=1, flags=re.S)
     assert n == 1 or "<footer" not in page, f"{name}: the footer's links were not found"
     if (back := back_to(name)) is not None:  # a link first; pill.js goes back in the phone's own history when the visitor came from another page here
         page = re.sub(r' <p class="bk">.*?</p>\n', "", page)
@@ -1085,7 +1090,7 @@ def bundle(files):
         if x not in done:
             stem, kind = x.rsplit(".", 1)
             if kind == "css":
-                text = minify.string("text/css", read(x).replace("url(fonts/", "url(../fonts/"))
+                text = minify.string("text/css", read(x).replace("url(fonts/", "url(../fonts/").replace("url(img/", "url(../img/"))
             else:
                 text = "'use strict';\n" + "\n;".join(read(f) for f in BUNDLES.get(x, [x]))
                 if x == "sky-worker.js":  # the worker carries sky.js itself
@@ -1110,7 +1115,7 @@ def service_worker(text, home, reel, name):
 
     def own(page):
         return re.findall(r'(?:src|href)="(?:\.\./)*(b/[^"]+)"', page)
-    lists = {"AROUND": ["./", *own(home), "around.webmanifest", *rest, "fonts/inter-tight-rupee.woff2", name("map-data.js"), name("map-places.js")], "REEL": ["reel", *own(reel), "around.webmanifest", *rest],
+    lists = {"AROUND": ["./", *own(home), "around.webmanifest", *rest, "fonts/inter-tight-rupee.woff2", "fonts/instrument-serif.woff2", "fonts/instrument-serif-italic.woff2", "img/city/upper-lake-band-tall.webp", name("map-data.js"), name("map-places.js")], "REEL": ["reel", *own(reel), "around.webmanifest", *rest],
              "CITY": {c: name(f"around-{c}.js") for c in CITIES}}
     for key, files in lists.items():
         text = re.sub(rf"const {key}=.*;", lambda _: f"const {key}={json.dumps(files, separators=(',', ':'))};", text, count=1)

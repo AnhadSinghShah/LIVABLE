@@ -94,7 +94,7 @@ const share=t=>[`${X.need(t.need)}, ${plain(X.place(t))}`,t.status==='fixed'?L(`
 function html(t,o){
  if(t.status==='removed')return `<section class="pn dkp"><h2>${status(t)}</h2><p>${L(...(GONE[((t.events||[])[0]||{note:{}}).note.reason]||['LIVABLE removed this report.','LIVABLE ने यह शिकायत हटा दी।']))}</p></section>`;
  const open=t.status!=='fixed',d=X.dept(t.city,t.need),n=+t.metoo||0,z=t.zone||t.city==='bhopal'&&window.LIVABLE_ZONES.ward[t.ward],s=G.next(t,o.today);
- return `<section aria-label="${L('Case','शिकायत')}">${X.slip(t,{head:`<p class="sl-h">${status(t)}</p>`,rows:[[L('Place','जगह'),X.place(t)],...(z?[[L('Zone','ज़ोन'),`${+z} ${L('(likely)','(संभावित)')}`]]:[]),[L('Reported','दर्ज'),day(t.made_on)],[L('Has to fix it','ठीक करना है'),X.fixer(t)],
+ return `<section class="tk-desk" aria-label="${L('Case','शिकायत')}">${X.slip(t,{head:`<p class="sl-h">${status(t)}</p>`,rows:[[L('Place','जगह'),X.place(t)],...(z?[[L('Zone','ज़ोन'),`${+z} ${L('(likely)','(संभावित)')}`]]:[]),[L('Reported','दर्ज'),day(t.made_on)],[L('Has to fix it','ठीक करना है'),X.fixer(t)],
    [L('Official no.','सरकारी नंबर'),t.official_on?esc(t.official_no||L('added','जोड़ा गया')):L('none yet','अभी नहीं')],[L('Neighbours','पड़ोसी'),n?L(`${n} joined`,`${n} जुड़े`):L('none yet','अभी कोई नहीं')],...(s?[[L('Next step','अगला कदम'),s.state==='now'?L('now','अभी'):day(s.due)]]:[])],
   sum:open?t.days<1?L('Reported today','आज दर्ज हुई'):L(`Open for ${X.daysText(t.days)}`,`${X.daysText(t.days)} से बाकी`):t.days<1?L('Fixed the same day','उसी दिन ठीक'):L(`Fixed in ${X.daysText(t.days)}`,`${X.daysText(t.days)} में ठीक`)})}</section>
  ${photos(t)}

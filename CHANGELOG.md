@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-30 — Art direction: a painted lake, a headline serif, no outlines
+
+- The Upper Lake at the top of `/`, `/hi/` and `/city` is now a painting, and it fades into the page. Software paints it (`backend/art/paint_lake.py`) from the founder's photograph; the asterisk beside "Bhopal" says so. The photograph's files are gone from the site and stay in git history. Other cities keep their drawn skies, and never show the lake.
+- Headlines are in Instrument Serif (30 KB, our own copy, OFL licence). Everything else stays Inter Tight. Hindi headlines stay in the phone's Devanagari, because the serif has none.
+- Cards, tiles, inputs, tags and lists have no outline. They are lighter than the page (`#151514`) and lift 2 pixels under a mouse. Only second buttons keep a 1-pixel line, and rows a faint divider.
+- Around: Water and Power are larger cards with an arrow; the other four sit below. The emergency numbers are one quiet bar.
+- `/city`: the air card is tall, with public money and "Still open" beside it. A new card carries the asterisk in dots.
+- A case's receipt lies slightly turned with empty space round it.
+- The home page's footer is six links and the "not the government" line. The ⋮ menu has the rest; other pages keep the full footer.
+- NOT CHECKED: real phones, a screen reader.
+
 ## 2026-12-30 — Design overhaul: Around is the home page
 
 - `/` and `/hi/` are Around. One search box, four equal emergency pills, six problems with line icons, "Bhopal ▾" as the city menu. The answer shows the number to call and the zone first. The case-first home page of 29 December is gone; `/track` and `/scorecard` are unchanged.

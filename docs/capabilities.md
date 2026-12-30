@@ -174,7 +174,7 @@ Updated: 2026-12-14. Only items under **Done** exist in code and have passing te
 - PROPOSED (not built): Hindi versions of About, terms and moderation; an advanced map; money charts.
 
 ## Added 2026-12-30 (design overhaul)
-- IMPLEMENTED: Around as the home page in English and Hindi, under 1.5 phone screens; four equal emergency pills; Back on every page; the same place after a refresh on Around, `/city`, `/reel` and `/report`; zone officers' phones on a case LIVABLE has not emailed; a footer map; a saved answer when the news cannot be read.
+- IMPLEMENTED: Around as the home page in English and Hindi, under 1.5 phone screens; four equal emergency numbers on one bar; Back on every page; the same place after a refresh on Around, `/city`, `/reel` and `/report`; zone officers' phones on a case LIVABLE has not emailed; a footer map; a saved answer when the news cannot be read.
 - IMPLEMENTED: month counts for the scorecard every hour, metro air every 3 hours, an alarm after 3 days without a clean check of the official lists.
 - NOT TRIED YET: real phones (iPhone and low-end Android), a screen reader, the new Hindi with a fluent reader.
 - NOT POSSIBLE: a Kolar dam figure every 12 hours. The official bulletin is weekly and its site refuses machines outside India, so it is copied by hand.

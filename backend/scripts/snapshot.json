@@ -22,10 +22,21 @@
     "at": "2026-12-30T02:45:00+00:00"
    }
   ],
-  "made": "2026-12-30T11:14:22+05:30"
+  "made": "2026-12-30T12:52:05+05:30"
  },
  "news": {
   "top": [
+   {
+    "url": "https://www.mpbreakingnews.in/bhopal/mp-bio-economy-conclave-2027-january-8-cm-mohan-yadav-952906",
+    "title": "भोपाल: 8 जनवरी को मप्र बायो इकोनॉमी कॉन्क्लेव 2027, निवेशकों से वन-टू-वन चर्चा करेंगे CM मोहन, कृषि से जैव उद्योग में निवेश-नवाचार पर फोकस",
+    "language": "hi",
+    "title_en": "Bhopal: CM Mohan to hold one-to-one discussions with investors on 8th January at MPP Bio-Economy Conclave 2027, focus on investment-innovation from agriculture to bio-industry",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "MP Breaking News",
+    "sort_date": "2026-12-30T04:45:44+00:00",
+    "verification": "unconfirmed",
+    "topic": "trees_forests_wildlife"
+   },
    {
     "url": "https://www.freepressjournal.in/bhopal/madhya-pradesh-weather-update-2026-ends-on-a-chilly-note-bhopal-indore-brace-for-colder-nights",
     "title": "Madhya Pradesh Weather Update: 2026 Ends On A Chilly Note; Bhopal, Indore Feel Winter’s Bite; Betul Records 9.3°C",
@@ -47,22 +58,11 @@
     "sort_date": "2026-12-30T02:51:31+00:00",
     "verification": "unconfirmed",
     "topic": "roads_transport"
-   },
-   {
-    "url": "https://navbharatlive.com/madhya-pradesh/madhya-pradesh-weather-update-dense-fog-alert-cold-wave-bhopal-indore-pjn28",
-    "title": "MP Fog Alert : मध्य प्रदेश में 2 दिन घने कोहरे की चेतावनी, भोपाल-इंदौर संभाग के कई जिलों में दिखेगा असर",
-    "language": "hi",
-    "title_en": "Madhya Pradesh Fog Alert: Heavy fog warning in Madhya Pradesh for 2 days, impact in several districts of Bhopal-Indore division",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "Navbharat Live",
-    "sort_date": "2026-12-30T02:29:19.117+00:00",
-    "verification": "unconfirmed",
-    "topic": "disaster_weather"
    }
   ],
-  "day": 100,
-  "more": true,
-  "made": "2026-12-30T11:14:22+05:30"
+  "day": 96,
+  "more": false,
+  "made": "2026-12-30T12:52:05+05:30"
  },
  "open": {
   "ward": {},
@@ -72,7 +72,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-30T11:14:22+05:30"
+  "made": "2026-12-30T12:52:05+05:30"
  },
  "area": {
   "list": [
@@ -223,6 +223,6 @@
     }
    }
   ],
-  "made": "2026-12-30T11:14:22+05:30"
+  "made": "2026-12-30T12:52:05+05:30"
  }
 }

@@ -30,7 +30,7 @@ def test_one_call_comes_first_and_the_rest_are_closed():
     for page in see("['no water','paani nahi ward 48','kachra nahi utha'].map(show)"):
         face = closed(page)
         assert re.findall(r'class="([^" ]+)[^"]*" href="tel:', face) == ["ar-call"]
-        assert face.index("ar-call") < face.index("ar-who") < face.index("ar-cover")
+        assert face.index("ar-call") < face.index("ar-cover") < face.index("ar-who")
         assert "Other numbers" in face and 'id="nmCity"' not in page
 
 
@@ -98,9 +98,9 @@ def test_whatsapp_sends_problem_number_zone_and_source_and_no_ward():
 
 def test_a_hindi_page_opens_in_hindi_and_shares_and_links_hindi_pages():
     page = "document.documentElement.lang='hi';document.body.dataset.need='water'"
-    hi, en = see("[els.nmTitle.textContent+els.nm.innerHTML+els.nmRes.innerHTML,(press({id:'arLang'}),els.nmTitle.textContent+els.nm.innerHTML)]", page)
-    assert "पानी की सप्लाई, भोपाल" in hi and "अभी यह करें" in hi and 'href="hi/guide/garbage"' in hi and "livable.today%2Fhi%2Fguide%2Fwater-sewage" in hi
-    assert "Water shortage or no supply in Bhopal" in en and 'href="guide/garbage"' in en
+    hi, en = see("[els.nmTitle.innerHTML+els.nm.innerHTML+els.nmRes.innerHTML,(press({id:'arLang'}),els.nmTitle.innerHTML+els.nm.innerHTML)]", page)
+    assert "पानी की सप्लाई, भोपाल" in hi and "155304 पर कॉल करें" in hi and "livable.today%2Fhi%2Fguide%2Fwater-sewage" in hi
+    assert "Water shortage or no supply in Bhopal" in en and "Type your problem or ask LIVABLE..." in en
 
 
 def test_numbers_are_grouped_for_the_eye_and_dialled_as_plain_digits():
@@ -115,11 +115,31 @@ def test_numbers_are_grouped_for_the_eye_and_dialled_as_plain_digits():
     assert json.loads(out) == [build.num(n) for n in sorted(found)]
     page = see("show('no water')")
     assert 'href="tel:18002330014" data-need="water" aria-label="Call 1 8 0 0 2 3 3 0 0 1 4">1800 233 0014</a>' in page
-    assert 'aria-label="Call 1 5 5 3 0 4">Call 155304</a>' in page
+    assert 'aria-label="Call 1 5 5 3 0 4">Call 155304</a>' in re.sub(r"<svg.*?</svg>", "", page)
     assert not re.search(r'href="tel:[^"]*[^\d+"]', page)
 
 
 def test_no_empty_ad_box_and_saving_a_complaint_number_is_a_button():
     page = see("show('no water')")
     assert "ar-ad" not in page and "Ad space" not in page
-    assert '<summary class="btn">${L(\'Got a complaint number? Save it\'' in (build.FRONTEND / "nearme.js").read_text(encoding="utf-8")
+    assert '<summary class="btn ar-dd"><span>${L(\'Got a complaint number? Save it\'' in (build.FRONTEND / "nearme.js").read_text(encoding="utf-8")
+
+
+def test_a_refresh_returns_to_the_same_answer():
+    """The answer is kept in the tab's history entry, so a refresh draws it again; a position is never asked for without a tap."""
+    kept = "history.state={on:1,city:'bhopal',%s,folds:[],y:300};history.replaceState=s=>{history.state=s};var went;scrollTo=o=>{went=o.top}"
+    page, y = see("[els.nmRes.innerHTML,went]", kept % "pick:'power',q:''")
+    assert 'href="tel:1912"' in page and y == 300
+    assert 'href="tel:155304"' in see("els.nmRes.innerHTML", kept % "pick:'',q:'paani nahi aaya'")
+    assert see("els.nmRes.innerHTML", kept % "pick:'',q:'',all:'loc'") == ""
+
+
+def test_what_to_do_next_opens_below_the_question_and_says_so():
+    page = see("show('no water')")
+    assert page.index("Did the call work?") < page.index("What to do next") and re.search(r"What to do next</span><svg[^>]*class=\"i ch\"|What to do next</span><svg class=\"i ch\"", page)  # the ▾ that says it opens
+    assert "Not fixed yet" in page and "Still open" not in page
+
+
+def test_the_heading_holds_the_city_menu():
+    title = see("(show('no water'),els.nmTitle.innerHTML)")
+    assert title.startswith("Who to call in ") and title.count("<option") == 6 and 'id="nmCity"' in title

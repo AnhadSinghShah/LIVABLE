@@ -1,5 +1,42 @@
 # Changelog
 
+## 2026-12-30 — Art direction: a painted lake, a headline serif, no outlines
+
+- The Upper Lake at the top of `/`, `/hi/` and `/city` is now a painting, and it fades into the page. Software paints it (`backend/art/paint_lake.py`) from the founder's photograph; the asterisk beside "Bhopal" says so. The photograph's files are gone from the site and stay in git history. Other cities keep their drawn skies, and never show the lake.
+- Headlines are in Instrument Serif (30 KB, our own copy, OFL licence). Everything else stays Inter Tight. Hindi headlines stay in the phone's Devanagari, because the serif has none.
+- Cards, tiles, inputs, tags and lists have no outline. They are lighter than the page (`#151514`) and lift 2 pixels under a mouse. Only second buttons keep a 1-pixel line, and rows a faint divider.
+- Around: Water and Power are larger cards with an arrow; the other four sit below. The emergency numbers are one quiet bar.
+- `/city`: the air card is tall, with public money and "Still open" beside it. A new card carries the asterisk in dots.
+- A case's receipt lies slightly turned with empty space round it.
+- The home page's footer is six links and the "not the government" line. The ⋮ menu has the rest; other pages keep the full footer.
+- NOT CHECKED: real phones, a screen reader.
+
+## 2026-12-30 — Design overhaul: Around is the home page
+
+- `/` and `/hi/` are Around. One search box, four equal emergency pills, six problems with line icons, "Bhopal ▾" as the city menu. The answer shows the number to call and the zone first. The case-first home page of 29 December is gone; `/track` and `/scorecard` are unchanged.
+- One brand board: the exact colours, five text sizes, full pills for buttons, 6-pixel tags for labels, an arrow on everything that opens, no box inside a box. Mint is only air, lavender only public money.
+- English pages are in English and Hindi pages in Hindi. Search still understands "paani", "bijli", "kachra" and "naali".
+- A refresh keeps the problem, city, language, tab, open folds and place on the page. A half-filled report is kept in the tab until it is sent.
+- A case that LIVABLE has not emailed shows the zone officers' names and phones, the ward page and 181.
+- `/city`: the news list tries three times, then shows the last saved stories, and never "Could not load news stories just now". Beta cities have one notice and no empty cards.
+- A map of the site in every footer; Back on every page; `sitemap.xml` has all 117 ward and PIN pages.
+- Data: the scorecard's month counts hourly (were nightly), metro air every 3 hours (was 4), pages may be cached for a minute (were never).
+- Fixed: tests now cover the last-good-answer read, the footer map, the sitemap and Back links.
+- NOT DONE: the Kolar dam figure stays weekly and by hand (see docs/freshness.md). Ivory panels on `/city` stay.
+- NOT CHECKED: real phones, a screen reader, the new Hindi by a fluent reader.
+
+## 2026-12-30 — Around keeps your place
+
+First part of the two-click redesign: what was broken.
+
+- "What to do next" no longer shuts when the zone or language changes, and opens below "Did the call work?" instead of pushing it down the screen. It says Show or Hide, with an arrow and the number of steps. No fade.
+- A refresh, or Back from another page, returns to the same problem, city, open folds and scroll position. Kept in the tab's own history entry: never sent, never in the address. "Send where I am" is not kept, because a position is asked for only on a tap.
+- The emergency bar is a 44-pixel row under the search box. It no longer covers the page, and 112 no longer looks selected.
+- The city in "Who to call in Bhopal" is the city menu. Back is an arrow.
+- "Still open" in the steps is now "Not fixed yet". The "Nearest hospital" button left the row under the emergency row, which already has Hospital.
+- Unchanged: the home page, the coloured cards, "+ Full list" and the other parts of the redesign.
+- NOT CHECKED: on an iPhone; the new Hindi words by a fluent reader.
+
 ## 2026-12-29 — LIVABLE is now about cases, tracked in public until fixed
 
 - New home page with three actions: Report a problem, Track a problem, Know Bhopal. One search box in English, Hindi and Hinglish. Only real counts; news and air sit below. The repeated lists of problems are gone.

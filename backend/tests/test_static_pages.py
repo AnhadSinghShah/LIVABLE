@@ -30,24 +30,23 @@ def test_loading_text_has_no_script_fallback():
             assert 'class="jsl"' in html[max(0, m.start() - 20):m.start() + 1], f"{page.name}: bare '{m.group(1)}' with no fallback"
 
 
-USES = {"Report a problem": ("fx", "समस्या बताएं", "One photo, under a minute", "एक फ़ोटो, एक मिनट से कम"), "Track a problem": ("tr", "समस्या पर नज़र रखें", "Open and fixed cases", "खुली और ठीक हुई शिकायतें"),
-        "Know Bhopal": ("kc", "भोपाल को जानिए", "Air, public money, news", "हवा, सरकारी पैसा, खबरें"),
-        "Around": ("ar", "Around", "The right number to call", "सही नंबर, अभी कॉल करें")}
+USES = {"Around": ("ar", "आस-पास", "Who to call, now", "किसे कॉल करें, अभी"), "Fix It": ("fx", "ठीक कराएं", "Report it with one photo", "एक फ़ोटो से बताएं"),
+        "Know Your City": ("kc", "अपना शहर जानिए", "Air, public money, news", "हवा, सरकारी पैसा, खबरें")}
 HAND_MADE = ("pitch.html", "reel.html", "admin.html")  # a stand-alone demo, the full-screen swipe view, and the owner's desk
 
 
-def test_every_page_offers_the_same_four_things_and_says_who_it_is_not():
-    """Header, ⋮ menu and footer of every page: Report, Track, Know Bhopal, Around, in that order, and nothing else beside them."""
+def test_every_page_offers_the_same_three_things_and_says_who_it_is_not():
+    """Header and ⋮ menu of every page: Around, Fix It, Know Your City, in that order, and nothing else beside them."""
     seen = 0
     for p in FRONTEND.rglob("*.html"):
         page = p.read_text(encoding="utf-8")
         if p.name.startswith("google") or p.name in HAND_MADE:
             continue
         hi = '<html lang="hi">' in page
-        entries = re.findall(r'<a\b[^>]*><i class="ic ic-(fx|tr|kc|ar)"[^>]*></i><span>(<b.*?</b>)(?:<em.*?</em>)?<small(.*?)>(.*?)</small></span>', page)
-        assert len(entries) == (8 if p.name == "404.html" else 12), (p, len(entries))  # 404 has no footer
+        entries = re.findall(r'<a\b[^>]*><i class="ic ic-(fx|kc|ar)"[^>]*></i><span>(<b.*?</b>)(?:<em.*?</em>)?<small(.*?)>(.*?)</small></span>', page)
+        assert len(entries) == 6, (p, len(entries))
         for n, (icon, b, attrs, use) in enumerate(entries):
-            name = list(USES)[n % 4]
+            name = list(USES)[n % 3]
             want, name_hi, en, h = USES[name]
             assert icon == want and name in b and name_hi in b and use == (h if hi else en) and (en if hi else h) in attrs, (p, name)
         assert all(x in page for x in ((">About</a>", ">Methodology</a>", ">Corrections</a>", ">Terms</a>", ">Privacy</a>") if not hi else (">निजता</a>", ">सुधार</a>"))), p

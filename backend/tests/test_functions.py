@@ -57,21 +57,8 @@ def test_a_wrong_code_a_removed_case_and_a_silent_database_are_told_apart(tmp_pa
     assert gone[0] == 410 and "protect someone’s privacy" in gone[2]
 
 
-def test_the_home_page_shows_only_what_the_database_said(tmp_path):
-    [[en, hi, near], asked] = run(tmp_path, [("index.js", "/", {}), ("hi/index.js", "/hi/", {}), ("index.js", "/?at=462042", {})], rows(ROW, fixed=[FIXED]))
-    said = words(en[2])
-    assert "open cases 1" in said and "verified fixed 1" in said and "median days to fix 9" in said and "Open for 16 days" in said and "Fixed in 9 days" in said
-    assert "/public/cases/b1.jpg" in en[2] and "/public/cases/a1.jpg" in en[2] and "खुली शिकायतें 1" in words(hi[2])
-    assert 'value="462042"' in near[2] and any("pin=eq.462042" in a for a in asked)
-    [[empty], _] = run(tmp_path, [("index.js", "/", {})], rows() | {"rpc/fixit_scorecard": SCORE | {"open": 0, "fixed": 0, "median_days": None, "oldest": None}})
-    assert "median days to fix none yet" in words(empty[2]) and "None yet. A case appears here only after" in empty[2]
-    # the database is silent: the page stands, with links and without a number
-    [[down], _] = run(tmp_path, [("index.js", "/", {})])
-    assert down[0] == 200 and "Every open case" in down[2] and "cv-counts" not in down[2] and "undefined" not in down[2] + en[2] + hi[2] and "NaN" not in en[2]
-
-
 def test_a_place_name_cannot_carry_markup(tmp_path):
-    out, _ = run(tmp_path, [("index.js", "/", {}), ("track/index.js", "/track", {}), ("track/[code].js", "/track/x", {"code": EVIL["code"]}), ("find.js", "/find?q=%3Cscript%3Ealert(1)%3C/script%3E%22%20onfocus=x", {})],
+    out, _ = run(tmp_path, [("track/index.js", "/track", {}), ("track/[code].js", "/track/x", {"code": EVIL["code"]}), ("find.js", "/find?q=%3Cscript%3Ealert(1)%3C/script%3E%22%20onfocus=x", {})],
                  rows(EVIL) | {"rpc/complaint_track": EVIL | {"events": [], "steps": []}})
     for _, _, page in out:
         assert "<img src=x" not in page.lower() and "<script>alert" not in page and '" onfocus=x' not in page
@@ -84,10 +71,34 @@ def test_the_list_filters_by_place_only(tmp_path):
     assert out[2][:2] == [302, "https://livable.today/track/LIV-BPL-7K4M9Q"] and "Broken road" in words(out[0][2])
 
 
+def test_the_scorecard_without_a_database_has_no_number(tmp_path):
+    [[down], asked] = run(tmp_path, [("scorecard.js", "/scorecard", {})])
+    assert down[0] == 200 and "could not be read just now" in down[2] and "undefined" not in down[2] and "cv-counts" not in down[2]
+    assert len(asked) == 4  # both reads are asked twice before the page says so
+
+
+READS = """
+const kept=new Map();globalThis.caches={default:{match:async k=>{const r=kept.get(typeof k==='string'?k:k.url);return r&&r.clone()},put:async(k,r)=>{kept.set(typeof k==='string'?k:k.url,r)}}};
+let db;globalThis.fetch=async()=>{if(db==='down')throw new Error('down');return new Response(db[0],{status:db[1]})};
+const m=await import(process.argv[2]+'/functions/rest/v1/rpc/[fn].js'),u='https://livable.today/rest/v1/rpc/search_documents?city=Bhopal',out=[];
+for(const [answer,forget] of [['down'],[['[1]',200]],['down',1],[['{"message":"x"}',500],1],[['{"message":"bad"}',400],1]]){db=answer;if(forget)kept.delete(u);const jobs=[];
+ const r=await m.onRequestGet({request:new Request(u),params:{fn:'search_documents'},waitUntil:p=>jobs.push(p)});await Promise.all(jobs);out.push([r.status,await r.text(),r.headers.get('cache-control')])}
+console.log(JSON.stringify(out));"""
+
+
+def test_a_failed_read_gives_the_last_good_answer_and_never_keeps_it(tmp_path):
+    (tmp_path / "reads.mjs").write_text(READS)
+    p = subprocess.run(["node", tmp_path / "reads.mjs", str(ROOT)], capture_output=True, text=True)
+    assert not p.returncode, p.stderr
+    none, good, down, error, wrong = json.loads(p.stdout)
+    assert none[0] == 504 and good[:2] == [200, "[1]"] and good[2] == "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+    assert down == error == [200, "[1]", "no-store"] and wrong[0] == 400  # a question that is wrong is not answered with an old answer
+
+
 def test_the_scorecard_names_no_office_below_twenty_cases(tmp_path):
     [[page], _] = run(tmp_path, [("scorecard.js", "/scorecard", {})], rows())
     assert words(page[2]).count("Not enough cases yet") == 2 and "462042" in page[2] and "3 cases in 90 days" in page[2]
-    (tmp_path / "rank.mjs").write_text(f"""import {{rank}} from '{ROOT}/functions/_home.js';const r=(scope,id,n,fixed,median)=>({{scope,scope_id:id,counts:n?{{new:n,fixed,median}}:null}});
+    (tmp_path / "rank.mjs").write_text(f"""import {{rank}} from '{ROOT}/functions/scorecard.js';const r=(scope,id,n,fixed,median)=>({{scope,scope_id:id,counts:n?{{new:n,fixed,median}}:null}});
 const k=x=>[x.slow,x.dept,x.ward].map(y=>y&&y.scope_id);console.log(JSON.stringify([k(rank([r('dept','bmc',40,10,9),r('dept','mpcz',20,15,3),r('ward','1',30,3,5),r('ward','2',25,20,5),r('ward','3')])),k(rank([r('dept','bmc',40,10,9),r('dept','mpcz')]))]))""")
     p = subprocess.run(["node", tmp_path / "rank.mjs"], capture_output=True, text=True)
     assert json.loads(p.stdout) == [["bmc", "mpcz", "2"], [None, None, None]], p.stderr  # one alone is not compared

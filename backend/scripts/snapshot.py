@@ -1,6 +1,6 @@
 """The latest numbers, written into the pages themselves so that they show before JavaScript runs, and still show if it never does.
 
-fetch() reads what the website reads (LIVABLE's public database views) into snapshot.json. pages() writes that file into the home page,
+fetch() reads what the website reads (LIVABLE's public database views) into snapshot.json. pages() writes that file into /city,
 Know your city and the ward and PIN pages. Every value carries its own source and time, and the time it was saved; the pages' scripts then replace it with live ones.
 Used by build_site_pages.py: "--fresh" fetches first (.github/workflows/refresh-pages.yml does so every six hours).
 """
@@ -123,8 +123,12 @@ def fetch(names=()):
             continue
         if got:
             old[part] = got | {"made": now.isoformat()}
-    old.pop("fixit", None)  # the home page reads its counts when it is opened (functions/_home.js)
     FILE.write_text(json.dumps(old, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def month():
+    """The month of the last saved counts, as in /report/bhopal/2026-12."""
+    return json.loads(FILE.read_text(encoding="utf-8"))["open"]["made"][:7]
 
 
 # ---------- writing
@@ -208,27 +212,12 @@ def area(page, kind, key, s, hi=False):
     return fill(page, "ol", "areaNews", items or none, news["made"][:10])
 
 
-BANDS_HI = {"b1": "अच्छी", "b2": "संतोषजनक", "b3": "मध्यम", "b4": "खराब", "b5": "बहुत खराब", "b6": "गंभीर"}
-
-
-def today(air, news, hi=False):
-    """The home page's "Bhopal today": the air and three headlines, each with its source and time. A headline stays in its own language; no machine translation."""
-    root, v = "../" if hi else "", air["value"]
-    where = (f"{air['n']} स्टेशनों का औसत" if hi else f"average of {air['n']} stations") if air["n"] > 1 else esc(air["stations"][0]["name"])
-    word = BANDS_HI[band(v)[2]] if hi else band(v)[1]
-    rows = "".join(story(d, True) if hi else story(d | {"title_en": None}) for d in news["top"])
-    return (f'<p class="hm-air"><b>{whole(v)}</b> <span>µg/m³ · {word}<br><a href="{root}city#air">{"हवा में बारीक धूल (PM2.5)" if hi else "Fine dust in the air (PM2.5)"}</a>, {where}<br><span class="small">{esc(air["source"])}, {day_of(air["at"], True) if hi else clock(air["at"])}</span></span></p>'
-            f'<ol class="chg">{rows}</ol><p class="small">{"खबरें इकट्ठी की गईं" if hi else "Headlines collected"} {day_of(news["made"], True) if hi else clock(news["made"])}. <a href="{root}city#news">{"सभी खबरें" if hi else "All news"}</a></p>')
-
-
 def pages(name, page, s=None):
     s = s or json.loads(FILE.read_text(encoding="utf-8"))
     if m := re.fullmatch(r"(hi/)?bhopal/(ward|pin)/(\d+)\.html", name):
         return area(page, m[2], m[3], s, bool(m[1]))
     air, news = s["air"], s["news"]
     saved = {k: f"Saved {clock(s[k]['made'])}" for k in ("air", "news")}
-    if name in ("index.html", "hi/index.html"):
-        return fill(page, "div", "hToday", today(air, news, name.startswith("hi/")), air["made"])
     if name == "city.html":
         v, made = air["value"], air["made"]
         where = f"average of {air['n']} stations" if air["n"] > 1 else esc(air["stations"][0]["name"])

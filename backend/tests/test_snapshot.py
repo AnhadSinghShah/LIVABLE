@@ -31,10 +31,6 @@ def test_every_saved_value_carries_its_source_and_time():
             assert re.search(TIME, s) and snapshot.esc(d["publisher"]) in s and 'class="lab' in s and snapshot.esc(d["url"]) in s
             assert ("Machine-translated" in s) == (bool(d["title_en"]) and d["language"] != "en" and not (d["title_en_method"] or "").startswith("human:"))
         assert re.search(f"Saved {TIME}", part(page, "p", "swMade"))
-    for page in ("index.html", "hi/index.html"):  # the home page: one reading and three headlines, in the language they were printed in
-        text = part(page, "div", "hToday")
-        assert f"<b>{snapshot.whole(SAVED['air']['value'])}</b>" in text and snapshot.esc(SAVED["air"]["source"]) in text and text.count("<li>") == len(SAVED["news"]["top"]) and "Machine-translated" not in text
-        assert all(snapshot.esc(d["publisher"]) in text and snapshot.esc(d["url"]) in text for d in SAVED["news"]["top"]) and text.count('class="lab') == len(SAVED["news"]["top"])
 
 
 def test_bands_topics_and_labels_match_the_script():

@@ -36,9 +36,13 @@ const isoDaysAgo=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 /* ---------- database calls ---------- */
 const configured=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
 class ApiError extends Error{constructor(m,status){super(m);this.status=status}}
+// A read that fails for a passing reason (no answer, too many at once) is asked twice more, the last time from the database itself, before anyone is told
 async function rpc(fn,params){
  if(!configured)throw new ApiError('not configured',0);
- const u=new URL(`${CFG.readUrl}/rest/v1/rpc/${fn}`);
+ for(const [i,base] of [CFG.readUrl,CFG.readUrl,CFG.supabaseUrl].entries())
+  try{return await read(base,fn,params)}catch(e){if(i===2||e.status!==-1&&e.status!==429&&e.status<500)throw e;await new Promise(r=>setTimeout(r,700*(i+1)))}}
+async function read(base,fn,params){
+ const u=new URL(`${base}/rest/v1/rpc/${fn}`);
  for(const [k,v] of Object.entries(params))if(v!==null&&v!==undefined&&v!=='')u.searchParams.set(k,v);
  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
  try{const r=await fetch(u,{headers:Object.assign({apikey:CFG.supabaseAnonKey,Accept:'application/json'},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{}),signal:ac.signal});
@@ -47,7 +51,7 @@ async function rpc(fn,params){
  finally{clearTimeout(t)}}
 const failText=(e,what)=>e.status===0?`LIVABLE is not connected to its database yet, so there is nothing to show here.`
  :e.status===404?`${what} are being collected but are not yet published to the website.`
- :`Could not load ${what.toLowerCase()} just now.`;
+ :`${what} did not load. Check your connection.`;
 const retryBtn=id=>`<button type="button" class="btn" data-retry="${id}">Try again</button>`;
 
 /* ---------- labels and items ---------- */
@@ -203,17 +207,17 @@ function drawToday(){
 // Swipe through today, previewed on the home page: the first cards of the city's swipe view, built from the same
 // air reading and stories as Pulse. Nothing is written for the preview; a card that has no data is left out.
 let swTimer=0,swOn=false;
-function drawSwipe(n,a){const href=`reel?city=${city}`;for(const el of $$('#swGo,#swDeck,#heroSwipe'))el.href=href;
+function drawSwipe(n,a){const href=`reel?city=${city}`;for(const el of $$('#swDeck,#heroSwipe'))el.href=href;
  const C=[],box=$('#swCards'),list=$('#swList');
  if(a&&a.worst)C.push(`<span class="swk">Air · official ${a.n>1?'stations':'station'}</span><span class="swv"><b>${Math.round(a.now)}</b> µg/m³</span><span class="swh">Fine dust: ${band(a.now)[1].toLowerCase()}</span><span class="sws">${a.n>1?`Average of ${a.n} stations`:esc(stn(a.worst.station_name))} · ${esc(fmtWhen(a.when))}</span>`);
- if(!n||n.fail&&kept(list)){if(box&&!kept(box)){box.innerHTML=`<span class="swc">${C[0]||`<span class="swk">${esc(CITYN[city])}</span><span class="swh">Reading today’s air and stories…</span>`}</span>`;swK()}return} // one card that says so, never blank ones
+ if(!n||n.fail&&kept(list)){if(box&&!kept(box)){$('#swDeck').classList.toggle('hide',!C.length);box.innerHTML=`<span class="swc">${C[0]||''}</span>`;swK()}return} // no deck until there is something to put on a card
  if(!n.fail)for(const {d} of dedupe(n.rows.filter(readable)).slice(0,4-C.length))
   C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${headHtml(d)}</span>${enLine(d)}<span class="sws">${esc(d.publisher||'')} ${lab(d.verification)}</span>`);
  list.innerHTML=n.fail?`<li class="state">${esc(failText(n.fail,'News stories'))}</li>`:dedupe(n.rows.filter(readable)).slice(0,+list.dataset.n||10).map(storyRow).join('')||`<li class="state">No new stories tagged ${esc(CITYN[city])} lately.</li>`;
- if(!n.fail)$('#swMade').textContent=`Updated ${fmtWhen(new Date().toISOString())}`;
+ const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?`Updated ${fmtWhen(got)}`:''; // when LIVABLE last collected a story, not when the page was opened
  if(!box)return; // the home page has the list only
  $('#swDeck').setAttribute('aria-label',`Open Swipe through today for ${CITYN[city]}`);
- if(!C.length)C.push(`<span class="swk">${esc(CITYN[city])}</span><span class="swh">Open the swipe view for what LIVABLE has collected.</span>`);
+ $('#swDeck').classList.toggle('hide',!C.length);
  box.innerHTML=C.map(h=>`<span class="swc">${h}</span>`).join('');swK();swCycle()}
 const swK=()=>[...$('#swCards').children].forEach((c,i)=>c.style.setProperty('--k',i)); // CSSOM, not a style attribute: the CSP forbids those
 // the top card slides up and goes to the back every few seconds, only while the deck is on screen and not hovered
@@ -231,7 +235,7 @@ const CITYW={bhopal:/bhopal|भोपाल/i,dehradun:/dehradun|doon|देह�
 const namesCity=d=>CITYW[city].test(`${d.title||''} ${d.title_en||''}`);
 function drawLatest(n){const box=$('#tdLatest');
  if(!n||n.fail&&kept(box)){if(!kept(box))box.innerHTML='<li class="state ld" aria-label="Loading"></li>';return}
- if(n.fail){box.innerHTML=`<li class="small">${esc(failText(n.fail,'News stories'))}</li>`;return}
+ if(n.fail){box.innerHTML=`<li class="small">${esc(failText(n.fail,'The stories'))}</li>`;return}
  // a city desk also files state and national news; here prefer stories whose headline names the city
  const rows=n.rows.filter(readable),named=rows.filter(namesCity);
  const g=dedupe(named.length?named:rows).slice(0,3); // the feed below has the rest
@@ -258,7 +262,7 @@ function drawCards(n){
  drawMoney();
  const o=HANDC('followup');$('#cOpen').innerHTML=o?cardRec(o):none('an open follow-up');
  const box=$('#cTopics');
- if(!n||n.fail){box.innerHTML=n?'<p class="small">Could not load the stories just now.</p>':'<p class="state ld" aria-label="Loading"></p>';return}
+ if(!n||n.fail){box.innerHTML=n?'<p class="small">The stories did not load.</p>':'<p class="state ld" aria-label="Loading"></p>';return}
  const day=n.rows.filter(d=>hoursAgo(d.sort_date)<=24),tc={};for(const d of day)for(const t of d.topics||[])tc[t]=(tc[t]||0)+1;
  const top=Object.entries(tc).sort((x,y)=>y[1]-x[1]).slice(0,3),mx=top.length?top[0][1]:1;
  box.innerHTML=top.length?`<div class="big"><span class="cnt" data-n="${day.length}">${day.length}</span></div><p class="small">stories, mostly about</p><ul class="hb">${top.map(([t,k])=>`<li><span>${esc(topicName(t))}</span><i><b data-w="${Math.round(k/mx*100)}"></b></i><em>${k}</em></li>`).join('')}</ul>`
@@ -312,6 +316,7 @@ function setLang(l){LANG=l;for(const b of $$('[data-lang]'))b.setAttribute('aria
 const langWord=()=>LANG==='en'?'English':LANG==='hi'?'Hindi':'';
 
 /* ---------- latest news ---------- */
+let newsTries=0;
 let NS={raw:0,done:false,shown:0},newsCity=true,newsSeq=0;
 function setScope(c){newsCity=c;for(const b of $$('[data-scope]'))b.setAttribute('aria-pressed',(b.dataset.scope==='city')===c)}
 async function loadNews(more,auto=true){
@@ -325,7 +330,13 @@ async function loadNews(more,auto=true){
   if(!rows.length&&!more){list.innerHTML=`<li class="state">No ${esc(langWord())} stories ${newsCity?`tagged ${esc(CITYN[city])} `:''}collected yet.${LANG==='en'?' Try Hindi.':''}</li>`.replace(/\s+/g,' ');$('#newsMore').classList.add('hide');return}
   list.insertAdjacentHTML('beforeend',rows.slice(0,PAGE).map(d=>item(d,'')).join(''));NS.shown+=rows.length;enrich(list);
   capNews(false);
- }catch(e){if(my===newsSeq&&!more)list.innerHTML=`<li class="state">${esc(failText(e,'News stories'))} ${e.status===-1||e.status>=500?retryBtn('news'):''}</li>`}
+  newsTries=0;
+ }catch(e){if(my!==newsSeq||more)return;
+  // the stories saved in the page stand in, with the time they were saved, and the full list is asked for again by itself
+  const old=newsCity&&kept($('#swList'))?$('#swList'):null;
+  list.innerHTML=old?old.innerHTML:`<li class="state">${esc(failText(e,'The stories'))} ${retryBtn('news')}</li>`;
+  if(old){$('#newsNote').textContent=`${$('#swMade').textContent}. The full list is loading.`;$('#newsNote').classList.remove('hide')}
+  if(newsTries++<4)setTimeout(()=>{if(my===newsSeq)loadNews(false,auto)},8000*newsTries)}
  finally{$('#newsMore').disabled=false}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(b){setScope(b.dataset.scope==='city');loadNews(false,false);if(S.q||S.topic)runSearch(false);return}
  const l=e.target.closest('[data-lang]');if(l&&l.dataset.lang!==LANG){setLang(l.dataset.lang);loadNews(false);if(S.q||S.topic)runSearch(false)}});
@@ -503,7 +514,6 @@ $('#ftoggle').addEventListener('click',e=>{const b=e.currentTarget,o=b.getAttrib
 $('#resMore').addEventListener('click',()=>runSearch(true));
 
 /* ---------- city, hero, page ---------- */
-function fitWord(){const h=$('.hword'),box=h.parentElement;h.style.fontSize='100px';const cs=getComputedStyle(box),inner=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),w=h.scrollWidth,avail=innerWidth>960?inner-378:inner;h.style.fontSize=Math.max(60,Math.min(260,100*avail*.98/w))+'px'}
 // A sky takes ~150-300 ms to paint on a phone. paintSky (sky.js) paints it off the page in a worker and keeps
 // each city's picture, so switching cities never freezes the page.
 const skyMax=()=>innerWidth<=720?520:960;
@@ -519,20 +529,20 @@ function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto')
  const room=hcv.parentElement,box={width:room.offsetWidth,height:room.offsetHeight},[w,h]=skySize(box,skyMax()); // not the canvas itself: it has no size while a photograph is shown
  const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null),photo=ph?loadPhoto(ph):null;
  Promise.all([Promise.race([photo||pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
-  $('#hcity').textContent=CITYN[c];$('#early').textContent=`Bhopal is full; ${CITYN[c]} is in early Beta. Parts with nothing checked yet are left out.`;$('#early').classList.toggle('hide',!beta());$('#sid').classList.toggle('hide',c!=='lucknow');fitWord();
+  $('#hcity').textContent=CITYN[c];$('#early').textContent=`${CITYN[c]} is in Beta. Parts LIVABLE has not checked yet are left out.`;$('#early').classList.toggle('hide',!beta());$('#sid').classList.toggle('hide',c!=='lucknow');
   img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);picNote(c);
   if(ph){img.classList.remove('lit');img.alt=PHOTO_CREDIT[c].what;img.style.objectPosition=PHOTO_CREDIT[c].pos||'';img.srcset=photoSet(ph);photo.then(()=>{if(my===heroSeq)img.classList.add('lit')})}
   pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');LIVABLE_HERO.skyReady(hcv);
    if(!again)warmSkies(ORDER.filter(k=>k!==c&&!PHOTO[k]),skyMax(),box)});
   LIVABLE_HERO.set(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(my===heroSeq)hero.classList.remove('pre')}))})}
-// photographs: 900, 1600 or 3840 px wide by screen width; a city's picture is decoded before the hero opens on it
+// pictures: 900, 1600 or 2400 px wide by screen width; a city's picture is decoded before the hero opens on it
 // portrait screens (phones) get a 3:4 crop of the same photograph, sharper than stretching the wide one
 const tallQ=matchMedia('(max-aspect-ratio: 4/5)');
-const photoSet=b=>tallQ.matches?`${b}-tall.webp`:`${b}-900.webp 900w, ${b}-1600.webp 1600w, ${b}-3840.webp 3840w`;
+const photoSet=b=>tallQ.matches?`${b}-tall.webp`:`${b}-900.webp 900w, ${b}-1600.webp 1600w, ${b}-2400.webp 2400w`;
 tallQ.addEventListener&&tallQ.addEventListener('change',()=>heroGo(false));
 function loadPhoto(b){const i=new Image();i.sizes='100vw';i.srcset=photoSet(b);return (i.decode?i.decode():new Promise((ok,no)=>{i.onload=ok;i.onerror=no})).catch(()=>null)}
 function picNote(c){const k=PHOTO_CREDIT[c],el=$('#picNote');if(!el)return;
- el.innerHTML=k&&!k.src?`The picture at the top is a photograph supplied by LIVABLE’s founder: ${esc(k.what)}. The photographer and date are not recorded here yet. It was enlarged with AI software (Real-ESRGAN), so its finest detail is estimated, not recorded. It is not a live view.`
+ el.innerHTML=k&&!k.src?`The picture at the top is a painting made by software from a photograph supplied by LIVABLE’s founder: sunset over a lake with boats and an island. The photographer and date are not recorded here yet. The colours and brush strokes are ours. It is not a live view.`
   :k?`The picture at the top is a photograph: ${esc(k.what)}, by ${esc(k.by)}, taken ${esc(fmtDate(k.taken))}, from <a href="${esc(k.src)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, <a href="${esc(k.licUrl)}" target="_blank" rel="noopener noreferrer">${esc(k.lic)}</a>, ${esc(k.edit||'resized')}. It is not a live view. The falling snow over Dehradun in winter is decoration, not a weather report.`
   :`The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.${c==='dehradun'?' The winter snow over Dehradun is decoration, not a weather report.':''}`}
 // picking a city in the header brings its hero back into view
@@ -542,7 +552,7 @@ function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns
  const pill=$('.cpill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft}px)`;
   const tr=$('#cities');const l=on.offsetLeft-tr.clientWidth/2+on.offsetWidth/2;tr.scrollTo({left:l,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
 // personal hello under the Lucknow button; placed by hand because the city row scrolls and clips
-function setCity(c,dir=0){city=c;document.documentElement.classList.toggle('beta-city',beta()); // Lucknow shows a personal aside above the footer (#sid), away from city information
+function setCity(c,dir=0,was=null){city=c;document.documentElement.classList.toggle('beta-city',beta()); // Lucknow shows a personal aside above the footer (#sid), away from city information
  try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
  for(const a of $$('[data-around]'))a.href=city==='bhopal'?'./':'nearme/'+city; // Around's home page is Bhopal's
@@ -551,7 +561,7 @@ function setCity(c,dir=0){city=c;document.documentElement.classList.toggle('beta
  if(dir&&!RMQ.matches)for(const el of $$('.pulse,#airp,.dash3'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
  document.title=`Know your city: ${CITYN[city]} air, news, representatives and numbers | LIVABLE`;heroGo(!!dir);
  if(dir){const u=new URL(location.href);u.searchParams.set('city',city);history.replaceState(null,'',u)} // a copied link keeps the city
- setScope(true);loadToday();loadAir();loadNews(false).then(()=>{if(S.q)runSearch(false)})}
+ setScope(was?was.scope:true);loadToday();loadAir();loadNews(false,!was).then(()=>{if(was&&was.more)capNews(true);if(S.q||was&&S.topic)runSearch(false)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city){toTop();setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)}});
 // a page left open (or the installed app) asks again when it is looked at after 15 minutes
 let loadedAt=Date.now();
@@ -566,7 +576,7 @@ $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="sm
 const pillTo=(p,a)=>{p.classList.toggle('on',!!a);if(a){p.style.width=a.offsetWidth+'px';p.style.transform=`translateX(${a.offsetLeft}px)`}};
 const navPill=()=>pillTo($('.npill'),$('.slide a.on'));
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $$('.slide a,.morem>a')){const cur=a.getAttribute('href')==='#'+en.target.id;a.classList.toggle('on',cur);cur?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}navPill()}},{rootMargin:'-45% 0px -50% 0px'});
-for(const id of ['swipe','today','reps','air','numbers','news','next','about'])io.observe(document.getElementById(id));
+for(const id of ['swipe','today','reps','air','numbers','news','about'])io.observe(document.getElementById(id));
 $('.slide').addEventListener('pointerover',e=>{const a=e.target.closest('.slide a');if(a&&e.pointerType==='mouse')pillTo($('.nhov'),a)});
 $('.slide').addEventListener('pointerleave',()=>$('.nhov').classList.remove('on'));
 $('.slide').addEventListener('click',e=>{const a=e.target.closest('.slide a');if(!a)return;if(navigator.vibrate)navigator.vibrate(6);if(RMQ.matches)return;
@@ -596,12 +606,27 @@ document.addEventListener('click',e=>{if(hd.classList.contains('hs-open')&&!hs.c
 document.addEventListener('keydown',e=>{const t=e.target,typing=t.closest&&t.closest('input,textarea,select,[contenteditable]');
  if(e.key==='Escape'&&hd.classList.contains('hs-open')){hsOpen(false);return}
  if((e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();hsOpen(true)}});
-let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{fitWord();markCity();navPill();hsSize();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroGo(false)}},200)});
-if(document.fonts)document.fonts.ready.then(()=>{fitWord();markCity();navPill()});
+let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{markCity();navPill();hsSize();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroGo(false)}},200)});
+if(document.fonts)document.fonts.ready.then(()=>{markCity();navPill()});
 const prog=$('.hprog');let rq=0;
 const onScroll=()=>{hd.classList.toggle('scrolled',scrollY>8);if(!rq)rq=requestAnimationFrame(()=>{rq=0;const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${m>0?Math.min(1,scrollY/m):0})`})};
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 const phoneQ=matchMedia('(max-width:720px)'),ph=()=>{$('#q').placeholder=phoneQ.matches?'Search: drain, lake, 2019':'Search: drain, upper lake 2019, BDA court case';hq.placeholder=phoneQ.matches?'Search the record':'Search the record: drain, lake, 2019'};ph();phoneQ.addEventListener('change',ph);
 window.LIVABLE_APP={city:()=>city}; // for numbers.js and representatives.js
-setCity(city);
+// A refresh, or Back from another page, returns to the same city, search, filters and place on the page. Kept for this tab only.
+// The place is a section and the distance into it, because what loads above changes the height.
+const VIEW='livable-city-view',SECS=[...$$('main>section')];
+addEventListener('pagehide',()=>{const s=SECS.filter(x=>x.getBoundingClientRect().top<=80).pop()||SECS[0];
+ try{sessionStorage.setItem(VIEW,JSON.stringify({city,lang:LANG,scope:newsCity,q:S.q,topic:S.topic,when:S.when,filters:!$('#filters').classList.contains('hide'),more:$('#newsMore').getAttribute('aria-expanded')==='true',lists:$$('main .tdf').map(d=>d.open),sec:s.id,dy:s.getBoundingClientRect().top}))}catch(e){}});
+const was=(()=>{try{const n=performance.getEntriesByType('navigation')[0];return n&&n.type!=='navigate'&&JSON.parse(sessionStorage.getItem(VIEW))||null}catch(e){return null}})();
+if(was){
+ history.scrollRestoration='manual';if(CITYN[was.city])city=was.city;
+ setLang(was.lang);S.q=was.q||'';S.topic=was.topic||'';S.when=was.when||'';$('#q').value=S.q;$('#topic').value=S.topic;$('#when').value=S.when;
+ if(was.filters)$('#ftoggle').click();
+ $$('main .tdf').forEach((d,i)=>{d.open=!!(was.lists||[])[i]})}
+setCity(city,0,was);
+if(was){
+ let mine=true;const place=()=>{const s=document.getElementById(was.sec);if(mine&&s)scrollTo({top:scrollY+s.getBoundingClientRect().top-was.dy,behavior:'instant'})};
+ for(const k of ['wheel','touchstart','keydown','pointerdown'])addEventListener(k,()=>{mine=false},{once:true,passive:true}); // the person moves on: leave the page where they put it
+ const ro=new ResizeObserver(place);ro.observe($('main'));place();setTimeout(()=>{mine=false;ro.disconnect()},8000)}
 })();

@@ -42,7 +42,7 @@ def test_every_page_has_a_strict_policy():
         found = re.findall(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)"', path.read_text(encoding="utf-8"))
         assert len(found) == 1, path.name
         rules = dict(r.strip().split(" ", 1) for r in found[0].split(";"))
-        assert rules["default-src"] == "'self'" and rules["base-uri"] == "'none'" and rules["form-action"] == ("'self'" if path.relative_to(SITE).as_posix() in ("index.html", "hi/index.html", "find.html", "track.html") else "'none'"), path.name  # those four have a search form of ours
+        assert rules["default-src"] == "'self'" and rules["base-uri"] == "'none'" and rules["form-action"] == ("'self'" if path.relative_to(SITE).as_posix() in ("find.html", "track.html") else "'none'"), path.name  # those two have a search form of ours
         assert "unsafe" not in found[0] and "*" not in found[0] and " http:" not in found[0], path.name
         assert ("challenges.cloudflare.com" in found[0]) == (path.name == "report.html"), path.name
 
@@ -77,7 +77,7 @@ def test_headers():
     for path, rule in headers().items():
         for h in (h for h in rule if h.startswith("Permissions-Policy")):
             assert (path == "/report") == ("camera=(self)" in h), path
-            assert (path in ("/report", "/", "/nearme", "/nearme/*", "/fix/*", "/hi/fix/*")) == ("geolocation=(self)" in h), path
+            assert (path in ("/report", "/", "/hi/", "/nearme", "/nearme/*", "/fix/*", "/hi/fix/*")) == ("geolocation=(self)" in h), path
             assert path == "/*" or rule[rule.index(h) - 1] == "! Permissions-Policy"  # rules that fit one address are joined
 
 

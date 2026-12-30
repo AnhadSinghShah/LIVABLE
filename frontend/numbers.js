@@ -24,6 +24,7 @@ const ROWS={ // the same rows, in the same order, for every crime figure
  news:{name:'Stories LIVABLE collected',empty:''},
  alleged:{name:'Alleged or unconfirmed',empty:'No public count exists. Many crimes are never reported to police, and nobody publishes a count of them. LIVABLE does not estimate one.'}
 };
+const KEEP='livable-number';let first=true;addEventListener('pagehide',()=>{try{sessionStorage.setItem(KEEP,JSON.stringify({city,open}))}catch(e){}});
 let city=null,open=null,newsCache={},crime=null; // crime: a promise of this city's crime stories a day
 
 /* ---------- live news headline counts (LIVABLE's own collection) ---------- */
@@ -116,8 +117,8 @@ async function detail(m,c){
 
 /* ---------- good news ---------- */
 function good(c){const g=D.cities[c].good||[];
- if(!g.length)return `<p class="small">No checked good-news figures for ${esc(D.cities[c].name)} yet.</p>`;
- return `<ul class="ngood">${g.map(x=>{const s=D.sources[x.src],u=safeUrl(s?.url);return `<li><b>${esc(x.title)}</b><span>${esc(x.body)}</span><span class="small">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`:esc(s?.name||'')}${s?.published?`, ${esc(fmtDay(s.published))}`:''} ${lab(x.label)}</span></li>`}).join('')}</ul>`}
+ if(!g.length)return '';
+ return `<h3 class="ngh">Good to know</h3><ul class="ngood">${g.map(x=>{const s=D.sources[x.src],u=safeUrl(s?.url);return `<li><b>${esc(x.title)}</b><span>${esc(x.body)}</span><span class="small">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`:esc(s?.name||'')}${s?.published?`, ${esc(fmtDay(s.published))}`:''} ${lab(x.label)}</span></li>`}).join('')}</ul>`}
 
 /* ---------- render ---------- */
 function render(c,dir){
@@ -130,7 +131,9 @@ function render(c,dir){
   ${water.length?`<h3 class="ngh">Water in ${esc(C.name)} ${window.LIVABLE_INFO('wn','Water in '+esc(C.name),esc(D.waterNote||''))}</h3>
   <div class="ngrid nwater">${water.map(m=>tile(m,C.metrics?.[m.id])).join('')}</div>
   <div class="ndetail pn hide" id="ndetail-w"></div>`:''}
-  <h3 class="ngh">Good to know</h3>${good(c)}`;
+  ${good(c)}`;
+ // a refresh opens the figure that was open
+ if(first){first=false;try{const k=JSON.parse(sessionStorage.getItem(KEEP));if(k&&k.city===c&&k.open){const b=body.querySelector(`[data-metric="${CSS.escape(k.open)}"]`);if(b)b.click()}}catch(e){}}
  crime=CFG.supabaseUrl?ask('crime_news_days',{city:C.name}).catch(()=>null):Promise.resolve(null);
  crime.then(rows=>{if(!rows||city!==c)return;
   for(const el of body.querySelectorAll('[data-week]')){const n=crimeDays(rows,el.dataset.week).slice(-7).reduce((a,p)=>a+p[1],0);el.textContent=`${num(n)} news ${n===1?'story':'stories'} in 7 days`}})}

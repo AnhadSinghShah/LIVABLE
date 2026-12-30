@@ -2,6 +2,18 @@
 
 Each entry: date, decision, why, and what would make us revisit it.
 
+## 2026-12-30 — A painting instead of the photograph, and one serif for headlines
+- **Why:** founder decision, after the brand board: calm surfaces and editorial headlines. Replaces "one typeface" and the Bhopal photograph of 22 December.
+- **Limits:** the painting comes from a photograph whose photographer and date are not recorded, and the page says so. Bhopal's lake is shown for Bhopal only.
+- **Revisit when:** the photograph's owner is known, or a Devanagari serif is wanted for Hindi headlines.
+
+## 2026-12-30 — Around is the home page again; three pillars, no new features
+- **Why:** founder decision: every problem's answer within two taps of `/`. Replaces the case-first home page of 29 December. Cases stay at `/track` and `/scorecard`.
+- **Effect:** `/` and `/hi/` are Around for Bhopal; `/nearme/bhopal` redirects. The bar is Around, Fix It, Know Your City.
+- **What is kept in the address:** an ordinary problem (`/?need=water`) and the city. An emergency, a health or helpline need, typed words and an area stay in the tab's own history, because an address is shared, logged and seen over a shoulder.
+- **"Officially reported"** is written only where an official body is the source. A newspaper keeps its own name.
+- **Revisit when:** reports sent through `/report` fall for two weeks.
+
 ## 2026-12-29 — The product is the public case, not the directory
 - **Why:** founder decision. "Every Bhopal civic problem, tracked publicly until it is fixed." Replaces "Around is the product" below.
 - **Effect:** three actions on the home page: Report, Track, Know Bhopal. `/fix/<need>` moved to `/guide/<topic>` with a 301. News and air sit below the cases. Bhopal only.

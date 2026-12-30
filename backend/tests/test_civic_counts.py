@@ -180,7 +180,7 @@ def test_a_card_has_words_only_and_every_language():
         assert part in en
     assert "<img" not in en and "<b>&" not in en and "Kolar <b>" not in en
     assert hi != en
-    assert 'class="slip"' in en and all("X.slip(" in (SITE / f).read_text(encoding="utf-8") for f in ("report.js", "case.js", "../functions/_home.js"))  # the same receipt everywhere
+    assert 'class="slip"' in en and all("X.slip(" in (SITE / f).read_text(encoding="utf-8") for f in ("report.js", "case.js", "../functions/scorecard.js"))  # the same receipt everywhere
 
 
 def test_the_section_and_pages_stay_closed_until_the_owner_opens_them():

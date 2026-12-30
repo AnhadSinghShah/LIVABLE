@@ -26,16 +26,16 @@ const {find,split,byId,waited,risky,notCity,RTI,RTI_SRC}=N;
 const isHosp=n=>!!n.cats&&n.cats[0]==='hospital'; // hospital, and planned_care, which is the same list with nobody in danger
 const $=id=>document.getElementById(id);
 const CITIES=Object.keys(D.cities);
-const PAGE=document.body.dataset.city||''; // set on the home page, the answer pages (fix/<need>.html) and the city pages (nearme/<city>.html)
+const PAGE=document.body.dataset.city||''; // set on the home page (Bhopal) and the city pages (nearme/<city>.html)
 // Every label is written twice, English then Hindi: L('Call','कॉल'). T reads the Hindi twin of a field in the data ("name", "name_hi").
 // Names of official pages, colonies and offices with no Hindi in the data stay as printed. The choice stays in this browser.
 const L=(en,h)=>hi?h:en,T=(o,k)=>hi&&o[k+'_hi']||o[k];
 const keep={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
-const HI=document.documentElement.lang==='hi'; // a Hindi page (hi/fix/<need>) opens in Hindi whatever was chosen before
+const HI=document.documentElement.lang==='hi'; // the Hindi home page (/hi/) opens in Hindi whatever was chosen before
 let hi=HI||keep.get('livable-lang')==='hi',lg=keep.get('livable-large')==='1';
 let city=PAGE||location.hash.slice(1).split('/')[0],q=(new URLSearchParams(location.search).get('q')||'').slice(0,80);
-const BASE=document.body.dataset.base||'',NEED0=new URLSearchParams(location.search).get('need')||document.body.dataset.need||''; // ?need=water: a shared answer opens on the answer
-const OWN=document.body.dataset.need||'',SUB=HI?'Call the right office in Bhopal now. Type in Hindi or English.':($('nmSub')||{}).textContent; // an answer page's own need
+const HOME='home' in document.body.dataset,BASE=document.body.dataset.base||'',NEED0=new URLSearchParams(location.search).get('need')||document.body.dataset.need||''; // ?need=water: a shared answer opens on the answer
+const OWN=document.body.dataset.need||''; // an answer page's own need
 let pick=(byId(NEED0)||{}).id||'',all=false,mine=false,area='',ward='',place=null,typed=false,pickedFor=null,one=''; // one: the office picked when several could answer
 if(!D.cities[city])city=keep.get('livable-city');
 if(!D.cities[city])city=CITIES[0];
@@ -65,6 +65,12 @@ function visit(){const k='livable-around-first',[d,b]=keep.get(k).split('|'),t=t
  if(!d||age>30){keep.set(k,t);use('first')}else if(age>0&&!b){keep.set(k,d+'|b');use('back')}}
 
 // ---------- small pieces
+// one set of drawings: 20px, 1.5px lines, one colour
+const icon=(p,cls='')=>`<svg class="i ${cls}" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const PHONE=icon('<path d="M5 3h2.200l1.500 3.800-1.900 1.300a9 9 0 0 0 5.100 5.100l1.300-1.900L17 12.800V15a2 2 0 0 1-2.200 2A12.300 12.300 0 0 1 3 5.200 2 2 0 0 1 5 3z"/>'),CHEV=icon('<path d="M5.500 8l4.500 4.500L14.500 8"/>','ch'),BACK=icon('<path d="M16 10H4M9 5l-5 5 5 5"/>');
+const DRAW={water:'<path d="M10 3s5 5.200 5 9a5 5 0 0 1-10 0c0-3.800 5-9 5-9zM4 4l12 12"/>',water_dirty:'<path d="M10 3s5 5.200 5 9a5 5 0 0 1-10 0c0-3.800 5-9 5-9zM8.500 11h.01M11.500 12.500h.01M9.500 14.500h.01"/>',garbage:'<path d="M4 6h12M8 6V4h4v2M5.500 6l.8 10.500h7.400L14.500 6M8.500 9v4.500M11.500 9v4.500"/>',power:'<path d="M11 2.500L4.500 11.500H10l-1 6 6.500-9H10z"/>',power_bill:'<path d="M5 3h10v14l-2-1.300L11.500 17 10 15.700 8.500 17 7 15.700 5 17zM8 7h4M8 10.500h4"/>',sewage:'<path d="M3 6h7a3 3 0 0 1 3 3v2M3 10h5a1 1 0 0 1 1 1M8 11h6M3 16c1.200-1.300 2.300-1.300 3.500 0s2.300 1.300 3.500 0 2.300-1.300 3.500 0 2.300 1.300 3.500 0"/>',drainage:'<path d="M5 9l5-4.500L15 9M6.500 8v3.500M13.500 8v3.500M3 14c1.200-1.300 2.300-1.300 3.500 0s2.300 1.300 3.500 0 2.300-1.300 3.500 0 2.300 1.300 3.500 0M3 17h14"/>',hospital:'<rect x="3" y="3" width="14" height="14" rx="3.500"/><path d="M10 6.800v6.400M6.800 10h6.400"/>',roads:'<path d="M7 3L3.500 17M13 3l3.500 14M10 3.500v2.500M10 9v2.500M10 14.500V17"/>',streetlight:'<path d="M6 17V6.500A3.500 3.500 0 0 1 9.500 3H12M10.500 6h5L13 3zM4 17h4M13 9v1.500M10.500 8.500l-.8 1M15.500 8.500l.8 1"/>',animals:'<path d="M6.500 13.500C6.500 11.500 8.300 10 10 10s3.500 1.500 3.500 3.500S12 16 10 16s-3.500-.5-3.500-2.500z"/><circle cx="4.500" cy="9.500" r="1.200"/><circle cx="7.700" cy="5.700" r="1.300"/><circle cx="12.300" cy="5.700" r="1.300"/><circle cx="15.500" cy="9.500" r="1.200"/>',other:'<path d="M10 17v-5M10 3a4.500 4.500 0 0 1 3.500 7.300A3 3 0 0 1 11 12H9a3 3 0 0 1-2.500-1.700A4.500 4.500 0 0 1 10 3zM6.500 17h7"/>',
+ police:'<path d="M10 2.500l6 2V10c0 3.500-2.500 6-6 7.500C6.500 16 4 13.500 4 10V4.500zM7.500 10l1.800 1.800 3.200-3.600"/>',blood:'<path d="M10 3s5 5.200 5 9a5 5 0 0 1-10 0c0-3.800 5-9 5-9zM10 9.500v4M8 11.500h4"/>',medicine:'<path d="M4.300 10.700l6.400-6.400a3.500 3.500 0 0 1 5 5l-6.400 6.400a3.500 3.500 0 0 1-5-5zM7.500 7.500l5 5"/>',women:'<circle cx="10" cy="6" r="3"/><path d="M4 17c.5-3.500 2.800-5.500 6-5.500s5.500 2 6 5.500"/>',passport:'<rect x="4.500" y="2.500" width="11" height="15" rx="2"/><circle cx="10" cy="8.500" r="2.500"/><path d="M7.500 14h5"/>',food:'<path d="M6 3v4a2 2 0 0 0 4 0V3M8 3v14M14 17V3c-1.500 1-2.500 3-2.500 5.500 0 1.500 1 2 2.500 2"/>',licence:'<path d="M3.500 8L5 3.500h10L16.500 8M4.500 8v8.500h11V8M3.500 8a2.200 2.200 0 0 0 4.300 0 2.200 2.200 0 0 0 4.400 0 2.200 2.200 0 0 0 4.300 0M8.500 16.500V12h3v4.500"/>',tax:'<path d="M3 10l7-6.500 7 6.500M5 8.500v8h10v-8M8.500 16.500V12h3v4.500"/>',
+ pin:'<path d="M10 17.500s5.500-5 5.500-9.300a5.500 5.500 0 0 0-11 0c0 4.300 5.500 9.300 5.500 9.300z"/><circle cx="10" cy="8.200" r="1.800"/>',list:'<path d="M7 5h10M7 10h10M7 15h10M3.500 5h.01M3.500 10h.01M3.500 15h.01"/>',hand:'<path d="M3 10a7 7 0 1 0 14 0 7 7 0 0 0-14 0M10 9v4M10 6.500h.01"/>'};
 const GROUPS=D.groups;
 const dirUrl=s=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+', '+s.address)}`;
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
@@ -80,7 +86,7 @@ const srcLine=(label,checked,srcs)=>`<p class="ar-src">${lab(label)}<span>${L('C
 const tag=t=>`<span class="pill">${esc(t)}</span>`;
 const callTo=(n,as=num)=>L(`Call ${esc(as(n))}`,`${esc(as(n))} पर कॉल करें`);
 const numA=(p,more='')=>`<a class="btn" href="tel:${esc(tel(p))}"${more} aria-label="${callTo(p.n,say)}">${esc(num(p.n))}</a>`;
-const callA=(p,need,cls='')=>`<a class="ar-call ${cls}" href="tel:${esc(tel(p))}" data-need="${esc(need)}" aria-label="${callTo(p.n,say)}">${callTo(p.n)}</a>`;
+const callA=(p,need,cls='')=>`<a class="ar-call ${cls}" href="tel:${esc(tel(p))}" data-need="${esc(need)}" aria-label="${callTo(p.n,say)}">${PHONE}${callTo(p.n)}</a>`;
 // the officer's job as the directory prints it, without the name
 const job=l=>l.replace(/,\s*(श्री|श्रीमती|सुश्री|डॉ).*$/,'');
 const PH_HI={'Emergency, all States and UTs':'इमरजेंसी, पूरे भारत में','Police (Dial 100)':'पुलिस (डायल 100)',Fire:'फायर ब्रिगेड',Ambulance:'एम्बुलेंस','Women helpline':'महिला हेल्पलाइन','Child helpline':'चाइल्ड हेल्पलाइन','CM Helpline':'सीएम हेल्पलाइन',
@@ -158,14 +164,14 @@ const cross=p=>p.zones.length<2?L(`Part of ${p.label} is outside the city’s wa
 // what the card says about the resident's area, and the reason shown under "How we know"
 const covers=(P,C)=>{const [en,why,h,whyHi]=P.cover||(P.hosp?['Ring first','The official pages do not say which patients each hospital takes.','पहले फ़ोन करें','आधिकारिक पेजों पर नहीं लिखा कि कौन सा अस्पताल किन मरीज़ों को लेता है।']:P.z?place||ward
   ?[(ward?`${L('Ward','वार्ड')} ${ward} · ${L('likely','संभावित')} ${zoneName(P.z.area)}`:`${L('Likely','संभावित')} ${zoneName(P.z.area)}`)+(place&&place.wards.length>1?L(`. ${place.label} crosses wards: ask first`,`। ${place.label} कई वार्डों में है: पहले पूछें`):''),whyArea(C)]
-  :[P.z.area,'You picked this zone. Its number is from BMC’s own directory.',zoneName(P.z.area),'यह ज़ोन आपने चुना है। इसका नंबर BMC की अपनी डायरेक्टरी से है।']:P.zoned&&place?[cross(place),`${whyArea(C)} ${L(`${esc(P.call.n)} needs no zone.`,`${esc(P.call.n)} के लिए ज़ोन ज़रूरी नहीं।`)}`]:P.zoned?['No zone needed',`BMC prints ${esc(P.call.n)} on its home page without naming a zone, so you can call without knowing yours. Pick your zone to call its own officer instead. BMC has not published which colonies each zone covers.`,'ज़ोन ज़रूरी नहीं',`BMC ने ${esc(P.call.n)} अपने होम पेज पर बिना ज़ोन के लिखा है, इसलिए ज़ोन जाने बिना भी कॉल कर सकते हैं। ज़ोन चुनने पर उसके अधिकारी का नंबर मिलेगा। BMC ने नहीं बताया कि किस ज़ोन में कौन सी कॉलोनियां हैं।`]
+  :[P.z.area,'You picked this zone. Its number is from BMC’s own directory.',zoneName(P.z.area),'यह ज़ोन आपने चुना है। इसका नंबर BMC की अपनी डायरेक्टरी से है।']:P.zoned&&place?[cross(place),`${whyArea(C)} ${L(`${esc(P.call.n)} needs no zone.`,`${esc(P.call.n)} के लिए ज़ोन ज़रूरी नहीं।`)}`]:P.zoned?['Same number across Bhopal',`BMC prints ${esc(P.call.n)} on its home page without naming a zone, so you can call without knowing yours. Pick your zone to call its own officer instead. BMC has not published which colonies each zone covers.`,'पूरे भोपाल का एक ही नंबर',`BMC ने ${esc(P.call.n)} अपने होम पेज पर बिना ज़ोन के लिखा है, इसलिए ज़ोन जाने बिना भी कॉल कर सकते हैं। ज़ोन चुनने पर उसके अधिकारी का नंबर मिलेगा। BMC ने नहीं बताया कि किस ज़ोन में कौन सी कॉलोनियां हैं।`]
   :['Not confirmed','The official page does not say which areas it serves.','पक्का नहीं','आधिकारिक पेज पर नहीं लिखा कि यह किन इलाकों के लिए है।']);
  return [L(en,h||en),L(why,whyHi||why)]};
 const cover=(P,C)=>{
  if(P.desk&&!P.cover)return '';
  const zones=P.zoned?[...new Set(C.services.map(s=>s.area).filter(a=>/^zone\b/i.test(a||'')))]:[];
- return `<section class="pn mint ar-cover">${tag(L('Covers your area?','आपके इलाके के लिए?'))}<h3>${esc(covers(P,C)[0])}</h3>
-  ${P.zoned?`${pickWard(C)}<details class="ar-z"><summary class="btn">${P.z||place?L('Change area','इलाका बदलें'):L('Find my zone','मेरा ज़ोन खोजें')}</summary>
+ return `<section class="ar-cover">${tag(L('Covers your area?','आपके इलाके के लिए?'))}<h3>${esc(covers(P,C)[0])}</h3>
+  ${P.zoned?`${pickWard(C)}<details class="ar-z"><summary class="btn ar-dd"><span>${P.z||place?L('Change area','इलाका बदलें'):L('Find my zone','मेरा ज़ोन खोजें')}</span>${CHEV}</summary>
    ${C.wards?`${wardBox('arW')}`:''}
    <label for="nmGZ">${L('Or pick your zone','या अपना ज़ोन चुनें')}</label><select id="nmGZ"><option value="">${L('Zone','ज़ोन')}</option>${zones.map(a=>`<option value="${esc(a)}"${a===area?' selected':''}>${esc(zoneName(a))}</option>`).join('')}</select></details>`:''}
  </section>`};
@@ -174,7 +180,7 @@ const waitedFor=d=>L(`waiting ${d} ${d===1?'day':'days'}`,`${d} दिन से
 // private power companies may not answer RTI requests, and a letter needs one office to go to
 const writes=P=>!P.choose&&!/BSES|Tata/i.test(P.who);
 function rtis(P,C,...told){const off=P.office||(P.place?P.place.name:'[OFFICE]'); // told: the date and number of a saved complaint
- return `<div class="ar-rtis">${[['hi','हिंदी'],['en','English']].map(([l,t])=>`<details class="ar-rti"><summary class="btn">${L('RTI draft','RTI का मसौदा')}, ${t}</summary><textarea readonly rows="12" lang="${l}" aria-label="${L('RTI draft','RTI का मसौदा')}, ${t}">${esc(l==='hi'?RTI.hi(P.titleHi||P.title,(P.officeHi||off).replace(', '+cityName(city,true),''),cityName(city,true),...told):RTI.en(P.title,off,C.name,...told))}</textarea><button type="button" class="btn ink" data-copy>${L('Copy','कॉपी करें')}</button></details>`).join('')}</div>`}
+ return `<div class="ar-rtis">${[['hi','हिंदी'],['en','English']].map(([l,t])=>`<details class="ar-rti"><summary class="btn ar-dd"><span>${L('RTI draft','RTI का मसौदा')}, ${t}</span>${CHEV}</summary><textarea readonly rows="12" lang="${l}" aria-label="${L('RTI draft','RTI का मसौदा')}, ${t}">${esc(l==='hi'?RTI.hi(P.titleHi||P.title,(P.officeHi||off).replace(', '+cityName(city,true),''),cityName(city,true),...told):RTI.en(P.title,off,C.name,...told))}</textarea><button type="button" class="btn" data-copy>${L('Copy','कॉपी करें')}</button></details>`).join('')}</div>`}
 function after(n,C,P,days){
  const x=C.next,step=(t,h,b)=>`<li>${tag(t)}<div><h3>${h}</h3>${b}</div></li>`,out=[];
  if(P.hosp)out.push(step(L('Life at risk','जान का खतरा'),L('Call 112 or go straight there','112 पर कॉल करें या सीधे पहुंचें'),`<p>${L('Do not wait for a hospital phone.','अस्पताल के फ़ोन का इंतज़ार न करें।')}</p>`));
@@ -182,9 +188,9 @@ function after(n,C,P,days){
   if(x)out.push(step(days?waitedFor(days):L('After a day','एक दिन बाद'),L(`Register it with the ${esc(x.name)}`,'सीएम हेल्पलाइन में शिकायत दर्ज करें'),`<p>${callA({n:x.n},n.id,'sm')} <a class="btn" href="${esc(safe(x.web))}" target="_blank" rel="noopener">${L('Do it online','ऑनलाइन करें')}</a></p><p>${L(`Open ${esc(x.hours)}. Keep the complaint number.`,`${esc(x.hours_hi)}। शिकायत क्रमांक संभालकर रखें।`)} ${callNote({n:x.n},x.checked)}</p>`));
   else out.push(step(L('Not fixed','ठीक नहीं हुआ'),L('No official next step found yet','अगला आधिकारिक कदम अभी नहीं मिला'),`<p>${L('Note the date and any complaint number.','तारीख और शिकायत नंबर लिख लें।')}</p>`));
   if(writes(P)){
-  out.push(step(L('Still open','अब भी बाकी'),x?L(`Past the official limit of ${esc(x.limit)}? Send an RTI`,`${esc(x.limit_hi)} की आधिकारिक सीमा बीत गई? RTI भेजें`):L('Ask in writing with an RTI','RTI से लिखकर पूछें'),`<p>${L('The office must reply within 30 days.','दफ्तर को 30 दिन में जवाब देना होता है।')}</p>${rtis(P,C)}`))}
+  out.push(step(L('Not fixed yet','अभी ठीक नहीं'),x?L(`Past the official limit of ${esc(x.limit)}? Send an RTI`,`${esc(x.limit_hi)} की आधिकारिक सीमा बीत गई? RTI भेजें`):L('Ask in writing with an RTI','RTI से लिखकर पूछें'),`<p>${L('The office must reply within 30 days.','दफ्तर को 30 दिन में जवाब देना होता है।')}</p>${rtis(P,C)}`))}
  }
- return `<details class="pn ar-after"${days?' open':''}><summary>${tag(L('Nobody answered?','किसी ने नहीं उठाया?'))}<span>${L('What to do next','आगे क्या करें')}</span></summary><ol>${out.join('')}</ol></details>`}
+ return `<details class="ar-after"${days?' open':''}><summary class="btn ar-dd"><span>${L('What to do next','आगे क्या करें')}</span>${CHEV}</summary><ol>${out.join('')}</ol></details>`}
 
 // ---------- complaints this phone remembers: number, date and who gave it. In this browser only: nothing here is counted, shared or sent.
 const KEPT='livable-complaints',date=v=>/^\d{4}-\d\d-\d\d$/.test(v)&&Date.parse(v)<=Date.parse(today());
@@ -217,14 +223,14 @@ function ad(place){
  const a=(window.LIVABLE_ADS||[]).find(x=>x.city===city&&x.place===place&&x.by&&x.from<=today()&&today()<=x.to);
  if(!a)return ''; // nothing sold, nothing shown
  const v=adChecked(a),i=a.insurance;
- return `<aside class="pn lav ar-ad" data-id="${esc(a.id)}" data-place="${place}" aria-label="Ad, paid for by ${esc(a.by)}"><p class="ar-adk">${L(`<span class="ar-adt">Sponsored${v?' · Verified':''}</span> Paid for by ${esc(a.by)}`,`<span class="ar-adt">विज्ञापन${v?' · सत्यापित':''}</span> पैसे देने वाले: ${esc(a.by)}`)}</p><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p>
+ return `<aside class="pn dkp ar-ad" data-id="${esc(a.id)}" data-place="${place}" aria-label="Ad, paid for by ${esc(a.by)}"><p class="ar-adk">${L(`<span class="ar-adt">Sponsored${v?' · Verified':''}</span> Paid for by ${esc(a.by)}`,`<span class="ar-adt">विज्ञापन${v?' · सत्यापित':''}</span> पैसे देने वाले: ${esc(a.by)}`)}</p><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p>
   ${i?`<p class="ar-ins">${i.list.map(tag).join(' ')}</p><p class="ar-by">${L('Accepted, says the hospital’s own page:','अस्पताल के अपने पेज के अनुसार मान्य:')} ${ext(i.src.url,i.src.name)}, ${day(i.checked)}. ${L('Ask before you go.','जाने से पहले पूछें।')}</p>`:''}
-  <p class="ar-more">${a.phone?`<a class="btn ink" href="tel:${esc(tel({n:a.phone}))}" data-need="ad">${L(`Call ${esc(a.by)}`,`${esc(a.by)} को कॉल करें`)}</a>`:''}${a.address?`<a class="btn" href="${esc(dirUrl({name:a.by,address:a.address}))}" target="_blank" rel="sponsored noopener">${L('Directions','रास्ता देखें')}</a>`:''}${safe(a.url)?`<a class="btn" href="${esc(safe(a.url))}" target="_blank" rel="sponsored noopener">${L(`Visit ${esc(host(a.url))}`,esc(host(a.url)))}</a>`:''}</p>
-  <details class="ar-why"><summary>${L('Why this ad?','यह विज्ञापन क्यों?')}</summary><p>${L(`It is shown to everyone who opens this page for ${esc(D.cities[city].name)}, not because of who you are. ${v?`Verified means LIVABLE checked this on ${day(v.on)}: ${esc(v.what.join('; '))}. It is not a medical recommendation.`:'LIVABLE has not checked this business.'} Paying never changes an official number or its place.`,`यह ${esc(cityName(city))} का यह पेज खोलने वाले हर व्यक्ति को दिखता है, आपकी पहचान की वजह से नहीं। ${v?`सत्यापित का मतलब: LIVABLE ने ${day(v.on)} को यह जांचा: ${esc((v.what_hi||v.what).join('; '))}। यह इलाज की सलाह नहीं है।`:'LIVABLE ने इस कारोबार की जांच नहीं की है।'} पैसे देने से कोई आधिकारिक नंबर या उसकी जगह नहीं बदलती।`)}</p></details></aside>`}
+  <p class="ar-more">${a.phone?`<a class="btn iv" href="tel:${esc(tel({n:a.phone}))}" data-need="ad">${L(`Call ${esc(a.by)}`,`${esc(a.by)} को कॉल करें`)}</a>`:''}${a.address?`<a class="btn" href="${esc(dirUrl({name:a.by,address:a.address}))}" target="_blank" rel="sponsored noopener">${L('Directions','रास्ता देखें')}</a>`:''}${safe(a.url)?`<a class="btn" href="${esc(safe(a.url))}" target="_blank" rel="sponsored noopener">${L(`Visit ${esc(host(a.url))}`,esc(host(a.url)))}</a>`:''}</p>
+  <details class="ar-why"><summary>${L('Why this ad?','यह विज्ञापन क्यों?')}${CHEV}</summary><p>${L(`It is shown to everyone who opens this page for ${esc(D.cities[city].name)}, not because of who you are. ${v?`Verified means LIVABLE checked this on ${day(v.on)}: ${esc(v.what.join('; '))}. It is not a medical recommendation.`:'LIVABLE has not checked this business.'} Paying never changes an official number or its place.`,`यह ${esc(cityName(city))} का यह पेज खोलने वाले हर व्यक्ति को दिखता है, आपकी पहचान की वजह से नहीं। ${v?`सत्यापित का मतलब: LIVABLE ने ${day(v.on)} को यह जांचा: ${esc((v.what_hi||v.what).join('; '))}। यह इलाज की सलाह नहीं है।`:'LIVABLE ने इस कारोबार की जांच नहीं की है।'} पैसे देने से कोई आधिकारिक नंबर या उसकी जगह नहीं बदलती।`)}</p></details></aside>`}
 
 // The complaint form, for the kinds of problem channels.json knows an office for. Closed until config.js opens it.
 const REPORT=['water','water_dirty','sewage','garbage','drainage','roads','streetlight','power','animals','other','municipal'];
-const report=n=>CFG.reportOpen&&CFG.reportCities.includes(city)&&REPORT.includes(n.id)?`<section class="pn mint ar-report"><p><span class="pill"><i class="ic ic-fx" aria-hidden="true"></i>${L('Report a problem','समस्या बताएं')}</span></p><h3>${L('Not fixed for days?','कई दिन से ठीक नहीं हुआ?')}</h3><p>${L('Report it with one photo. Everyone sees the days it’s open.','एक फ़ोटो के साथ बताएं। सबको दिखेगा कितने दिन हुए।')}</p><p><a class="btn ink" href="${BASE}report?city=${city}&need=${n.id}">${L('Report it','शिकायत करें')}</a></p></section>`:'';
+const report=n=>CFG.reportOpen&&CFG.reportCities.includes(city)&&REPORT.includes(n.id)?`<section class="ar-report"><div><h3>${L('Not fixed for days?','कई दिन से ठीक नहीं हुआ?')}</h3><p>${L('Report it with one photo. Everyone sees the days it’s open.','एक फ़ोटो के साथ बताएं। सबको दिखेगा कितने दिन हुए।')}</p></div><p><a class="btn" href="${BASE}report?city=${city}&need=${n.id}">${L('Report it','शिकायत करें')}</a></p></section>`:'';
 
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // What a neighbour needs: the problem, the number on the card, the zone it is for, where the number was printed, and this answer. Never the ward or colony.
@@ -232,7 +238,7 @@ const shareText=(n,P)=>{const who=(P.callFor||'').replace(/[.।]$/,'').replace(
  P.call?L(`Call ${P.call.n} (${who})`,`कॉल करें: ${P.call.n} (${who})`):P.who,
  P.z?`${L('Zone:','ज़ोन:')} ${place||ward?L('likely ','संभावित '):''}${zoneName(P.z.area)}`:P.zoned?L('Zone: not needed for this number','ज़ोन: इस नंबर के लिए ज़रूरी नहीं'):'',
  P.from||P.srcs[0]?`${L('Source:','स्रोत:')} ${(P.from||P.srcs[0]).url}`:'',
- `${L('Next steps:','आगे के कदम:')} https://livable.today/${city==='bhopal'&&window.LIVABLE_SERVICES.pages[n.id]?`${L('','hi/')}guide/${window.LIVABLE_SERVICES.pages[n.id]}`:`nearme/${city}?need=${n.id}`}`].filter(Boolean).join('\n')};
+ `${L('Next steps:','आगे के कदम:')} https://livable.today/${city==='bhopal'&&window.LIVABLE_SERVICES.pages[n.id]?`${L('','hi/')}guide/${window.LIVABLE_SERVICES.pages[n.id]}`:`${city==='bhopal'?'':`nearme/${city}`}?need=${n.id}`}`].filter(Boolean).join('\n')};
 // One need, one answer, one tap: danger first, then the one number to call. Everything that explains or proves it is under "How we know".
 function answer(n,C,words,also,days,risk){
  const P=plan(n,C,words),id=n.id,x=C.next,cov=cover(P,C);
@@ -243,25 +249,25 @@ function answer(n,C,words,also,days,risk){
   :`<p class="ar-for">${esc(P.call?cap(P.callFor):P.noCall||P.callFor)}</p>${P.call?callA(P.call,id)+callNote(P.call,P.callAt||P.checked):web?`<a class="ar-call" href="${esc(web)}" target="_blank" rel="noopener">${esc(host(web))}</a>`:''}
    ${P.tip?`<p class="ar-note">${esc(P.tip)}</p>`:''}
    ${dir||opts?`<p class="ar-more">${dir}${opts}</p>`:''}
-   ${P.facts?`<details class="ar-oth"><summary>${L('Fees','फीस')}</summary><dl class="ar-facts">${P.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details>`:''}
-   ${more?`<details class="ar-oth"><summary>${L('Other numbers','दूसरे नंबर')}</summary><ul class="ar-ph">${more}</ul></details>`:''}`;
+   ${P.facts?`<details class="ar-oth"><summary>${L('Fees','फीस')}${CHEV}</summary><dl class="ar-facts">${P.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details>`:''}
+   ${more?`<details class="ar-oth"><summary>${L('Other numbers','दूसरे नंबर')}${CHEV}</summary><ul class="ar-ph">${more}</ul></details>`:''}`;
  const how=[...(P.how||[]),P.note,cov?covers(P,C)[1]:'',n.safetySrc&&risk?`${L('Safety advice:','सुरक्षा सलाह:')} ${ext(n.safetySrc.url,n.safetySrc.name)}.`:'',
   x&&!P.hosp&&!P.nat&&!(P.desk&&!P.call)?L(`“After a day” is LIVABLE’s suggestion, not a rule. The hours and the ${esc(x.limit)} limit are from the helpline’s own page: ${ext(x.src.url,x.src.name)}, checked ${day(x.checked)}.`,`“एक दिन बाद” LIVABLE का सुझाव है, नियम नहीं। समय और ${esc(x.limit_hi)} की सीमा हेल्पलाइन के अपने पेज से हैं: ${ext(x.src.url,x.src.name)}, जांचा: ${day(x.checked)}।`):'',
   !P.hosp&&!P.nat&&!P.choose&&!(P.desk&&!P.call)?`${L('RTI reply in 30 days:','30 दिन में RTI का जवाब:')} ${ext(RTI_SRC.url,RTI_SRC.name)}.`:''].filter(Boolean);
  return `${risk?`<section class="pn alert ar-risk"><div><h3 aria-level="2">${esc(n.safety?T(n,'safety')[0]:L('Anyone hurt or in danger? Call 112 first.','कोई घायल है या खतरा है? पहले 112 पर कॉल करें।'))}</h3>${n.safety?`<p>${esc(T(n,'safety')[1])}</p>`:''}</div><a class="ar-call" href="tel:112" aria-label="${n.safety?L('Very ill? Call 1 1 2','तबीयत ज़्यादा खराब? 1 1 2'):callTo('112',say)}">${n.safety?L('Very ill? Call 112','तबीयत ज़्यादा खराब? 112'):callTo('112')}</a></section>`:''}
- <p class="ar-read" id="arRead" tabindex="-1">${tag(L('Understood as','हमने समझा'))} <b>${esc(T(n,'name'))}</b>${days?` <span>${waitedFor(days)}</span>`:''}${also.map(x=>` <button type="button" class="btn" data-g="${x.id}">${L(`Or ${esc(x.name.toLowerCase())}?`,`या ${esc(T(x,'name'))}?`)}</button>`).join('')}</p>
+ <div class="ar-read"><h2 id="arRead" tabindex="-1">${pick?'':`<span class="sr">${L('Understood as','हमने समझा')} </span>`}${esc(label(n))}</h2>${days?` <span>${waitedFor(days)}</span>`:''}${also.map(x=>` <button type="button" class="btn" data-g="${x.id}">${L(`Or ${esc(x.name.toLowerCase())}?`,`या ${esc(T(x,'name'))}?`)}</button>`).join('')}</div>
  <div class="ar-grid" data-need="${id}">
-  <section class="pn dkp ar-do">${tag(L('Do this now','अभी यह करें'))}${dark}</section>
-  <section class="pn lav ar-who"${P.un?' data-un':''}>${tag(P.desk?L('Who handles it','किसका काम है'):L('Who fixes it','कौन ठीक करेगा'))}<h2${P.who.length>30?' class="long"':''}>${esc(P.who)}</h2>${P.whoSub||P.aka?`<p>${esc(P.whoSub||P.aka)}</p>`:''}</section>
-  ${cov}
-  ${P.nat||P.desk&&!P.call?'':after(n,C,P,days)}
+  <section class="pn dkp ar-do">${dark}</section>
+  <div class="ar-side">${cov}
+  <section class="ar-who"${P.un?' data-un':''}>${tag(P.desk?L('Who handles it','किसका काम है'):L('Who fixes it','कौन ठीक करेगा'))}<h3>${esc(P.who)}</h3>${P.whoSub||P.aka?`<p>${esc(P.whoSub||P.aka)}</p>`:''}</section></div>
  </div>
- ${P.call?`<section class="pn dkp ar-work" data-need="${id}" data-n="${esc(tel(P.call))}" data-next="${esc((P.others[0]||!P.hosp&&C.next||{n:''}).n)}"${P.hosp||P.desk?' data-short':''}><h3>${L('Did the call work?','क्या कॉल से काम हुआ?')}</h3><p><button type="button" class="btn" data-w="worked">${L('Yes','हां')}</button> <button type="button" class="btn" data-w="failed">${L('No','नहीं')}</button></p></section>`:''}
+ ${P.call?`<section class="ar-work" data-need="${id}" data-n="${esc(tel(P.call))}" data-next="${esc((P.others[0]||!P.hosp&&C.next||{n:''}).n)}"${P.hosp||P.desk?' data-short':''}><h3>${L('Did the call work?','क्या कॉल से काम हुआ?')}</h3><p><button type="button" class="btn" data-w="worked">${L('Yes','हां')}</button> <button type="button" class="btn" data-w="failed">${L('No','नहीं')}</button></p></section>`:''}
+ ${P.nat||P.desk&&!P.call?'':after(n,C,P,days)}
  ${id==='power'&&city==='bhopal'?`<p class="ar-more"><a class="btn" href="${BASE}bhopal/power-cuts">${L('Planned power cuts today','आज की तय बिजली कटौती')}</a></p>`:''}
  ${report(n)}
  ${keptCards(id)}
  <p class="ar-more"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(shareText(n,P))}" target="_blank" rel="noopener">${L('Share on WhatsApp','WhatsApp पर भेजें')}</a></p>
- <details class="ar-know"><summary>${lab(P.label)} <span>${L('Checked','जांचा:')} ${day(P.checked)}${due(P.checked)} · <u>${L('How we know','हमें कैसे पता')}</u></span></summary>
+ <details class="ar-know"><summary>${lab(P.label)} <span>${L('Checked','जांचा:')} ${day(P.checked)}${due(P.checked)} · <u>${L('How we know','हमें कैसे पता')}</u></span>${CHEV}</summary>
   <p>${L('Source:','स्रोत:')} ${P.srcs.map(s=>ext(s.url,s.name)).join(', ')}</p>${how.map(t=>`<p>${t}</p>`).join('')}</details>
  ${risk||also.some(x=>x.urgent)?'':ad(id)}`}
 
@@ -291,7 +297,7 @@ function nearList(n,l){
   <p class="ar-by" role="status">${spotMsg?esc(spotMsg):spot?spot.label?L(`Measured from the middle of ${esc(spot.label)}.`,`${esc(spot.label)} के बीच से नापा गया।`):L(`Your location is good to about ${spot.acc} m. It stays on this phone.`,`आपकी लोकेशन लगभग ${spot.acc} मीटर तक सही है। यह इसी फ़ोन पर रहती है।`):''}${away?' '+L('You seem to be outside Bhopal, and LIVABLE lists only Bhopal’s hospitals here. Call 112.','आप भोपाल से बाहर लगते हैं, और यहाँ सिर्फ भोपाल के अस्पताल हैं। 112 पर कॉल करें।'):''}</p>`:''}
   <ol class="ar-near">${nearSort(l).map(([s,f],i)=>{const p=fresh(s.phones,s.checked)[0];return `<li id="arH${i+1}"><button type="button" class="ar-opt" data-one="${esc(s.id)}"><b>${i+1}. ${esc(s.name)}</b><span>${f?farText(f):esc(s.address)}</span></button><p class="ar-more">${p?`<a class="btn iv" href="tel:${esc(tel(p))}" data-need="${n.id}" aria-label="${callTo(p.n,say)}">${L('Call','कॉल करें')}</a>`:''}<a class="btn" href="${esc(f&&!f.area?`https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}`:dirUrl(s))}" target="_blank" rel="noopener">${L('Directions','रास्ता देखें')}</a></p></li>`}).join('')}</ol>
   ${spot?ways:''}
-  ${city==='bhopal'?`<details class="ar-oth" id="arMapD"${mapOpen?' open':''}><summary>${L('Show on a map','नक्शे पर देखें')}</summary><div id="arMap"></div></details>`:''}
+  ${city==='bhopal'?`<details class="ar-oth" id="arMapD"${mapOpen?' open':''}><summary>${L('Show on a map','नक्शे पर देखें')}${CHEV}</summary><div id="arMap"></div></details>`:''}
   <p class="ar-by">${L('Government hospitals only. Their pages, as LIVABLE read them, do not say which have a 24-hour emergency ward, so ring or call 112. ','सिर्फ सरकारी अस्पताल। इनके पेजों पर LIVABLE को नहीं मिला कि 24 घंटे इमरजेंसी कहाँ है, इसलिए फ़ोन करें या 112 पर कॉल करें। ')}${city==='bhopal'?L('Points: © OpenStreetMap contributors.','जगहें: © OpenStreetMap.'):''}</p>`}
 // Bhopal's ward outlines with the hospitals on them: no map tiles, so nothing is asked of another company and it works offline.
 function drawMap(C){MAPS().then(()=>{const e=$('arMap');if(!e)return;const M=window.LIVABLE_MAP,[x0,y0,x1,y1]=M.bounds,xy=p=>[(p.lon-x0)/(x1-x0)*M.w,(y1-p.lat)/(y1-y0)*M.h],l=nearSort(cityList(C).filter(s=>s.cat==='hospital')),inside=([x,y])=>x>=0&&y>=0&&x<=M.w&&y<=M.h;
@@ -317,8 +323,8 @@ function wherePage(){
   <a class="ar-call" href="tel:112" aria-label="${callTo('112',say)}">${callTo('112')}</a><p class="ar-by">${L('One message, for where you are now. It does not follow you, and LIVABLE does not receive it.','एक संदेश, अभी की जगह का। यह आपका पीछा नहीं करता, और LIVABLE को नहीं मिलता।')}</p></section>`}
 // the city's own helpline of a kind, from its official list
 const lineOf=(C,re)=>(C.services.find(s=>s.cat==='emergency')||{phones:[]}).phones.filter(p=>re.test(p.label));
-// always on screen, and never sold
-const sosBar=C=>{const [am]=lineOf(C,/ambulance/i);return `<nav class="ar-bar" aria-label="${L('Emergency','इमरजेंसी')}"><a href="tel:112" aria-label="${callTo('112',say)}. ${L('Emergency','इमरजेंसी')}"><b>112</b><span>${L('Emergency','इमरजेंसी')}</span></a>${am?`<a href="tel:${esc(tel(am))}" aria-label="${callTo(am.n,say)}. ${L('Ambulance','एम्बुलेंस')}"><b>${esc(am.n)}</b><span>${L('Ambulance','एम्बुलेंस')}</span></a>`:''}<button type="button" data-near><b>${L('Hospital','अस्पताल')}</b><span>${L('Nearest','सबसे पास')}</span></button><button type="button" data-where><b>${L('Send','भेजें')}</b><span>${L('Where I am','मेरी जगह')}</span></button></nav>`};
+// the emergency numbers: always on the first screen, four of the same shape, and never sold
+const sosBar=C=>`<nav class="ar-bar" aria-label="${L('Emergency','इमरजेंसी')}">${[[{n:'112'},L('Emergency','इमरजेंसी')],...[[/police/i,L('Police','पुलिस')],[/fire/i,L('Fire','आग')],[/ambulance/i,L('Ambulance','एम्बुलेंस')]].map(([re,s])=>[lineOf(C,re)[0],s])].filter(([p])=>p).map(([p,s])=>`<a href="tel:${esc(tel(p))}" aria-label="${callTo(p.n,say)}. ${s}"><b>${esc(num(p.n))}</b><span>${s}</span></a>`).join('')}</nav>`;
 
 // ---------- new to the city: the few numbers and places to know first. Every line is from the same lists as the rest of the page.
 function newPage(C){
@@ -361,11 +367,11 @@ function areaPage(C){
  const w=wardRow(C),z=C.services.find(s=>s.area===area);
  return `<h2 id="arRead" tabindex="-1">${esc(areaTitle(C))}</h2>
  <div class="ar-grid">
-  <section class="pn lav ar-half">${tag(L('Your councillor','आपके पार्षद'))}<div id="arCo">${w?LOAD():pickWard(C)||`<p>${L('Pick your ward, not only your zone, to see your councillor.','पार्षद देखने के लिए ज़ोन नहीं, अपना वार्ड चुनें।')}</p>`}</div></section>
-  <section class="pn mint ar-half">${tag(`${w||place?L('Likely ','संभावित '):''}${zoneName(area)}`)}<ul class="ar-ph">${fresh(z.phones,z.checked).map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}" data-need="area">${L('Call','कॉल')}</a> <span>${esc(phLabel(p))}</span> ${callNote(p)}</li>`).join('')}</ul>
-   <details class="ar-why"><summary>${L('How we know','हमें कैसे पता')}</summary><p>${lab(z.label)} ${ext(z.src.url,z.src.name)}, ${L('checked','जांचा:')} ${day(z.checked)}${due(z.checked)}.${w||place?' '+whyArea(C):''}</p></details></section>
+  <section class="pn dkp ar-half">${tag(L('Your councillor','आपके पार्षद'))}<div id="arCo">${w?LOAD():pickWard(C)||`<p>${L('Pick your ward, not only your zone, to see your councillor.','पार्षद देखने के लिए ज़ोन नहीं, अपना वार्ड चुनें।')}</p>`}</div></section>
+  <section class="pn dkp ar-half">${tag(`${w||place?L('Likely ','संभावित '):''}${zoneName(area)}`)}<ul class="ar-ph">${fresh(z.phones,z.checked).map(p=>`<li><a class="btn" href="tel:${esc(tel(p))}" data-need="area">${L('Call','कॉल')}</a> <span>${esc(phLabel(p))}</span> ${callNote(p)}</li>`).join('')}</ul>
+   <details class="ar-why"><summary>${L('How we know','हमें कैसे पता')}${CHEV}</summary><p>${lab(z.label)} ${ext(z.src.url,z.src.name)}, ${L('checked','जांचा:')} ${day(z.checked)}${due(z.checked)}.${w||place?' '+whyArea(C):''}</p></details></section>
   <section class="pn dkp ar-wide">${tag(L('In the news, last 30 days','पिछले 30 दिन की खबरें'))}<div id="arNews" aria-live="polite">${LOAD()}</div></section>
-  <section class="pn ar-wide">${tag(L('Your city’s money and promises','शहर का पैसा और वादे'))}<div id="arOwe">${LOAD()}</div></section>
+  <section class="pn dkp ar-wide">${tag(L('Your city’s money and promises','शहर का पैसा और वादे'))}<div id="arOwe">${LOAD()}</div></section>
  </div>
  ${ad('area')}
  <p class="ar-src"><span>${L('Not here yet: money spent ward by ward, and your MLA. LIVABLE has no official list that matches wards to either.','अभी नहीं है: हर वार्ड का खर्च और आपके विधायक। LIVABLE के पास इन्हें वार्ड से जोड़ने वाली आधिकारिक सूची नहीं है।')}</span></p>`}
@@ -374,7 +380,7 @@ async function fillArea(C){
  const w=wardRow(C),at=city+area+ward,still=()=>mine&&at===city+area+ward,put=(id,h)=>{const e=$(id);if(still()&&e)e.innerHTML=h};
  const fail=`<p>${L('Could not load this just now.','यह अभी नहीं खुल सका।')}</p>`;
  if(w)script('representatives-data.js','LIVABLE_REPS').then(R=>{const W=R.cities[city].local.wards,c=W.list[w[0]-1];
-  put('arCo',`<h3>${esc(c[0])}</h3><p lang="hi">${esc(c[1])}</p><p>${L(`Councillor for ward ${w[0]}${place?', likely yours':''}.`,`वार्ड ${w[0]} के पार्षद${place?', संभवतः आपके':''}।`)} <a href="${esc(safe(W.url))}" target="_blank" rel="noopener">${L('Contact number on BMC’s list','BMC की सूची में नंबर')}</a></p><details class="ar-why"><summary>${L('How we know','हमें कैसे पता')}</summary><p>${lab('officially_reported')} ${L(`BMC’s councillor list, checked ${day(R.checked)}. The list shows no date.`,`BMC की पार्षद सूची, जांचा: ${day(R.checked)}। सूची पर कोई तारीख नहीं है।`)}</p></details>`)}).catch(()=>put('arCo',fail));
+  put('arCo',`<h3>${esc(c[0])}</h3><p lang="hi">${esc(c[1])}</p><p>${L(`Councillor for ward ${w[0]}${place?', likely yours':''}.`,`वार्ड ${w[0]} के पार्षद${place?', संभवतः आपके':''}।`)} <a href="${esc(safe(W.url))}" target="_blank" rel="noopener">${L('Contact number on BMC’s list','BMC की सूची में नंबर')}</a></p><details class="ar-why"><summary>${L('How we know','हमें कैसे पता')}${CHEV}</summary><p>${lab('officially_reported')} ${L(`BMC’s councillor list, checked ${day(R.checked)}. The list shows no date.`,`BMC की पार्षद सूची, जांचा: ${day(R.checked)}। सूची पर कोई तारीख नहीं है।`)}</p></details>`)}).catch(()=>put('arCo',fail));
  script('reel-cards.js','LIVABLE_REEL_CARDS').then(R=>{const cs=R.filter(c=>c.kind==='record'&&c.city===city);
   put('arOwe',cs.length?`<ul class="ar-news">${cs.map(c=>`<li><b>${esc(c.title)}</b>${c.next?`<p>${L('Whose move:','अब किसकी बारी:')} ${esc(c.next.who)}. ${esc(c.next.what)}.</p>`:''}<p class="ar-by">${lab(c.label)} ${c.sources.map(s=>`${ext(s.url,s.name)}, ${day(s.published)}`).join('; ')}. ${L('Checked','जांचा:')} ${day(c.checked)}</p></li>`).join('')}</ul>`:`<p>${L('Nothing recorded yet.','अभी कुछ दर्ज नहीं है।')}</p>`)}).catch(()=>put('arOwe',fail));
  const ws=areaWords(w);
@@ -398,8 +404,8 @@ function urgent(n,C){
  return `<section class="pn alert ar-sos" data-need="${n.id}"><h2 id="arRead" tabindex="-1">${esc(T(n,'name'))}</h2>
   ${rows.map(p=>`<a class="ar-big" href="tel:${esc(tel(p))}" aria-label="${callTo(p.n,say)}, ${esc(phLabel(p))}"><b>${esc(num(p.n))}</b><span>${esc(phLabel(p))}</span></a>${callNote(p)}`).join('')}
   ${n.line&&!own.length?`<p>${L(`LIVABLE has not found a separate ${esc(n.line.toLowerCase())} number for ${esc(C.name)} on an official page.`,`LIVABLE को ${esc(cityName(city))} में इसका अलग नंबर किसी आधिकारिक पेज पर नहीं मिला।`)}</p>`:''}
-  ${n.id==='ambulance'?`<button type="button" class="btn ink" data-near>${L('Nearest government hospital','सबसे पास का सरकारी अस्पताल')}</button>`:''}
-  <button type="button" class="btn ink" data-where>${L('Send where I am','मेरी जगह भेजें')}</button>
+  ${n.id==='ambulance'?`<button type="button" class="btn" data-near>${L('Nearest government hospital','सबसे पास का सरकारी अस्पताल')}</button>`:''}
+  <button type="button" class="btn" data-where>${L('Send where I am','मेरी जगह भेजें')}</button>
   <p class="ar-src"><span>${esc(labName(n112.label))}. ${L('Checked','जांचा:')} ${day(own.length?[n112.checked,em.checked].sort()[0]:n112.checked)}${due(own.length?[n112.checked,em.checked].sort()[0]:n112.checked)}.</span><span>${L('Source:','स्रोत:')} ${[n112.src,...(own.length?[em.src]:[])].map(x=>ext(x.url,x.name)).join(', ')}</span></p></section>`}
 
 // ---------- offices looked up by name, number or place: "AIIMS", "155304", "zone 5"
@@ -428,71 +434,73 @@ function allNumbers(C){const areas=[...new Set(C.services.map(s=>s.area).filter(
  ${areas.length?`<section>${tag(z?L('Zone offices','ज़ोन दफ्तर'):L('Area offices','इलाके के दफ्तर'))}<p><label class="sr" for="arArea">${z?L('Zone','ज़ोन'):L('Area','इलाका')}</label><select id="arArea"><option value="">${z?L('Choose a zone','ज़ोन चुनें'):L('Choose an area','इलाका चुनें')}</option>${areas.map(a=>`<option value="${esc(a)}">${esc(zoneName(a))}</option>`).join('')}</select></p><ul class="ar-list" id="arAreaL"></ul></section>`:''}`}
 
 // ---------- the page
-const TILES=['water','garbage','power','sewage','hospital','roads'],MORE=['water_dirty','power_bill','drainage','streetlight','animals','other'],DESK=['food','licence','tax'];
-const SAY={water:['Paani nahi aaya','No water'],garbage:['Kachra nahi utha','Garbage'],power:['Bijli chali gayi','Power cut'],sewage:['Naali overflow','Sewer or drain'],hospital:['Hospital chahiye','Hospital'],roads:['Road toot gayi','Pothole']},
- SAY_HI={water:'पानी नहीं आया',garbage:'कचरा नहीं उठा',power:'बिजली चली गई',sewage:'नाली जाम',hospital:'अस्पताल चाहिए',roads:'सड़क टूटी है'};
-const DESKS=()=>L('Shop, café or property','दुकान, कैफे या प्रॉपर्टी');
-const TONE=['lav','mint','','','lav','mint'];
+const TILES=['water','power','garbage','sewage','hospital','roads'],MORE=['water_dirty','power_bill','drainage','streetlight','animals','other'],DESK=['food','licence','tax'];
+// a problem in a resident's own words. English is "say" in bhopal/services.json; the search still reads paani, bijli and kachra
+const SAY_HI={water:'पानी नहीं आया',garbage:'कचरा नहीं उठा',power:'बिजली चली गई',sewage:'नाली जाम',hospital:'अस्पताल चाहिए',roads:'सड़क टूटी है'},label=n=>L(n.say||n.name,SAY_HI[n.id]||n.name_hi);
 // a need with a guide (guide/<slug>) is a link, so search engines and "open in new tab" find it; a plain tap still answers here
 const needEl=(id,cls,html)=>(D.cities[city].guides||[]).some(g=>g.id===id)&&window.LIVABLE_SERVICES.pages[id]?`<a class="${cls}" href="${BASE}${L('','hi/')}guide/${window.LIVABLE_SERVICES.pages[id]}" data-g="${id}">${html}</a>`:`<button type="button" class="${cls}" data-g="${id}">${html}</button>`;
-const pills=ids=>ids.map(id=>needEl(id,'btn',esc(L(byId(id).say,byId(id).name_hi)))).join('');
-const tiles=()=>`<ul class="ar-tiles">${TILES.map((id,i)=>`<li>${needEl(id,`pn ${TONE[i]}`,`<b>${L(SAY[id][0],SAY_HI[id])}</b><span>${L(SAY[id][1],esc(byId(id).name_hi))}</span>`)}</li>`).join('')}</ul>
- <div class="ar-pills" role="group" aria-label="${DESKS()}"><span>${DESKS()}</span>${pills(DESK)}</div>
- <details class="ar-morep"><summary class="btn">${L('More problems','और समस्याएं')}</summary><div class="ar-pills">${pills(MORE)}</div></details>`;
-// what the six tiles leave out, one tap under the search box
-const CHIPS=['police','blood','medicine','women','passport'];
-const chips=C=>`<div class="ar-chips" role="group" aria-label="${L('Quick help','तुरंत मदद')}"><button type="button" class="btn" data-near>${L('Nearest hospital','सबसे पास का अस्पताल')}</button>${CHIPS.map(id=>`<button type="button" class="btn" data-g="${id}">${esc(L(byId(id).say||byId(id).name,byId(id).name_hi))}</button>`).join('')}${C.wards?`<button type="button" class="btn" data-new>${L(`New to ${esc(C.name)}?`,`${esc(cityName(city))} में नए हैं?`)}</button>`:''}</div>`;
+const UP=icon('<path d="M6 14L14 6M7.500 6H14v6.500"/>'),TOP=['water','power'];
+const tile=id=>`<li>${TOP.includes(id)?needEl(id,'ar-t top',`<span>${icon(DRAW[id])}${UP}</span><b>${esc(label(byId(id)))}</b>`):needEl(id,'ar-t',`${icon(DRAW[id])}<b>${esc(label(byId(id)))}</b>`)}</li>`;
+const tiles=()=>`<ul class="ar-tiles">${TILES.map(tile).join('')}</ul>
+ <details class="ar-morep"><summary class="btn ar-dd"><span>${L('More problems','और समस्याएं')}</span>${CHEV}</summary><ul class="ar-tiles">${[...MORE,...DESK,...CHIPS].map(tile).join('')}</ul></details>`;
+const CHIPS=['police','women','blood','medicine','passport'];
+const links=C=>`<ul class="ar-links">${city==='bhopal'?`<li><a href="${BASE}${L('','hi/')}bhopal/power-cuts">${icon(DRAW.power)}${L('Power cuts today','आज की बिजली कटौती')}</a></li>`:''}<li><button type="button" data-where>${icon(DRAW.pin)}${L('Share my location','मेरी जगह भेजें')}</button></li>${C.wards?`<li><button type="button" data-new>${icon(DRAW.hand)}${L(`New to ${esc(C.name)}?`,`${esc(cityName(city))} में नए हैं?`)}</button></li>`:''}<li><button type="button" id="arAll">${icon(DRAW.list)}${L('All numbers','सभी नंबर')}</button></li></ul>`;
 // the first screen's own-area panel: asks once, then opens in one tap
-const areaPanel=C=>!C.wards?'':area||place?`<section class="pn dkp ar-mine"><div>${tag(L('Your area','आपका इलाका'))}<h3 aria-level="2">${esc(areaTitle(C))}</h3>${area?'':`<p>${esc(cross(place))}.</p>${pickWard(C)}`}</div><p class="ar-more">${area?`<button type="button" class="btn iv" id="arMine">${L('What’s near me','मेरे आसपास')}</button>`:''}<button type="button" class="btn" id="arForget">${L('Change area','इलाका बदलें')}</button></p></section>`
- :`<section class="pn dkp ar-mine"><div>${tag(L('Your area','आपका इलाका'))}<h3 aria-level="2">${L('What’s near you?','आपके आसपास क्या है?')}</h3><p>${L('Your councillor, zone office, local news and city money.','आपके पार्षद, ज़ोन दफ्तर, खबरें और शहर का पैसा।')}</p></div><div class="ar-ask1">${wardBox('arW0')}</div></section>`;
+const areaPanel=C=>!C.wards?'':area||place?`<section class="ar-mine"><div>${tag(L('Your area','आपका इलाका'))}<h3 aria-level="2">${esc(areaTitle(C))}</h3>${area?'':`<p>${esc(cross(place))}.</p>${pickWard(C)}`}</div><p class="ar-more">${area?`<button type="button" class="btn iv" id="arMine">${L('What’s near me','मेरे आसपास')}</button>`:''}<button type="button" class="btn" id="arForget">${L('Change area','इलाका बदलें')}</button></p></section>`
+ :`<section class="ar-mine"><div><h3 aria-level="2">${L('Your area','आपका इलाका')}</h3><p>${L('Councillor, zone office, local news','पार्षद, ज़ोन दफ्तर, इलाके की खबरें')}</p></div><div class="ar-ask1">${wardBox('arW0')}</div></section>`;
 // iPhones never offer an install, so the page says how
-const IOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?L('To keep Around on your phone: tap Share, then Add to Home Screen.','Around को फ़ोन पर रखने के लिए: Share दबाएं, फिर Add to Home Screen।'):'';
+const IOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?L('To keep Around on your phone: tap Share, then Add to Home Screen.','LIVABLE को फ़ोन पर रखने के लिए: Share दबाएं, फिर Add to Home Screen।'):'';
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 // the area this phone remembers. A colony or PIN is kept as typed and worked out again, so a corrected list corrects it.
 function recall(){const C=D.cities[city];place=N.place(keep.get('livable-place-'+city),C,AREAS[city]);
  area=place?place.zone:keep.get('livable-zone-'+city);if(!C.services.some(s=>s.area===area))area='';
  ward=place?place.wards.length===1?String(place.wards[0]):'':area?keep.get('livable-ward-'+city):''}
+// the city in the heading is the city menu: the phone's own list, laid over the name and its arrow
+const cityMenu=()=>`<span class="ar-city"><span aria-hidden="true">${esc(cityName(city))}${CHEV}</span><select id="nmCity" aria-label="${L('City','शहर')}">${CITIES.map(c=>`<option value="${c}"${c===city?' selected':''}>${esc(cityName(c))}${c==='bhopal'?'':' (Beta)'}</option>`).join('')}</select></span>`;
+let rate=null;
+const sayRate=()=>{const e=$('arRate');if(!rate||!e)return;e.lang=L('en','hi');e.hidden=false;
+ e.innerHTML=`${L(`In the last 28 days Around answered ${+rate.answered} of ${+rate.searches} searches in Bhopal.`,`पिछले 28 दिनों में आस-पास ने भोपाल की ${+rate.searches} में से ${+rate.answered} खोजों का जवाब दिया।`)} <a href="${BASE}methodology#rate">${L('How this is counted','यह कैसे गिना जाता है')}</a>`};
 function render(){
  const C=D.cities[city];
- const at=document.querySelector('.nav [aria-current]');if(at)at.href=city==='bhopal'?BASE||'./':BASE+'nearme/'+city;
+ const at=document.querySelector('.nav [aria-current]');if(at)at.href=city==='bhopal'?L('/','/hi/'):BASE+'nearme/'+city;
  if(window.LIVABLE_SAY)LIVABLE_SAY(hi); // the menu and the cards, in the language chosen
+ document.documentElement.classList.toggle('lake',city==='bhopal'); // the painting is Bhopal's lake
  document.documentElement.classList.toggle('lg',lg);recall();one='';typed=false;box.lang=$('nmTitle').lang=L('en','hi');
- const sub=$('nmSub');if(sub)sub.textContent=L(SUB,'सही दफ्तर को अभी कॉल करें। हिंदी या अंग्रेज़ी में लिखें।');
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading
- if(!PAGE)document.title=`${C.name} helpline numbers: who to call · LIVABLE`;
+ if(HOME)document.title=L('Who to call in Bhopal for water, garbage, power and roads · LIVABLE','भोपाल में किसे कॉल करें: पानी, कचरा, बिजली, सड़क · LIVABLE');else if(!PAGE)document.title=`${C.name} helpline numbers: who to call · LIVABLE`;
  main.classList.remove('doc');
  box.innerHTML=`<div class="ar-ask">
-  <div class="ar-row"><button type="button" class="btn" id="nmBack">${L('Back','वापस')}</button><button type="button" class="btn" id="arLang" lang="${L('hi','en')}">${L('हिंदी','English')}</button><label class="sr" for="nmCity">${L('City','शहर')}</label><select id="nmCity">${CITIES.map(c=>`<option value="${c}"${c===city?' selected':''}>${esc(cityName(c))}${c==='bhopal'?'':' (Beta)'}</option>`).join('')}</select><button type="button" class="btn" id="arLg" aria-pressed="${lg}">${L('Large text','बड़े अक्षर')}</button></div>
-  <div class="ar-q"><label class="sr" for="nmQ">${L('What’s wrong?','क्या समस्या है?')}</label><input id="nmQ" type="search" placeholder="${L('Paani nahi aaya, no water…','पानी नहीं आया…')}" autocomplete="off" enterkeyhint="search" maxlength="80" value="${esc(q)}">${Speech?`<button type="button" id="arMic" aria-label="${L('Speak instead of typing','लिखने की जगह बोलें')}" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>`:''}</div>
-  <p class="ar-msg" id="arMsg" aria-live="polite"></p></div>
+  <div class="ar-row"><button type="button" class="btn ar-back" id="nmBack">${BACK}${L('Back','वापस')}</button><button type="button" class="btn" id="arLang" lang="${L('hi','en')}">${L('हिंदी','English')}</button><button type="button" class="btn" id="arLg" aria-pressed="${lg}" aria-label="${L('Large text','बड़े अक्षर')}">${L('A+','अ+')}</button></div>
+  <div class="ar-q">${icon('<circle cx="9" cy="9" r="5.500"/><path d="M13.200 13.200L17 17"/>')}<label class="sr" for="nmQ">${L('What’s wrong?','क्या समस्या है?')}</label><input id="nmQ" type="search" placeholder="${L('Type your problem or ask LIVABLE...','अपनी समस्या लिखें या LIVABLE से पूछें...')}" autocomplete="off" enterkeyhint="search" maxlength="80" value="${esc(q)}">${Speech?`<button type="button" id="arMic" aria-label="${L('Speak instead of typing','लिखने की जगह बोलें')}" aria-pressed="false">${icon('<rect x="7.500" y="2.500" width="5" height="9" rx="2.500"/><path d="M4.500 9.500a5.500 5.500 0 0 0 11 0M10 15v2.500"/>')}</button>`:''}</div>
+  <p class="ar-msg" id="arMsg" aria-live="polite"></p>
+  ${sosBar(C)}</div>
  <div class="ar-home">
-  ${chips(C)}
   <div id="arLive" class="ar-live"></div>
   <div id="arSaved">${keptCards()}</div>
   ${tiles()}
+  ${links(C)}
   <div id="arArea0">${areaPanel(C)}</div>
   ${ad('home')}
  </div>
  ${C.wards?`<datalist id="arWl">${C.wards.list.map(x=>`<option value="${x[0]} · ${esc(x[2])}">`).join('')}${((AREAS[city]||{}).colonies||{list:[]}).list.map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist>`:''}
  <div id="nmRes" class="ar-res"></div>
- <p class="ar-foot"><button type="button" class="linkb" id="arAll">${ALL(C)}</button><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>${L('Add to home screen','होम स्क्रीन पर रखें')}</button>${IOS()?`<span>${IOS()}</span>`:''}<span>${LIVABLE_INFO('list',L('How this list is made','यह सूची कैसे बनी'),`<span class="p">${L('Copied by hand from official pages. No one can buy a place among the official numbers.','आधिकारिक पेजों से हाथ से लिखा गया। आधिकारिक नंबरों में कोई पैसे देकर जगह नहीं ले सकता।')}</span><a href="${BASE}methodology#around">${L('How Around works','Around कैसे काम करता है')}</a>`,hi)}</span></p>
- ${city===PAGE?`<details class="tdf ar-text"><summary>${L('Full list',HI?'पूरी सूची':'पूरी सूची (अंग्रेज़ी में)')}</summary>${fallback}</details>`:''}
- ${sosBar(C)}`; // search engines read the page after this script, so the written list stays
- results();live(C)}
+ <p class="ar-foot"><button type="button" class="linkb" id="arInstall"${install?'':' hidden'}>${L('Add to home screen','होम स्क्रीन पर रखें')}</button>${IOS()?`<span>${IOS()}</span>`:''}<span class="ar-inf">${LIVABLE_INFO('list',L('How this list is made','यह सूची कैसे बनी'),`<span class="p">${L('Copied by hand from official pages. No one can buy a place among the official numbers.','आधिकारिक पेजों से हाथ से लिखा गया। आधिकारिक नंबरों में कोई पैसे देकर जगह नहीं ले सकता।')}</span><a href="${BASE}methodology#around">${L('How Around works','यह कैसे काम करता है')}</a>`,hi)}</span></p>`;
+ sayRate();results();live(C)}
 // Nothing matched: say so, and give a next step. "Not the corporation's job" is said only of papers another office issues by law.
 const DANGER=()=>`${L('In danger?','खतरा है?')} <a href="tel:112" aria-label="${callTo('112',say)}">${callTo('112')}</a>${L('.','।')}`;
 function noMatch(C){const out=notCity(q),x=C.next;
  return `<h2 id="arRead" tabindex="-1">${out?L('That isn’t handled by the city corporation','यह काम नगर निगम का नहीं है'):L('LIVABLE couldn’t match that','LIVABLE यह समझ नहीं पाया')}</h2>
- <p>${out?L('LIVABLE doesn’t cover this yet.','LIVABLE में यह अभी नहीं है।'):L('It may be something LIVABLE doesn’t cover yet. Try one word, like paani, kachra or bijli.','हो सकता है यह LIVABLE में अभी न हो। एक शब्द लिखें, जैसे पानी, कचरा या बिजली।')} ${DANGER()}</p>
+ <p>${out?L('LIVABLE doesn’t cover this yet.','LIVABLE में यह अभी नहीं है।'):L('It may be something LIVABLE doesn’t cover yet. Try one word, like water, garbage or power.','हो सकता है यह LIVABLE में अभी न हो। एक शब्द लिखें, जैसे पानी, कचरा या बिजली।')} ${DANGER()}</p>
  ${x&&!out?`<p>${L(`A complaint about a state government service? ${esc(x.name)}:`,'राज्य सरकार की किसी सेवा की शिकायत है? सीएम हेल्पलाइन:')} <a class="btn" href="tel:${esc(tel(x))}" aria-label="${callTo(x.n,say)}">${callTo(x.n)}</a> ${L(`Open ${esc(x.hours)}.`,`${esc(x.hours_hi)}।`)} ${L('Source:','स्रोत:')} ${ext(x.src.url,x.src.name)}, ${L('checked','जांचा:')} ${day(x.checked)}${due(x.checked)}.</p>`:''}${tiles()}`}
-let drawn='',solved=false; // solved: the search on screen ended in an official contact
+let drawn='',titled='',about='',solved=false; // solved: the search on screen ended in an official contact
 function results(){
  const C=D.cities[city],r=pick?{need:byId(pick),also:[],rest:[],hits:[]}:q.length>2?lookup(C):null,n=r&&r.need,on=!!r||all||mine;
  // a zone, ward, colony or PIN typed with the problem is used for this answer and not remembered.
  // An area picked while those words are on screen is the newer answer, so it wins until the words change.
  if(r&&!pick&&q!==pickedFor&&(r.area||r.at)){place=r.area||!r.at.label?null:r.at;area=r.area||r.at.zone;ward=!r.area&&r.at.wards.length===1?String(r.at.wards[0]):'';typed=true}else if(typed){typed=false;recall()}
  main.classList.toggle('ar-on',!!on);
- const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);$('nmTitle').textContent=own?L(`${C.guides.find(g=>g.id===OWN).title} in ${C.name}`,`${byId(OWN).name_hi}, ${cityName(city)}`):PAGE&&!('home' in document.body.dataset)?L(`Who to call in ${C.name}`,`${cityName(city)} में किसे कॉल करें`):L('What’s wrong?','क्या समस्या है?');
+ const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);const title=own?esc(L(`${C.guides.find(g=>g.id===OWN).title} in ${C.name}`,`${byId(OWN).name_hi}, ${cityName(city)}`)):L(`Who to call in ${cityMenu()}`,`${cityMenu()} में किसे कॉल करें`);
+ if(title!==titled){$('nmTitle').innerHTML=title;titled=title}
  const byName=r&&r.hits.length>0,pinTo=r&&/^\d{6}$/.test(q)&&pinCity(q),other=r&&(r.other||pinTo&&pinTo!==city&&pinTo);
  const html=mine?areaPage(C):all==='new'?newPage(C):all==='loc'?wherePage():all?allNumbers(C):!r?'':
   (other?`<p><button type="button" class="btn iv" data-city="${other}">${L(`Show this for ${esc(D.cities[other].name)}`,`${esc(cityName(other))} के लिए दिखाएं`)}</button></p>`:'')+
@@ -503,14 +511,33 @@ function results(){
  solved=byName||!!n&&(n.urgent||!/ data-un>/.test(html));
  if(r&&solved)visit();
  // the same answer is not redrawn on every key, so it does not flicker or close what was opened
- if(html!==drawn||!$('nmRes').innerHTML){$('nmRes').innerHTML=html;drawn=html;if(mine)fillArea(C);if(mapOpen)drawMap(C);shown()}}
+ if(html!==drawn||!$('nmRes').innerHTML){const now=city+(n?n.id:mine||all),was=now===about?folds():[];about=now;
+  $('nmRes').innerHTML=html;drawn=html;unfold(was);if(mine)fillArea(C);if(mapOpen)drawMap(C);shown();save()}
+ else later()}
+// Which folds are open, by class and place, so a new zone or language does not shut what someone is reading. The zone picker closes: its job is done.
+const named=()=>{const seen={};return [...document.querySelectorAll('#nm details:not(.ar-z)')].map(d=>[d,d.className+(seen[d.className]=(seen[d.className]||0)+1)])};
+const folds=()=>named().filter(([d])=>d.open).map(([,k])=>k),unfold=l=>named().forEach(([d,k])=>{if(l.includes(k))d.open=true});
+// A refresh, or Back from another page, returns to the same screen. Kept in this tab's history entry, on this phone only. An ordinary problem is also in the address (?need=water); typed words, an area, an emergency and anything about health never are.
+let timer=0;
+const save=()=>{clearTimeout(timer);timer=0;history.replaceState({...history.state,city,pick,q,all,mine,one,pickedFor,folds:folds(),y:window.scrollY},'',address())};
+const OPEN=n=>n&&!n.urgent&&n.group!=='health';
+const address=()=>{const u=new URL(location.href);u.searchParams.delete('need');u.searchParams.delete('q');if(pick&&OPEN(byId(pick)))u.searchParams.set('need',pick);return u.pathname+u.search+u.hash};
+const later=()=>{clearTimeout(timer);timer=setTimeout(save,400)}; // Safari refuses more than 100 changes in 30 seconds
+const top=y=>scrollTo({top:y,behavior:'instant'});
+function restore(s){
+ if(s.city&&s.city!==city&&D.cities[s.city])return withCity(s.city).then(()=>{city=s.city;render();restore(s)},()=>{});
+ ({pick='',q='',all=false,mine=false,one='',pickedFor=null}=s);if(q)counted.add(q);
+ if(all==='loc'&&!spot)all=false; // a position is asked for only on a tap
+ $('nmQ').value=q;results();unfold(s.folds||[]);top(s.y||0)}
 // Back on a phone returns to the first screen. The words typed never go in the address.
-const enter=()=>{if(!(history.state&&history.state.on))history.pushState({on:1},'')};
-const home=()=>{settle();$('arSaved').innerHTML=keptCards();pick='';q='';all=mine=false;one='';$('nmQ').value='';results();scrollTo(0,0)};
-const show=()=>{scrollTo(0,0);const h=$('arRead');if(h)h.focus({preventScroll:true})};
-addEventListener('popstate',e=>{if(!(e.state&&e.state.on))home()});
+const enter=()=>{if(history.state&&history.state.on)return;clearTimeout(timer);history.replaceState({...history.state,y:window.scrollY},'');history.pushState({on:1},'')};
+const home=()=>{settle();$('arSaved').innerHTML=keptCards();pick='';q='';all=mine=false;one='';$('nmQ').value='';results();top(0)};
+const show=()=>{top(0);const h=$('arRead');if(h)h.focus({preventScroll:true})};
+addEventListener('popstate',e=>{settle();$('arSaved').innerHTML=keptCards();restore(e.state||{})});
+addEventListener('scroll',later,{passive:true});const hd=document.querySelector('.hd'),shade=()=>hd&&hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',shade,{passive:true});shade();addEventListener('pagehide',save);
 function go(c){
- if(PAGE&&!/\/nearme\//.test(location.pathname)){const r=pick||(q.length>2&&(lookup(D.cities[city]).need||{}).id);location.href=BASE+'nearme/'+c+(r?'?need='+r:'');return} // the home page is always Bhopal
+ if(c==='bhopal'&&city!==c){keep.set('livable-city',c);const r=pick;location.href=(hi?'/hi/':'/')+(OPEN(byId(r))?'?need='+r:'');return}
+ if(PAGE&&!/\/nearme\//.test(location.pathname)){const r=pick||(q.length>2&&(lookup(D.cities[city]).need||{}).id);location.href=BASE+'nearme/'+c+(r&&OPEN(byId(r))?'?need='+r:'');return} // the home page is always Bhopal
  withCity(c).then(()=>{city=c;mine=false;keep.set('livable-city',c);history.replaceState(history.state,'',PAGE?c:'#'+c);render()},
   ()=>{$('nmCity').value=city;$('arMsg').textContent=L('Could not load that city. Check your connection.','वह शहर नहीं खुल सका। इंटरनेट देखें।')})}
 // kept in this browser only. at: what N.place() found, or null when the zone was picked from the list or the area is being changed
@@ -535,7 +562,7 @@ box.addEventListener('click',e=>{
  else if('one' in b.dataset){one=b.dataset.one;results()}
  else if(b.dataset.city)go(b.dataset.city)
  else if(b.id==='nmBack'){if(history.state&&history.state.on)history.back();else home()}
- else if(b.id==='arLang'){const o=one;hi=!hi;keep.set('livable-lang',hi?'hi':'');render();one=o;results();$('arLang').focus()}
+ else if(b.id==='arLang'){const o=one,f=folds(),y=window.scrollY;hi=!hi;keep.set('livable-lang',hi?'hi':'');if(HOME)history.replaceState(history.state,'',(hi?'/hi/':'/')+location.search);render();one=o;results();unfold(f);$('arLang').focus({preventScroll:true});top(y)}
  else if(b.id==='arMine')openArea();
  else if(b.id==='arForget'){setArea('');$('arW0').focus()}
  else if(b.id==='arInstall'&&install||b.dataset.install&&install){install.prompt();install=null;b.hidden=true}
@@ -543,8 +570,8 @@ box.addEventListener('click',e=>{
  else if(b.id==='arMic')listen(b);
  else if('copy' in b.dataset){const t=b.previousElementSibling;(navigator.clipboard?navigator.clipboard.writeText(t.value||t.textContent):Promise.reject()).then(()=>{b.textContent=L('Copied','कॉपी हो गया')},()=>{t.focus();if(t.select)t.select();b.textContent=L('Selected. Copy it from the menu.','चुन लिया गया। मेनू से कॉपी करें।')})}
  else if(b.dataset.w){const s=b.closest('.ar-work'),d=s.dataset,anon=L('Counted, without knowing who you are.','गिन लिया गया, आपकी पहचान जाने बिना।');count(b.dataset.w,d);
-  const x='short' in d?null:D.cities[city].next,form='short' in d?'':b.dataset.w==='worked'?saveForm(d.need):`<details class="ar-oth"><summary class="btn">${L('Got a complaint number? Save it','शिकायत नंबर मिला? यहाँ रखें')}</summary>${saveForm(d.need,!!x)}</details>`;
-  s.innerHTML=b.dataset.w==='worked'?`<h3>${form?L('Good. Save the complaint number.','बढ़िया। शिकायत नंबर रख लें।'):L('Good.','बढ़िया।')}</h3>${form}<p>${anon}</p>`+(install?`<button type="button" class="btn" data-install="1">${L('Keep Around on your home screen','Around को होम स्क्रीन पर रखें')}</button>`:IOS()?`<p>${IOS()}</p>`:'')
+  const x='short' in d?null:D.cities[city].next,form='short' in d?'':b.dataset.w==='worked'?saveForm(d.need):`<details class="ar-oth"><summary class="btn ar-dd"><span>${L('Got a complaint number? Save it','शिकायत नंबर मिला? यहाँ रखें')}</span>${CHEV}</summary>${saveForm(d.need,!!x)}</details>`;
+  s.innerHTML=b.dataset.w==='worked'?`<h3>${form?L('Good. Save the complaint number.','बढ़िया। शिकायत नंबर रख लें।'):L('Good.','बढ़िया।')}</h3>${form}<p>${anon}</p>`+(install?`<button type="button" class="btn" data-install="1">${L('Keep Around on your home screen','LIVABLE को होम स्क्रीन पर रखें')}</button>`:IOS()?`<p>${IOS()}</p>`:'')
    :`<h3>${d.next?L('Sorry. Try this one.','माफ़ करें। यह नंबर आज़माएं।'):L('Sorry. Counted.','माफ़ करें। गिन लिया गया।')}</h3>${d.next?callA({n:d.next},d.need):''}${x&&x.n!==d.next?`<p>${L(`Then the ${esc(x.name)}. Keep the complaint number.`,'फिर सीएम हेल्पलाइन। शिकायत नंबर संभालकर रखें।')} ${callA({n:x.n},d.need,'sm')}</p>`:x?`<p>${L('Keep the complaint number.','शिकायत नंबर संभालकर रखें।')}</p>`:''}${form}<p>${anon} ${L('LIVABLE checks numbers that people say are dead.','जो नंबर लोग बंद बताते हैं, LIVABLE उन्हें जांचता है।')}</p>`;s.tabIndex=-1;s.focus();
   if(b.dataset.w==='failed'){const n=box.querySelector('.ar-after');if(n)n.open=true}}
  else if(b.dataset.c){const s=b.closest('.ar-kept'),c=kept().find(x=>x.id===s.dataset.id);
@@ -557,12 +584,12 @@ box.addEventListener('submit',e=>{const f=e.target;if(!f.classList.contains('ar-
  if(!c.no||!date(c.on))return;
  keep.set(KEPT,JSON.stringify([...kept(),c]));
  const s=f.closest('.ar-work,.ar-kept'),ok=kept().some(x=>x.id===c.id);
- s.innerHTML=`<h3>${ok?L('Saved on this phone only.','सिर्फ इस फ़ोन पर रखा गया।'):L('This browser could not save it. Write it down.','यह ब्राउज़र इसे नहीं रख सका। लिख लें।')}</h3><p>${ok?L('Around will ask you if it is fixed when you come back.','अगली बार आने पर Around पूछेगा कि ठीक हुआ या नहीं।'):`${L('Complaint number','शिकायत नंबर')} ${esc(c.no)}`}</p>`;
+ s.innerHTML=`<h3>${ok?L('Saved on this phone only.','सिर्फ इस फ़ोन पर रखा गया।'):L('This browser could not save it. Write it down.','यह ब्राउज़र इसे नहीं रख सका। लिख लें।')}</h3><p>${ok?L('Around will ask you if it is fixed when you come back.','अगली बार आने पर LIVABLE पूछेगा कि ठीक हुआ या नहीं।'):`${L('Complaint number','शिकायत नंबर')} ${esc(c.no)}`}</p>`;
  s.tabIndex=-1;s.focus();if(s.parentNode!==$('arSaved'))$('arSaved').innerHTML=keptCards()});
+$('nmTitle').addEventListener('change',e=>go(e.target.value));
 box.addEventListener('change',e=>{const t=e.target;
  if(t.id==='nmQ')settle();
  else if(t.id==='nmGZ')setArea(t.value);
- else if(t.id==='nmCity')go(t.value);
  else if(t.id==='arArea')$('arAreaL').innerHTML=D.cities[city].services.filter(s=>t.value&&s.area===t.value).map(card).join('');
  else if(t.id==='arFrom')from(t);
  else if(t.classList.contains('ar-w')){const v=t.value.trim(),at=N.place(v,D.cities[city],AREAS[city]),first=t.id==='arW0';
@@ -574,7 +601,7 @@ box.addEventListener('input',e=>{const t=e.target;
 box.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;
  if(e.target.id==='nmQ'&&q){e.target.blur();show()}else if(e.target.classList.contains('ar-w'))e.target.blur()});
 // "toggle" does not bubble, so it is caught on the way down
-box.addEventListener('toggle',e=>{if(e.target.id==='arMapD'){mapOpen=e.target.open;if(mapOpen)drawMap(D.cities[city])}},true);
+box.addEventListener('toggle',e=>{later();if(e.target.id==='arMapD'){mapOpen=e.target.open;if(mapOpen)drawMap(D.cities[city])}},true);
 
 // Speech becomes text in the browser (Chrome and Safari may send the sound to Google or Apple). LIVABLE never receives the sound.
 let rec=null;
@@ -592,13 +619,13 @@ function listen(b){const msg=$('arMsg'),stop=t=>{rec=null;b.setAttribute('aria-p
 let install=null;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')settle()});
 // the answer rate, shown only once there are 100 real searches in 28 days
-if(LIVE&&$('arRate'))rpc('around_rate',{p_city:'bhopal'}).then(r=>r.ok?r.json():[]).then(([x])=>{if(!x)return;const e=$('arRate');
- e.innerHTML=`In the last 28 days Around answered ${+x.answered} of ${+x.searches} searches in Bhopal. <a href="${BASE}methodology#rate">How this is counted</a>`;e.hidden=false}).catch(()=>{});
+if(LIVE&&$('arRate'))rpc('around_rate',{p_city:'bhopal'}).then(r=>r.ok?r.json():[]).then(([x])=>{rate=x;sayRate()}).catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e;const b=$('arInstall');if(b)b.hidden=false});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register(BASE+'sw.js').catch(()=>{});
 
 const fallback=box.innerHTML;
-const start=()=>{try{render()}catch(err){main.classList.add('doc');main.classList.remove('ar-on');box.innerHTML=fallback;console.error('Around could not draw the search; showing the plain list.',err)}};
+history.scrollRestoration='manual'; // the page is drawn by script, so the browser cannot know where to return to
+const start=()=>{const was=history.state;try{render();if(was&&'pick' in was)restore(was)}catch(err){main.classList.add('doc');main.classList.remove('ar-on');box.innerHTML=fallback;console.error('Around could not draw the search; showing the plain list.',err)}};
 addEventListener('hashchange',()=>{const c=location.hash.slice(1).split('/')[0];if(!PAGE&&D.cities[c]&&c!==city)withCity(c).then(()=>{city=c;start()},()=>{})});
 if(D.cities[city].services)start();else withCity(city).then(start,()=>{city='bhopal';start()}); // only /nearme, which carries Bhopal, can open on another city
 })();

@@ -12,9 +12,12 @@ const fmtDay=v=>{const [y,m,d]=String(v).split('-');return `${+d} ${MON[m-1]} ${
 const crore=v=>`₹${(v/1e7).toFixed(2)} crore`;
 const lab=v=>v==='officially_reported'?'<span class="lab officially_reported">Officially reported</span>':v==='no_public_update_found'?'<span class="lab no_public_update_found">No public update found</span>':'';
 const src=k=>`<a href="${esc(D.sources[k].url)}" target="_blank" rel="noopener noreferrer">${esc(D.sources[k].name)}</a>`;
-const TABS=[['ov','Overview'],['parl','In Parliament'],['fund','MP fund'],['src','Sources']];
+const TABS=[['ov','Overview'],['parl','In Parliament'],['fund','MP fund'],['src','Officially reported']];
 const info=(id,t,h)=>window.LIVABLE_INFO(id,t,`<span class="p">${h}</span>`);
 let city=null,pick=0,tab='ov';
+// a refresh keeps the MP and the tab that were open; another city starts afresh
+const KEEP='livable-mp',was=()=>{try{return JSON.parse(sessionStorage.getItem(KEEP))||{}}catch(e){return {}}};
+addEventListener('pagehide',()=>{try{sessionStorage.setItem(KEEP,JSON.stringify({city,pick,tab}))}catch(e){}});
 
 function card(m){
  const prof=`https://sansad.in/ls/members/biographyM/${m.id}`;
@@ -42,7 +45,7 @@ function card(m){
   <div class="rpanel" id="rpanel" role="tabpanel" aria-labelledby="rt-${tab}" tabindex="0">${body()}</div></article>`}
 
 function render(c){
- if(c!==city){city=c;pick=0;tab='ov'}
+ if(c!==city){const k=city===null?was():{};city=c;pick=k.city===c&&k.pick||0;tab=k.city===c&&TABS.some(([t])=>t===k.tab)?k.tab:'ov'}
  const C=D.cities[c],box=$('#rbody');if(!C||!box)return;
  const ms=C.mps,on=x=>fmtDay(x?.checked||C.checked||D.checked),ck=on(),ext=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
  const lvl=(n,t,role)=>`<h3 class="rlvl"><span class="rn">${n}</span>${t}${role?' '+info('lv'+n,t,role):''}</h3>`;
@@ -61,7 +64,7 @@ function render(c){
   <article class="pn dkp rlocal"><div class="pn-h"><span class="pill">Municipal corporation</span>${L?lab(L.status):'<span class="soon">Not added yet</span>'}</div>
    ${L?`<p><b>${esc(L.body)}</b></p><dl class="rdl">${L.people.map((p,i)=>`<div><dt>${esc(p.role)}</dt><dd><b>${esc(p.name)}</b><span class="small"> ${src(p.src)}</span> ${info('lp'+i,p.role,`${esc(p.note)} ${src(p.src)}.`)}</dd></div>`).join('')}</dl>
     ${L.contact?`<p class="small">${esc(L.contact.text)} ${ext(L.contact.url,'Contact page')}.</p>`:''}
-    ${L.wards.list?`<p><a class="btn" href="${c}/councillors">See all ${L.wards.list.length} ward councillors</a></p>`:''}
+    ${L.wards.list?`<p><a class="btn" href="/${c}/councillors">See all ${L.wards.list.length} ward councillors</a></p>`:''}
     <p class="small">Checked by LIVABLE on ${on(L)}.</p>`
    :`<p>The mayor, municipal commissioner and ward councillors for ${esc(c[0].toUpperCase()+c.slice(1))} are not added yet. LIVABLE adds them only from the corporation's or the state's own records.</p>`}</article>`}`}
 

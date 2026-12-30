@@ -58,7 +58,7 @@ In danger, call 112. Numbers change: read the page for the current one, and give
 - [All 85 ward councillors](https://livable.today/bhopal/councillors). One ward: https://livable.today/bhopal/ward/45 (any number from 1 to 85): councillor, likely zone office, PIN code, open complaints
 - One PIN code: https://livable.today/bhopal/pin/462016 (any Bhopal PIN code listed on a zone page): likely wards, councillors, zone offices
 - [Planned power cuts, today and tomorrow](https://livable.today/bhopal/power-cuts): newspaper lists of areas, by the day of the cut
-- [All official numbers in Bhopal](https://livable.today/nearme/bhopal)
+- [All official numbers in Bhopal](https://livable.today/)
 
 ## About
 

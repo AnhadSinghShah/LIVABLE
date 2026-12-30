@@ -25,9 +25,11 @@ let city=CITYN[params.get('city')]?params.get('city'):store.get('livable-city','
 let follows=new Set(store.get('livable-follows',[]));
 
 /* ---------- database ---------- */
-async function rpc(fn,p){
+// a read that fails is asked once more, from the database itself
+const rpc=(fn,p)=>read(CFG.readUrl,fn,p).catch(()=>read(CFG.supabaseUrl,fn,p));
+async function read(base,fn,p){
  if(!(CFG.supabaseUrl&&CFG.supabaseAnonKey))throw new Error('not configured');
- const u=new URL(`${CFG.readUrl}/rest/v1/rpc/${fn}`);
+ const u=new URL(`${base}/rest/v1/rpc/${fn}`);
  for(const [k,v] of Object.entries(p))if(v!=null&&v!=='')u.searchParams.set(k,v);
  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
  try{const r=await fetch(u,{headers:Object.assign({apikey:CFG.supabaseAnonKey,Accept:'application/json'},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{}),signal:ac.signal});
@@ -128,7 +130,7 @@ const introHtml=n=>`<section class="card c-intro" id="card-intro">${introPic()}<
   <p class="kick">Know your city · ${esc(CITYN[city])}</p>
   <h2 id="introN">${n==null?'Reading the public record…':`${n} cards. About ${mins(n)} minute${mins(n)>1?'s':''}.`}</h2>
   <p class="body">${HAND.some(c=>c.city===city&&c.kind==='record')?'Measured air, follow-ups on money and promises, and local stories':'Air from official stations when they report, and local stories'} from the city's papers, in English or with an English translation. Every card says where it came from and how sure we are.</p>
-  ${city==='bhopal'?'':`<p class="status">Bhopal is full; ${esc(CITYN[city])} is in early Beta.</p>`}<p class="hint" aria-hidden="true">Swipe up ↑</p>${introCredit()}</div></section>`;
+  ${city==='bhopal'?'':`<p class="status">${esc(CITYN[city])} is in Beta. Parts LIVABLE has not checked yet are left out.</p>`}<p class="hint" aria-hidden="true">Swipe up ↑</p>${introCredit()}</div></section>`;
 const endHtml=()=>`<section class="card c-end" id="card-end"><div class="ci">
   <p class="kick">You're caught up</p><h2>Come back tomorrow. We'll show you only what changed.</h2>
   <p class="body">Follow what matters to you and those cards come first.</p>
@@ -157,15 +159,14 @@ async function build(){
  const samples=hand.filter(c=>c.kind==='sample');
  reel.innerHTML=introHtml(null)+endHtml();reel.scrollTop=0;
  place(reel,order(null,recs,[],samples));
- const loading=document.createElement('section');loading.className='card c-wait';loading.innerHTML='<div class="ci"><p class="kick">Loading</p><div class="skel"><i></i><i></i><i></i></div><p class="note">Fetching live air readings and local stories…</p></div>';
- reel.insertBefore(loading,reel.children[1]||null);
+ $('#card-end').hidden=true; // the intro says the record is being read; no blank card, and no “caught up” before anything has loaded
  setupProgress();updateInstallUi();
  const sky=reel.querySelector('.sky');
  if(sky&&sky.tagName==='IMG'){const lit=()=>sky.classList.add('lit');sky.complete?lit():sky.addEventListener('load',lit)}
  else if(sky&&typeof paintSky==='function')paintSky(sky,city,innerWidth<=720?560:900,undefined,()=>my===buildSeq).catch(()=>{});
  const [air,news]=await Promise.all([airCard(),newsCards(skip)]);
  if(my!==buildSeq)return; // the city changed while this was loading
- loading.remove();
+ $('#card-end').hidden=false;
  const cards=order(air,recs,news.cards,samples);
  place(reel,cards);
  $('#introN').textContent=!cards.length?'Nothing to show just now.':`${cards.length} cards. About ${Math.max(1,Math.round(cards.length*20/60))} minute${cards.length>3?'s':''}.`;
@@ -197,7 +198,7 @@ function setupProgress(){
  prog.innerHTML=cards.map(()=>'<i></i>').join('');
  io&&io.disconnect();
  io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=cards.indexOf(e.target);arrive(e.target);cards.forEach(c=>c.classList.toggle('on',c===e.target));[...prog.children].forEach((x,j)=>{x.classList.toggle('on',j<=k);x.classList.toggle('cur',j===k)});
-  if(e.target.id&&e.target.id!=='card-intro')history.replaceState(null,'',`?city=${city}#${e.target.id}`)}},{threshold:.6});
+  if(e.target.id&&build.done)history.replaceState(null,'',`?city=${city}${e.target.id==='card-intro'?'':'#'+e.target.id}`)}},{threshold:.6});
  cards.forEach(c=>io.observe(c))}
 // the fade at the foot of a long card goes once the reader reaches the end of it
 document.addEventListener('scroll',e=>{const ci=e.target;if(ci.classList&&ci.classList.contains('ci'))ci.classList.toggle('more',ci.scrollTop+ci.clientHeight<ci.scrollHeight-8)},true);

@@ -26,7 +26,7 @@ what was typed -> need (nearme-needs.js) -> service category -> the city's entry
 - Search pages: `zone_page()` and `guide_page()` in `build_site_pages.py` write `bhopal/zone-<n>`, `hi/bhopal/zone-<n>` and `guide/<slug>`, `hi/guide/<slug>`; `llms.txt` and the sitemap come from the same data. Hindi for the written text sits beside the English in `services.json` (`gap_hi`, `steps_hi`, `first_hi`, `officer_hi`). A zone office gets an address only when an official page prints one: put it in `address` in `nearme-data/bhopal.js` and the page shows it.
 - A Beta city goes back into the sitemap in `sitemap()` once it matches Bhopal.
 - Hindi: every label in `nearme.js` is written as `L('English','हिंदी')`; data uses a twin field (`name_hi`, `tip_hi`) read by `T()`. The choice is `livable-lang` in the browser. `test_around_card.py` fails if a card shows an English word in Hindi, so add both when adding a label.
-- `nearme/<city>` is built from `nearme.html` by `build_site_pages.py`. The home page (`index.html`) is written by hand, and the script fills in its contact list; the script also writes every address in `b/`, so type the plain name (`report.js`) and run it. `fix/<need>` exists so a WhatsApp share shows that answer's own title.
+- `nearme/<city>`, and for Bhopal the home page (`index.html`, `hi/index.html`), are built from `nearme.html` by `build_site_pages.py`; the script also writes every address in `b/`, so type the plain name (`report.js`) and run it. `fix/<need>` exists so a WhatsApp share shows that answer's own title.
 - The five investor numbers, for the last 28 days (paste in the Supabase SQL editor). A phone's "first" and "back" can fall in different windows, so the return share is approximate until both have run for two months:
 
 ```sql
@@ -53,12 +53,14 @@ Near Me is a city utility first and a discovery product second. The public-servi
 
 ## What is live
 
-First screen: search and mic, a row of common needs, six problem tiles, shop and property pills, "More problems", "New to Bhopal?", "Your area". Every number is in "All numbers in <city>". A bar with 112, 108, nearest hospital and "Send where I am" stays at the bottom of every screen.
+First screen: search and mic, a row of common needs, six problem tiles, shop and property pills, "More problems", "New to Bhopal?", "Your area". Every number is in "All numbers in <city>". A 44-pixel row with 112, 108, nearest hospital and "Send where I am" sits under the search box on every screen, and scrolls with the page. The city name in the heading is the city menu.
+
+A refresh or Back returns to the same problem, open folds and scroll position. `save()` and `restore()` in `nearme.js` keep them in the tab's own history entry (`history.state`), never in the address, so a search for the women's helpline does not show in the browser history.
 
 ### Emergencies and location
 
 - `sosBar()` in `nearme.js`. It never holds a paid space, and `ad()` shows nothing when the words typed sound like a risk to life.
-- Location is asked for only after a tap on "Nearest hospital" or "Send where I am", is used on the phone and is never sent to LIVABLE. Without it, a ward or area works. `Permissions-Policy` allows it on Around's pages only (`_headers`).
+- Location is asked for only after a tap on "Hospital" or "Send where I am", is used on the phone and is never sent to LIVABLE. Without it, a ward or area works. `Permissions-Policy` allows it on Around's pages only (`_headers`).
 - Distances are straight lines from OpenStreetMap points in `map-places.js`, measured in `km()`. The minutes are a guess and say so: no route or traffic is read. JP Hospital has no point, so it is measured to the area its address names, and says "About".
 - The list has government hospitals only. No page read so far states 24-hour emergency, trauma level, ICU, or Ayushman and CGHS cover for any of them, so nothing is shown. When a page does, add a field with its source and date; do not infer it from the hospital's size.
 - "Send where I am" writes one WhatsApp or SMS message. It does not follow anyone, and nobody at LIVABLE receives it. LIVABLE dispatches nothing and must not say it does.

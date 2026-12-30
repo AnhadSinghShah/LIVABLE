@@ -12,7 +12,7 @@ export const X = globalThis.LIVABLE_CIVIC, CASE = globalThis.LIVABLE_CASE, SITE 
 const C = globalThis.LIVABLE_CONFIG;
 
 // a public read, or null when the database does not answer in time: every page then keeps what is written in it. keep: seconds one answer may serve everybody
-export async function read(path, body, keep = 0) {
+export async function read(path, body, keep = 0, again = !body) { // a read is asked twice; a write never is
   const cache = keep && globalThis.caches && caches.default, key = `${SITE}/_read/${path}`;
   try {
     const had = cache && await cache.match(key);
@@ -20,9 +20,10 @@ export async function read(path, body, keep = 0) {
     const r = await fetch(`${C.supabaseUrl}/rest/v1/${path}`, { method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(4000), headers: { apikey: C.supabaseAnonKey, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
     const data = await r.json();
     if (cache && r.ok) await cache.put(key, new Response(JSON.stringify(data), { headers: { 'Cache-Control': `max-age=${keep}` } }));
+    if (r.status >= 500 && again) return read(path, body, keep, false);
     return { ok: r.ok, data };
   } catch (e) {
-    return null;
+    return again ? read(path, body, keep, false) : null;
   }
 }
 

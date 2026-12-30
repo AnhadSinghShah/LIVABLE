@@ -9,15 +9,20 @@ export async function onRequestGet({ request, params, waitUntil }) {
   const url = new URL(request.url), cache = caches.default, key = new Request(url);
   const kept = await cache.match(key);
   if (kept) return kept;
+  // the last good answer, up to a day old: every row carries its own date, so an old one cannot pass for new
+  const last = new Request(`${url.origin}/_last${url.pathname}${url.search}`), old = async () => {
+    const o = await cache.match(last);
+    return o && say(await o.text(), 200, 'no-store');
+  };
   let r;
   try {
     r = await fetch(DB + params.fn + url.search, { headers: { apikey: request.headers.get('apikey') || '', Accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
   } catch (e) {
-    return say('{"message":"the database did not answer"}', 504, 'no-store');
+    return (await old()) || say('{"message":"the database did not answer"}', 504, 'no-store');
   }
   // a failed read is never kept, so it cannot be shown as an answer later
-  if (!r.ok) return say(await r.text(), r.status, 'no-store');
+  if (!r.ok) return (r.status >= 500 || r.status === 429) && (await old()) || say(await r.text(), r.status, 'no-store');
   const out = say(await r.text(), 200, 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
-  waitUntil(cache.put(key, out.clone()));
+  waitUntil(Promise.all([cache.put(key, out.clone()), out.clone().text().then((t) => cache.put(last, say(t, 200, 'public, max-age=86400')))]));
   return out;
 }

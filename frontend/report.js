@@ -84,7 +84,7 @@ function speak(b){const r=new SPEAK(),was=b.textContent;r.lang=L('en-IN','hi-IN'
  r.onend=()=>{b.disabled=false;b.textContent=was};b.disabled=true;b.textContent=L('Listening…','सुन रहे हैं…');r.start()}
 
 // ---------- the screens
-const top=back=>`<div class="fx-bar" role="progressbar" aria-label="${L('Steps','चरण')}" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${at}"><i class="fx-p${at}"></i></div><div class="fx-top">${back?`<button type="button" class="btn" id="cvBack"><span aria-hidden="true">←</span> ${L('Back','वापस')}</button>`:`<p class="bk"><a class="btn" href="${L('/','/hi/')}"><span aria-hidden="true">←</span> ${L('Back','वापस')}</a></p>`}<span>${X.cityName(city)}</span></div>`;
+const top=back=>`<div class="fx-bar" role="progressbar" aria-label="${L('Steps','चरण')}" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${at}"><i class="fx-p${at}"></i></div><div class="fx-top">${back?`<button type="button" class="btn" id="cvBack"><span aria-hidden="true">←</span> ${L('Back','वापस')}</button>`:`<p class="bk"><a class="btn" href="/${L('','hi/')}"><span aria-hidden="true">←</span> ${L('Back','वापस')}</a></p>`}<span>${X.cityName(city)}</span></div>`;
 const shut=(h,p,href)=>`<div class="fx-top"><b>${L('Report a problem','समस्या बताएं')}</b><span>${X.cityName(city)}</span></div><h1 id="fxH" tabindex="-1">${h}</h1><section class="pn"><p>${p}</p><p><a class="btn ink" href="${href}">${L('See who to call','किसे कॉल करें, देखें')}</a></p></section>`;
 const one=()=>`${top()}<h1 id="fxH" tabindex="-1">${L('What’s wrong?','क्या खराब है?')}</h1>
  ${kept()?`<p class="fx-note">${L('One complaint every 3 days from a phone.','एक फ़ोन से 3 दिन में एक शिकायत।')} <a href="/track">${L('See yours','अपनी देखें')}</a></p>`:''}

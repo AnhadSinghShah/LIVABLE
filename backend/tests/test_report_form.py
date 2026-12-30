@@ -134,7 +134,7 @@ def test_every_field_has_a_label_and_a_message_in_both_languages():
     for name in ("report.js", "civic.js"):
         code = (SITE / name).read_text(encoding="utf-8")
         for en, hi in re.findall(r"L\('((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'\)", code):
-            assert not hi or hi in ("hi", "en", "hi-IN", "English") or re.search("[ऀ-ॿ]", hi), en
+            assert not hi or hi in ("hi", "en", "hi-IN", "English", "hi/") or re.search("[ऀ-ॿ]", hi), en
 
 
 def test_the_photo_is_looked_at_and_a_silent_ai_never_blocks_it():

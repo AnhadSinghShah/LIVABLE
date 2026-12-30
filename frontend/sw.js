@@ -2,9 +2,9 @@
    Database answers are never cached: stale public records would be shown as current.
    V, AROUND and REEL are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-a106a55745';
-const CITY={"bhopal":"b/around-bhopal.b2f594efa4.js","dehradun":"b/around-dehradun.b28369e8d7.js","delhi":"b/around-delhi.e9d0578efd.js","mumbai":"b/around-mumbai.a49786d139.js","bengaluru":"b/around-bengaluru.7c653587ed.js","lucknow":"b/around-lucknow.2a21206630.js"};
-const AROUND=["./","b/around.cf41f83a01.css","b/civic.8a3d6b721d.css","b/config.bbfa8f97a9.js","b/home.e576958572.js","nearme/bhopal","b/around.cf41f83a01.css","b/config.bbfa8f97a9.js","b/around-bhopal.b2f594efa4.js","b/pill.ada045cd85.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2","b/map-data.2655b466e3.js","b/map-places.32dd0cca1f.js"];
+const V='livable-9801c00fc5';
+const CITY={"bhopal":"b/around-bhopal.3b6678a58c.js","dehradun":"b/around-dehradun.8a551739bc.js","delhi":"b/around-delhi.66ee240247.js","mumbai":"b/around-mumbai.166162ec34.js","bengaluru":"b/around-bengaluru.d473f3374d.js","lucknow":"b/around-lucknow.b9c1084f02.js"};
+const AROUND=["./","b/around.a6ac60527c.css","b/civic.8a3d6b721d.css","b/config.bbfa8f97a9.js","b/home.e576958572.js","nearme/bhopal","b/around.a6ac60527c.css","b/config.bbfa8f97a9.js","b/around-bhopal.3b6678a58c.js","b/pill.ada045cd85.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2","b/map-data.2655b466e3.js","b/map-places.32dd0cca1f.js"];
 const REEL=["reel","b/reel.4b5aa46eb9.css","b/config.bbfa8f97a9.js","b/reel.f8cbc06a35.js","around.webmanifest","b/sky-worker.2a9b67fe1c.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
 // Only what this phone opened is saved: the home page and the numbers, with the page and city on screen, the reel, or both.
 self.addEventListener('install',e=>e.waitUntil((async()=>{

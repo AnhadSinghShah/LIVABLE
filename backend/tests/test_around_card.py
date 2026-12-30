@@ -98,7 +98,7 @@ def test_whatsapp_sends_problem_number_zone_and_source_and_no_ward():
 
 def test_a_hindi_page_opens_in_hindi_and_shares_and_links_hindi_pages():
     page = "document.documentElement.lang='hi';document.body.dataset.need='water'"
-    hi, en = see("[els.nmTitle.textContent+els.nm.innerHTML+els.nmRes.innerHTML,(press({id:'arLang'}),els.nmTitle.textContent+els.nm.innerHTML)]", page)
+    hi, en = see("[els.nmTitle.innerHTML+els.nm.innerHTML+els.nmRes.innerHTML,(press({id:'arLang'}),els.nmTitle.innerHTML+els.nm.innerHTML)]", page)
     assert "पानी की सप्लाई, भोपाल" in hi and "अभी यह करें" in hi and 'href="hi/guide/garbage"' in hi and "livable.today%2Fhi%2Fguide%2Fwater-sewage" in hi
     assert "Water shortage or no supply in Bhopal" in en and 'href="guide/garbage"' in en
 
@@ -123,3 +123,23 @@ def test_no_empty_ad_box_and_saving_a_complaint_number_is_a_button():
     page = see("show('no water')")
     assert "ar-ad" not in page and "Ad space" not in page
     assert '<summary class="btn">${L(\'Got a complaint number? Save it\'' in (build.FRONTEND / "nearme.js").read_text(encoding="utf-8")
+
+
+def test_a_refresh_returns_to_the_same_answer():
+    """The answer is kept in the tab's history entry, so a refresh draws it again; a position is never asked for without a tap."""
+    kept = "history.state={on:1,city:'bhopal',%s,folds:[],y:300};history.replaceState=s=>{history.state=s};var went;scrollTo=o=>{went=o.top}"
+    page, y = see("[els.nmRes.innerHTML,went]", kept % "pick:'power',q:''")
+    assert 'href="tel:1912"' in page and y == 300
+    assert 'href="tel:155304"' in see("els.nmRes.innerHTML", kept % "pick:'',q:'paani nahi aaya'")
+    assert see("els.nmRes.innerHTML", kept % "pick:'',q:'',all:'loc'") == ""
+
+
+def test_what_to_do_next_opens_below_the_question_and_says_so():
+    page = see("show('no water')")
+    assert page.index("Did the call work?") < page.index("What to do next") and "<i>Show</i><i>Hide</i>" in page
+    assert "Not fixed yet" in page and "Still open" not in page
+
+
+def test_the_heading_holds_the_city_menu():
+    title = see("(show('no water'),els.nmTitle.innerHTML)")
+    assert title.startswith("Who to call in ") and title.count("<option") == 6 and 'id="nmCity"' in title

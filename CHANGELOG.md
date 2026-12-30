@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-30 — Around keeps your place
+
+First part of the two-click redesign: what was broken.
+
+- "What to do next" no longer shuts when the zone or language changes, and opens below "Did the call work?" instead of pushing it down the screen. It says Show or Hide, with an arrow and the number of steps. No fade.
+- A refresh, or Back from another page, returns to the same problem, city, open folds and scroll position. Kept in the tab's own history entry: never sent, never in the address. "Send where I am" is not kept, because a position is asked for only on a tap.
+- The emergency bar is a 44-pixel row under the search box. It no longer covers the page, and 112 no longer looks selected.
+- The city in "Who to call in Bhopal" is the city menu. Back is an arrow.
+- "Still open" in the steps is now "Not fixed yet". The "Nearest hospital" button left the row under the emergency row, which already has Hospital.
+- Unchanged: the home page, the coloured cards, "+ Full list" and the other parts of the redesign.
+- NOT CHECKED: on an iPhone; the new Hindi words by a fluent reader.
+
 ## 2026-12-29 — LIVABLE is now about cases, tracked in public until fixed
 
 - New home page with three actions: Report a problem, Track a problem, Know Bhopal. One search box in English, Hindi and Hinglish. Only real counts; news and air sit below. The repeated lists of problems are gone.

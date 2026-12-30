@@ -22,7 +22,7 @@
   "district_bmc": {
    "name": "District Bhopal, Bhopal Municipal Corporation",
    "url": "https://bhopal.nic.in/en/public-utility/bhopal-municipal-corporation",
-   "checked": "2026-12-29",
+   "checked": "2026-12-30",
    "find": [
     "commoffice@bmconline.gov.in"
    ]
@@ -42,7 +42,7 @@
   "cm_home": {
    "name": "CM Helpline, Government of Madhya Pradesh",
    "url": "https://cmhelpline.mp.gov.in/",
-   "checked": "2026-12-29",
+   "checked": "2026-12-30",
    "find": [
     "VerifyOTPBeforeOnlineComplaint"
    ]
@@ -50,7 +50,7 @@
   "cm_contact": {
    "name": "CM Helpline, Contact us",
    "url": "https://cmhelpline.mp.gov.in/ContactUs.aspx",
-   "checked": "2026-12-29",
+   "checked": "2026-12-30",
    "find": [
     "181",
     "cmhelpline@mp.gov.in"
@@ -59,7 +59,7 @@
   "cm_faq": {
    "name": "CM Helpline, questions and answers (Hindi)",
    "url": "https://cmhelpline.mp.gov.in/faq-hindi.html",
-   "checked": "2026-12-29",
+   "checked": "2026-12-30",
    "find": [
     "181",
     "7 से लेकर 30 दिन"

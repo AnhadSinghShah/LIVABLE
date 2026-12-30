@@ -1,68 +1,68 @@
 {
  "air": {
-  "value": 73.66666666666667,
+  "value": 76.66666666666667,
   "n": 3,
-  "at": "2026-12-30T11:30:00+00:00",
+  "at": "2026-12-30T15:45:00+00:00",
   "unit": "µg/m³",
   "source": "OpenAQ API v3",
   "stations": [
    {
-    "name": "Paryavaran Parisar",
-    "value": 77,
-    "at": "2026-12-30T11:15:00+00:00"
+    "name": "Idgah Hills",
+    "value": 80,
+    "at": "2026-12-30T15:00:00+00:00"
    },
    {
     "name": "T T Nagar",
-    "value": 72,
-    "at": "2026-12-30T11:30:00+00:00"
+    "value": 78,
+    "at": "2026-12-30T15:45:00+00:00"
    },
    {
-    "name": "Idgah Hills",
+    "name": "Paryavaran Parisar",
     "value": 72,
-    "at": "2026-12-30T11:00:00+00:00"
+    "at": "2026-12-30T15:15:00+00:00"
    }
   ],
-  "made": "2026-12-30T19:16:58+05:30"
+  "made": "2026-12-31T01:19:47+05:30"
  },
  "news": {
   "top": [
    {
-    "url": "https://www.mpbreakingnews.in/bhopal/damodar-yadav-third-front-indargarh-rally-up-south-india-leaders-953041",
-    "title": "दामोदर यादव का बड़ा बयान, किसी की औकात है तो आरक्षण को छू कर दिखाए, 2500 फीट गड्ढे में गड़े दिखंगे, थर्ड फ्रंट पर कही बड़ी बात",
+    "url": "https://www.freepressjournal.in/bhopal/bhopal-bmc-plans-anti-encroachment-drive-in-danapani-this-week-clears-way-for-2866-crore-housing-project-with-21255-ews-flats",
+    "title": "Bhopal BMC Plans Anti-Encroachment Drive In Danapani This Week, Clears Way For ₹2,866 Crore Housing Project With 21,255 EWS Flats",
+    "language": "en",
+    "title_en": null,
+    "title_en_method": null,
+    "publisher": "Free Press Journal",
+    "sort_date": "2026-12-30T19:30:00+00:00",
+    "verification": "unconfirmed",
+    "topic": "housing_land_construction"
+   },
+   {
+    "url": "https://www.mpbreakingnews.in/bhopal/explainer-bhopal-metro-orange-line-pillar-alignment-error-and-structural-953164",
+    "title": "Explainer: भोपाल मेट्रो में 3 इंच की गलती क्यों पड़ी इतनी भारी? समझिए क्यों तोड़कर बनाने पड़ रहे 10 पिलर",
     "language": "hi",
-    "title_en": "Damodar Yadav's big statement, if anyone has the opportunity to touch the reservation, he will see strongholds in the pit of 2500 feet, some big talk on the Third Front",
+    "title_en": "explainer: Why did the 3 inch error in Bhopal Metro become so big? Understand why 10 pillars had to be demolished",
     "title_en_method": "mt:nllb-200-3.3B",
     "publisher": "MP Breaking News",
-    "sort_date": "2026-12-30T10:55:56+00:00",
+    "sort_date": "2026-12-30T17:01:29+00:00",
     "verification": "unconfirmed",
     "topic": "roads_transport"
    },
    {
-    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/bhopal-employees-take-to-the-streets-against-new-office-timings-warn-of-an-indefinite-protest-if-the-order-i-2026-12-30",
-    "title": "भोपाल नए ऑफिस टाइम के खिलाफ सड़कों पर उतरे कर्मचारी, बोले- आदेश वापस नहीं हुआ तो करेंगे अनिश्चितकालीन आंदोलन",
+    "url": "https://www.ibc24.in/madhya-pradesh/bhopal/government-colleges-in-madhya-pradesh-forget-to-pay-electricity-bills-3874929.html",
+    "title": "बिजली बिल जमा करना भूले सरकारी कॉलेज! 52 जिलों पर 6.42 करोड़ की देनदारी, विभाग ने जारी किया सख्त आदेश",
     "language": "hi",
-    "title_en": "Bhopal workers take to the streets against new office hours - If the order is not withdrawn, we will make indefinite movement.",
+    "title_en": "Government colleges forget to submit electricity bills! 6.42 crore liability on 52 districts, department issues strict order",
     "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "अमर उजाला",
-    "sort_date": "2026-12-30T10:27:47+00:00",
+    "publisher": "IBC24",
+    "sort_date": "2026-12-30T16:25:15+00:00",
     "verification": "unconfirmed",
-    "topic": "roads_transport"
-   },
-   {
-    "url": "https://navbharatlive.com/madhya-pradesh/bhopal/bhopal-bairagarh-flyover-184-crore-spent-approach-road-permission-delay-pjn28",
-    "title": "राजधानी भोपाल में 184 करोड़ खर्च, 86% काम पूरा फिर भी अधर में बैरागढ़ फ्लाईओवर, एप्रोच रोड की अनुमति का इंतजार",
-    "language": "hi",
-    "title_en": "184 crore spent in Bhopal, 86% work completed yet awaiting permission for Bairagadh flyover, approach road in Adhar",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "Navbharat Live",
-    "sort_date": "2026-12-30T08:28:09.653+00:00",
-    "verification": "unconfirmed",
-    "topic": "roads_transport"
+    "topic": "education"
    }
   ],
-  "day": 68,
+  "day": 78,
   "more": false,
-  "made": "2026-12-30T19:16:58+05:30"
+  "made": "2026-12-31T01:19:47+05:30"
  },
  "open": {
   "ward": {},
@@ -72,7 +72,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-30T19:16:58+05:30"
+  "made": "2026-12-31T01:19:47+05:30"
  },
  "area": {
   "list": [
@@ -223,6 +223,6 @@
     }
    }
   ],
-  "made": "2026-12-30T19:16:58+05:30"
+  "made": "2026-12-31T01:19:47+05:30"
  }
 }

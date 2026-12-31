@@ -103,7 +103,7 @@ async function loadAir(){
  const day24=rpc('air_quality_series',{city:CITYN[c],pollutant:'pm25',hours:24}).catch(()=>[]); // asked for at the same time, not after
  let rows;
  try{rows=await rpc('latest_air_quality',{city:CITYN[c]})}
- catch(e){if(c!==city)return;T.air={city,fail:true};drawToday();if(kept(box))box.querySelector('.chart').remove();else box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
+ catch(e){if(c!==city)return;T.air={city,fail:true};drawToday();if(kept(box))box.querySelector('.chart')?.remove();else box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
  if(c!==city)return; // the city changed while this was loading
  const pm=(rows||[]).filter(r=>r.pollutant==='pm25'&&r.is_measured!==false&&r.value!=null);
  if(!pm.length){T.air={city,none:true};drawToday();box.innerHTML=`<p class="state">No fine dust reading has been published for ${esc(CITYN[c])} yet.</p>`;return}
@@ -145,14 +145,11 @@ function chart(s){
 
 /* ---------- motion: things count up and draw in when they come into view ---------- */
 const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
-function countUp(el){const n=+el.dataset.n;if(!isFinite(n))return;if(RMQ.matches){el.textContent=nfmt(n);return}
- const t0=performance.now(),d=900;const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=nfmt(Math.round(n*e));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 const nfmt=v=>new Intl.NumberFormat('en-IN').format(v);
 function play(sec){if(!sec)return;
  if(!sec.classList.contains('seen')){return} // runs when the section scrolls into view
  sec.classList.remove('play');void sec.offsetWidth;sec.classList.add('play');
- for(const el of sec.querySelectorAll('.cnt'))countUp(el);
- for(const el of sec.querySelectorAll('.nbig')){const v=+el.textContent.replace(/[^\d]/g,'');if(el.textContent.trim()&&/^\s*[\d,]+\s*$/.test(el.textContent)){el.dataset.n=v;countUp(el)}}}
+}
 // any part of a section in view counts: a share of a tall section (the feed, after Show more) could never be reached, leaving it blank
 const seenIO=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){en.target.classList.add('seen');play(en.target);seenIO.unobserve(en.target)}},{rootMargin:'0px 0px -10% 0px'});
 for(const el of $$('.sec'))seenIO.observe(el);
@@ -547,14 +544,80 @@ document.addEventListener('click',e=>{
  const as=e.target.closest('.allst');if(as){for(const t of $$('#airp tr.xs'))t.classList.remove('hide');as.remove();return}
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
-// One line of the record is open at a time (details name="ln"). The address keeps it, so a link, a refresh or Back opens the same one.
-const instant=el=>el.scrollIntoView({block:'start',behavior:'instant'});
-function openAt(){const el=location.hash.length>1&&document.getElementById(location.hash.slice(1)),d=el&&el.closest('main details');if(!d)return;
- for(let x=d;x;x=x.parentElement.closest('details'))x.open=true;requestAnimationFrame(()=>instant(el))}
-for(const d of $$('main details[name=ln]'))d.addEventListener('toggle',()=>{
- if(d.open){d.classList.add('seen');play(d);const at=document.getElementById(location.hash.slice(1));if(!at||!d.contains(at))history.replaceState(history.state,'','#'+d.id);const y=d.getBoundingClientRect().top;if(y<0||y>innerHeight*.8)instant(d)} // a longer one closed above it, so it moved
- else if(location.hash==='#'+d.id)history.replaceState(history.state,'',location.pathname+location.search)});
-addEventListener('hashchange',openAt);document.addEventListener('click',e=>{const a=e.target.closest('main a[href^="#"]');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();openAt()}});openAt();
+// Keep native disclosures until the navigation and the original panels are ready.
+const topics=$('#topics'), panels=[$('#swipe'),...$$('#record > details.ln')];
+const links=panels.map(p=>topics.querySelector('[href="#'+p.id+'"]'));
+const latest=panels[0];
+let current=latest;
+for(const panel of panels.slice(1)){
+ const summary=panel.querySelector('summary'), title=document.createElement('div');
+ title.className='topicTitle';
+ while(summary.firstChild)title.append(summary.firstChild);
+ summary.hidden=true;
+ summary.after(title);
+ panel.removeAttribute('name');
+}
+$('#h-rec').classList.add('sr');
+$('#record > a.ln').hidden=true;
+topics.hidden=false;
+document.body.classList.add('views');
+function available(p){return !p.hidden&&!p.classList.contains('hide')}
+function selectTopic(panel,align=false){
+ current=panel;
+ panels.forEach((p,i)=>{
+  const chosen=p===panel;
+  p.classList.toggle('offstage',!chosen);
+  if(chosen)links[i].setAttribute('aria-current','location');
+  else links[i].removeAttribute('aria-current');
+  if(p!==latest){
+   p.open=chosen;
+   if(chosen){p.classList.add('seen');play(p)}
+  }
+ });
+ if(align){
+  const anchor=innerHeight<=480?panel:$("#top");
+  const top=scrollY+anchor.getBoundingClientRect()[anchor===panel?"top":"bottom"]-(hd.offsetHeight+(parseFloat(getComputedStyle(hd).top)||0));
+  scrollTo({top,behavior:'instant'});
+ }
+}
+function syncTopics(){
+ topics.querySelector('[href="memory"]').hidden=beta();
+ panels.forEach((p,i)=>links[i].hidden=!available(p));
+ if(!available(current)){
+  history.replaceState(history.state,'',location.pathname+location.search);
+  selectTopic(latest);
+ }
+}
+const topicCoverage=new MutationObserver(syncTopics);
+for(const p of panels)topicCoverage.observe(p,{attributes:true,attributeFilter:['hidden','class']});
+document.addEventListener('livable:city',syncTopics);
+function openAt(){
+ const target=document.getElementById(location.hash.slice(1));
+ const panel=panels.find(p=>p.contains(target));
+ if(panel&&!available(panel)){history.replaceState(history.state,'',location.pathname+location.search);selectTopic(latest);return}
+ if(panel||!location.hash||target===$('#record'))selectTopic(panel||latest,!!target);
+ if(!target)return;
+ for(let d=target.closest('main details');d;d=d.parentElement.closest('details'))d.open=true;
+ if(target!==panel&&target!==$('#record'))target.scrollIntoView({block:'start',behavior:'instant'});
+}
+addEventListener('hashchange',openAt);
+addEventListener('popstate',()=>{
+ const requested=new URLSearchParams(location.search).get('city')||'bhopal';
+ if(ORDER.includes(requested)&&requested!==city){setCity(requested);openAt()}
+});
+document.addEventListener('click',e=>{
+ const a=e.target.closest('main a[href^="#"]');
+ if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ if(topics.contains(a)||a.hash===location.hash){
+  e.preventDefault();
+  if(a.hash!==location.hash)history.pushState(null,'',a.hash);
+  openAt();
+ }
+});
+if(window.ResizeObserver)new ResizeObserver(()=>{
+ document.body.style.setProperty('--topics-height',topics.offsetHeight+'px');
+}).observe(topics);
+document.body.style.setProperty('--topics-height',topics.offsetHeight+'px');
 const hd=document.querySelector('.hd'),shade=()=>hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',shade,{passive:true});shade(); // the header is clear over the picture until the page scrolls
 let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroGo(false)}},200)});
 LIVABLE_SAY(/[?&]hi\b/.test(location.search)||(()=>{try{return localStorage.getItem('livable-lang')==='hi'}catch(e){return false}})());
@@ -564,9 +627,10 @@ const VIEW='livable-city-view';
 addEventListener('pagehide',()=>{try{sessionStorage.setItem(VIEW,JSON.stringify({city,lang:LANG,scope:newsCity,q:S.q,topic:S.topic,when:S.when,filters:!$('#filters').classList.contains('hide'),more:$('#newsMore').getAttribute('aria-expanded')==='true',lists:$$('main .tdf').map(d=>d.open)}))}catch(e){}});
 const was=(()=>{try{const n=performance.getEntriesByType('navigation')[0];return n&&n.type!=='navigate'&&JSON.parse(sessionStorage.getItem(VIEW))||null}catch(e){return null}})();
 if(was){
- if(CITYN[was.city])city=was.city;
+ if(!qcity&&CITYN[was.city])city=was.city;
  setLang(was.lang);S.q=was.q||'';S.topic=was.topic||'';S.when=was.when||'';$('#q').value=S.q;$('#topic').value=S.topic;$('#when').value=S.when;
  if(was.filters)$('#ftoggle').click();
  $$('main .tdf').forEach((d,i)=>{d.open=!!(was.lists||[])[i]})}
 setCity(city,0,was);
+syncTopics();openAt();
 })();

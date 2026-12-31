@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — Keep the chosen city when switching features
+
+- Around opens the same city in Know Your City. Dehradun contacts are still available in Around. Checked English and Hindi navigation in Chromium for all six cities.
+
 ## 2027-01-01 — One city topic at a time
 
 - Know Your City now has a pinned English/Hindi topic selector on all six city views. The links follow local coverage. Bhopal’s history still opens the Upper Lake timeline. Existing disclosures remain available if JavaScript is off.

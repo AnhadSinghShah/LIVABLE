@@ -527,7 +527,8 @@ const ORDER=Object.keys(CITYN);
 function setCity(c,dir=0,was=null){city=c;document.documentElement.classList.toggle('beta-city',beta()); // Lucknow shows a personal aside above the footer (#sid), away from city information
  try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
- for(const a of $$('[data-around]'))a.href=city==='bhopal'?'./':'nearme/'+city; // Around's home page is Bhopal's
+ const hindi=$('#hdLang').lang==='en';
+ for(const a of $$('[data-around]'))a.href=city==='bhopal'?(hindi?'hi/':'./'):'nearme/'+city+(hindi?'?hi=1':'');
  $('#cityPick').value=c;
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
  if(dir&&!RMQ.matches)for(const el of $$('.rec,.swp'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});

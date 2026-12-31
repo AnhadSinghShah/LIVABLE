@@ -28,7 +28,9 @@ window.LIVABLE_TALLY=(what,source)=>{try{
 /* On every page. SAY puts the menus and cards that carry both languages (data-hi, data-en) into one of them.
    INFO is the small ⓘ and the longer text behind it: a sheet on phones, a card on wider screens (styles.css). The browser opens it, no script needed; html must be safe already. */
 window.LIVABLE_SAY=hi=>{for(const e of document.querySelectorAll('[data-hi],[data-en]')){const d=e.dataset;if(!d.hi)d.hi=e.textContent;if(!d.en)d.en=e.textContent;e.textContent=hi?d.hi:d.en;e.lang=hi?'hi':'en'}
- const b=document.getElementById('hdLang');if(b){b.textContent=hi?'English':'हिंदी';b.lang=hi?'en':'hi'}};
+ const b=document.getElementById('hdLang');if(b){b.textContent=hi?'English':'हिंदी';b.lang=hi?'en':'hi'}
+ // the three features keep the language
+ for(const a of document.querySelectorAll('.nav a:not([aria-current]),.mn .fts a')){const p=a.pathname;a.href=p==='/'||p==='/hi/'?(hi?'/hi/':'/'):p+(hi?'?hi=1':'')}};
 // The language switch in the header: a page's own script turns the page (its hidden button), other pages open their twin. The choice stays in this browser.
 if(typeof document==='object'&&document.addEventListener)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hdLang');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  const own=document.getElementById('arLang')||document.getElementById('cvLang'),hi=a.lang==='hi';

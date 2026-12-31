@@ -117,6 +117,12 @@ const three=()=>{const t=tile();return `${top(1)}<h1 id="fxH" tabindex="-1">${L(
 const opt=()=>{const e=$('cvOpt');if(e)e.textContent=F.need==='other'?L('(say what it is)','(क्या है, लिखें)'):L('(optional)','(ज़रूरी नहीं)')};
 function draw(focus){
  document.documentElement.lang=L('en','hi');X.say();document.title=L('Report a civic problem in Bhopal · LIVABLE','भोपाल में समस्या बताएं · LIVABLE');
+ if(city==='dehradun'&&(!X.open||!X.on(city))){
+  box.className='';
+  box.innerHTML=shut(L('Reporting is closed in Dehradun.','देहरादून में अभी शिकायत दर्ज नहीं होती।'),
+   L('For Dehradun, call the water, power or municipal office directly.','देहरादून में जल संस्थान, बिजली दफ्तर या नगर निगम को सीधे कॉल करें।'),L('/dehradun/contacts','/hi/dehradun/contacts'));
+  return
+ }
  if(!X.open||!X.on(city)){box.className='';box.innerHTML=X.open?shut(L(`Coming soon in ${X.cityName(city)}.`,`${X.cityName(city)} में जल्द।`),L('Bhopal is first. LIVABLE has the official numbers for your city.','पहले भोपाल। आपके शहर के आधिकारिक नंबर LIVABLE पर हैं।'),`/nearme/${city}`):shut(L('Not open yet.','अभी शुरू नहीं हुआ।'),L('Until then, LIVABLE has the official number for your problem.','तब तक आपके शहर के आधिकारिक नंबर LIVABLE पर हैं।'),'./');return}
  if(at>1&&!F.need)at=1;if(at>2&&!F.shots.photo)at=2;
  box.className='fx-s'+at;box.innerHTML=[one,two,three][at-1]();

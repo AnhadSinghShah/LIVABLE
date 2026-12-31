@@ -23,9 +23,10 @@ def part(name, tag, id_):
 
 def test_every_saved_value_carries_its_source_and_time():
     for page in ("city.html",):
-        for tag, id_ in (("p", "hfact"), ("div", "airp")):
-            text = part(page, tag, id_)
-            assert re.search(r"\d+", text) and re.search(TIME, text) and snapshot.esc(SAVED["air"]["source"]) in text and "Saved " in text, (page, id_)
+        text = part(page, "div", "airp")
+        assert re.search(r"\d+", text) and re.search(TIME, text) and snapshot.esc(SAVED["air"]["source"]) in text and "Saved " in text, page
+        assert re.search(r"\d+", part(page, "em", "ixAir")) and "Saved " in part(page, "em", "ixAir") and re.search(TIME, part(page, "span", "ixAirS"))
+        assert re.search(r"\d+", part(page, "em", "ixNews")) and "Saved " in part(page, "em", "ixNews")
         stories = part(page, "ol", "swList").split("</li>")[:-1]
         assert 1 <= len(stories) <= 3
         for s, d in zip(stories, SAVED["news"]["top"]):

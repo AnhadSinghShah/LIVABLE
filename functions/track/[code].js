@@ -12,7 +12,7 @@ export async function onRequestGet({ request, env, params }) {
   if (!got.ok) return page(env, url, '/track', { parts: { tkT: X.L('No case has this code', 'इस कोड की कोई शिकायत नहीं है'), tkL: X.L('Check the code and try again.', 'कोड देखकर फिर कोशिश करें।'), tk: form }, status: 404, index: false, hi, list: false });
   const t = got.data;
   if (t.status === 'removed') return page(env, url, '/track', { parts: { tkT: code, tkL: '', tk: CASE.html(t, { today: X.today() }) }, status: 410, index: false, hi, list: false });
-  const parts = { tkT: X.need(t.need), tkL: '', tk: `<p class="ar-row">${X.langBtn()}<a class="btn" href="/track">${X.L('All cases', 'सभी शिकायतें')}</a></p>${CASE.html(t, { today: X.today() })}` };
+  const parts = { tkT: X.need(t.need), tkL: '', tk: `${X.langBtn()}<p class="ar-row"><a class="btn" href="/track${hi ? '?hi' : ''}">${X.L('My slips', 'मेरी पर्चियां')}</a></p>${CASE.html(t, { today: X.today() })}` };
   const h = CASE.head(t), image = t.card ? `${globalThis.LIVABLE_CONFIG.supabaseUrl}/storage/v1/object/public/cases/${t.card}` : undefined;
   return page(env, url, '/track', { parts, title: h.title, desc: h.desc, canon: `/track/${t.code}`, image, hi, list: false });
 }

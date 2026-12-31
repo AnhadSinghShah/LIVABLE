@@ -1,4 +1,4 @@
-/* On every page: "My reports", when this phone has sent any, and the "Around" pill where there is one. About the pill: the next page opened so fast that nobody saw the press animation (styles.css, reel.css), so it waits for it.
+/* On every page: the count on the "My slips" tab, and the "Around" pill where there is one. About the pill: the next page opened so fast that nobody saw the press animation (styles.css, reel.css), so it waits for it.
    A click for a new tab, or a device set to less motion, opens at once. Without this script the link still works. */
 'use strict';
 document.addEventListener('click',e=>{
@@ -10,7 +10,6 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{const a=e.target.closest('.bk a');if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  if(history.length>1&&document.referrer.startsWith(location.origin+'/')){e.preventDefault();history.back()}});
 addEventListener('pageshow',()=>{for(const a of document.querySelectorAll('.toaround'))a.classList.remove('go')}); // back button: ready to press again
-// complaints sent from this phone (civic.js keeps them); nothing is asked of the database until the page is opened
-try{const n=JSON.parse(localStorage.getItem('livable-mine')||'[]').length;
- if(n&&!/^\/(track|admin)/.test(location.pathname)){const a=document.createElement('a'),hi=localStorage.getItem('livable-lang')==='hi'||document.documentElement.lang==='hi';
-  a.className='mycp';a.href='/track';a.lang=hi?'hi':'en';a.textContent=`${hi?'मेरी शिकायतें':'My reports'} (${n})`;document.body.append(a)}}catch(e){}
+// how many slips this phone keeps, on the "My slips" tab: complaint numbers saved after a call (nearme.js) and cases made here (civic.js). Nothing is asked of the database.
+window.LIVABLE_COUNT=()=>{try{const n=['livable-complaints','livable-mine'].reduce((a,k)=>a+JSON.parse(localStorage.getItem(k)||'[]').length,0),t=document.querySelector('.nav .ic-fx');if(!t)return;
+ const had=t.parentNode.querySelector('.ct');if(had)had.remove();if(n)t.parentNode.append(Object.assign(document.createElement('span'),{className:'ct',textContent:n}))}catch(e){}};LIVABLE_COUNT();

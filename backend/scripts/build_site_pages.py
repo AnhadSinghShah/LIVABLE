@@ -37,7 +37,7 @@ CITIES = ["bhopal", "dehradun", "delhi", "mumbai", "bengaluru", "lucknow"]
 # "-later" files are fetched once the page is on the screen (script type="later", see config.js).
 BUNDLES = {
     **{f"around-{c}.js": ["nearme-data.js", f"nearme-data/{c}.js", "nearme-services.js", *(["nearme-areas.js"] if c == "bhopal" else []), "nearme-needs.js", "nearme-ads.js", "nearme.js"] for c in CITIES},
-    "city.js": ["sky.js", "calm.js", "reel-cards.js", "hero.js", "app.js"],
+    "city.js": ["calm.js", "reel-cards.js", "app.js"],
     "city-later.js": ["city-numbers.js", "numbers.js", "representatives-data.js", "representatives.js", "pill.js"],
     "report.js": ["nearme-data.js", "nearme-data/bhopal.js", "nearme-services.js", "nearme-areas.js", "nearme-needs.js", "channels.js", "photo.js", "civic.js", "report.js", "pill.js"],
     "track.js": ["nearme-services.js", "nearme-needs.js", "channels.js", "zones.js", "photo.js", "civic.js", "ladder.js", "case.js", "share-card.js", "track.js", "pill.js"],
@@ -325,77 +325,62 @@ def service_ld(g, hi):
 
 HI_SHELL = (('<html lang="en">', '<html lang="hi">'), ('content="en_IN"', 'content="hi_IN"'), ('<nav aria-label="Skip">', '<nav aria-label="Skip" lang="en">'))
 
-# The three things to do here: icon, address, name, what it is for. Written into every page's header, menu and footer by shell().
-FEATURES = [("ar", "", ("Around", "आस-पास"), ("Who to call, now", "किसे कॉल करें, अभी")),
-            ("fx", "report", ("Fix It", "ठीक कराएं"), ("Report it with one photo", "एक फ़ोटो से बताएं")),
-            ("kc", "city", ("Know Your City", "अपना शहर जानिए"), ("Air, public money, news", "हवा, सरकारी पैसा, खबरें"))]
-# The footer's map of the site; True: the page has a Hindi twin under hi/. The report is the month of the saved counts (snapshot.json), so it moves on by itself.
-BAND = [("bhopal/councillors", ("85 Wards", "85 वार्ड"), True), ("bhopal/zones", ("21 Zones", "21 ज़ोन"), True), ("memory", ("Upper Lake Memory", "बड़े तालाब का रिकॉर्ड"), False), (f"report/bhopal/{snapshot.month()}", ("Monthly Report", "मासिक रिपोर्ट"), False),
-        ("methodology", ("Methodology", "हम कैसे गिनते हैं"), False), ("about", ("About", "LIVABLE के बारे में"), False), ("privacy", ("Privacy", "निजता"), False)]
-HOME_BAND = [("bhopal/councillors", ("Wards", "वार्ड"), True), ("memory", ("Memory", "शहर की याद"), False), ("about", ("About", "परिचय"), False)]
-# the other pages, for the menu and the footer; True: the page has a Hindi twin under hi/
-MORE = [("track", ("Track a problem", "समस्या पर नज़र रखें"), False), ("guide", ("Every guide", "सभी गाइड"), True), ("bhopal/power-cuts", ("Power cuts", "बिजली कटौती"), True), ("scorecard", ("Scorecard", "स्कोरकार्ड"), False),
-        ("moderation", ("What we publish", "हम क्या छापते हैं"), False), ("corrections", ("Corrections", "सुधार"), False), ("terms", ("Terms", "शर्तें"), False)]
+# The three places of the site: icon, address, name. Tabs at the top on a laptop, along the bottom on a phone. Written into every page by shell().
+FEATURES = [("ar", "", ("Get help", "मदद")), ("fx", "track", ("My slips", "मेरी पर्चियां")), ("kc", "city", ("Bhopal", "भोपाल"))]
+# The footer, the same everywhere; True: the page has a Hindi twin under hi/. Everything else is one tap further, on /everything.
+BAND = [("everything", ("Everything here", "यहां सब कुछ"), True), ("methodology", ("Methodology", "हम कैसे गिनते हैं"), False), ("corrections", ("Corrections", "सुधार"), False),
+        ("privacy", ("Privacy", "निजता"), False), ("terms", ("Terms", "शर्तें"), False), ("about", ("About", "LIVABLE के बारे में"), False)]
+IN_PLACE = ("city.html", "report.html", "track.html", "month.html", "nearme.html")  # written in both languages by their own scripts
 
 
 def feature(f, base, hi, here=None):
-    """One feature as a link: icon, name, purpose. The other language travels in data-hi or data-en, for the pages that change language in place (LIVABLE_SAY in config.js)."""
-    key, path, name, use = f
-
-    def say(tag, pair):
-        en, h = pair
-        return f"<{tag}>{en}</{tag}>" if not h else f'<{tag} lang="hi" data-en="{en}">{h}</{tag}>' if hi else f'<{tag} data-hi="{h}">{en}</{tag}>'
+    """One tab: icon and name. The other language travels in data-hi or data-en, for the pages that change language in place (LIVABLE_SAY in config.js)."""
+    key, path, (en, h) = f
+    say = f'<b lang="hi" data-en="{en}">{h}</b>' if hi else f'<b data-hi="{h}">{en}</b>'
     on = ' class="on" aria-current="page"' if here == key else ""
-    return f'<a{on} href="{(base + ("hi/" if hi and not path else path) or "./") + ("?hi=1" if hi and key == "fx" else "")}"><i class="ic ic-{key}" aria-hidden="true"></i><span>{say("b", name)}{say("small", use)}</span></a>'
-
-
-DOTS = '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg>'
+    return f'<a{on} href="{base + ("" if path else "hi/" if hi else "") + path or "./"}{"?hi=1" if hi and path else ""}"><i class="ic ic-{key}" aria-hidden="true"></i>{say}</a>'
 
 
 ARROW = '<svg class="i" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>'
 
 
 def back_to(name):
-    """Where ← Back leads from a page. None: one of the three pillars, or a page that has its own."""
+    """Where ← Back leads from a page. None: one of the three tabs, or a page that has its own."""
     hi, name = "hi/" if name.startswith("hi/") else "", name.removeprefix("hi/").removesuffix(".html")
-    if name in ("index", "city", "report") or name.startswith("nearme"):
+    if name in ("index", "city", "report", "track") or name.startswith("nearme"):
         return None
-    if name in ("track", "scorecard", "month"):
-        return "track" if name != "track" else "report"
+    if name in ("scorecard", "month"):
+        return "track"
     if name == "memory":
         return "city"
     return hi + ("guide" if name.startswith("guide/") else "bhopal/zones" if re.match(r"bhopal/(zone-|pin/)", name) else "bhopal/councillors" if name.startswith("bhopal/ward/") else "")
 
 
+def language(name, page, base, hi):
+    """The switch in the header: the page's twin when it has one, the same page turned in place when its script knows both languages, nothing when there is no Hindi."""
+    twin = re.search(rf'<link rel="alternate" hreflang="{"en" if hi else "hi"}" href="{SITE}/([^"]*)">', page)
+    if not twin and name not in IN_PLACE and not name.startswith("nearme/"):
+        return ""
+    to = base + twin[1] if twin else "?hi=1"
+    return f'  <a class="hb" id="hdLang" href="{to or "./"}" lang="{"en" if hi else "hi"}"{"" if twin else " data-flip"}>{"English" if hi else "हिंदी"}</a>\n'
+
+
 def shell(name, page):
-    """The header, its ⋮ menu and the footer links, the same on every page. Know your city has sections and a search of its own, so there only the features are written."""
+    """The header, its three tabs and the footer links, the same on every page."""
     if '<header class="hd"' not in page:
         return page
     base = re.search(r'<a class="brand" href="([^"]*)"', page)[1].removeprefix("./")
-    hi, city = '<html lang="hi">' in page, name == "city.html"
-    here = "fx" if name in ("report.html", "track.html", "month.html", "scorecard.html") else "kc" if city or name == "memory.html" else "kc" if name.startswith(("bhopal/", "hi/bhopal/")) else "ar" if name.startswith(("nearme", "guide", "hi/guide", "find")) or name in ("index.html", "hi/index.html") else ""
-    nav, all3 = ("".join(feature(f, base, hi, at) for f in FEATURES) for at in (here, None))
-    top = f'  <nav class="nav" aria-label="Main">{nav}</nav>\n'
-    def small(links):
-        return [f'<a href="{base}{"hi/" if hi and twin else ""}{x}"' + (f">{h}</a>" if hi else f' data-hi="{h}">{en}</a>') for x, (en, h), twin in links]
-    pillars = [("hi/" if hi and not path else path or "./", names, False) for _, path, names, _ in FEATURES]
-    band = "".join(small([(x if base == "" or x != "./" else "", names, twin) for x, names, twin in pillars + BAND]))
-    foot = f'  <p class="fl">{" · ".join(small(MORE))}</p>\n'
-    if name in ("index.html", "hi/index.html"):  # the home page: one calm line; everything else is in the ⋮ menu and in the footer of every other page
-        band, foot = "".join(small([(x if base == "" or x != "./" else "", names, twin) for x, names, twin in pillars + HOME_BAND])), ""
-        page = page.replace("<footer>", '<footer class="home1">').replace('<div class="wrap fb">', '<div class="wrap">')
-    page = re.sub(r'<div class="fts">.*?</div>', lambda _: f'<div class="fts">{all3}</div>', page, flags=re.S)
-    if city:
-        page = re.sub(r'  <nav class="nav" aria-label="Main">.*?</nav>\n', lambda _: top, page, count=1)
-    else:
-        menu = f'  <button type="button" class="ib" popovertarget="mn" aria-label="Menu">{DOTS}</button>\n  <nav class="mn" id="mn" popover aria-label="All pages"><div class="fts">{all3}</div><hr>{"".join(small(MORE + BAND))}</nav>\n'
-        page, n = re.subn(r'(<header class="hd".*?<a class="brand"[^\n]*\n).*?( </div>\n</header>)', lambda m: m[1] + top + menu + m[2], page, count=1, flags=re.S)
-        assert n == 1, name
-    say = (f'LIVABLE सरकार नहीं है। <a href="mailto:{MAIL}">{MAIL}</a>। इमरजेंसी: <a href="tel:112">112</a>' if hi else
-           f'<span data-hi="LIVABLE सरकार नहीं है।">Livable is not the government.</span> <a href="mailto:{MAIL}">{MAIL}</a>. <span data-hi="इमरजेंसी:">Emergency:</span> <a href="tel:112">112</a>')
-    page, n = re.subn(r'(<footer.*?)  (?:<div class="fts">|<nav class="map"|<p[^>]*><a href="[^\n]*(?:Privacy|निजता)</a></p>).*?( </div>\n</footer>)',
-                      lambda m: f'{m[1]}  <nav class="map" aria-label="Site map">{band}</nav>\n{foot}  <p class="gov">{say}</p>\n{m[2]}', page, count=1, flags=re.S)
-    assert n == 1 or "<footer" not in page, f"{name}: the footer's links were not found"
+    hi = '<html lang="hi">' in page
+    here = "fx" if name in ("report.html", "track.html", "month.html", "scorecard.html") else "ar" if name.startswith(("nearme", "guide", "hi/guide", "find", "bhopal/power", "hi/bhopal/power")) or name in ("index.html", "hi/index.html") else "kc" if name in ("city.html", "memory.html") or name.startswith(("bhopal/", "hi/bhopal/")) else ""
+    nav = "".join(feature(f, base, hi, here) for f in FEATURES)
+    sos = '<span class="w">इमरजेंसी </span>112' if hi else '<span class="w" data-hi="इमरजेंसी ">Emergency </span>112'
+    top = f'  <nav class="nav" aria-label="Main">{nav}</nav>\n{language(name, page, base, hi)}  <a class="hb sos" href="tel:112">{sos}</a>\n'
+    page, n = re.subn(r'(<header class="hd".*?<a class="brand"[^\n]*\n).*?( </div>\n</header>)', lambda m: m[1] + top + m[2], page, count=1, flags=re.S)
+    assert n == 1, name
+    band = "".join(f'<a href="{base}{"hi/" if hi and twin else ""}{x}"' + (f">{h}</a>" if hi else f' data-hi="{h}">{en}</a>') for x, (en, h), twin in BAND)
+    say = (f'LIVABLE सरकार नहीं है। <a href="mailto:{MAIL}">{MAIL}</a>' if hi else f'<span data-hi="LIVABLE सरकार नहीं है।">Livable is not the government.</span> <a href="mailto:{MAIL}">{MAIL}</a>')
+    page, n = re.subn(r'<footer.*?</footer>', lambda _: f'<footer>\n <div class="wrap">\n  <nav class="map" aria-label="Site map">{band}</nav>\n  <p class="gov">{say}</p>\n </div>\n</footer>', page, count=1, flags=re.S)
+    assert n == 1 or "<footer" not in page, f"{name}: the footer was not found"
     if (back := back_to(name)) is not None:  # a link first; pill.js goes back in the phone's own history when the visitor came from another page here
         page = re.sub(r' <p class="bk">.*?</p>\n', "", page)
         words = "वापस" if hi else "Back"
@@ -964,6 +949,31 @@ def guide_index(data, hi=False):
     return swap(s, *HI_SHELL) if hi else s
 
 
+# /everything: every page of the site under the tab it belongs to. True: the page has a Hindi twin under hi/.
+EVERYTHING = [(("Get help", "मदद"), [("", ("Who to call", "किसे कॉल करें"), 1), ("guide", ("Every guide", "सभी गाइड"), 1), ("bhopal/power-cuts", ("Power cuts today and tomorrow", "आज और कल की बिजली कटौती"), 1), ("bhopal/zones", ("Zone offices, all 21", "सभी 21 ज़ोन दफ्तर"), 1),
+                                    ("bhopal/services", ("Which office fixes what, and how sure we are", "कौन सा दफ्तर क्या ठीक करता है"), 0), ("nearme/dehradun", ("Other cities, in Beta: Dehradun", "दूसरे शहर (Beta): देहरादून"), 0), ("nearme/delhi", ("Delhi", "दिल्ली"), 0),
+                                    ("nearme/mumbai", ("Mumbai", "मुंबई"), 0), ("nearme/bengaluru", ("Bengaluru", "बेंगलुरु"), 0), ("nearme/lucknow", ("Lucknow", "लखनऊ"), 0)]),
+              (("My slips", "मेरी पर्चियां"), [("track", ("Your slips, and cases still open in Bhopal", "आपकी पर्चियां, और भोपाल में बाकी शिकायतें"), 0), ("report", ("Report a problem with one photo", "एक फ़ोटो से समस्या बताएं"), 0),
+                                         ("scorecard", ("Scorecard", "स्कोरकार्ड"), 0), (f"report/bhopal/{snapshot.month()}", ("Monthly report", "मासिक रिपोर्ट"), 0)]),
+              (("Bhopal", "भोपाल"), [("city", ("The city today: air, money, promises, news", "आज का शहर: हवा, पैसा, वादे, खबरें"), 0), ("bhopal/councillors", ("Councillors of all 85 wards", "सभी 85 वार्ड के पार्षद"), 1), ("memory", ("The Upper Lake, year by year", "बड़ा तालाब, साल दर साल"), 0),
+                                    ("reel", ("Swipe through today", "आज की खबरें, एक-एक करके"), 0)]),
+              (("About LIVABLE", "LIVABLE के बारे में"), [("about", ("What this is, and who makes it", "यह क्या है, और कौन बनाता है"), 0), ("methodology", ("Methodology: how we check and label", "हम कैसे जांचते और लेबल करते हैं"), 0), ("corrections", ("Corrections", "सुधार"), 0),
+                                                     ("moderation", ("What we publish", "हम क्या छापते हैं"), 0), ("privacy", ("Privacy", "निजता"), 0), ("terms", ("Terms", "शर्तें"), 0)])]
+
+
+def everything_page(hi=False):
+    root = "../" if hi else ""
+
+    def link(x, names, twin):
+        english = ' <span class="small">(अंग्रेज़ी में)</span>' if hi and not twin and x in ("bhopal/services", "city", "memory", "reel", "about", "methodology", "corrections", "moderation", "privacy", "terms") else ""
+        return f'<li><a href="{(x or "./") if twin or not hi else root + x + ("?hi=1" if x in ("track", "report", "city") else "")}">{esc(names[hi])}</a>{english}</li>'
+    body = f" <h1>{'यहां सब कुछ' if hi else 'Everything here'}</h1>\n" + "\n".join(f' <h2>{t[hi]}</h2>\n <ul class="all">{"".join(link(*x) for x in rows)}</ul>' for t, rows in EVERYTHING)
+    s = list_page(("hi/" if hi else "") + "everything", "LIVABLE के सभी पेज: भोपाल के नंबर, शिकायतें और शहर की जानकारी" if hi else "Everything on LIVABLE: every page, in one list",
+                  "LIVABLE के सभी पेज एक जगह: किसे कॉल करें, आपकी पर्चियां, भोपाल की जानकारी, और हम कैसे जांचते हैं।" if hi else "Every page of LIVABLE in one list: who to call, your slips and public cases, the city today, and how the facts are checked.", body)
+    s = s.replace("</head>", twins("everything") + "</head>", 1)
+    return swap(s, *HI_SHELL) if hi else s
+
+
 def power_cuts_page(data, hi=False):
     """Today's and tomorrow's newspaper lists, filled in by functions/bhopal/power-cuts.js or, without it, by power-cuts.js; who to call is written in the page."""
     def t(en, h):
@@ -992,7 +1002,7 @@ def power_cuts_page(data, hi=False):
 def sitemap(data, areas):
     """No lastmod: a date nobody updates is worse than none, and search engines treat it as optional."""
     urls = [SITE + p for p in PAGES]
-    twice = ["", "guide", *(f"guide/{x}" for x in GUIDES), "bhopal/zones"] + [f"bhopal/zone-{n}" for n in range(1, 22)] + ["bhopal/power-cuts", "bhopal/councillors"] + [f"bhopal/ward/{n}" for n in range(1, 86)] + [f"bhopal/pin/{p}" for p in sorted(areas)]
+    twice = ["", "guide", *(f"guide/{x}" for x in GUIDES), "everything", "bhopal/zones"] + [f"bhopal/zone-{n}" for n in range(1, 22)] + ["bhopal/power-cuts", "bhopal/councillors"] + [f"bhopal/ward/{n}" for n in range(1, 86)] + [f"bhopal/pin/{p}" for p in sorted(areas)]
     urls[:0] = [f"{SITE}/{hi}{x}" for x in twice for hi in ("", "hi/")]
     urls.append(f"{SITE}/report/bhopal/{snapshot.month()}")  # the other cities' pages are Beta: they stay open, and come here when they match Bhopal
     rows = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls)
@@ -1073,6 +1083,14 @@ def around_css(css, used):
     return f"/* Cut from styles.css by backend/scripts/build_site_pages.py: only what the home page and the city pages use. Do not edit. */\n{css}\n"
 
 
+def scale(css):
+    """Lengths are written in px and sent as rem and em, so that a reader's larger text setting makes everything larger and the layout follows it."""
+    def em(unit, m):
+        return m[0] if float(m[1]) < 2 else f"{float(m[1]) / 16:.5f}".rstrip("0").rstrip(".") + unit
+    parts = re.split(r'(url\("data:.*?"\)|@media[^{]*)', css)
+    return "".join(re.sub(r"(?<![\w.#])(\d*\.?\d+)px", lambda m: em("em", m), p) if p.startswith("@media") else p if p.startswith("url(") else re.sub(r"(?<![\w.#])(\d*\.?\d+)px", lambda m: em("rem", m), p) for p in parts)
+
+
 def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()[:10]
 
@@ -1090,7 +1108,7 @@ def bundle(files):
         if x not in done:
             stem, kind = x.rsplit(".", 1)
             if kind == "css":
-                text = minify.string("text/css", read(x).replace("url(fonts/", "url(../fonts/").replace("url(img/", "url(../img/"))
+                text = minify.string("text/css", scale(read(x)).replace("url(fonts/", "url(../fonts/").replace("url(img/", "url(../img/"))
             else:
                 text = "'use strict';\n" + "\n;".join(read(f) for f in BUNDLES.get(x, [x]))
                 if x == "sky-worker.js":  # the worker carries sky.js itself
@@ -1129,6 +1147,7 @@ def build():
     files["hi/index.html"] = hindi_home(files["index.html"], data)
     services, channels = load_services(), json.loads((FRONTEND / "bhopal/channels.json").read_text(encoding="utf-8"))
     files |= {f"{h}guide/{k}.html": guide_page(data, services, channels, k, bool(h)) for k in GUIDES for h in ("", "hi/")} | {f"{h}guide.html": guide_index(data, bool(h)) for h in ("", "hi/")}
+    files |= {f"{h}everything.html": everything_page(bool(h)) for h in ("", "hi/")}
     files |= bhopal_lists(data)
     files |= {f"{h}bhopal/power-cuts.html": power_cuts_page(data, bool(h)) for h in ("", "hi/")}
     areas = load_areas()

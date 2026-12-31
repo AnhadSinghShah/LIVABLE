@@ -47,7 +47,7 @@ export async function pulse(read, now) {
     part(Promise.all(Object.keys(LABELS).map((label) => search({ label, date_from: since, lim: 50 }))).then((r) => r.flat().filter((x) => now - Date.parse(x.sort_date) <= 24 * H)), news),
     part(read('public_complaints', { city: 'eq.bhopal', status: 'in.(registered,sent,escalated)', select: 'code,need,area,ward,pin,made_on,metoo', limit: 200 }), fixit),
   ]);
-  return `*Bhopal Pulse* · ${IST({ weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(now))}\n\n*Air*\n${a}\n\n*Power*\n${p}\n\n*News*\n${n}\n\n*Fix It: can you help?*\n${f}\n\n${SITE}\n`;
+  return `*Bhopal Pulse* · ${IST({ weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(now))}\n\n*Air*\n${a}\n\n*Power*\n${p}\n\n*News*\n${n}\n\n*Open cases: can you help?*\n${f}\n\n${SITE}\n`;
 }
 
 export async function onRequestGet() {

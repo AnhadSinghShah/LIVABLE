@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-31 — Know Your City: the painted city returns, the page stays short
+
+- `/city` opens with the painted lake again, the city's name in Instrument Serif with its blush asterisk, "Know your city. *Beyond what you're told.*" and "Swipe through today", taken from Git history. The other cities have their drawn skies back.
+- Today's cards rise over the foot of the painting. "Read today as a list" opens the same stories as text, with topics to follow. The cards go round once and then rest.
+- Below them is one list, "Bhopal, on the record": air, what is still open, public money, who represents you, what came before (the Upper Lake timeline), numbers, and the public record with its search. Each line carries its answer and opens where it stands, one at a time. The first three are larger, in mint, blush and lavender as before.
+- One round button beside the city's name changes the city. The row of six cities, the side-by-side panel and the separate section pages of the index are gone.
+- Every section, source, label and section link (`/city#air`, `/city#news` and the rest) is kept, and `#swipe` leads to today's cards again.
+- Page length with everything closed: about 2.3 screens on a laptop and 2.5 on a phone. The version before "the slip" was 9.7 and 13.2.
+- Two page-building scripts changed with it: the saved answers have new wording, and the page loads its hero script. The database and the functions did not change.
+- NOT DONE: the text inside the sections, and the answers for air and news, are still English in the Hindi view; the page says so. The section row and the header search of the older version stay out: the list is the section row, and search is one tap away in the public record. At 320 pixels with 200% text, the city figures and the MP panel still scroll sideways, as before.
+- NOT CHECKED: real phones, a screen reader, or any resident.
+
 ## 2026-12-31 — Around's first screen is calm again
 
 - Before anything is asked, the home page has its earlier composition, taken from Git history: one centred column, the painted lake at its earlier height (on a laptop it is slightly darker, because the headline measured 2.8 to 1 against the brightest cloud behind it and now measures 3.5), "Who to call in *Bhopal*" with the city menu as the headline, the pill search bar, one quiet bar with 112, 100, 101 and 108, and six problems with water and power larger. The other fourteen are under "More problems", 1090 as "Women's helpline" among them.

@@ -525,7 +525,6 @@ mark{background:var(--blush);color:var(--ink);border-radius:3px;padding:0 2px}
 /* ===== hero: half a screen, a moving sky per city (hero.js), opens from a card ===== */
 .hero{padding:0}
 /* the picture runs up behind the header and the city row, which are clear until the page scrolls (--up is their height) */
-.citypage{--up:134px}@media(max-width:720px){.citypage{--up:158px}}
 .js .citypage .hero{margin-top:calc(-1*var(--up))}
 /* on a phone the drawn skies have their sun behind the city's name */
 .hsky{position:absolute;inset:-28px;will-change:transform}
@@ -612,7 +611,7 @@ mark{background:var(--blush);color:var(--ink);border-radius:3px;padding:0 2px}
 .swt{display:flex;align-items:center;gap:10px}.swt h2{font-size:var(--h2)}
 .swdot{width:7px;height:7px;border-radius:50%;background:var(--blush)}
 .swa{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;}
-@media(min-width:961px){.swp .swdeck{grid-column:2;grid-row:1/3}}
+@media(min-width:861px){.swp .swdeck{grid-column:2;grid-row:1/3}}
 .citypage .swt h2{font-family:var(--sf);font-size:var(--hs);letter-spacing:-.02em;line-height:1.04}
 /* no box round the deck: the cards are the only surface */
 .swdeck{position:relative;display:block;height:400px;text-decoration:none;color:var(--ink);overflow:hidden;transition:transform .4s var(--ease)}
@@ -1053,26 +1052,62 @@ footer .gov{margin:8px 0 0;font-size:var(--s);color:var(--mut)}footer .gov a{col
 @media(max-width:350px){.ar:not(.ar-on) .ar-bar a{padding-inline:0;letter-spacing:-.02em}.ar:not(.ar-on) .ar-t:not(.top){gap:6px;padding-inline:8px 4px}.ar:not(.ar-on) .ar-t:not(.top) b{font-size:16px}}
 .lg .ar:not(.ar-on) .ar-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
 
-/* Bhopal: every line of the index carries its own answer; a line opens one thing at a time */
-.cw{font-size:clamp(68px,40px + 9vw,136px);line-height:.92;letter-spacing:-.03em}.cw:lang(hi){font-size:clamp(56px,48px + 6vw,96px);line-height:1.25}
-.cw .bp{color:var(--blush);font-size:.4em;vertical-align:.5em;line-height:0}.cw .pb{all:unset;cursor:pointer;padding:10px}.cw .pb:focus-visible{outline:3px solid var(--blush)}
-.cty{padding-top:12px;padding-bottom:48px}
-.cq{margin:12px 0 20px;max-width:34ch}.hin{color:var(--mut)}.hin:not([lang=hi]),.hin:empty{display:none}
-.idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--ld)}
-.idx a{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(0,auto);gap:1px 16px;align-items:center;min-height:64px;padding:12px 0;border-bottom:1px solid var(--ld);text-decoration:none}
-.idx b{font-weight:500;font-size:18px;line-height:1.3;overflow-wrap:normal}.idx a>span{grid-column:1;color:var(--mut);font-size:var(--s);line-height:1.4}
-.idx em{grid-row:1/3;grid-column:2;max-width:190px;font:400 30px/1.05 var(--sf);text-align:right}
-.idx .arr{font:400 20px/1 var(--f);color:var(--mut)}.idx a:hover b{text-decoration:underline;text-underline-offset:4px}
-.cts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.cts button{min-height:44px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:none;cursor:pointer;font-size:var(--s)}.cts [aria-current=true]{background:var(--iv);color:var(--ink);border-color:var(--iv)}
-.beta-city .bp{display:none}
-.citypage .cty .sec{display:none;padding:0}.citypage .cty .sec:is(:target,:has(:target)){display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-.cty .sec .wrap{margin:0;padding:0;opacity:1;transform:none}.cty .sec>h2,.citypage .cty .sec .sh h2{font:400 34px/1.1 var(--sf);letter-spacing:-.01em;color:inherit!important}.cty :is(h2,.sh h2):lang(hi){font-family:var(--f);line-height:1.3}
-.cb{margin:0 0 16px}.cty .airp{grid-template-columns:minmax(0,1fr)}
-@media(max-width:959px){.cty:has(.cv2 :target) .ix,.cty:not(:has(.cv2 :target)) .cv2{display:none}}
-@media(min-width:960px){
- .cty{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:start}
- .cb{display:none}.cv2{padding-top:24px}.cty:not(:has(.cv2 :target)) #air{display:grid!important;grid-template-columns:minmax(0,1fr);gap:16px}
- .cty .ngrid{grid-template-columns:repeat(2,minmax(0,1fr))}.cty .cols{grid-template-columns:minmax(0,1fr)}
+/* Know your city: the painted city, today, and seven lines of the record. A line opens where it stands, one at a time. */
+.citypage{--up:72px}.beta-city .bp{display:none!important}.hin{color:var(--mut)}.hin:not([lang=hi]),.hin:empty{display:none}
+.js .citypage .hd:not(.scrolled){background:none}
+.hero .frame{position:relative;overflow:hidden;display:flex;align-items:flex-end;min-height:clamp(540px,78vh,760px);min-height:clamp(540px,78svh,760px);background:radial-gradient(120% 80% at 70% 45%,#3b2d2a,#141218 70%);clip-path:inset(0 0 0 0 round 0px);transition:clip-path 1.15s cubic-bezier(.76,0,.24,1)}
+.hero .frame::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,11,10,.72),transparent 22%),linear-gradient(to bottom,transparent 38%,rgba(11,11,10,.5) 70%,rgba(11,11,10,.72) 86%,var(--bg) 100%);pointer-events:none}
+html:not(.js) .cpick{display:none}html:not(.js) .hero .frame{background:url(img/city/upper-lake-1600.webp) 50% 60%/cover}
+.hzoom{position:absolute;inset:0;transform-origin:50% 62%;animation:hBreathe 26s ease-in-out infinite alternate;transition:scale 1.6s cubic-bezier(.2,.7,.2,1)}
+.hzoom :is(canvas,.photo){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.hbot{position:relative;z-index:2;flex:none;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:end;gap:clamp(28px,6vw,96px);padding-block:var(--up) 92px;will-change:transform,opacity}
+.hname{display:flex;align-items:flex-end;gap:14px;min-width:0}
+.hword{white-space:nowrap;width:max-content;max-width:100%;margin:0 0 0 -.04em;font-size:clamp(72px,12vw,168px);letter-spacing:-.035em;line-height:.8}
+.hword sup{font-size:.5em;vertical-align:top}.hword .pb{all:unset;position:relative;color:var(--blush);cursor:pointer}.hword .pb::after{content:"";position:absolute;inset:-8px -8px -8px -12px}.hword .pb:focus-visible{outline:3px solid currentColor}
+.cpick{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(11,11,10,.5);transition:background .2s}.cpick:hover{background:rgba(11,11,10,.8)}
+.cpick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.cpick:has(select:focus-visible){outline:3px solid var(--iv);outline-offset:3px}
+.hside{display:grid;justify-items:start;gap:18px}.hside p{margin:0}.hside .btn{border-radius:999px}
+.hq{font:400 30px/1.12 var(--sf);letter-spacing:-.01em}.hq>*{display:block}.hq :lang(hi){font-family:var(--f);font-size:22px;font-style:normal;line-height:1.4}
+.hero :is(.hname,.hside){transition:opacity .8s ease .45s,translate 1s cubic-bezier(.2,.75,.25,1) .4s}.hero .hside{transition-delay:.65s,.6s}
+.js .hero.pre .frame{clip-path:inset(9% 7% round 28px);transition-duration:.38s}.js .hero.pre .hzoom{scale:1.16;transition-duration:.38s}
+.js .hero.pre :is(.hname,.hside){opacity:0;translate:0 34px;transition:opacity .25s,translate .3s}
+/* today: the deck rises over the foot of the painting */
+.swp{position:relative;z-index:3}.swg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);grid-template-rows:auto 1fr;gap:12px clamp(28px,6vw,96px);align-items:start}
+.swp .swdeck{position:sticky;top:96px;margin-top:-64px;height:380px}.swp .swt{padding-top:44px}.swl{margin:0}
+.swl>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:var(--b);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.swl{scroll-margin-top:-40px}.swl[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+/* the two headings are whole sentences in Hindi, without the Latin name */
+h2:has([data-hi]:lang(hi)) [data-cityname]{display:none}.beta-city .ql{display:none}
+/* the record */
+.rec{padding-top:28px;padding-bottom:40px}
+.rec>h2{font:400 var(--hs)/1.04 var(--sf);letter-spacing:-.02em;margin-bottom:20px}.rec>h2:lang(hi),.rec>h2 :lang(hi){font-family:var(--f);letter-spacing:0}
+.citypage .rec .ln.ln{padding:0;border-top:1px solid var(--ld);scroll-margin-top:-40px}.ln[hidden]{display:none}
+.ln>summary,a.ln{list-style:none;cursor:pointer;display:grid;grid-template-columns:200px minmax(0,1fr) 24px;gap:2px 24px;align-items:baseline;min-height:56px;padding:13px 0!important;color:inherit;text-decoration:none}
+.ln>summary::-webkit-details-marker,.ab>summary::-webkit-details-marker{display:none}
+.ln>h3,.ln>summary>h3{font:500 var(--b)/1.3 var(--f);letter-spacing:0;color:var(--mut)}.ln :is(em,.ls){letter-spacing:0}.ln em{font:400 24px/1.15 var(--sf);letter-spacing:-.01em;font-style:normal}.ln em:lang(hi),.ln em :lang(hi){font-family:var(--f);font-size:19px;line-height:1.4}
+.ln .ls{grid-column:2;color:var(--mut);font-size:var(--s);line-height:1.45}.ln>.arr,.ln>summary>.ch{grid-column:3;grid-row:1;align-self:center;color:var(--mut);transition:transform .25s var(--ease)}.ln[open]>summary .ch,.ab[open]>summary .ch,.swl[open]>summary .ch{transform:rotate(180deg)}
+.ln.say em{font-size:clamp(32px,24px + 1.6vw,44px);line-height:1.08}.ln.say>summary{padding:16px 0!important}
+.ln.air em{color:var(--mint)}.ln.money em{color:var(--lav)}.ln.open em{color:var(--blush)}
+.ln>summary:hover h3,a.ln:hover h3{color:var(--iv);text-decoration:underline;text-underline-offset:4px}
+.ln>summary:focus-visible,a.ln:focus-visible,.ab>summary:focus-visible,.swl>summary:focus-visible{outline:3px solid var(--iv);outline-offset:4px}
+.lb{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:4px 0 40px}.lb>p{margin:0;color:var(--mut)}
+.qf{display:flex;flex-wrap:wrap;gap:0 28px;padding-top:12px;border-top:1px solid var(--ld)}.ab[open]{flex-basis:100%}.ql{display:flex;flex-wrap:wrap;gap:0 28px;margin:0}.ql a{display:inline-flex;align-items:center;gap:.3em;min-height:44px;text-underline-offset:5px;text-decoration-thickness:1px}
+.citypage .rec .ab{padding:0;scroll-margin-top:-40px}.ab>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--mut)}.ab>summary>h3{font:400 var(--b)/1.3 var(--f);letter-spacing:0}
+.lb :is(#nbody,#rbody,.cols){min-width:0}
+@media(max-width:860px){
+ .hbot{grid-template-columns:minmax(0,1fr);gap:20px;padding-bottom:64px}
+ .swg{grid-template-columns:minmax(0,1fr)}.swp .swt{order:-1;padding-top:0}.swp .swdeck{position:relative;top:0;margin-top:0;height:312px}
+}
+@media(max-width:720px){
+ .citypage{--up:112px}body:not(.beta-city) .hero .frame::after{background:linear-gradient(to bottom,rgba(11,11,10,.86),rgba(11,11,10,.66) 64px,transparent 34%),linear-gradient(to bottom,transparent 34%,rgba(11,11,10,.55) 64%,rgba(11,11,10,.76) 86%,var(--bg) 100%)}.hero .frame{min-height:clamp(480px,66vh,600px);min-height:clamp(480px,66svh,600px)}.hbot{padding-bottom:36px}
+ .beta-city .hero .frame::after{background:linear-gradient(to bottom,rgba(11,11,10,.2),rgba(11,11,10,.35) 24%,rgba(11,11,10,.74) 42%,var(--bg) 100%)}
+ .hword{font-size:min(clamp(68px,22vw,96px),23vw)}.hq{font-size:26px}
+ .ln>summary,a.ln{grid-template-columns:minmax(0,1fr) 24px;gap:1px 16px;padding:11px 0!important}.ln.say>summary{padding:14px 0!important}.ln .ls{grid-column:1}.ln>.arr,.ln>summary>.ch{grid-column:2;grid-row:1/4}
+ .citypage :is(.rec .ln.ln,.rec .ab,.swl){scroll-margin-top:48px}.rec{padding-top:28px}.rec>h2{margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero .frame,.hero.pre .frame{clip-path:none!important;transition:none}.hzoom{animation:none;transition:none}.hero.pre .hzoom{scale:none!important}
+ .hero.pre :is(.hname,.hside){translate:none!important}.hero :is(.hname,.hside){transition:opacity .3s}
 }
 /* everything here: the whole site on one page */
 .all{list-style:none!important;padding:0!important;margin:0 0 32px!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 32px}.all li{margin:0!important}.all a{display:flex;align-items:center;min-height:52px;border-bottom:1px solid var(--ld)}
@@ -1082,7 +1117,6 @@ footer .gov{margin:8px 0 0;font-size:var(--s);color:var(--mut)}footer .gov a{col
 /* My slips */
 .slips{list-style:none!important;margin:0 0 24px!important;padding:0 8px!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px 32px;align-items:start}.slips li{margin:0!important}
 .slips .paper>*{margin:0}.slips .paper>*+*{margin-top:10px}.doc .paper :is(p,li,h2,h3,b,a:not(.btn)),.doc .paper .btn:not(.iv){color:#111110}.doc .paper .btn.iv{color:#efe9dc}.doc .paper .small{color:var(--mut)}.doc .paper h2{border:0;padding:0;margin:0}
-.citypage .cty .sec{scroll-margin-top:180px}.lake .cty .sh p{color:var(--iv)}
 /* very large text: words break and buttons grow instead of leaving the screen */
 .btn,.ar .btn{max-width:100%;white-space:normal;text-align:center;overflow-wrap:break-word;padding-block:6px}main a,footer a,th,.ar-t b,.ar-know>summary>*,.cw{overflow-wrap:anywhere}.lab{white-space:normal}
 .doc table{overflow-wrap:anywhere}

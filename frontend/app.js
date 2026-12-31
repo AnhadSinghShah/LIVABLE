@@ -200,20 +200,36 @@ function drawToday(){
     :`<span class="small">Nothing new lately about ${esc([...follows].map(topicName).join(', '))}.</span>`)}
  }
  if(n&&!n.fail||!kept($('#tdList')))$('#tdList').innerHTML=L.join('');
- drawCards(n);drawSwipe(n);drawIndex(n,a)}
-// the index's answers: each one is a figure the section behind it explains, with its source and date
+ drawCards(n);drawSwipe(n,a);drawIndex(n,a)}
+// what each line of the record says while it is closed: a figure the section inside explains, with its source and date
 function drawIndex(n,a){const put=(id,h)=>{const e=$('#ix'+id);if(e&&(h||!kept(e)))e.innerHTML=h};
- if(a){if(a.none)$('#ixAir').innerHTML='';else put('Air',a.fail?'':Math.round(a.now));put('AirS',a.none?'No official reading yet':a.fail?'':`Fine dust: ${band(a.now)[1].toLowerCase()}. ${esc(fmtWhen(a.when))}${a.stale?', no newer reading':''}`)}else{put('Air','');if(!kept($('#ixAirS')))put('AirS','Fine dust, official stations')}
- if(n&&!n.fail){const k=n.rows.filter(d=>hoursAgo(d.sort_date)<=24).length;put('News',k+(n.full&&k===n.rows.length?'+':''))}else put('News','');
- for(const [id,type] of [['Open','followup'],['Money','money']]){const c=HANDC(type);$('#ix'+id).closest('li').hidden=!c;if(c){put(id,esc(c.index[0]));put(id+'S',`${esc(c.index[1])}. ${LABELS[c.label]}`)}}
+ if(a){if(a.none)$('#ixAir').innerHTML='';else put('Air',a.fail?'':`${band(a.now)[1]}, at ${Math.round(a.now)} µg/m³`);put('AirS',a.none?'No official reading yet':a.fail?'':`Fine dust, ${a.n>1?`average of ${a.n} stations`:esc(stn(a.worst.station_name))}. ${esc(fmtWhen(a.when))}${a.stale?', no newer reading':''}`)}else{put('Air','');if(!kept($('#ixAirS')))put('AirS','Fine dust, official stations')}
+ if(n&&!n.fail){const k=n.rows.filter(d=>hoursAgo(d.sort_date)<=24).length;put('News',`${k}${n.full&&k===n.rows.length?'+':''} ${k===1?'story':'stories'} in 24 hours`)}else put('News','');
+ for(const [id,type] of [['Open','followup'],['Money','money']]){const c=HANDC(type);$('#ix'+id).closest('details').hidden=!c;if(c){put(id,esc(c.index[0]));put(id+'S',`${esc(c.index[1])}. ${LABELS[c.label]}`)}}
  const w=beta()?'':ward();if(w){$('#ixWard').textContent=w;delete $('#ixWard').dataset.hi;$('#ixWardA').href='bhopal/ward/'+w}}
 // the ward this phone keeps from the home page: read here, never sent
 const ward=()=>{try{const w=localStorage.getItem('livable-ward-bhopal')||'';return /^\d{1,2}$/.test(w)&&+w>0&&+w<86?w:''}catch(e){return ''}};
-// the day's stories, one row for each event
-function drawSwipe(n){const list=$('#swList');$('#heroSwipe').href=`reel?city=${city}`;if(!n||n.fail&&kept(list))return;
- const rows=n.fail?[]:n.rows.filter(unasked); // a city desk also files state and national news; stories whose headline names the city come first
- list.innerHTML=n.fail?`<li class="state">${esc(failText(n.fail,'News stories'))}</li>`:dedupe(rows.some(namesCity)?rows.filter(namesCity):rows).slice(0,10).map(storyRow).join('')||`<li class="state">No new stories about ${esc(CITYN[city])} itself. All news has the rest.</li>`;
- const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?`Updated ${fmtWhen(got)}`:''} // when LIVABLE last collected a story, not when the page was opened
+// Swipe through today, previewed as a deck: the first cards of the city's swipe view, built from the same
+// air reading and stories as Pulse. Nothing is written for the preview; a card that has no data is left out.
+let swTimer=0,swOn=false,swLeft=0; // one round, then the deck rests
+function drawSwipe(n,a){const href=`reel?city=${city}`;for(const el of $$('#swDeck,#heroSwipe'))el.href=href;
+ const C=[],box=$('#swCards'),list=$('#swList');
+ if(a&&a.worst)C.push(`<span class="swk">Air · official ${a.n>1?'stations':'station'}</span><span class="swv"><b>${Math.round(a.now)}</b> µg/m³</span><span class="swh">Fine dust: ${band(a.now)[1].toLowerCase()}</span><span class="sws">${a.n>1?`Average of ${a.n} stations`:esc(stn(a.worst.station_name))} · ${esc(fmtWhen(a.when))}</span>`);
+ if(!n||n.fail&&kept(list)){if(box&&!kept(box)){$('#swDeck').classList.toggle('hide',!C.length);box.innerHTML=`<span class="swc">${C[0]||''}</span>`}swK();return} // no deck until there is something to put on a card
+ // a city desk also files state and national news; stories whose headline names the city come first
+ const mine=n.fail?[]:n.rows.filter(unasked),rows=mine.some(namesCity)?mine.filter(namesCity):mine;
+ for(const {d} of dedupe(rows).slice(0,4-C.length))
+  C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${headHtml(d)}</span>${enLine(d)}<span class="sws">${esc(d.publisher||'')} ${lab(d.verification)}</span>`);
+ list.innerHTML=n.fail?`<li class="state">${esc(failText(n.fail,'News stories'))}</li>`:dedupe(rows).slice(0,10).map(storyRow).join('')||`<li class="state">No new stories about ${esc(CITYN[city])} itself. All news has the rest.</li>`;
+ const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?`Updated ${fmtWhen(got)}`:''; // when LIVABLE last collected a story, not when the page was opened
+ $('#swDeck').classList.toggle('hide',!C.length);
+ box.innerHTML=C.map(h=>`<span class="swc">${h}</span>`).join('');swK();swLeft=C.length;swCycle()}
+const swK=()=>[...$('#swCards').children].forEach((c,i)=>c.style.setProperty('--k',i)); // CSSOM, not a style attribute: the CSP forbids those
+// the top card slides up and goes to the back every few seconds, only while the deck is on screen and not hovered
+function swCycle(){clearInterval(swTimer);if(RMQ.matches||!swOn)return;
+ swTimer=setInterval(()=>{const box=$('#swCards'),f=box.firstElementChild;if(!f||box.children.length<2||$('#swDeck').matches(':hover'))return;if(--swLeft<0)return clearInterval(swTimer);
+  f.classList.add('out');setTimeout(()=>{f.classList.toggle('out',false);box.append(f);swK()},420)},3400)}
+new IntersectionObserver(es=>{swOn=es[es.length-1].isIntersecting;swOn?swCycle():clearInterval(swTimer)}).observe($('#swDeck'));
 function storyRow({d,more}){const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}
 // One row per event. Two papers' headlines about the same thing share most words.
@@ -494,22 +510,48 @@ $('#ftoggle').addEventListener('click',e=>{const b=e.currentTarget,o=b.getAttrib
 $('#resMore').addEventListener('click',()=>runSearch(true));
 
 /* ---------- city, hero, page ---------- */
+// A sky takes ~150-300 ms to paint on a phone. paintSky (sky.js) paints it off the page in a worker and keeps
+// each city's picture, so switching cities never freezes the page.
+const skyMax=()=>innerWidth<=720?520:960;
+// On the first visit the heading is there from the first frame, so a slow phone never waits for it; the sky fades in behind it.
+// On a city change it closes, swaps city, sky and text out of sight, and opens again. The motion is CSS (.hero.pre).
+const hero=$('#top'),hcv=$('#heroCv'),wait=ms=>new Promise(r=>setTimeout(r,ms));let heroSeq=0;
+LIVABLE_HERO.init($('#top .frame'),$('#hsky'),$('#heroFx'),$('#hbot'));
+function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto');
+ if(again){hero.classList.add('pre');hcv.classList.remove('lit')}
+ const room=hcv.parentElement,box={width:room.offsetWidth,height:room.offsetHeight},[w,h]=skySize(box,skyMax()); // not the canvas itself: it has no size while a photograph is shown
+ const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null),photo=ph?loadPhoto(ph):null;
+ Promise.all([Promise.race([photo||pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
+  $('#hcity').textContent=CITYN[c];$('#early').textContent=`${CITYN[c]} is in Beta. Parts LIVABLE has not checked yet are left out.`;$('#early').classList.toggle('hide',!beta());$('#sid').classList.toggle('hide',c!=='lucknow');
+  img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);picNote(c);
+  if(ph){img.classList.remove('lit');img.alt=PHOTO_CREDIT[c].what;img.style.objectPosition=PHOTO_CREDIT[c].pos||'';img.srcset=photoSet(ph);photo.then(()=>{if(my===heroSeq)img.classList.add('lit')})}
+  pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');LIVABLE_HERO.skyReady(hcv);
+   if(!again)warmSkies(ORDER.filter(k=>k!==c&&!PHOTO[k]),skyMax(),box)});
+  LIVABLE_HERO.set(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(my===heroSeq)hero.classList.remove('pre')}))})}
+// pictures: 900, 1600 or 2400 px wide by screen width; a city's picture is decoded before the hero opens on it
+// portrait screens (phones) get a 3:4 crop of the same photograph, sharper than stretching the wide one
+const tallQ=matchMedia('(max-aspect-ratio: 4/5)');
+const photoSet=b=>tallQ.matches?`${b}-tall.webp`:`${b}-900.webp 900w, ${b}-1600.webp 1600w, ${b}-2400.webp 2400w`;
+tallQ.addEventListener&&tallQ.addEventListener('change',()=>heroGo(false));
+function loadPhoto(b){const i=new Image();i.sizes='100vw';i.srcset=photoSet(b);return (i.decode?i.decode():new Promise((ok,no)=>{i.onload=ok;i.onerror=no})).catch(()=>null)}
+function picNote(c){const k=PHOTO_CREDIT[c],el=$('#picNote');if(!el)return;
+ el.innerHTML=k&&!k.src?`The picture at the top is a painting made by software from a photograph supplied by LIVABLE’s founder: sunset over a lake with boats and an island. The photographer and date are not recorded here yet. The colours and brush strokes are ours. It is not a live view.`
+  :k?`The picture at the top is a photograph: ${esc(k.what)}, by ${esc(k.by)}, taken ${esc(fmtDate(k.taken))}, from <a href="${esc(k.src)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, <a href="${esc(k.licUrl)}" target="_blank" rel="noopener noreferrer">${esc(k.lic)}</a>, ${esc(k.edit||'resized')}. It is not a live view. The falling snow over Dehradun in winter is decoration, not a weather report.`
+  :`The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.${c==='dehradun'?' The winter snow over Dehradun is decoration, not a weather report.':''}`}
 const toTop=()=>{if(scrollY>0)scrollTo({top:0,behavior:'instant'})};
 const ORDER=Object.keys(CITYN);
-function markCity(){for(const b of $$('[data-city]'))b.setAttribute('aria-current',b.dataset.city===city)}
 // personal hello under the Lucknow button; placed by hand because the city row scrolls and clips
-function setCity(c,dir=0,was=null){city=c;document.documentElement.classList.toggle('beta-city',beta());document.documentElement.classList.toggle('lake',!beta());
- $('#hcity').textContent=CITYN[c];$('#early').textContent=`${CITYN[c]} is in Beta. Parts LIVABLE has not checked yet are left out.`;$('#early').classList.toggle('hide',!beta());$('#sid').classList.toggle('hide',c!=='lucknow'); // Lucknow shows a personal aside above the footer (#sid), away from city information
+function setCity(c,dir=0,was=null){city=c;document.documentElement.classList.toggle('beta-city',beta()); // Lucknow shows a personal aside above the footer (#sid), away from city information
  try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
  for(const a of $$('[data-around]'))a.href=city==='bhopal'?'./':'nearme/'+city; // Around's home page is Bhopal's
- markCity();
+ $('#cityPick').value=c;
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
- if(dir&&!RMQ.matches)for(const el of $$('.idx,#airp'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
- document.title=`Know your city: ${CITYN[city]} air, news, representatives and numbers | LIVABLE`;
+ if(dir&&!RMQ.matches)for(const el of $$('.rec,.swp'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
+ document.title=`Know your city: ${CITYN[city]} air, news, representatives and numbers | LIVABLE`;heroGo(!!dir);
  if(dir){const u=new URL(location.href);u.searchParams.set('city',city);history.replaceState(null,'',u)} // a copied link keeps the city
  setScope(was?was.scope:true);loadToday();loadAir();loadNews(false,!was).then(()=>{if(was&&was.more)capNews(true);if(S.q||was&&S.topic)runSearch(false)})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city){toTop();setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)}});
+$('#cityPick').addEventListener('change',e=>{const c=e.target.value;toTop();setCity(c,ORDER.indexOf(c)>ORDER.indexOf(city)?1:-1)});
 // a page left open (or the installed app) asks again when it is looked at after 15 minutes
 let loadedAt=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-loadedAt>9e5){loadedAt=Date.now();loadToday();loadAir();if(!$('#newsMore').matches('[aria-expanded="true"]'))loadNews(false,false)}});
@@ -519,10 +561,16 @@ document.addEventListener('click',e=>{
  const as=e.target.closest('.allst');if(as){for(const t of $$('#airp tr.xs'))t.classList.remove('hide');as.remove();return}
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
-// which row of the index is open beside it; on a phone the section takes the whole screen (styles.css, :target)
-const openRow=()=>{const at=$('.cty .sec:is(:target,:has(:target))')||$('#air');for(const a of $$('.idx a'))a.toggleAttribute('data-on',a.getAttribute('href')==='#'+at.id);if(location.hash&&at.id===location.hash.slice(1))scrollTo({top:0,behavior:'instant'})};
-addEventListener('hashchange',openRow);openRow();
-const hd=document.querySelector('.hd'),shade=()=>hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',shade,{passive:true});shade(); // the header is clear over the lake until the page scrolls
+// One line of the record is open at a time (details name="ln"). The address keeps it, so a link, a refresh or Back opens the same one.
+const instant=el=>el.scrollIntoView({block:'start',behavior:'instant'});
+function openAt(){const el=location.hash.length>1&&document.getElementById(location.hash.slice(1)),d=el&&el.closest('main details');if(!d)return;
+ for(let x=d;x;x=x.parentElement.closest('details'))x.open=true;requestAnimationFrame(()=>instant(el))}
+for(const d of $$('main details[name=ln]'))d.addEventListener('toggle',()=>{
+ if(d.open){d.classList.add('seen');play(d);const at=document.getElementById(location.hash.slice(1));if(!at||!d.contains(at))history.replaceState(history.state,'','#'+d.id);const y=d.getBoundingClientRect().top;if(y<0||y>innerHeight*.8)instant(d)} // a longer one closed above it, so it moved
+ else if(location.hash==='#'+d.id)history.replaceState(history.state,'',location.pathname+location.search)});
+addEventListener('hashchange',openAt);document.addEventListener('click',e=>{const a=e.target.closest('main a[href^="#"]');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();openAt()}});openAt();
+const hd=document.querySelector('.hd'),shade=()=>hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',shade,{passive:true});shade(); // the header is clear over the picture until the page scrolls
+let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroGo(false)}},200)});
 LIVABLE_SAY(/[?&]hi\b/.test(location.search)||(()=>{try{return localStorage.getItem('livable-lang')==='hi'}catch(e){return false}})());
 window.LIVABLE_APP={city:()=>city}; // for numbers.js and representatives.js
 // A refresh, or Back from another page, returns to the same city, search and filters; the section is in the address. Kept for this tab only.

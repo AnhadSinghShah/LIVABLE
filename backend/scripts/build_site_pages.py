@@ -37,7 +37,7 @@ CITIES = ["bhopal", "dehradun", "delhi", "mumbai", "bengaluru", "lucknow"]
 # "-later" files are fetched once the page is on the screen (script type="later", see config.js).
 BUNDLES = {
     **{f"around-{c}.js": ["nearme-data.js", f"nearme-data/{c}.js", "nearme-services.js", *(["nearme-areas.js"] if c == "bhopal" else []), "nearme-needs.js", "nearme-ads.js", "nearme.js"] for c in CITIES},
-    "city.js": ["calm.js", "reel-cards.js", "app.js"],
+    "city.js": ["sky.js", "calm.js", "reel-cards.js", "hero.js", "app.js"],
     "city-later.js": ["city-numbers.js", "numbers.js", "representatives-data.js", "representatives.js", "pill.js"],
     "report.js": ["nearme-data.js", "nearme-data/bhopal.js", "nearme-services.js", "nearme-areas.js", "nearme-needs.js", "channels.js", "photo.js", "civic.js", "report.js", "pill.js"],
     "track.js": ["nearme-services.js", "nearme-needs.js", "channels.js", "zones.js", "photo.js", "civic.js", "ladder.js", "case.js", "share-card.js", "track.js", "pill.js"],

@@ -216,7 +216,7 @@ async function back(){let d=null;try{const n=performance.getEntriesByType('navig
  for(const [k,u] of Object.entries(d.held||{}))try{const b=new Blob([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'});F.shots[k]={...await P.prepare(b),blob:b};held[k]=u}catch(e){}
  return d.y}
 // The language switch redraws from the existing form state. Never submit or save a receipt twice.
-box.insertAdjacentHTML('afterend',X.langBtn());
+box.insertAdjacentHTML('beforebegin',X.langBtn());
 $('cvLang').addEventListener('click',()=>{
  if(busy&&!sent)return;
  X.flip();

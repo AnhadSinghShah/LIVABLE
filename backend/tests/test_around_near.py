@@ -11,7 +11,7 @@ SPOT = "navigator.geolocation={getCurrentPosition:ok=>ok({coords:{latitude:23.26
 def test_the_bar_has_the_city_s_own_lines_and_no_ad_can_enter_it():
     page = see("els.nm.innerHTML", ADS)
     bar = re.search(r'<nav class="ar-bar".*?</nav>', page, re.S)[0]
-    assert re.findall(r'href="tel:(\d+)"', bar) == ["112", "100", "101", "108"] and len({re.sub(r"tel:\d+|aria-label=\"[^\"]*\"|>[^<>]+<", "", a) for a in re.findall(r"<a .*?</a>", bar)}) == 1 and "Sponsored" not in bar
+    assert re.findall(r'href="tel:(\d+)"', bar) == ["112", "100", "101", "108"] and len({re.sub(r"tel:\d+|aria-description=\"[^\"]*\"|>[^<>]+<", "", a) for a in re.findall(r"<a .*?</a>", bar)}) == 1 and "Sponsored" not in bar
     # The stub stores the original nav on nm and any subsequent replacement on arBar.
     after = see("(show('no water'),els.arBar?.innerHTML ?? els.nm.innerHTML)", ADS)
     assert re.search(r'<nav class="ar-bar".*?</nav>', after, re.S)[0] == bar

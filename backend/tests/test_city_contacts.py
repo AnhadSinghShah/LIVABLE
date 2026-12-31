@@ -51,3 +51,12 @@ def test_worker_only_saves_public_resources():
     })().catch(e=>{console.error(e);process.exitCode=1});
     """
     subprocess.run(["node", "-e", script], check=True)
+
+
+def test_numbers_keep_their_visible_name_for_voice_control():
+    for folder in ("bhopal", "dehradun", "hi/bhopal", "hi/dehradun"):
+        page = (WEB / folder / "contacts.html").read_text()
+        phones = re.findall(r'<a href="tel:[^"]+" aria-description="([0-9 ]+)">([^<]+)</a>', page)
+        assert len(phones) >= 3
+        for spoken, visible in phones:
+            assert spoken == " ".join(re.findall("[0-9]", visible))

@@ -175,7 +175,7 @@ def num(n):
 
 def phone_a(p):
     """A number to tap: grouped for the eye, plain digits for the phone, digit by digit for a screen reader."""
-    return f'<a href="tel:{esc(tel(p))}" aria-label="{" ".join(re.sub(r"[^0-9]", "", p["n"]))}">{esc(num(p["n"]))}</a>'
+    return f'<a href="tel:{esc(tel(p))}" aria-description="{" ".join(re.sub(r"[^0-9]", "", p["n"]))}">{esc(num(p["n"]))}</a>'
 
 
 def called(p, calls, hi=False):
@@ -248,8 +248,9 @@ def city_page(template, data, city):
     name, path = c["name"], "" if home else f"nearme/{city}"
     have = [g["name"].lower() for g in data["groups"] if any(s["cat"] in g["cats"] for s in c["services"] + data["national"])]
     others = " · ".join(f'<a href="{"nearme/" if home else ""}{k}">{esc(v["name"])}</a>' for k, v in data["cities"].items() if k not in (city, "bhopal"))
-    body = f"{entries_html(data, city, '' if home else '../')}\n <p>{'Other cities, in Beta' if home else 'Other cities'}: {others}</p>"
-    s = head(template if home else up(template), f"Who to call in {name}: official numbers for every civic problem · LIVABLE",
+    quick = f'<p><a class="btn" href="/{city}/contacts">{esc(name)} · City contacts</a></p>' if city in ("bhopal", "dehradun") else ""
+    body = f"{quick}{entries_html(data, city, '' if home else '../')}\n <p>{'Other cities, in Beta' if home else 'Other cities'}: {others}</p>"
+    s = head(template if home else up(template), f"Who to call in {name}: official numbers for every civic problem · LIVABLE" if home else f"{name} helpline numbers and local offices · LIVABLE",
              f"No water, power cut, garbage, broken road or an emergency in {name}: the official number to call and what to do next, with sources and dates. Free." if home else
              f"Official {', '.join(have[:-1])} and {have[-1]} numbers in {name}, each with its source and the date it was checked. Free.", f"{SITE}/{path}")
     s = swap(s, ('<body class="docpage">', f'<body class="docpage" data-city="{city}" data-base="{"" if home else "../"}"{" data-home" if home else ""}>'),
@@ -270,7 +271,7 @@ def hindi_home(home, data):
     s = head(up(home), "भोपाल में किसे कॉल करें: हर समस्या का आधिकारिक नंबर · LIVABLE", "पानी नहीं, बिजली नहीं, कचरा, टूटी सड़क या इमरजेंसी: भोपाल में किस नंबर पर कॉल करें और आगे क्या करें। स्रोत और तारीख के साथ।", f"{SITE}/hi/")
     s = swap(s, *HI_SHELL, ('data-base=""', 'data-base="../"'), ("Who to call in Bhopal</h1>", "भोपाल में किसे कॉल करें</h1>"), ("Emergency: call 112</a>", "इमरजेंसी: 112 पर कॉल करें</a>"))
     guides = "".join(f'<li><a href="guide/{k}">{esc(v[1][1])}</a></li>' for k, v in GUIDES.items())
-    return re.sub(r'<div id="nm">.*?</div>', lambda _: f'<div id="nm">\n{helplines(data, True)}\n<ul class="nm-pre">{guides}</ul>\n</div>', s, count=1, flags=re.S)
+    return re.sub(r'<div id="nm">.*?</div>', lambda _: f'<div id="nm">\n<p><a class="btn" href="bhopal/contacts">भोपाल के ज़रूरी नंबर</a></p>{helplines(data, True)}\n<ul class="nm-pre">{guides}</ul>\n</div>', s, count=1, flags=re.S)
 
 
 HELP_HI = {"Police (Dial 100)": "पुलिस", "Fire": "फायर", "Ambulance": "एम्बुलेंस", "Women helpline": "महिला हेल्पलाइन", "Child helpline": "चाइल्ड हेल्पलाइन", "CM Helpline": "सीएम हेल्पलाइन"}
@@ -503,7 +504,7 @@ def zone_page(data, areas, s, hi):
   <tbody>{officers(s, calls, hi)}</tbody>
  </table>
  <h2>{t("Nobody answers?", "कोई नहीं उठाता?")}</h2>
- <p>{t("Call the city-wide number,", "पूरे शहर का नंबर:")} <a href="tel:155304" aria-label="1 5 5 3 0 4">155304</a>{t(f'. Still not fixed? Call the CM Helpline, {phone_a(x)}, open {x["hours"]}.', f'। फिर भी ठीक न हो तो सीएम हेल्पलाइन: {phone_a(x)}, {x["hours_hi"]}।')}</p>
+ <p>{t("Call the city-wide number,", "पूरे शहर का नंबर:")} <a href="tel:155304" aria-description="1 5 5 3 0 4">155304</a>{t(f'. Still not fixed? Call the CM Helpline, {phone_a(x)}, open {x["hours"]}.', f'। फिर भी ठीक न हो तो सीएम हेल्पलाइन: {phone_a(x)}, {x["hours_hi"]}।')}</p>
  <h2>{t("Address", "पता")}</h2>
  <p>{esc(s["address"]) or t("LIVABLE hasn’t found this yet. The corporation’s directory prints names and numbers for zone offices, but no address. Call before you go.", "LIVABLE को यह अभी नहीं मिला। निगम की डायरेक्टरी में ज़ोन दफ्तरों के नाम और नंबर हैं, पता नहीं। जाने से पहले कॉल करें।")}</p>
  <h2>{t("Wards", "वार्ड")}</h2>
@@ -582,7 +583,7 @@ def area_pages(data, areas, hi=False):
     note, stop, W, Z = area_sources(b, areas, hi), t(".", "।"), t("Ward", "वार्ड"), t("Zone", "ज़ोन")
     ask = t("so check your own address: ", "इसलिए अपना पता देखकर मिलाएं: ")
     fixes = guide_links("../../guide/", hi, b)
-    all_city = '<a href="tel:155304" aria-label="1 5 5 3 0 4">155304</a>'
+    all_city = '<a href="tel:155304" aria-description="1 5 5 3 0 4">155304</a>'
     city_line = t(f'Call the city-wide number, {all_city}. Still not fixed? Call the CM Helpline, {phone_a(x)}, open {x["hours"]}.',
                   f'पूरे शहर का नंबर: {all_city}। फिर भी ठीक न हो तो सीएम हेल्पलाइन: {phone_a(x)}, {x["hours_hi"]}।')
     nobody = t("What if nobody answers?", "कोई न उठाए तो?")
@@ -816,7 +817,7 @@ def zones_page(data, hi=False):
  <ol>
   <li>{t('Find your ward in <a href="councillors">the ward list</a>, or your PIN code on your ward’s page. The zone beside it is likely, so ask first.', '<a href="councillors">वार्ड सूची</a> में अपना वार्ड देखें। उसके साथ लिखा ज़ोन संभावित है, इसलिए पहले पूछें।')}</li>
   <li>{t('Call the zonal officer below. Open the zone for its garbage and water officers.', 'नीचे दिए ज़ोन अधिकारी को कॉल करें। कचरा और पानी के अधिकारियों के लिए ज़ोन खोलें।')}</li>
-  <li>{t('Not sure of your zone? Call the city-wide number,', 'ज़ोन नहीं पता? पूरे शहर का नंबर:')} <a href="tel:155304" aria-label="1 5 5 3 0 4">155304</a>{stop}</li>
+  <li>{t('Not sure of your zone? Call the city-wide number,', 'ज़ोन नहीं पता? पूरे शहर का नंबर:')} <a href="tel:155304" aria-description="1 5 5 3 0 4">155304</a>{stop}</li>
   <li>{t(f'Still not fixed? Register it with the CM Helpline, {phone_a(x)}, open {x["hours"]}.', f'फिर भी ठीक न हो तो सीएम हेल्पलाइन में दर्ज करें: {phone_a(x)}, {x["hours_hi"]}।')}</li>
  </ol>
  <h2>{t("Keep ready", "पास रखें")}</h2>
@@ -901,7 +902,7 @@ def guide_page(data, services, channels, slug, hi=False):
     reach += [f'<a href="{esc(g["web"])}">{esc(re.sub(r"^https?://(www[.])?|/.*$", "", g["web"]))}</a>, {esc(t(g["title"], g["title_hi"]))}' for g in gs if g.get("web")]
     if slug in ("health", "emergency"):
         cats = [("hospital", data["cities"]["bhopal"]["services"])] if slug == "health" else []
-        reach = [t("In danger, call", "खतरा हो तो") + ' <a href="tel:112" aria-label="1 1 2">112</a>' + t(": police, fire, ambulance.", ": पुलिस, फायर, एम्बुलेंस।")] + reach
+        reach = [t("In danger, call", "खतरा हो तो") + ' <a href="tel:112" aria-description="1 1 2">112</a>' + t(": police, fire, ambulance.", ": पुलिस, फायर, एम्बुलेंस।")] + reach
         for cat, rows in cats:
             for s in (s for s in rows if s["cat"] == cat):
                 src[s["src"]["url"]] = s["src"] | {"checked": s["checked"]}
@@ -929,7 +930,7 @@ def guide_page(data, services, channels, slug, hi=False):
         cite("cm_faq", channels["sources"])
         rows = "".join(f'<li><b>{t(f"Day {d}", f"दिन {d}")}</b> {esc(v[hi])}</li>' for d, v in ladder().items())
         unresolved = (f' <h2>{t("Not fixed? Who to ask, and when", "ठीक नहीं हुआ? किससे कहें, और कब")}</h2>\n <ol class="gd-steps">{rows}</ol>\n <p class="small">{t("The days are LIVABLE’s suggestion, not an official rule. A case on LIVABLE has a ready Hindi and English message for each step. You read it and send it yourself.", "ये दिन LIVABLE का सुझाव हैं, सरकारी नियम नहीं। LIVABLE पर दर्ज शिकायत में हर कदम का संदेश हिंदी और अंग्रेज़ी में तैयार मिलता है। आप उसे पढ़कर खुद भेजते हैं।")}</p>\n'
-                      f' <p>{t("CM Helpline", "सीएम हेल्पलाइन")}: <a href="tel:181" aria-label="1 8 1">181</a>, {esc(pair(e, "hours"))}. <a href="{esc(e["portal"]["to"])}">{t("File online", "ऑनलाइन दर्ज करें")}</a>{stop}'
+                      f' <p>{t("CM Helpline", "सीएम हेल्पलाइन")}: <a href="tel:181" aria-description="1 8 1">181</a>, {esc(pair(e, "hours"))}. <a href="{esc(e["portal"]["to"])}">{t("File online", "ऑनलाइन दर्ज करें")}</a>{stop}'
                       + (t(" Its own time limit for the first officer: ", " पहले अधिकारी के लिए उसकी अपनी समय सीमा: ") + ("; ".join(f"{esc(a)}, {d} {t('days', 'दिन')}" for a, d in limits) if len({d for _, d in limits}) > 1 else f"{limits[0][1]} {t('days', 'दिन')}") + stop if limits else "") + "</p>\n")
         slow = services["next_hi"] if hi else services["next"]
         unresolved += f" <p>{esc(slow)}</p>\n"
@@ -1082,7 +1083,7 @@ def power_cuts_page(data, hi=False):
         return h if hi else en
     [g] = [g for g in data["cities"]["bhopal"]["guides"] if g["id"] == "power"]
     phones, path, here = t(" or ", " या ").join(phone_a(p) for p in g["phones"]), "bhopal/power-cuts", t("", "hi/") + "bhopal/power-cuts"
-    call = '<a href="tel:1912" aria-label="1 9 1 2">1912</a>'
+    call = '<a href="tel:1912" aria-description="1 9 1 2">1912</a>'
     seen = f'<a href="{esc(g["src"][0]["url"])}">{esc(g["src"][0]["name"])}</a>'
     body = f""" <h1>{t("Bhopal power cuts: today and tomorrow", "भोपाल में बिजली कटौती: आज और कल")}</h1>
  <p class="lede">{t("Which areas have a planned power cut (बिजली कटौती), as the newspapers list them. Open a list to see every area and its hours.", "किन इलाकों में बिजली कटौती तय है, अखबारों की सूची के अनुसार। हर इलाका और समय देखने के लिए सूची खोलें।")}</p>

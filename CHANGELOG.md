@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — LIVABLE Desk, private institution pilot
+
+- Separate bilingual WSGI queue and opt-in PostgreSQL schema. Staff claim requests and residents confirm or reopen them. Includes request history and workload counts. No public route, production DB changes, SSO provider, real users or billing.
+- Checked on disposable PostgreSQL 16 with a non-owner role and in Chromium with synthetic users. No human usability study or live partner deployment. The public reporting form also now switches language in place.
+
 ## 2027-01-01 — Local contacts and a narrower offline cache
 
 - Added English and Hindi contact sheets for Bhopal and Dehradun, built from the same sourced offices as Around. Linked the sheets from Around, the directory, sitemap and llms.txt. Kept Dehradun report entry separate from the Bhopal form. Added illustrated shortcuts and a Doon ridge.

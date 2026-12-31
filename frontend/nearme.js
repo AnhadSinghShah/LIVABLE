@@ -332,7 +332,7 @@ function wherePage(){
 // the city's own helpline of a kind, from its official list
 const lineOf=(C,re)=>(C.services.find(s=>s.cat==='emergency')||{phones:[]}).phones.filter(p=>re.test(p.label));
 // the emergency numbers: always on the first screen, four of the same shape, and never sold. The first screen opens with 112; beside an answer, where the header's 112 is enough, the women's helpline has its place.
-const sosBar=(C,on)=>`<nav class="ar-bar" aria-label="${L('Emergency','इमरजेंसी')}">${(on?[[/ambulance/i,L('Ambulance','एम्बुलेंस')],[/fire/i,L('Fire','आग')],[/police/i,L('Police','पुलिस')],[/women/i,L('Women','महिला')]]:[[0,L('Emergency','इमरजेंसी')],[/police/i,L('Police','पुलिस')],[/fire/i,L('Fire','आग')],[/ambulance/i,L('Ambulance','एम्बुलेंस')]]).map(([re,s])=>[re?lineOf(C,re)[0]:{n:'112'},s]).filter(([p])=>p).map(([p,s])=>`<a href="tel:${esc(tel(p))}" aria-label="${callTo(p.n,say)}. ${s}"><b>${esc(num(p.n))}</b><span>${s}</span></a>`).join('')}</nav>`;
+const sosBar=C=>`<nav class="ar-bar" aria-label="${L('Emergency','इमरजेंसी')}">${([[0,L('Emergency','इमरजेंसी')],[/police/i,L('Police','पुलिस')],[/fire/i,L('Fire','आग')],[/ambulance/i,L('Ambulance','एम्बुलेंस')]]).map(([re,s])=>[re?lineOf(C,re)[0]:{n:'112'},s]).filter(([p])=>p).map(([p,s])=>`<a href="tel:${esc(tel(p))}" aria-label="${callTo(p.n,say)}. ${s}"><b>${esc(num(p.n))}</b><span>${s}</span></a>`).join('')}</nav>`;
 
 // ---------- new to the city: the few numbers and places to know first. Every line is from the same lists as the rest of the page.
 function newPage(C){
@@ -476,7 +476,7 @@ function render(){
  const at=document.querySelector('.nav [aria-current]');if(at)at.href=city==='bhopal'?L('/','/hi/'):BASE+'nearme/'+city;
  if(window.LIVABLE_SAY)LIVABLE_SAY(hi); // the menu and the cards, in the language chosen
  document.documentElement.classList.toggle('lake',city==='bhopal'); // the painting is Bhopal's lake
- document.documentElement.classList.toggle('lg',lg);recall();one='';typed=false;wide=false;box.lang=$('nmTitle').lang=L('en','hi');
+ document.documentElement.classList.toggle('lg',lg);recall();one='';typed=false;box.lang=$('nmTitle').lang=L('en','hi');
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading
  if(HOME)document.title=L('Who to call in Bhopal for water, garbage, power and roads · LIVABLE','भोपाल में किसे कॉल करें: पानी, कचरा, बिजली, सड़क · LIVABLE');else if(!PAGE)document.title=`${C.name} helpline numbers: who to call · LIVABLE`;
  main.classList.remove('doc');
@@ -505,16 +505,16 @@ function noMatch(C){const out=notCity(q),x=C.next;
  return `<h2 id="arRead" tabindex="-1">${out?L('That isn’t handled by the city corporation','यह काम नगर निगम का नहीं है'):L('LIVABLE couldn’t match that','LIVABLE यह समझ नहीं पाया')}</h2>
  <p>${out?L('LIVABLE doesn’t cover this yet.','LIVABLE में यह अभी नहीं है।'):L('It may be something LIVABLE doesn’t cover yet. Try one word, like water, garbage or power.','हो सकता है यह LIVABLE में अभी न हो। एक शब्द लिखें, जैसे पानी, कचरा या बिजली।')} ${DANGER()}</p>
  ${x&&!out?`<p>${L(`A complaint about a state government service? ${esc(x.name)}:`,'राज्य सरकार की किसी सेवा की शिकायत है? सीएम हेल्पलाइन:')} <a class="btn" href="tel:${esc(tel(x))}" aria-label="${callTo(x.n,say)}">${callTo(x.n)}</a> ${L(`Open ${esc(x.hours)}.`,`${esc(x.hours_hi)}।`)} ${L('Source:','स्रोत:')} ${ext(x.src.url,x.src.name)}, ${L('checked','जांचा:')} ${day(x.checked)}${due(x.checked)}.</p>`:''}${tiles()}`}
-let drawn='',titled='',about='',wide=false,solved=false; // solved: the search on screen ended in an official contact. wide: an answer is open, with the full list of problems beside it
+let drawn='',titled='',about='',solved=false; // solved: the search on screen ended in an official contact.
 function results(){
  const C=D.cities[city],r=pick?{need:byId(pick),also:[],rest:[],hits:[]}:q.length>2?lookup(C):null,n=r&&r.need,on=!!r||all||mine;
  // a zone, ward, colony or PIN typed with the problem is used for this answer and not remembered.
  // An area picked while those words are on screen is the newer answer, so it wins until the words change.
  if(r&&!pick&&q!==pickedFor&&(r.area||r.at)){place=r.area||!r.at.label?null:r.at;area=r.area||r.at.zone;ward=!r.area&&r.at.wards.length===1?String(r.at.wards[0]):'';typed=true}else if(typed){typed=false;recall()}
  main.classList.toggle('ar-on',!!on);main.classList.toggle('ar-full',!!(all||mine));main.classList.toggle('ar-pick',!!pick);
- const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);const title=own?esc(L(`${C.guides.find(g=>g.id===OWN).title} in ${C.name}`,`${byId(OWN).name_hi}, ${cityName(city)}`)):!on?L(`Who to call in ${cityMenu()}`,`${cityMenu()} में किसे कॉल करें`):`${L('What do you need?','क्या मदद चाहिए?')}<span class="ar-wh">${L(`Who to call in ${cityMenu()}`,`${cityMenu()} में किसे कॉल करें`)}${C.wards?` <button type="button" class="linkb" id="arWhere">${area||place?esc(areaTitle(C)):L('Add your area','अपना इलाका जोड़ें')}</button>`:''}</span>`;
+ main.classList.toggle('ar-answer',!!r&&!all&&!mine);
+ const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);const title=own?esc(L(`${C.guides.find(g=>g.id===OWN).title} in ${C.name}`,`${byId(OWN).name_hi}, ${cityName(city)}`)):!all&&!mine?L(`Who to call in ${cityMenu()}`,`${cityMenu()} में किसे कॉल करें`):`${L('What do you need?','क्या मदद चाहिए?')}<span class="ar-wh">${L(`Who to call in ${cityMenu()}`,`${cityMenu()} में किसे कॉल करें`)}${C.wards?` <button type="button" class="linkb" id="arWhere">${area||place?esc(areaTitle(C)):L('Add your area','अपना इलाका जोड़ें')}</button>`:''}</span>`;
  if(title!==titled){$('nmTitle').innerHTML=title;titled=title}
- if(wide!==!!on){wide=!!on;$('arBar').innerHTML=sosBar(C,wide);$('arTiles').innerHTML=wide?tiles():six()}
  const byName=r&&r.hits.length>0,pinTo=r&&/^\d{6}$/.test(q)&&pinCity(q),other=r&&(r.other||pinTo&&pinTo!==city&&pinTo);
  const html=mine?areaPage(C):all==='new'?newPage(C):all==='loc'?wherePage():all?allNumbers(C):!r?'':
   (other?`<p><button type="button" class="btn iv" data-city="${other}">${L(`Show this for ${esc(D.cities[other].name)}`,`${esc(cityName(other))} के लिए दिखाएं`)}</button></p>`:'')+
@@ -548,7 +548,10 @@ function restore(s){
 const enter=()=>{if(history.state&&history.state.on)return;clearTimeout(timer);history.replaceState({...history.state,y:window.scrollY},'');history.pushState({on:1},'')};
 const home=()=>{settle();$('arSaved').innerHTML=keptCards();pick='';q='';all=mine=false;one='';$('nmQ').value='';results();top(0)};
 const show=()=>{top(0);const h=$('arRead');if(h)h.focus({preventScroll:true})};
-addEventListener('popstate',e=>{settle();$('arSaved').innerHTML=keptCards();restore(e.state||{})});
+addEventListener('popstate',e=>{
+ const back=$('nmBack')===document.activeElement;
+ settle();$('arSaved').innerHTML=keptCards();restore(e.state||{});
+ if(back&&!pick&&!q&&!all&&!mine)$('nmQ').focus({preventScroll:true})});
 addEventListener('scroll',later,{passive:true});const hd=document.querySelector('.hd'),shade=()=>hd&&hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',shade,{passive:true});shade();addEventListener('pagehide',save);
 function go(c){
  if(c==='bhopal'&&city!==c){keep.set('livable-city',c);const r=pick;location.href=(hi?'/hi/':'/')+(OPEN(byId(r))?'?need='+r:'');return}
@@ -578,7 +581,7 @@ box.addEventListener('click',e=>{
  else if('late' in b.dataset){const n=box.querySelector('.ar-after');if(n){n.open=true;n.querySelector('summary').focus();n.scrollIntoView({block:'start'})}}
  else if('one' in b.dataset){one=b.dataset.one;results()}
  else if(b.dataset.city)go(b.dataset.city)
- else if(b.id==='nmBack'){if(history.state&&history.state.on)history.back();else home()}
+ else if(b.id==='nmBack'){if(history.state&&history.state.on)history.back();else{home();$('nmQ').focus({preventScroll:true})}}
  else if(b.id==='arLang'){const o=one,f=folds(),y=window.scrollY;hi=!hi;keep.set('livable-lang',hi?'hi':'');if(HOME)history.replaceState(history.state,'',(hi?'/hi/':'/')+location.search);render();one=o;results();unfold(f);$('arLang').focus({preventScroll:true});top(y)}
  else if(b.id==='arMine')openArea();
  else if(b.id==='arForget'){setArea('');$('arW0').focus()}

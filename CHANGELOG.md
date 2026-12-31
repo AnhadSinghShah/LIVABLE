@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-31 — Around keeps one column when a problem opens
+
+- A search or tile brings up the answer with Back and the same emergency shortcuts. The full problem list no longer appears alongside a match. Unmatched searches still offer problem choices. Directory and area pages keep their separate layouts.
+- Checked the Around card and area tests and local Chromium at 320, 390 and 1366 px, including Hindi at 390 px, keyboard, history, deep links and large text. On short screens large text can require scrolling. No calls made, contact data changes, real-device tests or user sessions.
+
 ## 2026-12-31 — Today in Bhopal: three stories, nothing to swipe
 
 - The moving stack of cards and "Read today as a list" are gone from `/city`. They showed the same stories as each other, the stack said "Swipe" but could not be swiped, it moved while a person read, and it cut headlines short. In their place are three stories on the page: one large on ivory, two beside it, then "More from today". "Swipe through today" at the top is unchanged and is now the only card view.

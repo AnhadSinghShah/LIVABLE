@@ -1,7 +1,7 @@
 # LIVABLE public website (`frontend/`)
 
 A static site, with a few pages drawn by Cloudflare Functions (`functions/`: cases, guides, scorecard, search). Its files are committed as served; after an edit to Around, `backend/scripts/build_site_pages.py` joins each page's scripts into `b/` (never edit that folder) and rewrites the parts it generates: `index.html` (the home page: Around for Bhopal, built from `nearme.html`), `city.html` (Know Bhopal), `styles.css`,
-`app.js`, `sky.js` (drawn city skies, used only by the reel), `config.js` and the self-hosted Inter Tight font.
+`app.js`, `sky.js` (drawn city skies, used by the reel and by the other cities on `/city`), `config.js` and the self-hosted Inter Tight font.
 
 ## What it shows
 - **City in numbers** (`numbers.js`, figures in `city-numbers.js`): murders, rapes, kidnappings and abductions,
@@ -15,7 +15,7 @@ A static site, with a few pages drawn by Cloudflare Functions (`functions/`: cas
 - **Header and ⋮ menu**: Around (`/`), Fix It (`/report`) and Know Your City (`/city`), each with its icon and purpose, then the language link, 112 and the ⋮ menu, whose first page is Track a problem (`/track`). Written into every page by `build_site_pages.py` (`FEATURES`, `MENU`, `shell()`); change the words there. Every other page is listed on `/everything` (`EVERYTHING`): add a new page there.
 - **The slip**: what a person acts on is on paper (`.paper` in `styles.css`, which turns the colours over); what they look at stays on night. An answer, a saved complaint number and a public case are slips. One mark (`.ticks`) is one day of waiting, 60 at most. "Say this" is LIVABLE's own wording (`SAYIT` in `nearme.js`), not an official script.
 - **Labels**: the border says how firm a fact is (solid block verified, thick officially reported, thin independently reported, dashed unconfirmed, dotted citizen submitted, double disputed). The word is always there.
-- **Bhopal's index** (`city.html`, `drawIndex` in `app.js`): each line carries its own answer and opens one section (`:target` in `styles.css`, so it works without a script). A card's short answer is `index` in `reel-cards.js`, with its label beside it.
+- **Know Your City** (`city.html`; `hero.js`, `drawSwipe`, `drawIndex` and `openAt` in `app.js`): the painting and the city's name, today's cards, then seven lines that each carry their own answer. A line is a `<details name="ln">`: it opens where it stands, one at a time, without a script. `/city#air` and the other section links open their line. A card's short answer is `index` in `reel-cards.js`, with its label beside it.
 - **Sizes** are written in px in `styles.css`; `scale()` in `build_site_pages.py` turns them into rem, so the reader's own text size counts.
 - **ⓘ**: one line stays in view, the rest is behind it. `LIVABLE_INFO` (config.js) in scripts, or the same markup by hand. It is a native popover, so it opens without a script. Never put a source, date or label only there.
 - **Saved numbers** (`backend/scripts/snapshot.py`, `snapshot.json`): the latest air, and three headlines, written into `city.html` between `<!--saved-->` marks. Scripts replace them with live ones; if they cannot, the saved ones stay. `build_site_pages.py --fresh` renews them; the `refresh-pages` workflow does so every six hours. Cloudflare Pages has no build step: what is committed is what is served.
@@ -42,7 +42,7 @@ A phone-first swipe feed. See `docs/reel.md`. Hand-researched cards live in `ree
   plus when LIVABLE first saw it. `source_seen_at` is never shown as a publication date.
 - A Hindi story shows the publisher's Hindi headline first, with the English under it, marked "Machine-translated".
 - Items without a verification label show "Not yet labelled", which is not one of the seven labels.
-- Cities are chosen from a tab strip at the top (swipe the numbers section to change city too).
+- The city is changed with the round button beside its name (swipe the numbers section to change city too).
 - City filter means "tagged": the headline names the city, or the paper filed it under its city desk
   (which also carries state news). The page says "Tagged Bhopal" and explains this. Readers can switch to "Everything collected". If nothing
   mentions the city yet, the page switches to everything and says so.

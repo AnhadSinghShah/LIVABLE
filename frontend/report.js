@@ -103,7 +103,7 @@ function shots(){const e=$('fxShots'),k=!F.shots.photo?'photo':'';
   :thumb('photo')+(F.shots.place?thumb('place'):`<button type="button" class="btn fx-more" data-open="f_place">${L('Add a photo of the place (optional)','जगह की फ़ोटो भी जोड़ें (ज़रूरी नहीं)')}</button>`);
  e.classList.toggle('both',!!F.shots.place);$('fxNext').hidden=!!k;pics();dup()}
 const pics=()=>box.querySelectorAll('[data-thumb]').forEach(f=>{const s=F.shots[f.dataset.thumb];if(!s)return;s.canvas.setAttribute('role','img');s.canvas.setAttribute('aria-label',f.querySelector('figcaption').textContent);f.prepend(s.canvas)});
-const three=()=>{const t=tile();return `${top(1)}<h1 id="fxH" tabindex="-1">${L('Send it.','भेजें।')}</h1>
+const three=()=>{const t=tile();return `${top(1)}<h1 id="fxH" tabindex="-1">${L('Save your report','रिपोर्ट सेव करें')}</h1>
  <form id="cvForm" novalidate><section class="pn fx-card"><div class="pn cream fx-what">${art(t)}<b>${L(t.en,t.hi)}</b><button type="button" class="btn" id="cvChange">${L('Change','बदलें')}</button></div><div id="cvOffice" aria-live="polite"></div>
   <div class="fx-shots${F.shots.place?' both':''}">${thumb('photo')}${F.shots.place?thumb('place'):''}</div>${input('photo')}${input('place')}<p class="cv-msg" id="m_photo" role="status"></p><p class="cv-msg" id="m_place" role="status"></p>
   <div class="fx-where"><p><label for="cvArea">${L('Area','इलाका')}</label><input class="cv-in" id="cvArea" maxlength="60" autocomplete="off" value="${esc(F.area)}" placeholder="${city==='bhopal'?L('Kolar','कोलार'):L('Rajpur Road','राजपुर रोड')}"></p>
@@ -113,7 +113,8 @@ const three=()=>{const t=tile();return `${top(1)}<h1 id="fxH" tabindex="-1">${L(
   <p class="fx-tick"><input type="checkbox" id="cvShow"${F.show?' checked':''}><label for="cvShow">${L('Show my photo on the public page, once LIVABLE has looked at it. I can take it down later.','LIVABLE के देखने के बाद मेरी फ़ोटो सार्वजनिक पेज पर दिखाएं। मैं इसे बाद में हटा सकता/सकती हूं।')}</label></p>
   <p class="fx-anon"><label for="cvAnon">${L('Stay anonymous','पहचान न बताएं')}</label><input type="checkbox" role="switch" id="cvAnon"${F.named?'':' checked'}></p>
   <p id="cvNameP"${F.named?'':' hidden'}><label for="cvName">${L('Name. Only LIVABLE and the department see it','नाम। सिर्फ LIVABLE और विभाग देखते हैं')}</label><input class="cv-in" id="cvName" maxlength="60" autocomplete="name" value="${esc(F.name)}"></p></section>
-  <div id="cvHuman"></div><div class="fx-go"><p class="cv-msg cv-end" id="m_all" role="alert"></p><button class="btn iv cv-go" id="cvGo">${L('Send','भेजें')}</button></div></form>`};
+  <p class="fx-next">${L('This creates a LIVABLE case. Government filing is a separate step.','यह रिपोर्ट LIVABLE पर सेव होगी। सरकारी शिकायत अलग से दर्ज करनी होगी।')}</p>
+   <div id="cvHuman"></div><div class="fx-go"><p class="cv-msg cv-end" id="m_all" role="alert"></p><button class="btn iv cv-go" id="cvGo">${L('Save on LIVABLE','LIVABLE पर सेव करें')}</button></div></form>`};
 const opt=()=>{const e=$('cvOpt');if(e)e.textContent=F.need==='other'?L('(say what it is)','(क्या है, लिखें)'):L('(optional)','(ज़रूरी नहीं)')};
 function draw(focus){
  document.documentElement.lang=L('en','hi');X.say();document.title=L('Report a civic problem in Bhopal · LIVABLE','भोपाल में समस्या बताएं · LIVABLE');
@@ -156,12 +157,12 @@ async function send(){if(busy||!check())return;busy=true;const b=$('cvGo'),step=
  }catch(e){if(['not_found','bad_form','same_photo','upload'].includes(e.message))ticket=null;busy=false;b.disabled=false;b.textContent=L('Try again','फिर कोशिश करें');say('m_all',X.wrong(e))}}
 function done(c){sent=true;X.tally('sent');const saved=X.save(c),d=X.dept(c.city,c.need),mail=X.sends(c.city,c.need),cm=X.CH[c.city].escalation;
  const time=new Intl.DateTimeFormat(L('en-IN','hi-IN'),{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}).format(new Date());
- box.className='fx-done';box.innerHTML=`<section class="fx-print" id="cvDone" tabindex="-1" aria-label="${L('Complaint registered','शिकायत दर्ज हो गई')}">${X.slip(c,{head:`<h1>${L('Registered','दर्ज हो गई')}</h1>`,
+ box.className='fx-done';box.innerHTML=`<section class="fx-print" id="cvDone" tabindex="-1" aria-label="${L('Report saved on LIVABLE','रिपोर्ट LIVABLE पर सेव हुई')}">${X.slip(c,{head:`<h1>${L('Saved on LIVABLE','LIVABLE पर सेव हुई')}</h1>`,
    rows:[[L('Area','इलाका'),`${esc(c.area)}, ${esc(c.pin)}`],[L('Date','तारीख'),`${X.day(c.on)}, <span class="sl-time">${time}</span>`],[L('Photo','फ़ोटो'),F.show?L('public after a check','जांच के बाद सार्वजनिक'):L('not public','सार्वजनिक नहीं')],[L('Status','स्थिति'),X.waits(c)]],sum:X.need(c.need)})}</section>
   ${saved?'':`<p class="fx-note">${L('This browser could not save it. Take a screenshot.','यह ब्राउज़र इसे नहीं रख सका। स्क्रीनशॉट ले लें।')}</p>`}
   <p class="fx-next">${L('This case now has its own public page:','इस शिकायत का अपना सार्वजनिक पेज है:')}<br><a href="/track/${c.code}">livable.today/track/${c.code}</a></p>
-  <div class="fx-acts"><a class="btn iv" href="/track/${c.code}">${L('Next: send it to the office','आगे: दफ्तर को भेजें')}</a><a class="btn" id="cvWa" href="${X.wa(X.ask(c))}" target="_blank" rel="noopener">${L('Ask neighbours on WhatsApp','WhatsApp पर पड़ोसियों से कहें')}</a><button type="button" class="btn" data-link="${c.code}">${L('Copy the link','लिंक कॉपी करें')}</button></div>
-  <p class="fx-next">${mail?L(`LIVABLE checks it and emails ${esc(d.short)} at 6:30 pm.`,`LIVABLE इसे जांचकर शाम 6:30 बजे ${esc(X.T(d,'short'))} को ईमेल करेगा।`):L(`LIVABLE has not filed this with the government. The case page has the message to send, and helps you get an official number from ${esc(cm.phone)}.`,`LIVABLE ने इसे सरकार के पास दर्ज नहीं किया है। शिकायत के पेज पर भेजने का संदेश है, और ${esc(cm.phone)} से सरकारी नंबर लेने में मदद।`)}</p>`;
+  <div class="fx-acts"><a class="btn iv" href="/track/${c.code}">${mail?L('Track review','समीक्षा देखें'):L('Next: file with the office','आगे: दफ़्तर में दर्ज करें')}</a><a class="btn" id="cvWa" href="${X.wa(X.ask(c))}" target="_blank" rel="noopener">${L('Ask neighbours on WhatsApp','WhatsApp पर पड़ोसियों से कहें')}</a><button type="button" class="btn" data-link="${c.code}">${L('Copy the link','लिंक कॉपी करें')}</button></div>
+  <p class="fx-next">${mail?L(`Pending review. If approved, this goes into the next email to ${esc(d.short)}.`,`समीक्षा बाकी है। मंज़ूरी के बाद यह ${esc(X.T(d,'short'))} को अगले ईमेल में भेजी जाएगी।`):L(`LIVABLE has not filed this with the government. The case page has the message to send, and helps you get an official number from ${esc(cm.phone)}.`,`LIVABLE ने इसे सरकार के पास दर्ज नहीं किया है। शिकायत के पेज पर भेजने का संदेश है, और ${esc(cm.phone)} से सरकारी नंबर लेने में मदद।`)}</p>`;
  scrollTo(0,0);$('cvDone').focus({preventScroll:true})}
 
 box.addEventListener('click',e=>{if(e.target.closest('#cvWa'))X.tally('share','whatsapp')});

@@ -9,6 +9,7 @@ const CFG=window.LIVABLE_CONFIG||{},HAND=window.LIVABLE_REEL_CARDS||[];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
+const brief=window.LIVABLE_BRIEF;
 const CITYN={bhopal:'Bhopal',dehradun:'Dehradun',delhi:'Delhi',mumbai:'Mumbai',bengaluru:'Bengaluru',lucknow:'Lucknow'};
 const LABELS={verified:'Verified',officially_reported:'Officially reported',independently_reported:'Independently reported',citizen_submitted:'Citizen submitted',unconfirmed:'Unconfirmed',disputed:'Disputed',no_public_update_found:'No public update found'};
 const TOPICS={air_pollution:'Air',water_sanitation:'Water and drains',lakes_rivers:'Lakes and rivers',trees_forests_wildlife:'Trees and wildlife',waste_cleanliness:'Garbage',roads_transport:'Roads and transport',housing_land_construction:'Land and housing',disaster_weather:'Weather',health:'Health',power_electricity:'Electricity',civic_governance:'City government',crime_safety:'Crime and safety',education:'Education'};
@@ -65,7 +66,7 @@ function cardHtml(c){
 /* ---------- live cards ---------- */
 async function airCard(){
  let rows;try{rows=await rpc('latest_air_quality',{city:CITYN[city]})}catch(e){return null}
- rows=(rows||[]).filter(r=>STD[r.pollutant]&&r.is_measured!==false&&(Date.now()-new Date(r.measured_at))<6*36e5);
+ rows=(rows||[]).filter(r=>STD[r.pollutant]&&brief.measured(r,3));
  if(!rows.length)return null;
  const series={},keys=Object.keys(STD); // both series at once, not one after the other
  (await Promise.all(keys.map(p=>rpc('air_quality_series',{city:CITYN[city],pollutant:p,hours:24}).catch(()=>[])))).forEach((r,i)=>series[keys[i]]=r||[]);
@@ -74,20 +75,20 @@ async function airCard(){
  // a 24-hour average is only judged against the standard with at least 16 hourly readings from one station
  const verdicts=[];
  for(const p of Object.keys(STD)){
-  const by={};for(const s of series[p]){if(s.is_measured===false)continue;(by[s.station_name]=by[s.station_name]||[]).push(s.value)}
+  const by=Object.create(null);for(const s of brief.hourly(series[p])){(by[s.station_name]=by[s.station_name]||[]).push(s.value)}
   for(const [st,v] of Object.entries(by))if(v.length>=16){const avg=v.reduce((a,b)=>a+b,0)/v.length;verdicts.push({st,p,avg,over:avg>STD[p].lim})}}
  const over=verdicts.filter(v=>v.over);
  const title=over.length?`${over.length} of ${verdicts.length} 24-hour averages are above India's limit right now.`
   :verdicts.length?`All ${verdicts.length} 24-hour averages are within India's limit.`
-  :`Dirtiest reading now: ${STD[worst.pollutant].name} ${Math.round(worst.value)} at ${worst.station_name.split(',')[0]}.`;
+  :`Highest relative reading: ${STD[worst.pollutant].name} ${Math.round(worst.value)} at ${worst.station_name.split(',')[0]}.`;
  const tbl=`<table class="air"><thead><tr><th>Station</th><th>PM2.5</th><th>PM10</th></tr></thead><tbody>${stations.map(st=>{const g=p=>{const r=rows.find(x=>x.station_name===st&&x.pollutant===p);return r?`<span class="n ${r.value>STD[p].lim?'hi':''}" data-count="${Math.round(r.value)}">${Math.round(r.value)}</span><i class="bar${r.value>STD[p].lim?' hi':''}" data-w="${Math.min(1,r.value/STD[p].lim/2).toFixed(3)}"><b></b></i>`:'—'};return`<tr><td>${esc(st.split(',')[0])}</td><td>${g('pm25')}</td><td>${g('pm10')}</td></tr>`}).join('')}</tbody></table>
  <p class="note">Bars: the tick in the middle is India's 24-hour limit. Latest hourly readings, µg/m³, ${esc(fmtTime(worst.measured_at))} ${esc(fmtDate(worst.measured_at))}. India's 24-hour limits: PM2.5 ${STD.pm25.lim}, PM10 ${STD.pm10.lim}. ${verdicts.length?'':'One hour is not a 24-hour average, so no reading is judged yet; numbers above the limit are only highlighted.'}</p>`;
- return {id:'air-now',kind:'live',type:'air',kicker:'Air, measured now',title,html:tbl,label:'officially_reported',
+ return {id:'air-now',kind:'live',type:'air',kicker:'Air · latest readings',title,html:tbl,label:'officially_reported',
   sources:[{name:`${[...new Set(rows.map(r=>r.operator).filter(Boolean))].join(', ')||'State pollution board'} stations via OpenAQ`,url:'https://explore.openaq.org/'}],topic:'air_pollution'}}
 
 async function newsCards(skipUrls){
  let docs=[];
- try{docs=(await rpc('search_documents',{city:CITYN[city],lim:60,date_from:new Date(Date.now()-3*864e5).toISOString().slice(0,10)}))||[]}catch(e){return {cards:[],docs:[],waiting:0}}
+ try{docs=(await rpc('search_documents',{city:CITYN[city],lim:60,date_from:new Date(Date.now()-864e5).toISOString().slice(0,10)}))||[]}catch(e){return {cards:[],docs:[],waiting:0}}
  // the reel is for knowing the city, so leave crime and court stories to the news page
  // and skip stories that already have a researched card
  // a Hindi story shows the paper's own headline with the English translation under it;
@@ -95,8 +96,7 @@ async function newsCards(skipUrls){
  const garbled=t=>/(\b\w+\b)(\W+\1\b){3,}/i.test(t||'');
  const english=d=>d.language==='en'||(d.title_en&&!garbled(d.title_en));
  const useful=docs.filter(d=>english(d)&&window.LIVABLE_CALM(d)&&!skipUrls.has(d.url));
- const rank=d=>((d.topics||[]).some(t=>follows.has(t))?2:0)+((d.topics||[]).length?1:0);
- const pick=useful.slice().sort((a,b)=>rank(b)-rank(a)||new Date(b.sort_date)-new Date(a.sort_date)).slice(0,6);
+ const pick=brief.select(useful,city,follows).slice(0,6).map(x=>x.d);
  const cards=pick.map(d=>{
   const tr=d.language!=='en'&&d.title_en;
   const when=d.published_at?fmtDate(d.published_at):`date not given, first seen ${fmtDate(d.source_seen_at)}`;
@@ -105,14 +105,14 @@ async function newsCards(skipUrls){
    sub:tr?`<span class="orig">${esc(d.title_en.replace(/^[A-Za-z ]{3,20} News\s+/,''))}</span> <span class="mt">${String(d.title_en_method||'').startsWith('human:')?'Translated by LIVABLE':'Machine-translated'}</span>`:'',subLang:tr?'en':'',
    label:d.verification,sources:[{name:`${d.publisher||'Publisher'}, ${when}`,url:d.url}],
    topic:(d.topics||[])[0]||null}});
- const waiting=docs.filter(d=>!english(d)&&!skipUrls.has(d.url)).length;
- return {cards,docs,waiting}}
+ const waiting=docs.filter(d=>brief.recent(d.sort_date,24)&&!english(d)&&!skipUrls.has(d.url)).length;
+ return {cards,docs:pick,waiting}}
 
 /* ---------- "since your last visit" ---------- */
 function sinceBanner(docs){
  const key='livable-lastseen-'+city,last=store.get(key,null),el=$('#since');
- if(last){const n=docs.filter(d=>new Date(d.sort_date)>new Date(last)).length;
-  el.textContent=n?`${n} new record${n>1?'s':''} for ${CITYN[city]} since you last looked, ${fmtTime(last)} ${fmtDate(last)}.`:`Nothing new for ${CITYN[city]} since you last looked, ${fmtTime(last)} ${fmtDate(last)}.`;
+ if(last&&docs.length){const n=docs.filter(d=>new Date(d.sort_date)>new Date(last)).length;
+  el.textContent=n?`${n} new highlight${n>1?'s':''} for ${CITYN[city]} since you last looked, ${fmtTime(last)} ${fmtDate(last)}.`:`No newer records in this selection for ${CITYN[city]} since you last looked, ${fmtTime(last)} ${fmtDate(last)}.`;
   el.hidden=false;setTimeout(()=>el.hidden=true,6000)}
  if(!sinceBanner.on){sinceBanner.on=1;const save=()=>store.set('livable-lastseen-'+city,new Date().toISOString());
   addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()})}}
@@ -170,7 +170,7 @@ async function build(){
  const cards=order(air,recs,news.cards,samples);
  place(reel,cards);
  $('#introN').textContent=!cards.length?'Nothing to show just now.':`${cards.length} cards. About ${Math.max(1,Math.round(cards.length*20/60))} minute${cards.length>3?'s':''}.`;
- if(!air&&!news.cards.length)reel.querySelector('#card-intro .body').insertAdjacentHTML('afterend',`<p class="status">Live data could not be loaded just now, ${cards.length?'so only researched cards are shown':'so there are no cards. Try again in a few minutes'}.</p>`);
+ if(!air&&!news.cards.length)reel.querySelector('#card-intro .body').insertAdjacentHTML('afterend',`<p class="status">No fresh air or news cards are available, ${cards.length?'so only researched cards are shown':'so there are no cards. Try again in a few minutes'}.</p>`);
  if(news.waiting){const w=$('#waitNote');w.textContent=`${news.waiting} more Hindi stor${news.waiting>1?'ies are':'y is'} waiting for an English translation and will appear once translated.`;w.hidden=false}
  sinceBanner(news.docs);
  setupProgress();updateInstallUi();

@@ -332,11 +332,25 @@ FEATURES = [("ar", "", ("Around", "आस-पास"), ("Who to call, now", "क
 # The footer, the same everywhere; True: the page has a Hindi twin under hi/. Everything else is one tap further, on /everything.
 BAND = [("everything", ("Everything here", "यहां सब कुछ"), True), ("methodology", ("Methodology", "हम कैसे गिनते हैं"), False), ("corrections", ("Corrections", "सुधार"), False),
         ("privacy", ("Privacy", "निजता"), False), ("terms", ("Terms", "शर्तें"), False), ("about", ("About", "LIVABLE के बारे में"), False)]
-# The ⋮ menu: the other pages. True: the page has a Hindi twin under hi/. Tracking a complaint comes first.
-MENU = [("track", ("Track a problem", "समस्या पर नज़र रखें"), False), ("guide", ("Every guide", "सभी गाइड"), True), ("bhopal/power-cuts", ("Power cuts", "बिजली कटौती"), True), ("scorecard", ("Scorecard", "स्कोरकार्ड"), False),
-        ("moderation", ("What we publish", "हम क्या छापते हैं"), False), ("corrections", ("Corrections", "सुधार"), False), ("terms", ("Terms", "शर्तें"), False),
-        ("bhopal/councillors", ("85 Wards", "85 वार्ड"), True), ("bhopal/zones", ("21 Zones", "21 ज़ोन"), True), ("memory", ("Upper Lake Memory", "बड़े तालाब का रिकॉर्ड"), False), (f"report/bhopal/{snapshot.month()}", ("Monthly Report", "मासिक रिपोर्ट"), False),
-        ("methodology", ("Methodology", "हम कैसे गिनते हैं"), False), ("about", ("About", "LIVABLE के बारे में"), False), ("privacy", ("Privacy", "निजता"), False)]
+# Keep the three primary actions in the bar. Everything else opens directly from Menu.
+MENU = [
+    (("Problems", "समस्याएं"), [
+        ("track", ("Track a problem", "समस्या पर नज़र रखें"), False),
+        ("guide", ("Every guide", "सभी गाइड"), True),
+        ("scorecard", ("Scorecard", "स्कोरकार्ड"), False),
+        (f"report/bhopal/{snapshot.month()}", ("Monthly report", "मासिक रिपोर्ट"), False),
+    ]),
+    (("Bhopal", "भोपाल"), [
+        ("bhopal/power-cuts", ("Power cuts", "बिजली कटौती"), True),
+        ("bhopal/councillors", ("85 wards", "85 वार्ड"), True),
+        ("bhopal/zones", ("21 zones", "21 ज़ोन"), True),
+        ("memory", ("Upper Lake Memory", "बड़े तालाब का रिकॉर्ड"), False),
+    ]),
+    (("LIVABLE", "LIVABLE"), [
+        ("moderation", ("What we publish", "हम क्या छापते हैं"), False),
+        *BAND[1:],
+    ]),
+]
 IN_PLACE = ("city.html", "report.html", "track.html", "month.html", "nearme.html")  # written in both languages by their own scripts
 
 
@@ -349,9 +363,6 @@ def feature(f, base, hi, here=None):
         return f"<{tag}>{en}</{tag}>" if not h else f'<{tag} lang="hi" data-en="{en}">{h}</{tag}>' if hi else f'<{tag} data-hi="{h}">{en}</{tag}>'
     on = ' class="on" aria-current="page"' if here == key else ""
     return f'<a{on} href="{(base + ("hi/" if hi and not path else path) or "./") + ("?hi=1" if hi and path else "")}"><i class="ic ic-{key}" aria-hidden="true"></i><span>{say("b", name)}{say("small", use)}</span></a>'
-
-
-DOTS = '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg>'
 
 
 ARROW = '<svg class="i" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>'
@@ -379,7 +390,7 @@ def language(name, page, base, hi):
 
 
 def shell(name, page):
-    """The header with the three features and the ⋮ menu, and the footer links, the same on every page."""
+    """The header with the three features and the grouped menu, and the footer links, the same on every page."""
     if '<header class="hd"' not in page:
         return page
     base = re.search(r'<a class="brand" href="([^"]*)"', page)[1].removeprefix("./")
@@ -388,10 +399,16 @@ def shell(name, page):
 
     def small(links):
         return "".join(f'<a href="{base}{"hi/" if hi and twin else ""}{x}{"?hi=1" if hi and x == "track" else ""}"' + (f">{h}</a>" if hi else f' data-hi="{h}">{en}</a>') for x, (en, h), twin in links)
-    nav, all3 = ("".join(feature(f, base, hi, at) for f in FEATURES) for at in (here, None))
+    nav = "".join(feature(f, base, hi, here) for f in FEATURES)
+    groups = "".join(f'<div><h2>{h}</h2>{small(links)}</div>' if hi else
+                     f'<div><h2 data-hi="{h}">{en}</h2>{small(links)}</div>' for (en, h), links in MENU)
+    label = 'मेन्यू' if hi else '<span data-hi="मेन्यू">Menu</span>'
+    directory = base + ("hi/" if hi else "") + "everything"
     sos = '<span class="w">इमरजेंसी </span>112' if hi else '<span class="w" data-hi="इमरजेंसी ">Emergency </span>112'
     top = (f'  <nav class="nav" aria-label="Main">{nav}</nav>\n  <div class="hx">\n{language(name, page, base, hi)}  <a class="hb sos" href="tel:112">{sos}</a>\n  </div>\n'
-           f'  <button type="button" class="ib" popovertarget="mn" aria-label="Menu">{DOTS}</button>\n  <nav class="mn" id="mn" popover aria-label="All pages"><div class="fts">{all3}</div><hr>{small(MENU)}</nav>\n')
+           f'  <a class="hb menu-link" href="{directory}">{label}</a>\n'
+           f'  <button type="button" class="hb menu-button" popovertarget="mn">{label}</button>\n'
+           f'  <nav class="mn" id="mn" popover aria-label="{"मेन्यू" if hi else "Menu"}">{groups}{small(BAND[:1])}</nav>\n')
     page, n = re.subn(r'(<header class="hd".*?<a class="brand"[^\n]*\n).*?( </div>\n</header>)', lambda m: m[1] + top + m[2], page, count=1, flags=re.S)
     assert n == 1, name
     band = small(BAND)

@@ -317,10 +317,11 @@ def test_llms_txt_lists_the_pages_that_exist():
 
 
 def test_know_bhopal_is_named_the_same_everywhere():
+    # Primary tabs stay in the header and are no longer duplicated inside Menu.
     for name, page in build.build().items():
         assert "city memory" not in page.lower(), name
         if name.startswith("hi/"):
-            assert page.count('<b lang="hi" data-en="Know Your City">अपना शहर जानिए</b>') == 2 and "Know Your City<" not in page, name
+            assert page.count('<b lang="hi" data-en="Know Your City">अपना शहर जानिए</b>') == 1 and "Know Your City<" not in page, name
     for path in (ROOT / "frontend").rglob("*"):
         if path.suffix in (".html", ".js", ".txt"):
             assert "city memory" not in path.read_text(encoding="utf-8").lower(), path
@@ -426,3 +427,20 @@ def test_addresses_are_not_hidden_by_cloudflare():
     for name, page in build.build().items():
         if name.endswith(".html") and "mailto:" in page:
             assert page.index("<!--email_off-->") < page.index("mailto:", page.index("<body")) < page.index("<!--/email_off-->"), name
+
+
+def test_menu_has_direct_links_and_a_directory_fallback():
+    files = build.build()
+    for name, label, directory, track in [
+        ("index.html", "Menu", "everything", "track"),
+        ("hi/index.html", "मेन्यू", "../hi/everything", "../track?hi=1"),
+    ]:
+        header = files[name].split("</header>")[0]
+        assert f'class="hb menu-link" href="{directory}"' in header
+        assert label in header.split('popovertarget="mn">')[1].split("</button>")[0]
+        menu = header.split('id="mn" popover')[1].split("</nav>")[0]
+        links = re.findall('href="([^"]+)"', menu)
+        assert links[0] == track and links[-1] == directory
+        assert len(links) == len(set(links)) == 15
+        assert menu.count("<h2") == 3
+        assert all(any(link.endswith(path) for link in links) for path in ("bhopal/councillors", "bhopal/zones", "guide"))

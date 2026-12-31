@@ -27,19 +27,19 @@ def test_every_saved_value_carries_its_source_and_time():
         assert re.search(r"\d+", text) and re.search(TIME, text) and snapshot.esc(SAVED["air"]["source"]) in text and "Saved " in text, page
         assert re.search(r"\d+", part(page, "em", "ixAir")) and "Saved " in part(page, "em", "ixAir") and re.search(TIME, part(page, "span", "ixAirS"))
         assert re.search(r"\d+", part(page, "em", "ixNews")) and "Saved " in part(page, "em", "ixNews")
-        stories = part(page, "ol", "swList").split("</li>")[:-1]
-        assert 1 <= len(stories) <= 3
-        for s, d in zip(stories, SAVED["news"]["top"]):
-            assert re.search(TIME, s) and snapshot.esc(d["publisher"]) in s and 'class="lab' in s and snapshot.esc(d["url"]) in s
-            assert ("Machine-translated" in s) == (bool(d["title_en"]) and d["language"] != "en" and not (d["title_en_method"] or "").startswith("human:"))
-        assert re.search(f"Saved {TIME}", part(page, "p", "swMade"))
+        first, rest = part(page, "article", "tdLead"), part(page, "ol", "swList").split("</li>")[:-1]
+        assert len(rest) <= 2 and 'class="btn iv"' in first
+        for s, d in zip([first, *rest], SAVED["news"]["top"]):
+            assert re.search(TIME, s) and snapshot.esc(d["publisher"]) in s and 'class="lab' in s and snapshot.esc(d["url"]) in s and snapshot.esc(d["title"]) in s
+            assert ("Translated by machine" in s) == (bool(d["title_en"]) and d["language"] != "en" and not (d["title_en_method"] or "").startswith("human:"))
+        assert re.search(f"Saved {TIME}", part(page, "span", "swMade"))
 
 
 def test_bands_topics_and_labels_match_the_script():
     js = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
     for limit, name, css in snapshot.BANDS:
         assert f"[{'Infinity' if limit > 1e9 else limit},'{name}','{css}']" in js
-    for names in (snapshot.TOPICS, snapshot.LABELS):
+    for names in (snapshot.TOPICS, snapshot.LABELS, snapshot.LABELS_HI):
         assert all(f"{k}:'{v}'" in js for k, v in names.items())
 
 
@@ -55,6 +55,15 @@ def test_the_live_lists_leave_out_the_same_headlines_as_the_saved_copy():
     for name in ("app.js", "reel.js"):  # every list a person did not search for
         text = (ROOT / "frontend" / name).read_text(encoding="utf-8")
         assert "LIVABLE_CALM(d)" in text and "filter(readable)" not in text
+
+
+def test_today_puts_city_matters_first_the_same_way_live_and_saved():
+    cases = [("Bhopal clears 21,255 flats", None, ["housing_land_construction"], 6), ("Homes worth ₹50 crore", None, ["housing_land_construction"], 3), ("सड़क बनेगी", "Road to be built", ["roads_transport"], 2),
+             ("Fog over the city", None, ["disaster_weather"], 0), ("Nine places for a New Year picnic", None, ["trees_forests_wildlife"], 0), ("College fee of ₹2 lakh", None, ["education"], 0),
+             ("NGT asks about ₹283.05 crore", None, ["air_pollution"], 7), ("Flat number 212551 sold", None, ["housing_land_construction"], 2)]
+    code = "globalThis.window={};require(process.argv[1]);require(process.argv[2]);console.log(JSON.stringify(JSON.parse(process.argv[3]).map(([title,title_en,topics])=>window.LIVABLE_RANK({title,title_en,topics},'bhopal'))))"
+    out = subprocess.run(["node", "-e", code, str(ROOT / "frontend" / "calm.js"), str(ROOT / "frontend" / "reel-cards.js"), json.dumps(cases)], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    assert json.loads(out) == [c[3] for c in cases] == [snapshot.rank({"title": t, "title_en": e, "topics": k}) for t, e, k, _ in cases]
 
 
 def row(value, at, **more):

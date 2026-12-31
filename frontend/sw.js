@@ -2,10 +2,10 @@
    Database answers are never cached: stale public records would be shown as current.
    V, AROUND and REEL are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-a32921aa21';
-const CITY={"bhopal":"b/around-bhopal.cec0ee94f3.js","dehradun":"b/around-dehradun.c3f010617a.js","delhi":"b/around-delhi.984880cfe0.js","mumbai":"b/around-mumbai.e5d5d5d562.js","bengaluru":"b/around-bengaluru.656365e255.js","lucknow":"b/around-lucknow.9ad95fd273.js"};
-const AROUND=["./","b/around.b63ad865ad.css","b/config.1040f2eef9.js","b/around-bhopal.cec0ee94f3.js","b/pill.dd8eb02d37.js","around.webmanifest","b/sky-worker.576bbd0de4.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2","fonts/instrument-serif.woff2","fonts/instrument-serif-italic.woff2","img/city/upper-lake-band-tall.webp","b/map-data.2655b466e3.js","b/map-places.32dd0cca1f.js"];
-const REEL=["reel","b/reel.1522baeb57.css","b/config.1040f2eef9.js","b/reel.b8a0327d73.js","around.webmanifest","b/sky-worker.576bbd0de4.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
+const V='livable-c302e15d5d';
+const CITY={"bhopal":"b/around-bhopal.193b7bf88b.js","dehradun":"b/around-dehradun.6ef042e8de.js","delhi":"b/around-delhi.d51b2a5ef8.js","mumbai":"b/around-mumbai.b0c898fd1b.js","bengaluru":"b/around-bengaluru.5075c2c806.js","lucknow":"b/around-lucknow.bb1470804d.js"};
+const AROUND=["./","b/around.97923d1b00.css","b/config.1040f2eef9.js","b/around-bhopal.193b7bf88b.js","b/pill.dd8eb02d37.js","around.webmanifest","b/sky-worker.576bbd0de4.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2","fonts/instrument-serif.woff2","fonts/instrument-serif-italic.woff2","img/city/upper-lake-band-tall.webp","b/map-data.2655b466e3.js","b/map-places.32dd0cca1f.js"];
+const REEL=["reel","b/reel.2180c7734c.css","b/config.1040f2eef9.js","b/reel.c62f925a03.js","around.webmanifest","b/sky-worker.576bbd0de4.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
 // Only what this phone opened is saved: the home page and the numbers, with the page and city on screen, the reel, or both.
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const open=(await self.clients.matchAll({includeUncontrolled:true,type:'window'})).map(c=>new URL(c.url).pathname),had=u=>caches.match(u,{ignoreSearch:true});

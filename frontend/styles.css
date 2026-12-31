@@ -966,7 +966,6 @@ footer .gov{margin:8px 0 0;font-size:var(--s);color:var(--mut)}footer .gov a{col
 .ar h1{margin:0 0 20px}
 .ar-wh{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin-top:6px;font:400 var(--b)/1.4 var(--f);letter-spacing:0}
 .ar-wh .ar-city>span{font-style:normal;font-weight:600;text-decoration:underline;text-underline-offset:4px}.ar-wh .linkb{min-height:44px;font-size:var(--b)}.ar-wh .ar-city select{height:44px;top:-10px}
-.ar:not(.ar-on) .ar-row{top:18px}.ar:not(.ar-on) .ar-row .btn{border-color:transparent;background:rgba(23,22,20,.85)}
 .ar-ask{gap:12px;margin-bottom:16px}
 .ar-q{border-radius:12px;background:#efe9dc;padding:0 4px 0 16px}.ar-q input{height:56px}
 .ar-q:focus-within{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--blush)}
@@ -979,9 +978,6 @@ footer .gov{margin:8px 0 0;font-size:var(--s);color:var(--mut)}footer .gov a{col
 .ar-t.on{background:#efe9dc;color:#111110}.ar-t.on svg{color:var(--deep)}
 .ar-rest{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:8px!important}.ar-rest>span{color:var(--mut)}
 .ar-l{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;text-align:left;cursor:pointer}
-.ar-idle{display:grid;gap:20px;margin-top:20px}
-.ar-links{list-style:none;margin:0;padding:0;border-top:1px solid var(--ld)}.ar-links :is(a,button){display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border:0;border-bottom:1px solid var(--ld);background:none;color:inherit;text-align:left;text-decoration:none;cursor:pointer}
-.ar-links svg{color:var(--blush)}.ar-links :is(a,button):hover{text-decoration:underline;text-underline-offset:4px}
 .ar-w,.ar-save input,.ar-from input,.ar select{border-radius:12px}
 .ar-big,.ar-call{border-radius:12px}
 .ar-on .ar-idle{display:none}.ar-pick :is(.ar-q,.ar-bar,.ar-msg){display:none}
@@ -1003,18 +999,59 @@ footer .gov{margin:8px 0 0;font-size:var(--s);color:var(--mut)}footer .gov a{col
 .paper .ar-rti textarea{background:#fffdf8;color:#111110}
 .pn.alert.ar-risk,.pn.alert.ar-sos{background:#8c3b47;color:#fff}.ar .pn.alert :focus-visible{outline:3px solid #fff}
 .ar-kept{display:grid;gap:4px;padding-top:20px}.ar-kept>*{margin:0!important}
-@media(max-width:959px){.docpage .ar:not(.ar-on){padding-top:16px}}
 @media(min-width:960px){
- #nm{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto auto 1fr;gap:0 64px;align-items:start}
- .ar-ask,.ar-home,.ar-foot{grid-column:1}.ar-idle,.ar-res{grid-column:2;grid-row:1/4;margin:0}
+ .ar-on #nm{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto auto 1fr;gap:0 64px;align-items:start}
+ .ar-on :is(.ar-ask,.ar-home,.ar-foot){grid-column:1}.ar-on .ar-res{grid-column:2;grid-row:1/4;margin:0}
  .ar.ar-on h1{display:block}.ar.ar-on .ar-home{display:grid}.docpage .ar.ar-on{padding-top:20px}
  .ar.ar-on:not(.ar-full) .ar-back{display:none}.ar.ar-on:not(.ar-full) .ar-row{position:absolute;top:18px;right:var(--g)}
  .ar-pick .ar-q{display:flex}.ar-pick .ar-bar{display:grid}
- .ar-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ar-res :is(.ar-tiles,.ar-rest){display:none}
+ .ar-on .ar-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ar-res :is(.ar-tiles,.ar-rest){display:none}
  .ar.ar-full .ar-home{display:none}.ar-full .ar-res{grid-column:1/-1;grid-row:2}
- .ar-mine{grid-template-columns:minmax(0,1fr)}.ar-mine>.ar-more{justify-content:flex-start}
+ .ar-on .ar-mine{grid-template-columns:minmax(0,1fr)}.ar-on .ar-mine>.ar-more{justify-content:flex-start}
  .lg #nm{display:block}
 }
+
+/* Around before anything is asked: one centred column. The painted lake, the question, one search, four numbers, six problems; the rest is quiet. */
+#arBar,#arTiles{display:contents}.ar-on #arSaved,#arSaved:empty,.ar-live:empty{display:none}
+.docpage .ar:not(.ar-on){max-width:920px;padding-top:28px}
+.ar:not(.ar-on) h1{margin-bottom:24px;padding-right:60px}.lake .ar:not(.ar-on) h1{padding-right:0}
+.ar:not(.ar-on) .ar-row{top:18px}.ar:not(.ar-on) .ar-row .btn{border-radius:999px;background:rgba(11,11,10,.5)}
+.ar:not(.ar-on) .ar-ask{gap:20px;margin-bottom:28px}
+.ar:not(.ar-on) .ar-q{border-radius:999px;background:var(--iv);padding:4px 4px 4px 20px}.ar:not(.ar-on) .ar-q input{height:60px}
+.ar:not(.ar-on) .ar-bar{gap:0;border-radius:22px;background:var(--bg2)}
+.ar:not(.ar-on) .ar-bar a{display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:center;gap:0 8px;min-height:52px;padding:6px 4px;border-radius:22px;color:var(--mut);font-size:var(--s);line-height:1.3}
+.ar:not(.ar-on) .ar-bar b{font-size:var(--b);font-weight:500}.ar:not(.ar-on) .ar-bar a:hover{background:var(--hov);color:var(--iv)}
+.ar:not(.ar-on) .ar-home{gap:20px}
+.ar:not(.ar-on) .ar-tiles{grid-template-columns:repeat(auto-fill,minmax(max(50% - 5px,min(100%,130px)),1fr));gap:10px}
+.ar:not(.ar-on) .ar-t{min-height:64px;padding:10px 18px;border-radius:22px;background:var(--bg2);transition:var(--lift)}
+.ar:not(.ar-on) .ar-t:hover{background:var(--hov)}.ar:not(.ar-on) .ar-t:active{transform:scale(.98)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.ar:not(.ar-on) .ar-t:hover{transform:translateY(-2px)}}
+.ar:not(.ar-on) .ar-t svg{color:var(--mut)}
+/* water and power, the two asked most: a taller card, its arrow in the corner, the board's dots behind */
+.ar:not(.ar-on) .ar-t.top{position:relative;overflow:hidden;flex-direction:column;align-items:stretch;justify-content:space-between;min-height:136px;padding:20px}
+.ar-t.top>span{display:flex;justify-content:space-between}.ar-t.top b{font-size:var(--h2);letter-spacing:-.02em}
+.ar-t.top::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,var(--iv) 1.3px,transparent 1.8px) 0 0/11px 11px;-webkit-mask:linear-gradient(290deg,rgba(0,0,0,.3),transparent 46%);mask:linear-gradient(290deg,rgba(0,0,0,.3),transparent 46%);pointer-events:none}
+.ar-morep>summary{border-radius:999px}.ar-morep .ar-tiles{margin-top:8px}
+.ar-idle{display:grid;gap:20px;margin-top:20px}
+.ar-links{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(50% - 4px,min(100%,130px)),1fr));gap:0 8px}
+.ar-links :is(a,button){display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--iv);font-size:var(--s);text-align:left;text-decoration:none;cursor:pointer}
+.ar-links svg{color:var(--mut)}.ar-links :is(a,button):hover{text-decoration:underline;text-underline-offset:4px}
+/* the lake as it was painted: clear in the middle, dark only behind the header and where it melts into the page */
+.lake body:has(.ar:not(.ar-on))::before{height:320px;background:linear-gradient(to bottom,rgba(11,11,10,.78),transparent 34%),linear-gradient(to bottom,transparent 35%,var(--bg) 100%),url(img/city/upper-lake-band-tall.webp) 50% 50%/cover}
+@media(min-width:721px){
+ .lake body:has(.ar:not(.ar-on))::before{height:460px;background-image:linear-gradient(to bottom,rgba(11,11,10,.6),rgba(11,11,10,.14) 26%),linear-gradient(to bottom,transparent 35%,var(--bg) 100%),url(img/city/upper-lake-band.webp);background-position:0 0,0 0,50% 40%}
+ .lake.lake .ar:not(.ar-on){padding-top:150px}
+ .ar:not(.ar-on) .ar-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.ar-tiles li:has(>.top){grid-column:span 2}.ar:not(.ar-on) .ar-t.top{min-height:168px;padding:24px}
+ .ar-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px}
+}
+@media(max-width:720px){
+ .docpage .ar:not(.ar-on){padding-top:16px}.lake.lake .ar:not(.ar-on){padding-top:78px}
+ .ar:not(.ar-on) h1{margin-bottom:18px}.ar:not(.ar-on) .ar-ask{gap:12px;margin-bottom:20px}.ar:not(.ar-on) .ar-home{gap:12px}
+ .ar:not(.ar-on) .ar-q{padding-left:16px}.ar:not(.ar-on) .ar-bar a{flex-direction:column;align-items:center;gap:1px;min-height:60px}
+ .ar:not(.ar-on) .ar-t:not(.top){min-height:60px;gap:8px;padding:8px 14px}.ar:not(.ar-on) .ar-t:not(.top) b{letter-spacing:-.01em}
+}
+@media(max-width:350px){.ar:not(.ar-on) .ar-bar a{padding-inline:0;letter-spacing:-.02em}.ar:not(.ar-on) .ar-t:not(.top){gap:6px;padding-inline:8px 4px}.ar:not(.ar-on) .ar-t:not(.top) b{font-size:16px}}
+.lg .ar:not(.ar-on) .ar-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* Bhopal: every line of the index carries its own answer; a line opens one thing at a time */
 .cw{font-size:clamp(68px,40px + 9vw,136px);line-height:.92;letter-spacing:-.03em}.cw:lang(hi){font-size:clamp(56px,48px + 6vw,96px);line-height:1.25}
@@ -1040,12 +1077,11 @@ footer .gov{margin:8px 0 0;font-size:var(--s);color:var(--mut)}footer .gov a{col
 /* everything here: the whole site on one page */
 .all{list-style:none!important;padding:0!important;margin:0 0 32px!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 32px}.all li{margin:0!important}.all a{display:flex;align-items:center;min-height:52px;border-bottom:1px solid var(--ld)}
 @media print{.hd,footer,.skip{display:none!important}body{background:#fff;color:#000}}
-.btn[hidden]{display:none}.ar-after>.ar-dd{display:flex;align-items:center;cursor:pointer;font-weight:600}.ar .paper .ar-sh{margin-top:20px}.ar-idle .ar-mine{border:0;padding-top:0}.ar-idle .ar-mine p{color:var(--iv)}
+.btn[hidden]{display:none}.ar-after>.ar-dd{display:flex;align-items:center;cursor:pointer;font-weight:600}.ar .paper .ar-sh{margin-top:20px}
 .cbody hr{width:100%;border:0;border-top:2px dashed rgba(17,17,16,.25);margin:8px 0}
 /* My slips */
 .slips{list-style:none!important;margin:0 0 24px!important;padding:0 8px!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px 32px;align-items:start}.slips li{margin:0!important}
 .slips .paper>*{margin:0}.slips .paper>*+*{margin-top:10px}.doc .paper :is(p,li,h2,h3,b,a:not(.btn)),.doc .paper .btn:not(.iv){color:#111110}.doc .paper .btn.iv{color:#efe9dc}.doc .paper .small{color:var(--mut)}.doc .paper h2{border:0;padding:0;margin:0}
-.ar:not(.ar-on) h1{padding-right:60px}
 .citypage .cty .sec{scroll-margin-top:180px}.lake .cty .sh p{color:var(--iv)}
 /* very large text: words break and buttons grow instead of leaving the screen */
 .btn,.ar .btn{max-width:100%;white-space:normal;text-align:center;overflow-wrap:break-word;padding-block:6px}main a,footer a,th,.ar-t b,.ar-know>summary>*,.cw{overflow-wrap:anywhere}.lab{white-space:normal}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-31 — Around's first screen is calm again
+
+- Before anything is asked, the home page has its earlier composition, taken from Git history: one centred column, the painted lake at its earlier height (on a laptop it is slightly darker, because the headline measured 2.8 to 1 against the brightest cloud behind it and now measures 3.5), "Who to call in *Bhopal*" with the city menu as the headline, the pill search bar, one quiet bar with 112, 100, 101 and 108, and six problems with water and power larger. The other fourteen are under "More problems", 1090 as "Women's helpline" among them.
+- The four links and the area lookup are below the problems. Saved complaints stay above them.
+- Kept from the newer version: the language link and 112 in the header, text that follows the reader's size setting, the clearer mark round the search bar when it is in use, tiles that reflow at very large text, and a longer list of problems.
+- An answer looks exactly as before, so on a laptop its left side still says "What do you need?".
+- NOT DONE: letters typed in the search box and then erased can come back after the Back button. It did this before, too.
+- NOT CHECKED: real phones, a screen reader.
+
 ## 2026-12-31 — The original navigation is back: Around, Fix It, Know Your City
 
 - The header, its icons, its two-line labels and the ⋮ menu are the ones from before "the slip", taken from Git history. On a phone the three stay at the top while scrolling; the bar along the bottom is gone.

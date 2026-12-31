@@ -331,8 +331,8 @@ function wherePage(){
   <a class="ar-call" href="tel:112" aria-label="${callTo('112',say)}">${callTo('112')}</a><p class="ar-by">${L('One message, for where you are now. It does not follow you, and LIVABLE does not receive it.','एक संदेश, अभी की जगह का। यह आपका पीछा नहीं करता, और LIVABLE को नहीं मिलता।')}</p></section>`}
 // the city's own helpline of a kind, from its official list
 const lineOf=(C,re)=>(C.services.find(s=>s.cat==='emergency')||{phones:[]}).phones.filter(p=>re.test(p.label));
-// the emergency numbers: always on the first screen, all of the same shape, and never sold. 112 is in the header of every page.
-const sosBar=C=>`<nav class="ar-bar" aria-label="${L('Emergency','इमरजेंसी')}">${[[/ambulance/i,L('Ambulance','एम्बुलेंस')],[/fire/i,L('Fire','आग')],[/police/i,L('Police','पुलिस')],[/women/i,L('Women','महिला')]].map(([re,s])=>[lineOf(C,re)[0],s]).filter(([p])=>p).map(([p,s])=>`<a href="tel:${esc(tel(p))}" aria-label="${callTo(p.n,say)}. ${s}"><b>${esc(num(p.n))}</b><span>${s}</span></a>`).join('')}</nav>`;
+// the emergency numbers: always on the first screen, four of the same shape, and never sold. The first screen opens with 112; beside an answer, where the header's 112 is enough, the women's helpline has its place.
+const sosBar=(C,on)=>`<nav class="ar-bar" aria-label="${L('Emergency','इमरजेंसी')}">${(on?[[/ambulance/i,L('Ambulance','एम्बुलेंस')],[/fire/i,L('Fire','आग')],[/police/i,L('Police','पुलिस')],[/women/i,L('Women','महिला')]]:[[0,L('Emergency','इमरजेंसी')],[/police/i,L('Police','पुलिस')],[/fire/i,L('Fire','आग')],[/ambulance/i,L('Ambulance','एम्बुलेंस')]]).map(([re,s])=>[re?lineOf(C,re)[0]:{n:'112'},s]).filter(([p])=>p).map(([p,s])=>`<a href="tel:${esc(tel(p))}" aria-label="${callTo(p.n,say)}. ${s}"><b>${esc(num(p.n))}</b><span>${s}</span></a>`).join('')}</nav>`;
 
 // ---------- new to the city: the few numbers and places to know first. Every line is from the same lists as the rest of the page.
 function newPage(C){
@@ -450,6 +450,11 @@ const needEl=(id,cls,html)=>(D.cities[city].guides||[]).some(g=>g.id===id)&&wind
 const tile=id=>`<li>${needEl(id,'ar-t',`${icon(DRAW[id])}<b>${esc(label(byId(id)))}</b>`)}</li>`;
 const tiles=()=>`<ul class="ar-tiles">${TILES.map(tile).join('')}</ul>
  <p class="ar-rest"><span>${L('Something else:','कुछ और:')}</span> ${REST.map(id=>needEl(id,'ar-l',esc(label(byId(id))))).join(' ')}</p>`;
+// the first screen: the six asked most, water and power larger; the other fourteen wait behind one button
+const UP=icon('<path d="M6 14L14 6M7.500 6H14v6.500"/>'),TOP=['water','power'],SIX=[...TOP,'garbage','sewage','hospital','roads'],FOLD=['water_dirty','power_bill','drainage','streetlight','animals','other','food','licence','tax','police','women','blood','medicine','passport'];
+const topTile=id=>`<li>${needEl(id,'ar-t top',`<span>${icon(DRAW[id])}${UP}</span><b>${esc(label(byId(id)))}</b>`)}</li>`;
+const six=()=>`<ul class="ar-tiles">${SIX.map(id=>TOP.includes(id)?topTile(id):tile(id)).join('')}</ul>
+ <details class="ar-morep"><summary class="btn ar-dd"><span>${L('More problems','और समस्याएं')}</span>${CHEV}</summary><ul class="ar-tiles">${FOLD.map(tile).join('')}</ul></details>`;
 const links=C=>`<ul class="ar-links">${city==='bhopal'?`<li><a href="${BASE}${L('','hi/')}bhopal/power-cuts">${icon(DRAW.power)}${L('Power cuts today','आज की बिजली कटौती')}</a></li>`:''}<li><button type="button" data-where>${icon(DRAW.pin)}${L('Share my location','मेरी जगह भेजें')}</button></li>${C.wards?`<li><button type="button" data-new>${icon(DRAW.hand)}${L(`New to ${esc(C.name)}?`,`${esc(cityName(city))} में नए हैं?`)}</button></li>`:''}<li><button type="button" id="arAll">${icon(DRAW.list)}${L('All numbers','सभी नंबर')}</button></li></ul>`;
 // the first screen's own-area panel: asks once, then opens in one tap
 const areaPanel=C=>!C.wards?'':area||place?`<section class="ar-mine"><div>${tag(L('Your area','आपका इलाका'))}<h3 aria-level="2">${esc(areaTitle(C))}</h3>${area?'':`<p>${esc(cross(place))}.</p>${pickWard(C)}`}</div><p class="ar-more">${area?`<button type="button" class="btn iv" id="arMine">${L('What’s near me','मेरे आसपास')}</button>`:''}<button type="button" class="btn" id="arForget">${L('Change area','इलाका बदलें')}</button></p></section>`
@@ -471,7 +476,7 @@ function render(){
  const at=document.querySelector('.nav [aria-current]');if(at)at.href=city==='bhopal'?L('/','/hi/'):BASE+'nearme/'+city;
  if(window.LIVABLE_SAY)LIVABLE_SAY(hi); // the menu and the cards, in the language chosen
  document.documentElement.classList.toggle('lake',city==='bhopal'); // the painting is Bhopal's lake
- document.documentElement.classList.toggle('lg',lg);recall();one='';typed=false;box.lang=$('nmTitle').lang=L('en','hi');
+ document.documentElement.classList.toggle('lg',lg);recall();one='';typed=false;wide=false;box.lang=$('nmTitle').lang=L('en','hi');
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading
  if(HOME)document.title=L('Who to call in Bhopal for water, garbage, power and roads · LIVABLE','भोपाल में किसे कॉल करें: पानी, कचरा, बिजली, सड़क · LIVABLE');else if(!PAGE)document.title=`${C.name} helpline numbers: who to call · LIVABLE`;
  main.classList.remove('doc');
@@ -479,15 +484,15 @@ function render(){
   <div class="ar-row"><button type="button" class="btn ar-back" id="nmBack">${BACK}${L('Back','वापस')}</button><button type="button" class="btn" id="arLang" hidden>${L('हिंदी','English')}</button><button type="button" class="btn" id="arLg" aria-pressed="${lg}" aria-label="${L('Large text','बड़े अक्षर')}">${L('A+','अ+')}</button></div>
   <div class="ar-q">${icon('<circle cx="9" cy="9" r="5.500"/><path d="M13.200 13.200L17 17"/>')}<label class="sr" for="nmQ">${L('What’s wrong?','क्या समस्या है?')}</label><input id="nmQ" type="search" placeholder="${L('Type your problem or ask LIVABLE...','अपनी समस्या लिखें या LIVABLE से पूछें...')}" autocomplete="off" enterkeyhint="search" maxlength="80" value="${esc(q)}">${Speech?`<button type="button" id="arMic" aria-label="${L('Speak instead of typing','लिखने की जगह बोलें')}" aria-pressed="false">${icon('<rect x="7.500" y="2.500" width="5" height="9" rx="2.500"/><path d="M4.500 9.500a5.500 5.500 0 0 0 11 0M10 15v2.500"/>')}</button>`:''}</div>
   <p class="ar-msg" id="arMsg" aria-live="polite"></p>
-  ${sosBar(C)}</div>
+  <div id="arBar">${sosBar(C)}</div></div>
  <div class="ar-home">
   <div id="arLive" class="ar-live"></div>
-  ${tiles()}
+  <div id="arSaved">${keptCards()}</div>
+  <div id="arTiles">${six()}</div>
  </div>
  <div class="ar-idle">
-  <div id="arSaved">${keptCards()}</div>
-  <div id="arArea0">${areaPanel(C)}</div>
   ${links(C)}
+  <div id="arArea0">${areaPanel(C)}</div>
   ${ad('home')}
  </div>
  ${C.wards?`<datalist id="arWl">${C.wards.list.map(x=>`<option value="${x[0]} · ${esc(x[2])}">`).join('')}${((AREAS[city]||{}).colonies||{list:[]}).list.map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist>`:''}
@@ -500,15 +505,16 @@ function noMatch(C){const out=notCity(q),x=C.next;
  return `<h2 id="arRead" tabindex="-1">${out?L('That isn’t handled by the city corporation','यह काम नगर निगम का नहीं है'):L('LIVABLE couldn’t match that','LIVABLE यह समझ नहीं पाया')}</h2>
  <p>${out?L('LIVABLE doesn’t cover this yet.','LIVABLE में यह अभी नहीं है।'):L('It may be something LIVABLE doesn’t cover yet. Try one word, like water, garbage or power.','हो सकता है यह LIVABLE में अभी न हो। एक शब्द लिखें, जैसे पानी, कचरा या बिजली।')} ${DANGER()}</p>
  ${x&&!out?`<p>${L(`A complaint about a state government service? ${esc(x.name)}:`,'राज्य सरकार की किसी सेवा की शिकायत है? सीएम हेल्पलाइन:')} <a class="btn" href="tel:${esc(tel(x))}" aria-label="${callTo(x.n,say)}">${callTo(x.n)}</a> ${L(`Open ${esc(x.hours)}.`,`${esc(x.hours_hi)}।`)} ${L('Source:','स्रोत:')} ${ext(x.src.url,x.src.name)}, ${L('checked','जांचा:')} ${day(x.checked)}${due(x.checked)}.</p>`:''}${tiles()}`}
-let drawn='',titled='',about='',solved=false; // solved: the search on screen ended in an official contact
+let drawn='',titled='',about='',wide=false,solved=false; // solved: the search on screen ended in an official contact. wide: an answer is open, with the full list of problems beside it
 function results(){
  const C=D.cities[city],r=pick?{need:byId(pick),also:[],rest:[],hits:[]}:q.length>2?lookup(C):null,n=r&&r.need,on=!!r||all||mine;
  // a zone, ward, colony or PIN typed with the problem is used for this answer and not remembered.
  // An area picked while those words are on screen is the newer answer, so it wins until the words change.
  if(r&&!pick&&q!==pickedFor&&(r.area||r.at)){place=r.area||!r.at.label?null:r.at;area=r.area||r.at.zone;ward=!r.area&&r.at.wards.length===1?String(r.at.wards[0]):'';typed=true}else if(typed){typed=false;recall()}
  main.classList.toggle('ar-on',!!on);main.classList.toggle('ar-full',!!(all||mine));main.classList.toggle('ar-pick',!!pick);
- const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);const title=own?esc(L(`${C.guides.find(g=>g.id===OWN).title} in ${C.name}`,`${byId(OWN).name_hi}, ${cityName(city)}`)):`${L('What do you need?','क्या मदद चाहिए?')}<span class="ar-wh">${L(`Who to call in ${cityMenu()}`,`${cityMenu()} में किसे कॉल करें`)}${C.wards?` <button type="button" class="linkb" id="arWhere">${area||place?esc(areaTitle(C)):L('Add your area','अपना इलाका जोड़ें')}</button>`:''}</span>`;
+ const own=!!OWN&&pick===OWN;main.classList.toggle('ar-own',own);const title=own?esc(L(`${C.guides.find(g=>g.id===OWN).title} in ${C.name}`,`${byId(OWN).name_hi}, ${cityName(city)}`)):!on?L(`Who to call in ${cityMenu()}`,`${cityMenu()} में किसे कॉल करें`):`${L('What do you need?','क्या मदद चाहिए?')}<span class="ar-wh">${L(`Who to call in ${cityMenu()}`,`${cityMenu()} में किसे कॉल करें`)}${C.wards?` <button type="button" class="linkb" id="arWhere">${area||place?esc(areaTitle(C)):L('Add your area','अपना इलाका जोड़ें')}</button>`:''}</span>`;
  if(title!==titled){$('nmTitle').innerHTML=title;titled=title}
+ if(wide!==!!on){wide=!!on;$('arBar').innerHTML=sosBar(C,wide);$('arTiles').innerHTML=wide?tiles():six()}
  const byName=r&&r.hits.length>0,pinTo=r&&/^\d{6}$/.test(q)&&pinCity(q),other=r&&(r.other||pinTo&&pinTo!==city&&pinTo);
  const html=mine?areaPage(C):all==='new'?newPage(C):all==='loc'?wherePage():all?allNumbers(C):!r?'':
   (other?`<p><button type="button" class="btn iv" data-city="${other}">${L(`Show this for ${esc(D.cities[other].name)}`,`${esc(cityName(other))} के लिए दिखाएं`)}</button></p>`:'')+

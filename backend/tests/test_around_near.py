@@ -11,7 +11,8 @@ SPOT = "navigator.geolocation={getCurrentPosition:ok=>ok({coords:{latitude:23.26
 def test_the_bar_has_the_city_s_own_lines_and_no_ad_can_enter_it():
     page = see("els.nm.innerHTML", ADS)
     bar = re.search(r'<nav class="ar-bar".*?</nav>', page, re.S)[0]
-    assert re.findall(r'href="tel:(\d+)"', bar) == ["108", "101", "100", "1090"] and len({re.sub(r"tel:\d+|aria-label=\"[^\"]*\"|>[^<>]+<", "", a) for a in re.findall(r"<a .*?</a>", bar)}) == 1 and "Sponsored" not in bar
+    assert re.findall(r'href="tel:(\d+)"', bar) == ["112", "100", "101", "108"] and len({re.sub(r"tel:\d+|aria-label=\"[^\"]*\"|>[^<>]+<", "", a) for a in re.findall(r"<a .*?</a>", bar)}) == 1 and "Sponsored" not in bar
+    assert re.findall(r'href="tel:(\d+)"', see("(show('no water'),els.arBar.innerHTML)", ADS)) == ["108", "101", "100", "1090"]  # beside an answer the header keeps 112
     hurt = see("show('ambulance')", ADS)  # the nearest hospital and sending a place come with the emergency answer
     assert "data-near" in hurt and "data-where" in hurt and "ar-ad" not in hurt
     assert words(re.search(r'<nav class="ar-bar".*?</nav>', see("els.nm.innerHTML", HINDI), re.S)[0]) == set()

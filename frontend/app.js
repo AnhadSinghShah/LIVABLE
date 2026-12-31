@@ -30,6 +30,7 @@ const yearOf=d=>YF.format(d);
 const fmtDate=v=>{if(!v)return'';const d=new Date(v.length===10?v+'T12:00:00+05:30':v);if(isNaN(d))return'';return (yearOf(d)!==yearOf(new Date())?DMY:DM).format(d)};
 const fmtTime=v=>{const d=new Date(v);return isNaN(d)?'':TF.format(d).replace(/\s?(am|pm)/i,(m,a)=>' '+a.toLowerCase())};
 const fmtWhen=v=>`${fmtTime(v)}, ${fmtDate(v)}`;
+const brief=window.LIVABLE_BRIEF;
 const hoursAgo=v=>(Date.now()-new Date(v))/36e5;
 const isoDaysAgo=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 
@@ -103,24 +104,26 @@ async function loadAir(){
  const day24=rpc('air_quality_series',{city:CITYN[c],pollutant:'pm25',hours:24}).catch(()=>[]); // asked for at the same time, not after
  let rows;
  try{rows=await rpc('latest_air_quality',{city:CITYN[c]})}
- catch(e){if(c!==city)return;T.air={city,fail:true};drawToday();if(kept(box))box.querySelector('.chart').remove();else box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
+ catch(e){if(c!==city)return;T.air={city,fail:true};drawToday();if(kept(box))box.querySelector('.chart')?.remove();else box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
  if(c!==city)return; // the city changed while this was loading
- const pm=(rows||[]).filter(r=>r.pollutant==='pm25'&&r.is_measured!==false&&r.value!=null);
+ const pm=(rows||[]).filter(r=>r.pollutant==='pm25'&&brief.measured(r));
  if(!pm.length){T.air={city,none:true};drawToday();box.innerHTML=`<p class="state">No fine dust reading has been published for ${esc(CITYN[c])} yet.</p>`;return}
  pm.sort((a,b)=>b.value-a.value);
  // the headline is the plain average of the stations that reported around the same time; old readings stay in the table only
- const newest=Math.max(...pm.map(r=>+new Date(r.measured_at))),fresh=pm.filter(r=>newest-new Date(r.measured_at)<=3*36e5);
+ const newest=Math.max(...pm.map(r=>+new Date(r.measured_at))),clock=Date.now();
+ const reference=clock-newest>3*36e5?newest:clock;
+ const fresh=pm.filter(r=>brief.measured(r,3,reference));
  const now=fresh.reduce((a,r)=>a+r.value,0)/fresh.length,worst=fresh[0],when=new Date(newest).toISOString(),stale=hoursAgo(when)>3;
  const series=(await day24)||[];
  if(c!==city)return;
  // the chart and the 24-hour check use the station with the most readings
- const by={};for(const s of series)if(s.is_measured!==false&&s.value!=null&&hoursAgo(s.measured_at)<=24)(by[s.station_name]=by[s.station_name]||[]).push(s);
+ const by=Object.create(null);for(const s of brief.hourly(series))(by[s.station_name]=by[s.station_name]||[]).push(s);
  const day=(Object.values(by).sort((a,b)=>b.length-a.length)[0]||[]).sort((a,b)=>new Date(a.measured_at)-new Date(b.measured_at));
  const avg=day.length>=16?day.reduce((a,s)=>a+s.value,0)/day.length:null;
  T.air={city,now,n:fresh.length,worst,when,stale};drawToday();
  const where=fresh.length>1?`average of ${fresh.length} stations`:esc(stn(worst.station_name));
- const verdict=avg!=null?`<span class="verdict${avg>SAFE24?' over':''}">24 hours, ${esc(stn(day[0].station_name))}: ${Math.round(avg)} · ${avg>SAFE24?'over':'within'} the safe ${SAFE24}</span>`:'';
- const guide=`A rough guide, not the official AQI. The bands are India’s, and are meant for a 24-hour average; these are single readings${fresh.length>1?', averaged across stations':''}.${avg==null?' There are not enough readings from the last 24 hours to compare with the safe limit of '+SAFE24+'.':''} Areas without a station are not estimated. Stations: ${[...new Set(pm.map(r=>[r.operator,r.monitoring==='continuous'?'continuous monitors':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(', ')).filter(Boolean))].join('; ')}.`;
+ const verdict=avg!=null?`<span class="verdict${avg>SAFE24?' over':''}">24 hours, ${esc(stn(day[0].station_name))}: ${Math.round(avg)} · ${avg>SAFE24?'over':'within'} the standard of ${SAFE24}</span>`:'';
+ const guide=`A rough guide, not the official AQI. The bands are India’s, and are meant for a 24-hour average; these are single readings${fresh.length>1?', averaged across stations':''}.${avg==null?' There are not enough readings from the last 24 hours to compare with the 24-hour standard of '+SAFE24+'.':''} Areas without a station are not estimated. Stations: ${[...new Set(pm.map(r=>[r.operator,r.monitoring==='continuous'?'continuous monitors':r.monitoring==='manual'?'manual sampling':r.monitoring].filter(Boolean).join(', ')).filter(Boolean))].join('; ')}.`;
  box.innerHTML=`<div>
    <div class="airn"><div class="big cnt" data-n="${Math.round(now)}">${Math.round(now)}</div>${bandTag(now)} ${info('air','What this number means',esc(guide))}</div>
    <p class="unit">${esc(worst.unit||'µg/m³')} fine dust (PM2.5), ${where}<br>${esc(fmtWhen(when))}${stale?' · no newer reading yet':''}</p>
@@ -141,7 +144,7 @@ function chart(s){
   <defs><clipPath id="airclip"><rect class="rv" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>
   <line class="lim" x1="0" x2="${W}" y1="${y(SAFE24)}" y2="${y(SAFE24)}"/>
   <g clip-path="url(#airclip)"><polygon class="ar" points="0,${H} ${pts} ${W},${H}"/><polyline class="ln" points="${pts}"/></g></svg>
-  <div class="axis"><span>${esc(fmtWhen(s[0].measured_at))}</span><span>Dashed: safe limit, ${SAFE24}</span><span>${esc(fmtTime(s[s.length-1].measured_at))}</span></div>`}
+  <div class="axis"><span>${esc(fmtWhen(s[0].measured_at))}</span><span>Dashed: 24-hour standard, ${SAFE24}</span><span>${esc(fmtTime(s[s.length-1].measured_at))}</span></div>`}
 
 /* ---------- motion: things count up and draw in when they come into view ---------- */
 const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
@@ -163,7 +166,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 let follows=new Set(store.get('livable-follows',[])); // shared with the swipe view
 const T={air:null,news:null,last:null};
 const ago=v=>{const h=hoursAgo(v);return h<1?'less than an hour ago':h<24?`${Math.round(h)} hour${Math.round(h)===1?'':'s'} ago`:h<48?'yesterday':`${Math.round(h/24)} days ago`};
-const headOf=d=>d.title_en&&d.language!=='en'?d.title_en:d.title;
+
 const headHtml=d=>`<span lang="${esc(d.language||'en')}">${esc(d.title)}</span>`;
 const readable=d=>(d.language||'en')==='en'||!!d.title_en;
 const unasked=d=>readable(d)&&window.LIVABLE_CALM(d); // for every list a person did not search for
@@ -180,17 +183,16 @@ function drawToday(){const n=T.news;drawCards(n);drawStories(n);drawIndex(n,T.ai
 // what each line of the record says while it is closed: a figure the section inside explains, with its source and date
 function drawIndex(n,a){const put=(id,h)=>{const e=$('#ix'+id);if(e&&(h||!kept(e)))e.innerHTML=h};
  if(a){if(a.none)$('#ixAir').innerHTML='';else put('Air',a.fail?'':`${band(a.now)[1]}, at ${Math.round(a.now)} µg/m³`);put('AirS',a.none?'No official reading yet':a.fail?'':`Fine dust, ${a.n>1?`average of ${a.n} stations`:esc(stn(a.worst.station_name))}. ${esc(fmtWhen(a.when))}${a.stale?', no newer reading':''}`)}else{put('Air','');if(!kept($('#ixAirS')))put('AirS','Fine dust, official stations')}
- if(n&&!n.fail){const k=n.rows.filter(d=>hoursAgo(d.sort_date)<=24).length;put('News',`${k}${n.full&&k===n.rows.length?'+':''} ${k===1?'story':'stories'} in 24 hours`)}else put('News','');
+ if(n&&!n.fail){const k=n.rows.filter(d=>brief.recent(d.sort_date,24)).length;put('News',`${k}${n.full&&k===n.rows.length?'+':''} ${k===1?'story':'stories'} in 24 hours`)}else put('News','');
  for(const [id,type] of [['Open','followup'],['Money','money']]){const c=HANDC(type);$('#ix'+id).closest('details').hidden=!c;if(c){put(id,esc(c.index[0]));put(id+'S',`${esc(c.index[1])}. ${LABELS[c.label]}`)}}
  const w=beta()?'':ward();if(w){$('#ixWard').textContent=w;delete $('#ixWard').dataset.hi;$('#ixWardA').href='bhopal/ward/'+w}}
 // the ward this phone keeps from the home page: read here, never sent
 const ward=()=>{try{const w=localStorage.getItem('livable-ward-bhopal')||'';return /^\d{1,2}$/.test(w)&&+w>0&&+w<86?w:''}catch(e){return ''}};
-// Today: three stories on the page, one language at a time, nothing to swipe. The order is LIVABLE_RANK (calm.js), topics a person follows first.
+// Today: three stories on the page, one language at a time, nothing to swipe. Which stories and in what order: brief.js, the same as the card view.
 const hiNow=()=>$('#hdLang').lang==='en'; // the button names the other language
 const LABELS_HI={verified:'सत्यापित',officially_reported:'आधिकारिक स्रोत से',independently_reported:'स्वतंत्र रिपोर्ट',citizen_submitted:'नागरिक ने भेजी',unconfirmed:'अपुष्ट',disputed:'विवादित',no_public_update_found:'कोई सार्वजनिक अपडेट नहीं मिला'};
 const TOPICS_HI={air_pollution:'हवा',water_sanitation:'पानी और नाली',lakes_rivers:'तालाब और नदियां',trees_forests_wildlife:'पेड़ और वन्यजीव',waste_cleanliness:'कचरा',roads_transport:'सड़क और परिवहन',housing_land_construction:'ज़मीन और निर्माण',disaster_weather:'मौसम',health:'स्वास्थ्य',power_electricity:'बिजली',civic_governance:'नगर सरकार',education:'शिक्षा'};
 const agoHi=v=>{const h=Math.round(hoursAgo(v));return h<1?'एक घंटे से कम पहले':h<24?`${h} घंटे पहले`:h<48?'कल':`${Math.round(h/24)} दिन पहले`};
-const figs=d=>`${d.title} ${d.title_en||''}`.match(/\d[\d,]*\d(?= ?(?:crore|lakh|करोड़|लाख))/gi)||[];
 function todayRow({d,all},i,lead){const hi=hiNow(),tr=!hi&&inEnglish(d),u=safeUrl(d.url),t=(d.topics||[]).find(x=>follows.has(x))||(d.topics||[])[0],id='td'+i,c=window.LIVABLE_RANK.follow(d,city);
  const more=all.map(x=>x.publisher).filter((v,k,a)=>v&&v!==d.publisher&&a.indexOf(v)===k),pub=d.publisher||(hi?'मूल स्रोत':'the original');
  return `<p class="tk"><b>${esc(t?hi&&TOPICS_HI[t]||topicName(t):hi?'शहर':'Local news')}</b> ${esc(hi?agoHi(d.sort_date):ago(d.sort_date))}${follows.has(t)?` · ${hi?'आपका विषय':'you follow this'}`:''}</p>
@@ -203,27 +205,16 @@ function drawStories(n){$('#heroSwipe').href=`reel?city=${city}`;
  if(!n||n.fail&&kept(lead)){if(!n&&!kept(lead)){lead.innerHTML='<p class="state ld" aria-label="Loading"></p>';list.innerHTML=more.innerHTML=''}return}
  const hi=hiNow(),day=hi?DAYHI:DAY;
  $('#tdDay').textContent=day.format(new Date())+(hi?'।':'.');
- const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?hi?`${ATHI.format(new Date(got))} तक की खबरें।`:`Updated ${dayNo(got)===dayNo(new Date().toISOString())?fmtTime(got):fmtWhen(got)}.`:''; // when LIVABLE last collected a story, not when the page was opened
+ const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m&&brief.recent(d.collected_at,Infinity)?d.collected_at:m,'');$('#swMade').textContent=got?hi?`${ATHI.format(new Date(got))} तक की खबरें।`:`Updated ${dayNo(got)===dayNo(new Date().toISOString())?fmtTime(got):fmtWhen(got)}.`:''; // when LIVABLE last collected a story, not when the page was opened
  const nw=T.last&&!n.fail?n.rows.filter(d=>new Date(d.collected_at)>new Date(T.last)).length:0,num=nw+(n.full&&nw===n.rows.length?'+':'');
  $('#tdNew').innerHTML=!T.last||n.fail?'':nw?hi?`आपके पिछली बार आने के बाद <a href="#news">${num} नई खबरें</a>।`:`<a href="#news">${num} new</a> since your last visit, ${esc(ago(T.last))}.`:hi?'आपके पिछली बार आने के बाद कुछ नया नहीं।':`Nothing new since your last visit, ${esc(ago(T.last))}.`;
- const mine=n.fail?[]:n.rows.filter(d=>unasked(d)&&hoursAgo(d.sort_date)<=24),of=d=>(d.topics||[]).some(t=>follows.has(t)),named=mine.some(namesCity),rows=named?mine.filter(d=>namesCity(d)||of(d)):mine; // a city desk also files state and national news
- // one row per event, in the reader's language where a paper wrote it in that language; an original also goes before a machine's translation
- const own=d=>(d.language||'en')===(hi?'hi':'en'),score=d=>named&&!namesCity(d)?-1:(of(d)?8:0)+window.LIVABLE_RANK(d,city)+(own(d)?hi?5:.5:0); // in Hindi a headline that can be read matters more than its subject
- const S=dedupe(rows).map(o=>({d:o.all.find(own)||o.d,all:o.all})).sort((a,b)=>score(b.d)-score(a.d));
- const top=[],rest=[];for(const o of S){const t=(o.d.topics||[])[0];(top.length<3&&!top.some(x=>x.d.topics[0]===t||figs(x.d).some(f=>figs(o.d).includes(f)))?top:rest).push(o)} // three subjects, not one subject three times
- while(top.length<3&&rest.length)top.push(rest.shift());
- lead.innerHTML=top.length?todayRow(top[0],0,true):`<p class="state">${n.fail?esc(failText(n.fail,'News stories')):hi?'आज शहर के बारे में कोई नई खबर नहीं।':`No new stories about ${esc(CITYN[city])} itself today. All news has the rest.`}</p>`;
+ const {top,rest}=brief.lead(n.fail?[]:brief.select(n.rows.filter(unasked),city,follows,hi?'hi':'en'));
+ lead.innerHTML=top.length?todayRow(top[0],0,true):`<p class="state">${n.fail?esc(failText(n.fail,'News stories')):hi?'पिछले 24 घंटे में शहर की कोई नई खबर नहीं।':`No new stories for ${esc(CITYN[city])} in the last 24 hours. All news has the earlier ones.`}</p>`;
  list.innerHTML=top.slice(1).map((o,i)=>`<li>${todayRow(o,i+1)}</li>`).join('');
  more.innerHTML=rest.slice(0,7).map((o,i)=>`<li>${todayRow(o,i+3)}</li>`).join('')}
 document.addEventListener('click',e=>{if(e.target.closest('#hdLang'))drawStories(T.news)});
 function storyRow({d,more}){const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}
-// One row per event. Two papers' headlines about the same thing share most words.
-const sig=d=>new Set(headOf(d).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g)||[]);
-const same=(a,b)=>{let k=0;for(const w of a)if(b.has(w))k++;return k/Math.max(1,Math.min(a.size,b.size))>=.5};
-function dedupe(rows){const out=[];for(const d of rows){const s=sig(d),hit=out.find(o=>same(o.s,s));if(hit){hit.more.push(d.publisher);hit.all.push(d)}else out.push({d,s,more:[],all:[d]})}return out}
-const CITYW={bhopal:/bhopal|भोपाल/i,dehradun:/dehradun|doon|देहरादून|दून/i,delhi:/delhi|दिल्ली/i,mumbai:/mumbai|bombay|मुंबई/i,bengaluru:/bengaluru|bangalore|बेंगलुरु|बेंगलूरु|बेंगलुरू/i,lucknow:/lucknow|लखनऊ/i};
-const namesCity=d=>CITYW[city].test(`${d.title||''} ${d.title_en||''}`);
 const dayNo=v=>Math.floor((new Date(v.length===10?v+'T00:00:00+05:30':v).getTime()+198e5)/864e5); // calendar day in India
 const inDays=v=>{const n=dayNo(v)-dayNo(new Date().toISOString());return n===0?'today':n===1?'tomorrow':n>1?`in ${n} days`:n===-1?'yesterday':`${-n} days ago`};
 // whose move it is and the day to watch; the rest, with when LIVABLE looks again, is behind the ⓘ. A check that was missed says so
@@ -236,7 +227,7 @@ const short=n=>n.replace(/\s*\(.*\)/,'').replace('Free Press Journal','FPJ');
 const cardRec=c=>{const [s,...more]=c.sources||[];return `<h3>${esc(c.title)}</h3>${!c.next&&c.facts&&c.facts.length?`<dl class="facts">${c.facts.slice(0,2).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}${nextRec(c)}<p class="small cs">${lab(c.label)} ${s?`${safeUrl(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.name)}">${esc(short(s.name))}</a>`:esc(short(s.name))}${s.published?` · ${esc(fmtDate(s.published))}`:''}${more.length?` +${more.length}`:''}`:''} ${info(c.id,'Details and sources',moreRec(c))}</p>`};
 const none=what=>`<p class="empty">Nothing checked yet on ${what} for ${esc(CITYN[city])}.</p>`;
 // The checked figures are copied by hand, because no office publishes a running total. Under them, headlines that name the city and an amount in crore, new ones as they are collected.
-const moneyRows=rows=>dedupe(rows.filter(d=>unasked(d)&&`${d.title} ${d.title_en||''}`.includes(CITYN[city])));
+const moneyRows=rows=>brief.group(rows.filter(d=>unasked(d)&&`${d.title} ${d.title_en||''}`.includes(CITYN[city])));
 function drawMoney(){const m=HANDC('money'),g=T.money&&T.money.city===city?moneyRows(T.money.rows):[];
  $('#cMoney').innerHTML=(m?cardRec(m):none('the city budget'))+(g.length?`<h4>Crores in the news <span class="small">${g.length} ${g.length===1?'story':'stories'} in 30 days</span></h4><ol class="chg">${g.slice(0,1).map(storyRow).join('')}</ol>`:'')}
 async function loadMoney(){const c=city;try{const rows=await rpc('search_documents',{city:CITYN[c],q:'crore',date_from:isoDaysAgo(30),lim:100})||[];if(c===city){T.money={city:c,rows};drawMoney()}}catch(e){}} // the checked figures stay on their own
@@ -245,7 +236,7 @@ function drawCards(n){
  $('#cOpen').innerHTML=['followup','promise'].map(HANDC).filter(Boolean).map(cardRec).join('<hr>')||none('an open follow-up');
  const box=$('#cTopics');
  if(!n||n.fail){box.innerHTML=n?'<p class="small">The stories did not load.</p>':'<p class="state ld" aria-label="Loading"></p>';return}
- const day=n.rows.filter(d=>hoursAgo(d.sort_date)<=24),tc={};for(const d of day)for(const t of d.topics||[])tc[t]=(tc[t]||0)+1;
+ const day=n.rows.filter(d=>brief.recent(d.sort_date,24)),tc={};for(const d of day)for(const t of d.topics||[])tc[t]=(tc[t]||0)+1;
  const top=Object.entries(tc).sort((x,y)=>y[1]-x[1]).slice(0,3),mx=top.length?top[0][1]:1;
  box.innerHTML=top.length?`<div class="big"><span class="cnt" data-n="${day.length}">${day.length}</span></div><p class="small">stories, mostly about</p><ul class="hb">${top.map(([t,k])=>`<li><span>${esc(topicName(t))}</span><i><b data-w="${Math.round(k/mx*100)}"></b></i><em>${k}</em></li>`).join('')}</ul>`
   :`<p class="empty">No stories with a subject in the last 24 hours.</p>`;

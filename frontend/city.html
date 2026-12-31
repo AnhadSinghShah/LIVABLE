@@ -27,8 +27,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="b/styles.a7a6b57c22.css">
+<link rel="stylesheet" href="b/city-views.4c93ff8d87.css">
 <script src="b/config.1040f2eef9.js" defer></script>
-<script src="b/city.816e68b1d2.js" defer></script>
+<script src="b/city.d3ca0e0d6f.js" defer></script>
 </head>
 <body class="citypage">
 <!--email_off-->
@@ -41,7 +42,7 @@
 <header class="hd">
  <div class="bar">
   <a class="brand" href="./" aria-label="LIVABLE home">LIVABLE<sup aria-hidden="true">*</sup></a>
-  <nav class="nav" aria-label="Main"><a href="./"><i class="ic ic-ar" aria-hidden="true"></i><span><b data-hi="आस-पास">Around</b><small data-hi="किसे कॉल करें, अभी">Who to call, now</small></span></a><a href="report"><i class="ic ic-fx" aria-hidden="true"></i><span><b data-hi="ठीक कराएं">Fix It</b><small data-hi="एक फ़ोटो से बताएं">Report it with one photo</small></span></a><a class="on" aria-current="page" href="city"><i class="ic ic-kc" aria-hidden="true"></i><span><b data-hi="अपना शहर जानिए">Know Your City</b><small data-hi="हवा, सरकारी पैसा, खबरें">Air, public money, news</small></span></a></nav>
+  <nav class="nav" aria-label="Main"><a data-around href="./"><i class="ic ic-ar" aria-hidden="true"></i><span><b data-hi="आस-पास">Around</b><small data-hi="किसे कॉल करें, अभी">Who to call, now</small></span></a><a href="report"><i class="ic ic-fx" aria-hidden="true"></i><span><b data-hi="ठीक कराएं">Fix It</b><small data-hi="एक फ़ोटो से बताएं">Report it with one photo</small></span></a><a class="on" aria-current="page" href="city"><i class="ic ic-kc" aria-hidden="true"></i><span><b data-hi="अपना शहर जानिए">Know Your City</b><small data-hi="हवा, सरकारी पैसा, खबरें">Air, public money, news</small></span></a></nav>
   <div class="hx">
   <a class="hb" id="hdLang" href="?hi=1" lang="hi" data-flip>हिंदी</a>
   <a class="hb sos" href="tel:112"><span class="w" data-hi="इमरजेंसी ">Emergency </span>112</a>
@@ -75,6 +76,16 @@
  <span class="info" id="i-pic" popover><b>About this picture</b><span id="picNote">The picture behind the city’s name is a painting made by software from a photograph supplied by LIVABLE’s founder: sunset over a lake with boats and an island. The photographer and date are not recorded here yet. The colours and brush strokes are ours. It is not a live view.</span><button type="button" class="x" popovertarget="i-pic" popovertargetaction="hide" aria-label="Close">×</button></span>
 </section>
 
+<nav id="topics" class="wrap" aria-label="City topics" hidden>
+ <a href="#swipe"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 3v3M3 8l2 2m16-2-2 2M7 21h10"/></svg><span data-hi="आज">Today</span></a>
+ <a href="#air"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M2 12h17a2 2 0 1 0-2-2M5 16h9a3 3 0 1 1-3 3"/></svg><span data-hi="हवा">Air</span></a>
+ <a href="#promises"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9m0 5v5l3 2M17 4h4v4"/></svg><span data-hi="अधूरे काम">Still open</span></a>
+ <a href="#money"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h13M6 9h13M8 4a5 5 0 1 1 0 10H6l9 7"/></svg><span data-hi="पैसा">Money</span></a>
+ <a href="#reps"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-6 9 6H3ZM6 12v6m6-6v6m6-6v6M3 21h18"/></svg><span data-hi="प्रतिनिधि">Leaders</span></a>
+ <a href="memory"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7M12 8v5l3 2"/></svg><span data-hi="इतिहास">History</span></a>
+ <a href="#numbers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 17v-5m7 5V4m7 13V8"/></svg><span data-hi="आँकड़े">Numbers</span></a>
+ <a href="#news"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h16v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h2m2-5v14M11 9h6m-6 5h6"/></svg><span data-hi="खबरें">Archive</span></a>
+</nav>
 <section class="swp" id="swipe" aria-labelledby="h-swipe">
  <div class="wrap swg">
   <div class="swt">

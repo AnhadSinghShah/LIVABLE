@@ -516,8 +516,14 @@ function render(){
   fix.closest('a').href='/report'+(params.toString()?'?'+params:'')
  }
  const know=document.querySelector('.nav .ic-kc');
- if(know&&know.closest){const a=know.closest('a');a.href=city==='dehradun'?L('/dehradun/contacts','/hi/dehradun/contacts'):L('/city','/city?hi=1');
-  a.querySelector('small').textContent=city==='dehradun'?L('Local offices & numbers','स्थानीय दफ्तर और नंबर'):L('Air, public money, news','हवा, सरकारी पैसा, खबरें')}
+ if(know&&know.closest){
+  const a=know.closest('a');
+  const view=new URLSearchParams();
+  if(city!=='bhopal')view.set('city',city);
+  if(hi)view.set('hi','1');
+  a.href='/city'+(view.toString()?'?'+view:'');
+  a.querySelector('small').textContent=city==='bhopal'?L('Air, public money, news','हवा, सरकारी पैसा, खबरें'):L('Air, numbers, news','हवा, आँकड़े, खबरें')
+ }
  document.documentElement.classList.toggle('lake',city==='bhopal'); // the painting is Bhopal's lake
  document.documentElement.classList.toggle('lg',lg);recall();one='';typed=false;box.lang=$('nmTitle').lang=L('en','hi');
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading

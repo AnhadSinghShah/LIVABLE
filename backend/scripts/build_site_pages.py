@@ -403,6 +403,11 @@ def shell(name, page):
     def small(links):
         return "".join(f'<a href="{base}{"hi/" if hi and twin else ""}{x}{"?hi=1" if hi and x == "track" else ""}"' + (f">{h}</a>" if hi else f' data-hi="{h}">{en}</a>') for x, (en, h), twin in links)
     nav = "".join(feature(f, base, hi, here) for f in FEATURES)
+    if name == "city.html":
+        nav = nav.replace('<a href="./">', '<a data-around href="./">', 1)
+    if name.startswith("nearme/") and name.endswith(".html"):
+        slug = name.split("/")[-1][:-5]
+        nav = nav.replace(f'href="{base}city"', f'href="{base}city?city={slug}"')
     groups = "".join(f'<div><h2>{h}</h2>{small(links)}</div>' if hi else
                      f'<div><h2 data-hi="{h}">{en}</h2>{small(links)}</div>' for (en, h), links in MENU)
     label = 'मेन्यू' if hi else '<span data-hi="मेन्यू">Menu</span>'

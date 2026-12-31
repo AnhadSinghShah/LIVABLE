@@ -1,5 +1,15 @@
 # Changelog
 
+## 2027-01-01 — Keep the chosen city when switching features
+
+- Around opens the same city in Know Your City. Dehradun contacts are still available in Around. Checked English and Hindi navigation in Chromium for all six cities.
+
+## 2027-01-01 — One city topic at a time
+
+- Know Your City now has a pinned English/Hindi topic selector on all six city views. The links follow local coverage. Bhopal’s history still opens the Upper Lake timeline. Existing disclosures remain available if JavaScript is off.
+- Kept large city names clear of the selector, set native option colours and wrapped long MP names. Added short press and panel transitions. Readings enter at their actual value. Reduced motion skips the effects.
+- Checked Chromium layouts at 320, 390, 768 and 1280 pixels, with saved content and unavailable network requests. Checked deep links, Back and changing to a city without the selected topic. No real-device or resident study.
+
 ## 2027-01-01 — Check the city before giving a local answer
 
 - A search naming another supported city or a recognised PIN now asks which city to use. The old local result is withheld, 112 remains visible, and ordinary problem types can follow the city switch. Private queries are not copied into the destination URL. PIN ranges are suggestions only.

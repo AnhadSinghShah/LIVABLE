@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-31 — One set of rules for today's stories, and clearer words about what saving a report does
+
+Two pieces of work joined: "Today in Bhopal" (PR 153) and the freshness, relevance and report wording of PR 154.
+
+- `frontend/brief.js` decides which stories are shown first, for Today on `/city` and the card view (`/reel`) alike; `backend/scripts/snapshot.py` does the same for the saved copy, and a test compares them. Only the last 24 hours (the card view had three days). A story dated in the future, or whose headline names only another city, is left out. Stories that name the city come before those that do not.
+- The order adds a service that is cut or a road that is closed, and weather warnings, to what was there (followed topics, matters LIVABLE follows, public money, city services). It counts only on a story about that service.
+- Two headlines are one story only when they have the same address, or one holds every word of the other and adds no number. Before, half the words in common was enough, and on 31 December it joined a hunger strike and a death at the same protest. The same rule is used on ward and PIN pages.
+- Air: negative values and times still to come are dropped, several readings in one hour count once towards the 24-hour average, and the card view shows air only while the reading is under 3 hours old. The saved air line says "no newer reading" when that is so. "Safe limit" is now "24-hour standard" on `/city`.
+- `/report` says before and after saving, in English and Hindi, that this makes a public case on LIVABLE and that filing with the government is separate. The line stands under the heading, because the fixed button covers the foot of the form, and "Goes to BMC" is now "Office responsible: BMC". What is sent, and to whom, did not change.
+- `VISION.md` is new, and the README starts from it.
+- NOT TAKEN from PR 154: newest-first scoring, in which a story one hour old goes before a water cut nine hours old; the card stack and the list, which PR 153 replaced; the air card in Today, because the Air line is just below.
+- NOT DONE: the words for cuts and closures are a list, so a cut described another way ranks as an ordinary city story. A story that names a neighbourhood but not Bhopal ranks below those that name Bhopal.
+- NOT CHECKED: real phones, a screen reader, any real reader, the new Hindi with a fluent reader.
+
 ## 2026-12-31 — Today in Bhopal: three stories, nothing to swipe
 
 - The moving stack of cards and "Read today as a list" are gone from `/city`. They showed the same stories as each other, the stack said "Swipe" but could not be swiped, it moved while a person read, and it cut headlines short. In their place are three stories on the page: one large on ivory, two beside it, then "More from today". "Swipe through today" at the top is unchanged and is now the only card view.

@@ -60,7 +60,9 @@ def test_the_live_lists_leave_out_the_same_headlines_as_the_saved_copy():
 def test_today_puts_city_matters_first_the_same_way_live_and_saved():
     cases = [("Bhopal clears 21,255 flats", None, ["housing_land_construction"], 6), ("Homes worth ₹50 crore", None, ["housing_land_construction"], 3), ("सड़क बनेगी", "Road to be built", ["roads_transport"], 2),
              ("Fog over the city", None, ["disaster_weather"], 0), ("Nine places for a New Year picnic", None, ["trees_forests_wildlife"], 0), ("College fee of ₹2 lakh", None, ["education"], 0),
-             ("NGT asks about ₹283.05 crore", None, ["air_pollution"], 7), ("Flat number 212551 sold", None, ["housing_land_construction"], 2)]
+             ("NGT asks about ₹283.05 crore", None, ["air_pollution"], 7), ("Flat number 212551 sold", None, ["housing_land_construction"], 2),
+             ("Water supply to stop in Kolar", None, ["water_sanitation"], 7), ("New Year traffic diversion", None, ["roads_transport"], 5), ("Water supply plan approved", None, ["water_sanitation"], 2), ("Road engineer suspended", None, ["roads_transport"], 2),
+             ("School closed", None, ["education"], 0), ("कोहरे का अलर्ट", None, ["disaster_weather"], 2)]
     code = "globalThis.window={};require(process.argv[1]);require(process.argv[2]);console.log(JSON.stringify(JSON.parse(process.argv[3]).map(([title,title_en,topics])=>window.LIVABLE_RANK({title,title_en,topics},'bhopal'))))"
     out = subprocess.run(["node", "-e", code, str(ROOT / "frontend" / "calm.js"), str(ROOT / "frontend" / "reel-cards.js"), json.dumps(cases)], capture_output=True, text=True, encoding="utf-8", check=True).stdout
     assert json.loads(out) == [c[3] for c in cases] == [snapshot.rank({"title": t, "title_en": e, "topics": k}) for t, e, k, _ in cases]
@@ -71,14 +73,14 @@ def row(value, at, **more):
 
 
 def test_air_is_the_average_of_stations_that_reported_together():
-    air = snapshot.pick_air([row(50, "2026-12-28T10:00:00+00:00"), row(61, "2026-12-28T09:00:00+00:00"), row(400, "2026-12-27T10:00:00+00:00"), row(9, "2026-12-28T10:00:00+00:00", is_measured=False), row(5, "2026-12-28T10:00:00+00:00", pollutant="no2")])
+    air = snapshot.pick_air([row(50, "2026-12-28T10:00:00+00:00"), row(61, "2026-12-28T09:00:00+00:00"), row(400, "2026-12-27T10:00:00+00:00"), row(9, "2026-12-28T10:00:00+00:00", is_measured=False), row(5, "2026-12-28T10:00:00+00:00", pollutant="no2"), row(-1, "2026-12-28T10:00:00+00:00"), row(900, "2026-12-28T13:00:00+00:00")], datetime.fromisoformat("2026-12-28T12:00:00+00:00"))
     assert (air["value"], air["n"], air["stations"][1]["name"]) == (55.5, 2, "T T Nagar") and snapshot.whole(air["value"]) == 56  # as JavaScript rounds
     assert snapshot.pick_air([]) is None
 
 
 def test_stories_are_one_per_event_readable_and_never_crime():
     def d(title, lang="en", en=None, topics=()):
-        return {"url": "https://x.in/a", "title": title, "language": lang, "title_en": en, "title_en_method": None, "publisher": "X", "sort_date": "2026-12-28T10:00:00+00:00", "verification": "unconfirmed", "topics": list(topics)}
+        return {"url": f"https://x.in/{title}", "title": title, "language": lang, "title_en": en, "title_en_method": None, "publisher": "X", "sort_date": "2026-12-28T10:00:00+00:00", "verification": "unconfirmed", "topics": list(topics)}
     got = snapshot.pick_stories([d("Water supply stops across Kolar today", topics=["water_sanitation"]), d("Kolar water supply stops today", topics=["water_sanitation"]), d("बिना अनुवाद", "hi", topics=["health"]), d("Man held", topics=["crime_safety"]), d("Two hurt in accident on VIP Road", topics=["roads_transport"]), d("A film opens"), d("New bridge opens", topics=["roads_transport"])], datetime.fromisoformat("2026-12-28T12:00:00+00:00"))
     assert [x["title"] for x in got["top"]] == ["Water supply stops across Kolar today", "New bridge opens"] and got["day"] == 7
 

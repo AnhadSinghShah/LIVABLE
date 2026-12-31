@@ -42,9 +42,10 @@ def when(v):
     return datetime.fromisoformat(v)
 
 
-def pick_air(rows):
-    """The same sum as loadAir() in app.js: the plain average of the stations that reported within three hours of the newest."""
-    pm = sorted((r for r in rows if r["pollutant"] == "pm25" and r["is_measured"] is not False and r["value"] is not None), key=lambda r: -r["value"])
+def pick_air(rows, now=None):
+    """The same sum as loadAir() in app.js: the plain average of the stations that reported within three hours of the newest. A negative value or a time still to come is not a reading, as measured() in brief.js."""
+    now = now or datetime.now(timezone.utc)
+    pm = sorted((r for r in rows if r["pollutant"] == "pm25" and r["is_measured"] is not False and r["value"] is not None and r["value"] >= 0 and when(r["measured_at"]) <= now), key=lambda r: -r["value"])
     if not pm:
         return None
     newest = max(when(r["measured_at"]) for r in pm)
@@ -58,29 +59,62 @@ LIGHT = re.compile(r"new year|tourist|picnic|part(?:y|ies) to|horoscope|box offi
 FOLLOWED = [re.compile(m, re.I) for m in re.findall(r"\bmatch:/(.+?)/i,", (FRONTEND / "reel-cards.js").read_text(encoding="utf-8"))]
 
 
+CUT, WARN = (re.compile(re.search(rf"\b{n}=/(.+?)/i[,;]", (FRONTEND / "calm.js").read_text(encoding="utf-8"))[1], re.I) for n in ("CUT", "WARN"))
+CITIES = {k: re.compile(v, re.I) for k, v in re.findall(r"\b(bhopal|dehradun|delhi|mumbai|bengaluru|lucknow):/(.+?)/i", (FRONTEND / "brief.js").read_text(encoding="utf-8"))}
+
+
+def text_of(d):
+    return f'{d["title"]} {d["title_en"] or ""}'
+
+
 def rank(d):
-    """LIVABLE_RANK in frontend/calm.js: what LIVABLE already follows, then public money and city services, then the rest."""
-    text = f'{d["title"]} {d["title_en"] or ""}'
-    civic = bool(CIVIC & set(d["topics"] or [])) and not LIGHT.search(text)
-    return 4 * any(m.search(text) for m in FOLLOWED) + 2 * civic + (civic and bool(re.search("crore|lakh|करोड़|लाख", text, re.I)))
+    """LIVABLE_RANK in frontend/calm.js: a service that is cut, what LIVABLE already follows, then public money, city services and weather warnings, then the rest."""
+    text, topics = text_of(d), set(d["topics"] or [])
+    light = bool(LIGHT.search(text))
+    civic = bool(CIVIC & topics) and not light
+    return (4 * any(m.search(text) for m in FOLLOWED) + 2 * civic + (civic and bool(re.search("crore|lakh|करोड़|लाख", text, re.I)))
+            + 5 * bool(CUT.search(text) and topics & {"water_sanitation", "power_electricity", "roads_transport", "waste_cleanliness", "health"})
+            + 2 * bool(not light and WARN.search(text) and "disaster_weather" in topics))
+
+
+def words(d):
+    return set(re.findall(r"[a-zऀ-ॿ0-9]+", (d["title_en"] or d["title"]).lower()))
+
+
+def same(a, b):
+    """same() in brief.js: one headline holds every word of the other and adds no number."""
+    a, b = sorted((a, b), key=len)
+    return a <= b and (len(a) == len(b) or len(a) >= 5 and not any(re.search(r"\d", w) for w in b - a))
+
+
+def fresh(d, now):
+    return timedelta(0) <= now - when(d["sort_date"]) <= timedelta(hours=24)
 
 
 def pick_stories(rows, now):
-    """Three stories in the order of rank(), the newest first among equals, one per event, as dedupe() in app.js. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
-    def words(d):
-        return set(re.findall(r"[a-zऀ-ॿ]{4,}", (d["title_en"] or d["title"]).lower()))
-    out = []
-    for d in sorted(rows, key=rank, reverse=True):
-        if d["language"] not in (None, "en") and not d["title_en"] or not d["topics"] or "crime_safety" in d["topics"] or PEOPLE.search(f"{d['title']} {d['title_en'] or ''}"):
+    """select() and lead() in brief.js, in English and with no topics followed: three stories of the last 24 hours, one per event, on three subjects, those that name Bhopal first. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
+    groups = []
+    for d in rows:
+        text = text_of(d)
+        if d["language"] not in (None, "en") and not d["title_en"] or not d["topics"] or "crime_safety" in d["topics"] or PEOPLE.search(text) or not fresh(d, now):
+            continue
+        if not CITIES["bhopal"].search(text) and any(c.search(text) for c in CITIES.values()):
             continue
         w = words(d)
-        if all(len(w & o) / max(1, min(len(w), len(o))) < .5 for o, _ in out):
-            out.append((w, {k: d[k] for k in ("url", "title", "language", "title_en", "title_en_method", "publisher", "sort_date", "verification")} | {"topic": (d["topics"] or [""])[0]}))
-    day = sum(now - when(d["sort_date"]) <= timedelta(hours=24) for d in rows)
-    here = [d for _, d in out if re.search("bhopal|भोपाल", f"{d['title']} {d['title_en'] or ''}", re.I)] or [d for _, d in out]
-    top = [d for i, d in enumerate(here) if d["topic"] not in [x["topic"] for x in here[:i]]]  # three subjects, as on the live page
-    top += [d for d in here if d not in top]
-    return {"top": top[:3], "day": day, "more": day == len(rows) >= 100} if out else None
+        hit = next((g for g in groups if d["url"] and g[0]["url"].split("#")[0] == d["url"].split("#")[0] or same(words(g[0]), w)), None)
+        hit.append(d) if hit else groups.append([d])
+    own = lambda d: d["language"] in (None, "en")  # noqa: E731
+    out = sorted((next(filter(own, g), g[0]) for g in groups), key=lambda d: (bool(CITIES["bhopal"].search(text_of(d))), rank(d) + own(d) / 2, when(d["sort_date"])), reverse=True)
+    sums = lambda d: set(re.findall(r"\d[\d,]*\d(?= ?(?:crore|lakh|करोड़|लाख))", text_of(d), re.I))  # noqa: E731
+    near = [d for d in out if CITIES["bhopal"].search(text_of(d))] or out
+    top = []
+    for d in near:
+        if len(top) < 3 and not any(x["topics"][0] == d["topics"][0] or sums(x) & sums(d) for x in top):
+            top.append(d)
+    top += [d for d in out if d not in top]
+    day = sum(fresh(d, now) for d in rows)
+    return {"top": [{k: d[k] for k in ("url", "title", "language", "title_en", "title_en_method", "publisher", "sort_date", "verification")} | {"topic": d["topics"][0]} for d in top[:3]],
+            "day": day, "more": day == len(rows) >= 100} if out else None
 
 
 def pick_area_stories(rows, names, now):
@@ -93,12 +127,12 @@ def pick_area_stories(rows, names, now):
         if (d["language"] not in (None, "en") and not d["title_en"] or "crime_safety" in (d["topics"] or []) or not re.search("bhopal|भोपाल", text, re.I)
                 or PEOPLE.search(text) or re.search("power cut|बिजली", text, re.I) and now - when(d["sort_date"]) > timedelta(days=1)):
             continue
-        w, wards = set(re.findall(r"[a-zऀ-ॿ]{4,}", (d["title_en"] or d["title"]).lower())), {}
+        w, wards = words(d), {}
         for name, places, pat in pats:
             if pat.search(text):
                 for p in places:
                     seen = by.setdefault(p, [])
-                    if str(p) not in wards and len(seen) < 3 and all(len(w & o) / max(1, min(len(w), len(o))) < .5 for o in seen):
+                    if str(p) not in wards and len(seen) < 3 and not any(same(w, o) for o in seen):
                         wards[str(p)] = name
         for p in wards:
             by[int(p)].append(w)
@@ -246,7 +280,7 @@ def pages(name, page, s=None):
         v, made = air["value"], air["made"]
         where = f"average of {air['n']} stations" if air["n"] > 1 else esc(air["stations"][0]["name"])
         page = fill(page, "em", "ixAir", f'<span title="{saved["air"]}">{band(v)[1]}, at {whole(v)} µg/m³</span>', made)
-        page = fill(page, "span", "ixAirS", f'<span>Fine dust, {where}. {clock(air["at"])}</span>', made)
+        page = fill(page, "span", "ixAirS", f'<span>Fine dust, {where}. {clock(air["at"])}{", no newer reading" if when(made) - when(air["at"]) > timedelta(hours=3) else ""}</span>', made)
         page = fill(page, "em", "ixNews", f'<span title="{saved["news"]}">{news["day"]}{"+" if news["more"] else ""} stories in 24 hours</span>', news["made"])
         rows = "".join(f'<tr><td>{esc(x["name"])}</td><td><b>{whole(x["value"])}</b> <span class="small">{band(x["value"])[1]}, {clock(x["at"])}</span></td></tr>' for x in air["stations"])
         page = fill(page, "div", "airp", f'<div><div class="airn"><div class="big">{whole(v)}</div>{tag(v)}</div><p class="unit">{esc(air["unit"])} fine dust (PM2.5), {where}<br>{clock(air["at"])}</p></div>'

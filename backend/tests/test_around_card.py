@@ -158,3 +158,12 @@ def test_the_heading_holds_the_city_menu():
     assert first.startswith("Who to call in ") and first.count("<option") == 6 and "What do you need?" not in first
     title = see("(show('no water'),els.nmTitle.innerHTML)")
     assert title == first and 'id="nmCity"' in title
+
+
+def test_foreign_city_or_pin_never_shows_the_home_city_answer():
+    for q in ("Dehradun water", "देहरादून में पानी", "248001 garbage", "पानी २४८००१"):
+        page = see(f"show('{q}')")
+        assert 'data-city="dehradun"' in page and 'data-here' in page
+        assert "tel:155304" not in page and "BMC Help" not in page
+    assert 'tel:155304' in see("show('no watr')")
+    assert 'tel:155304' in see("show('Bhopal water')")

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 — A shorter city brief
+
+- Show one sourced headline with its status, put the remaining stories behind More from today, and keep the archive and swipe view accessible. Air sits next to a local shortcut for power schedules in Bhopal, city offices in Dehradun or helplines elsewhere.
+- With the same saved Bhopal data at 390 × 844 in Chromium, the collapsed brief went from 148 to 63 whitespace-separated words. Whole-page height fell from 2,135 to 1,315 CSS pixels. These are layout measurements, not a timed reading study.
+- Checked all six cities and both interface languages across six viewport widths, shortcut destinations and disclosure behaviour. No changes to ranking, indexing or data collection.
+
 ## 2027-01-01 — A quieter city overview
 
 - The city name and chevron open a six-city chooser with keyboard support. The native picker stays available in older browsers. The topic highlight moves between selections and the bar yields space while reading. Scroll back or focus a topic to restore it.

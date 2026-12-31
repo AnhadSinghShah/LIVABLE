@@ -22,10 +22,32 @@
     "at": "2026-12-30T15:15:00+00:00"
    }
   ],
-  "made": "2026-12-31T01:26:01+05:30"
+  "made": "2026-12-31T07:23:03+05:30"
  },
  "news": {
   "top": [
+   {
+    "url": "https://www.freepressjournal.in/bhopal/mp-weather-update-bhopals-day-temperature-plunges-82c-in-two-days-damoh-coldest-at-17c-fog-alert-across-several-districts",
+    "title": "MP Weather Update Bhopal's Day Temperature Plunges 8.2°C In Two Days, Damoh Coldest At 17°C, Fog Alert Across Several Districts",
+    "language": "en",
+    "title_en": null,
+    "title_en_method": null,
+    "publisher": "Free Press Journal",
+    "sort_date": "2026-12-31T01:30:00+00:00",
+    "verification": "unconfirmed",
+    "topic": "disaster_weather"
+   },
+   {
+    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/2026-mp-s-engineering-blunders-collapsed-bridges-sunken-roads-and-missing-approach-roads-2026-12-30",
+    "title": "यादें 2026 कहीं पुल ढहा, कहीं सड़क धंसी, कहीं ब्रिज पर चढ़ने की सड़क ही नहीं; एमपी में अनूठी इंजीनियरिंग",
+    "language": "hi",
+    "title_en": "Memories 2026 Some bridges collapse, some roads collapse, some bridges do not have a road to climb; unique engineering in Madhya Pradesh",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "अमर उजाला",
+    "sort_date": "2026-12-31T00:34:51+00:00",
+    "verification": "unconfirmed",
+    "topic": "roads_transport"
+   },
    {
     "url": "https://www.freepressjournal.in/bhopal/bhopal-bmc-plans-anti-encroachment-drive-in-danapani-this-week-clears-way-for-2866-crore-housing-project-with-21255-ews-flats",
     "title": "Bhopal BMC Plans Anti-Encroachment Drive In Danapani This Week, Clears Way For ₹2,866 Crore Housing Project With 21,255 EWS Flats",
@@ -36,33 +58,11 @@
     "sort_date": "2026-12-30T19:30:00+00:00",
     "verification": "unconfirmed",
     "topic": "housing_land_construction"
-   },
-   {
-    "url": "https://www.mpbreakingnews.in/bhopal/explainer-bhopal-metro-orange-line-pillar-alignment-error-and-structural-953164",
-    "title": "Explainer: भोपाल मेट्रो में 3 इंच की गलती क्यों पड़ी इतनी भारी? समझिए क्यों तोड़कर बनाने पड़ रहे 10 पिलर",
-    "language": "hi",
-    "title_en": "explainer: Why did the 3 inch error in Bhopal Metro become so big? Understand why 10 pillars had to be demolished",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "MP Breaking News",
-    "sort_date": "2026-12-30T17:01:29+00:00",
-    "verification": "unconfirmed",
-    "topic": "roads_transport"
-   },
-   {
-    "url": "https://www.ibc24.in/madhya-pradesh/bhopal/government-colleges-in-madhya-pradesh-forget-to-pay-electricity-bills-3874929.html",
-    "title": "बिजली बिल जमा करना भूले सरकारी कॉलेज! 52 जिलों पर 6.42 करोड़ की देनदारी, विभाग ने जारी किया सख्त आदेश",
-    "language": "hi",
-    "title_en": "Government colleges forget to submit electricity bills! 6.42 crore liability on 52 districts, department issues strict order",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "IBC24",
-    "sort_date": "2026-12-30T16:25:15+00:00",
-    "verification": "unconfirmed",
-    "topic": "education"
    }
   ],
   "day": 78,
   "more": false,
-  "made": "2026-12-31T01:26:01+05:30"
+  "made": "2026-12-31T07:23:03+05:30"
  },
  "open": {
   "ward": {},
@@ -72,7 +72,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-31T01:26:01+05:30"
+  "made": "2026-12-31T07:23:03+05:30"
  },
  "area": {
   "list": [
@@ -223,6 +223,6 @@
     }
    }
   ],
-  "made": "2026-12-31T01:26:01+05:30"
+  "made": "2026-12-31T07:23:03+05:30"
  }
 }

@@ -175,10 +175,9 @@ async function loadToday(){
  drawToday()}
 function drawToday(){const n=T.news;drawCards(n);drawStories(n);drawIndex(n,T.air&&T.air.city===city?T.air:null)}
 // what each line of the record says while it is closed: a figure the section inside explains, with its source and date
-function drawGlance(n,a,storyCount){
+function drawGlance(a){
  const hi=hiNow(), pending=hi?'लोड हो रहा है':'Loading', missing=hi?'उपलब्ध नहीं':'Unavailable';
- const saved=hi?'सहेजा गया':'Saved';
- const dust=$('#ixAir [data-made]'), stories=$('#ixNews [data-made]');
+ const dust=$('#ixAir [data-made]');
  let pm=null, stamp=a?missing:pending;
  if(a&&Number.isFinite(a.now)){
   pm=Math.round(a.now);
@@ -190,31 +189,35 @@ function drawGlance(n,a,storyCount){
  $('#dustValue').textContent=pm==null?'—':pm;
  if(pm!=null){const unit=document.createElement('small');unit.textContent=' µg/m³';$('#dustValue').append(unit)}
  $('#dustWhen').textContent=stamp;
- let count='—',when=n?missing:pending;
- if(n&&!n.fail){
-  count=storyCount;
-  when=$('#swMade').textContent||(hi?'सभी खबरें':'See archive');
- }else if(city==='bhopal'&&stories){
-  count=stories.textContent.split(' ')[0];
-  when=saved+' · '+fmtWhen(stories.dataset.made);
- }
- $('#storyValue').textContent=count;
- $('#storyWhen').textContent=when;
+}
+// Keep the shortcut useful even with no live air or news response.
+function cityShortcut(){
+ const hi=hiNow(), prefix=hi?'hi/':'';
+ $('#early').textContent=hi?'बीटा · सीमित जानकारी':'Beta · Limited coverage';
+ const [kind,label,action,path]=city==='bhopal'
+  ?[hi?'बिजली':'Electricity',hi?'बिजली कटौती':'Power cuts',hi?'इलाके और समय':'Areas & times',prefix+'bhopal/power-cuts']
+  :city==='dehradun'
+   ?[hi?'स्थानीय मदद':'Local help',hi?'शहर के दफ्तर':'City offices',hi?'नंबर देखें':'Find a number',prefix+'dehradun/contacts']
+   :[hi?'स्थानीय मदद':'Local help',hi?'हेल्पलाइन':'Helplines',hi?'नंबर देखें':'Find a number','nearme/'+city+(hi?'?hi=1':'')];
+ $('#quickCity').href=path;
+ $('#quickKind').textContent=kind;
+ $('#quickLabel').textContent=label;
+ $('#quickAction').textContent=action;
+ $('#quickCity').classList.toggle('calls',city!=='bhopal');
 }
 function drawIndex(n,a){const put=(id,h)=>{const e=$('#ix'+id);if(e&&(h||!kept(e)))e.innerHTML=h};
  if(a){if(a.none)$('#ixAir').innerHTML='';else put('Air',a.fail?'':`${band(a.now)[1]}, at ${Math.round(a.now)} µg/m³`);put('AirS',a.none?'No official reading yet':a.fail?'':`Fine dust, ${a.n>1?`average of ${a.n} stations`:esc(stn(a.worst.station_name))}. ${esc(fmtWhen(a.when))}${a.stale?', no newer reading':''}`)}else{put('Air','');if(!kept($('#ixAirS')))put('AirS','Fine dust, official stations')}
- let storyCount;
  if(n&&!n.fail){
   const k=n.rows.filter(d=>hoursAgo(d.sort_date)<=24).length;
-  storyCount=String(k)+(n.full&&k===n.rows.length?'+':'');
+  const storyCount=String(k)+(n.full&&k===n.rows.length?'+':'');
   put('News',`${storyCount} ${k===1?'story':'stories'} in 24 hours`);
  }else put('News','');
  for(const [id,type] of [['Open','followup'],['Money','money']]){const c=HANDC(type);$('#ix'+id).closest('details').hidden=!c;if(c){put(id,esc(c.index[0]));put(id+'S',`${esc(c.index[1])}. ${LABELS[c.label]}`)}}
- drawGlance(n,a,storyCount);
+ drawGlance(a);
  const w=beta()?'':ward();if(w){$('#ixWard').textContent=w;delete $('#ixWard').dataset.hi;$('#ixWardA').href='bhopal/ward/'+w}}
 // the ward this phone keeps from the home page: read here, never sent
 const ward=()=>{try{const w=localStorage.getItem('livable-ward-bhopal')||'';return /^\d{1,2}$/.test(w)&&+w>0&&+w<86?w:''}catch(e){return ''}};
-// Today: three stories on the page, one language at a time, nothing to swipe. The order is LIVABLE_RANK (calm.js), topics a person follows first.
+// Today: one lead with the rest under More, one language at a time, nothing to swipe. The order is LIVABLE_RANK (calm.js), topics a person follows first.
 const hiNow=()=>$('#hdLang').lang==='en'; // the button names the other language
 const LABELS_HI={verified:'सत्यापित',officially_reported:'आधिकारिक स्रोत से',independently_reported:'स्वतंत्र रिपोर्ट',citizen_submitted:'नागरिक ने भेजी',unconfirmed:'अपुष्ट',disputed:'विवादित',no_public_update_found:'कोई सार्वजनिक अपडेट नहीं मिला'};
 const TOPICS_HI={air_pollution:'हवा',water_sanitation:'पानी और नाली',lakes_rivers:'तालाब और नदियां',trees_forests_wildlife:'पेड़ और वन्यजीव',waste_cleanliness:'कचरा',roads_transport:'सड़क और परिवहन',housing_land_construction:'ज़मीन और निर्माण',disaster_weather:'मौसम',health:'स्वास्थ्य',power_electricity:'बिजली',civic_governance:'नगर सरकार',education:'शिक्षा'};
@@ -229,7 +232,9 @@ function todayRow({d,all},i,lead){const hi=hiNow(),tr=!hi&&inEnglish(d),u=safeUr
  ${tr?`<details class="og"><summary>${isMT(d)?'Translated by machine':'Translated by LIVABLE'}. See the original</summary><p lang="${esc(d.language)}">${esc(d.title)}</p></details>`:''}${more.length?`<p class="small">${hi?'यह खबर यहां भी':'Also in'}: ${esc(more.join(', '))}</p>`:''}`}
 function drawStories(n){$('#heroSwipe').href=`reel?city=${city}`;
  const lead=$('#tdLead'),list=$('#swList'),more=$('#swMore');
- if(!n||n.fail&&kept(lead)){if(!n&&!kept(lead)){lead.innerHTML='<p class="state ld" aria-label="Loading"></p>';list.innerHTML=more.innerHTML=''}return}
+ if(!n||n.fail&&kept(lead)){if(!n&&!kept(lead)){
+  for(const node of $$('#tdDay,#swMade,#tdNew'))node.textContent='';
+  lead.innerHTML='<p class="state ld" aria-label="Loading"></p>';list.innerHTML=more.innerHTML=''}return}
  const hi=hiNow(),day=hi?DAYHI:DAY;
  $('#tdDay').textContent=day.format(new Date())+(hi?'।':'.');
  const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?hi?`${ATHI.format(new Date(got))} तक की खबरें।`:`Updated ${dayNo(got)===dayNo(new Date().toISOString())?fmtTime(got):fmtWhen(got)}.`:''; // when LIVABLE last collected a story, not when the page was opened
@@ -244,7 +249,7 @@ function drawStories(n){$('#heroSwipe').href=`reel?city=${city}`;
  lead.innerHTML=top.length?todayRow(top[0],0,true):`<p class="state">${n.fail?esc(failText(n.fail,'News stories')):hi?'आज शहर के बारे में कोई नई खबर नहीं।':`No new stories about ${esc(CITYN[city])} itself today. All news has the rest.`}</p>`;
  list.innerHTML=top.slice(1).map((o,i)=>`<li>${todayRow(o,i+1)}</li>`).join('');
  more.innerHTML=rest.slice(0,7).map((o,i)=>`<li>${todayRow(o,i+3)}</li>`).join('')}
-document.addEventListener('click',e=>{if(e.target.closest('#hdLang'))drawToday()});
+document.addEventListener('click',e=>{if(e.target.closest('#hdLang')){cityShortcut();drawToday()}});
 function storyRow({d,more}){const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}
 // One row per event. Two papers' headlines about the same thing share most words.
@@ -352,7 +357,7 @@ async function loadNews(more,auto=true){
  finally{$('#newsMore').disabled=false}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(b){setScope(b.dataset.scope==='city');loadNews(false,false);if(S.q||S.topic)runSearch(false);return}
  const l=e.target.closest('[data-lang]');if(l&&l.dataset.lang!==LANG){setLang(l.dataset.lang);loadNews(false);if(S.q||S.topic)runSearch(false)}});
-// The home page shows 3 stories, up to PAGE (10) on "Show more". Older ones stay reachable through search and the archive.
+// Today shows one lead, up to PAGE (10) on "Show more". Older ones stay reachable through search and the archive.
 const NEWS_CAP=3;
 function capNews(open){const list=$('#newsList'),n=list.querySelectorAll('li.it').length,b=$('#newsMore');
  list.classList.toggle('capped',!open);b.classList.toggle('hide',n<=NEWS_CAP);b.setAttribute('aria-expanded',open);
@@ -538,7 +543,7 @@ function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto')
  const room=hcv.parentElement,box={width:room.offsetWidth,height:room.offsetHeight},[w,h]=skySize(box,skyMax()); // not the canvas itself: it has no size while a photograph is shown
  const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null),photo=ph?loadPhoto(ph):null;
  Promise.all([Promise.race([photo||pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
-  $('#hcity').textContent=CITYN[c];$('#early').textContent=`${CITYN[c]} is in Beta. Parts LIVABLE has not checked yet are left out.`;$('#early').classList.toggle('hide',!beta());$('#sid').classList.toggle('hide',c!=='lucknow');
+  $('#hcity').textContent=CITYN[c];$('#early').classList.toggle('hide',!beta());$('#sid').classList.toggle('hide',c!=='lucknow');
   img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);picNote(c);
   if(ph){img.classList.remove('lit');img.alt=PHOTO_CREDIT[c].what;img.style.objectPosition=PHOTO_CREDIT[c].pos||'';img.srcset=photoSet(ph);photo.then(()=>{if(my===heroSeq)img.classList.add('lit')})}
   pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');LIVABLE_HERO.skyReady(hcv);
@@ -562,7 +567,7 @@ function setCity(c,dir=0,was=null){city=c;document.documentElement.classList.tog
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
  const hindi=$('#hdLang').lang==='en';
  for(const a of $$('[data-around]'))a.href=city==='bhopal'?(hindi?'hi/':'./'):'nearme/'+city+(hindi?'?hi=1':'');
- $('#cityPick').value=c;
+ $('#cityPick').value=c;cityShortcut();
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
  if(dir&&!RMQ.matches)for(const el of $$('.rec,.swp'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
  document.title=`Know your city: ${CITYN[city]} air, news, representatives and numbers | LIVABLE`;heroGo(!!dir);

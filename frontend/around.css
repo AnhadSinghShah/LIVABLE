@@ -107,7 +107,6 @@ footer{border-top:1px solid var(--ld);padding:28px 0 40px}
 .stations b{font-weight:500;font-size:var(--b)}
 details.lg summary{cursor:pointer;color:var(--iv);font-size:var(--s);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 #numbers .note{border:0;padding:0;font-size:var(--s);margin:22px 0 0;max-width:80ch}
-@media (prefers-reduced-motion:no-preference){}
 details.why{margin-top:8px;font-size:var(--s);color:var(--mut)}
 details.why summary{cursor:pointer;list-style:none;font-size:var(--s)}
 details.why summary::-webkit-details-marker{display:none}
@@ -134,7 +133,6 @@ details.why a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .pn.mark{position:relative;overflow:hidden;justify-content:flex-end;min-height:260px;font:400 clamp(44px,5vw,68px)/.9 var(--sf);letter-spacing:-.02em}
 .mark::before{content:"";position:absolute;right:-6%;top:50%;height:min(118%,460px);aspect-ratio:1;translate:0 -50%;background:var(--blush);-webkit-mask:url(img/asterisk.svg) center/contain no-repeat;mask:url(img/asterisk.svg) center/contain no-repeat}
 .mark span{position:relative}
-.today .pn:not(.dkp) .pill{color:var(--deep)!important}
 .facts{margin:0;display:grid;gap:0}
 .facts div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(17,17,16,.16);font-size:var(--s)}
 .facts dt{color:var(--mut2)}
@@ -616,6 +614,9 @@ footer .gov a{color:inherit}
 .ar:not(.ar-on) .ar-t:not(.top){gap:6px;padding-inline:8px 4px}
 .ar:not(.ar-on) .ar-t:not(.top) b{font-size:16px}}
 .lg .ar:not(.ar-on) .ar-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+.og>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;min-height:32px;color:var(--mut);font-size:var(--s);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.og>summary::-webkit-details-marker{display:none}
+.og>p{margin:4px 0 0;font-size:19px;line-height:1.5}
 h2:has([data-hi]:lang(hi)) [data-cityname]{display:none}
 .rec{padding-top:28px;padding-bottom:40px}
 .rec>h2{font:400 var(--hs)/1.04 var(--sf);letter-spacing:-.02em;margin-bottom:20px}

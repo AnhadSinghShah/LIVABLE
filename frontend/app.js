@@ -25,7 +25,7 @@ let city=CITYN[qcity]?qcity:'bhopal';
 /* ---------- dates, always shown in India time ---------- */
 const TZ='Asia/Kolkata';
 // formatters are made once: building one is slow and these run for every story on the page
-const YF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,year:'numeric'}),DM=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short'}),DMY=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short',year:'numeric'}),TF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true});
+const YF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,year:'numeric'}),DM=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short'}),DMY=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short',year:'numeric'}),TF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true}),DAY=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}),ATHI=new Intl.DateTimeFormat('hi-IN',{timeZone:TZ,day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}),DAYHI=new Intl.DateTimeFormat('hi-IN',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});
 const yearOf=d=>YF.format(d);
 const fmtDate=v=>{if(!v)return'';const d=new Date(v.length===10?v+'T12:00:00+05:30':v);if(isNaN(d))return'';return (yearOf(d)!==yearOf(new Date())?DMY:DM).format(d)};
 const fmtTime=v=>{const d=new Date(v);return isNaN(d)?'':TF.format(d).replace(/\s?(am|pm)/i,(m,a)=>' '+a.toLowerCase())};
@@ -176,31 +176,7 @@ async function loadToday(){
  try{const rows=await rpc('search_documents',{city:CITYN[c],date_from:isoDaysAgo(Math.ceil(since)),lim:100});if(c!==city)return;
   T.news={rows:rows||[],full:(rows||[]).length>=100}}catch(e){if(c!==city)return;T.news={fail:e}}
  drawToday()}
-const airLine=a=>`<b>${Math.round(a.now)} µg/m³ · ${band(a.now)[1]}</b>`;
-function drawToday(){
- const L=[],row=(k,html,href,cls='')=>L.push(`<li${cls?` class="${cls}"`:''}><span class="k">${k}</span><p>${html}</p>${href?`<a class="go" href="${href}" aria-label="More: ${esc(k)}">→</a>`:''}</li>`);
- const a=T.air&&T.air.city===city?T.air:null;
- if(!a)row('Air','<span class="ld" aria-label="Loading"></span>');
- else if(a.fail||a.none)row('Air',`<span class="small">${a.none?'No official fine dust reading for '+esc(CITYN[city])+' yet.':'Air readings could not load just now.'}</span>`);
- else row('Air',`${airLine(a)} <span class="small">${esc(fmtWhen(a.when))}.</span>${a.stale?' <span class="small">No newer reading yet.</span>':''}`,'#air');
- const n=T.news;
- if(!n)row('News','<span class="ld" aria-label="Loading"></span>');
- else if(n.fail)row('News',`<span class="small">${esc(failText(n.fail,'News stories'))}</span>`);
- else{
-  const day=n.rows.filter(d=>hoursAgo(d.sort_date)<=24),plus=n.full&&day.length===n.rows.length?'+':'';
-  const tc={};for(const d of day)for(const t of d.topics||[])tc[t]=(tc[t]||0)+1;
-  const top=Object.entries(tc).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([t])=>topicName(t));
-  const list=top.length>1?top.slice(0,-1).join(', ')+' and '+top[top.length-1]:top[0];
-  row('News',day.length?`<b>${day.length}${plus}</b> local ${day.length===1?'story':'stories'} in the last 24 hours${list?`, most about ${esc(list)}`:''}.`:`No new stories tagged ${esc(CITYN[city])} in the last 24 hours.`,'#news');
-  if(T.last){const nw=n.rows.filter(d=>new Date(d.collected_at)>new Date(T.last)).length;
-   row('Since you',nw?`<b>${nw}${n.full?'+':''}</b> new since your last visit, ${esc(ago(T.last))}.`:`Nothing new since your last visit, ${esc(ago(T.last))}.`,nw?'#news':'')}
-  else row('Since you','<span class="small">Next visit, this line shows what is new.</span>');
-  if(follows.size){const mine=n.rows.filter(d=>unasked(d)&&(d.topics||[]).some(t=>follows.has(t))).slice(0,3);
-   row('For you',mine.length?`<span class="fy">${mine.map(d=>{const u=safeUrl(d.url);return `<span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)} ${enLine(d)} <span class="small">${esc(topicName((d.topics||[]).find(t=>follows.has(t))))} · ${esc(fmtDate(d.sort_date))}</span></span>`}).join('')}</span>`
-    :`<span class="small">Nothing new lately about ${esc([...follows].map(topicName).join(', '))}.</span>`)}
- }
- if(n&&!n.fail||!kept($('#tdList')))$('#tdList').innerHTML=L.join('');
- drawCards(n);drawSwipe(n,a);drawIndex(n,a)}
+function drawToday(){const n=T.news;drawCards(n);drawStories(n);drawIndex(n,T.air&&T.air.city===city?T.air:null)}
 // what each line of the record says while it is closed: a figure the section inside explains, with its source and date
 function drawIndex(n,a){const put=(id,h)=>{const e=$('#ix'+id);if(e&&(h||!kept(e)))e.innerHTML=h};
  if(a){if(a.none)$('#ixAir').innerHTML='';else put('Air',a.fail?'':`${band(a.now)[1]}, at ${Math.round(a.now)} µg/m³`);put('AirS',a.none?'No official reading yet':a.fail?'':`Fine dust, ${a.n>1?`average of ${a.n} stations`:esc(stn(a.worst.station_name))}. ${esc(fmtWhen(a.when))}${a.stale?', no newer reading':''}`)}else{put('Air','');if(!kept($('#ixAirS')))put('AirS','Fine dust, official stations')}
@@ -209,33 +185,43 @@ function drawIndex(n,a){const put=(id,h)=>{const e=$('#ix'+id);if(e&&(h||!kept(e
  const w=beta()?'':ward();if(w){$('#ixWard').textContent=w;delete $('#ixWard').dataset.hi;$('#ixWardA').href='bhopal/ward/'+w}}
 // the ward this phone keeps from the home page: read here, never sent
 const ward=()=>{try{const w=localStorage.getItem('livable-ward-bhopal')||'';return /^\d{1,2}$/.test(w)&&+w>0&&+w<86?w:''}catch(e){return ''}};
-// Swipe through today, previewed as a deck: the first cards of the city's swipe view, built from the same
-// air reading and stories as Pulse. Nothing is written for the preview; a card that has no data is left out.
-let swTimer=0,swOn=false,swLeft=0; // one round, then the deck rests
-function drawSwipe(n,a){const href=`reel?city=${city}`;for(const el of $$('#swDeck,#heroSwipe'))el.href=href;
- const C=[],box=$('#swCards'),list=$('#swList');
- if(a&&a.worst)C.push(`<span class="swk">Air · official ${a.n>1?'stations':'station'}</span><span class="swv"><b>${Math.round(a.now)}</b> µg/m³</span><span class="swh">Fine dust: ${band(a.now)[1].toLowerCase()}</span><span class="sws">${a.n>1?`Average of ${a.n} stations`:esc(stn(a.worst.station_name))} · ${esc(fmtWhen(a.when))}</span>`);
- if(!n||n.fail&&kept(list)){if(box&&!kept(box)){$('#swDeck').classList.toggle('hide',!C.length);box.innerHTML=`<span class="swc">${C[0]||''}</span>`}swK();return} // no deck until there is something to put on a card
- // a city desk also files state and national news; stories whose headline names the city come first
- const mine=n.fail?[]:n.rows.filter(unasked),rows=mine.some(namesCity)?mine.filter(namesCity):mine;
- for(const {d} of dedupe(rows).slice(0,4-C.length))
-  C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${headHtml(d)}</span>${enLine(d)}<span class="sws">${esc(d.publisher||'')} ${lab(d.verification)}</span>`);
- list.innerHTML=n.fail?`<li class="state">${esc(failText(n.fail,'News stories'))}</li>`:dedupe(rows).slice(0,10).map(storyRow).join('')||`<li class="state">No new stories about ${esc(CITYN[city])} itself. All news has the rest.</li>`;
- const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?`Updated ${fmtWhen(got)}`:''; // when LIVABLE last collected a story, not when the page was opened
- $('#swDeck').classList.toggle('hide',!C.length);
- box.innerHTML=C.map(h=>`<span class="swc">${h}</span>`).join('');swK();swLeft=C.length;swCycle()}
-const swK=()=>[...$('#swCards').children].forEach((c,i)=>c.style.setProperty('--k',i)); // CSSOM, not a style attribute: the CSP forbids those
-// the top card slides up and goes to the back every few seconds, only while the deck is on screen and not hovered
-function swCycle(){clearInterval(swTimer);if(RMQ.matches||!swOn)return;
- swTimer=setInterval(()=>{const box=$('#swCards'),f=box.firstElementChild;if(!f||box.children.length<2||$('#swDeck').matches(':hover'))return;if(--swLeft<0)return clearInterval(swTimer);
-  f.classList.add('out');setTimeout(()=>{f.classList.toggle('out',false);box.append(f);swK()},420)},3400)}
-new IntersectionObserver(es=>{swOn=es[es.length-1].isIntersecting;swOn?swCycle():clearInterval(swTimer)}).observe($('#swDeck'));
+// Today: three stories on the page, one language at a time, nothing to swipe. The order is LIVABLE_RANK (calm.js), topics a person follows first.
+const hiNow=()=>$('#hdLang').lang==='en'; // the button names the other language
+const LABELS_HI={verified:'सत्यापित',officially_reported:'आधिकारिक स्रोत से',independently_reported:'स्वतंत्र रिपोर्ट',citizen_submitted:'नागरिक ने भेजी',unconfirmed:'अपुष्ट',disputed:'विवादित',no_public_update_found:'कोई सार्वजनिक अपडेट नहीं मिला'};
+const TOPICS_HI={air_pollution:'हवा',water_sanitation:'पानी और नाली',lakes_rivers:'तालाब और नदियां',trees_forests_wildlife:'पेड़ और वन्यजीव',waste_cleanliness:'कचरा',roads_transport:'सड़क और परिवहन',housing_land_construction:'ज़मीन और निर्माण',disaster_weather:'मौसम',health:'स्वास्थ्य',power_electricity:'बिजली',civic_governance:'नगर सरकार',education:'शिक्षा'};
+const agoHi=v=>{const h=Math.round(hoursAgo(v));return h<1?'एक घंटे से कम पहले':h<24?`${h} घंटे पहले`:h<48?'कल':`${Math.round(h/24)} दिन पहले`};
+const figs=d=>`${d.title} ${d.title_en||''}`.match(/\d[\d,]*\d(?= ?(?:crore|lakh|करोड़|लाख))/gi)||[];
+function todayRow({d,all},i,lead){const hi=hiNow(),tr=!hi&&inEnglish(d),u=safeUrl(d.url),t=(d.topics||[]).find(x=>follows.has(x))||(d.topics||[])[0],id='td'+i,c=window.LIVABLE_RANK.follow(d,city);
+ const more=all.map(x=>x.publisher).filter((v,k,a)=>v&&v!==d.publisher&&a.indexOf(v)===k),pub=d.publisher||(hi?'मूल स्रोत':'the original');
+ return `<p class="tk"><b>${esc(t?hi&&TOPICS_HI[t]||topicName(t):hi?'शहर':'Local news')}</b> ${esc(hi?agoHi(d.sort_date):ago(d.sort_date))}${follows.has(t)?` · ${hi?'आपका विषय':'you follow this'}`:''}</p>
+ <h3 id="${id}" lang="${esc(tr?'en':d.language||'en')}">${esc(tr?d.title_en:d.title)}</h3>
+ ${c?`<p class="tf"><b>${hi?'LIVABLE इस पर नज़र रख रहा है।':'LIVABLE is following this.'}</b> <span lang="en">${esc(c.title)}</span> <a href="#promises">${hi?'देखें, क्या बाकी है':'See what is still open'}</a></p>`:''}
+ <p class="tm">${hi?lab(d.verification).replace(LABELS[d.verification]||'Not yet labelled',LABELS_HI[d.verification]||'अभी लेबल नहीं'):lab(d.verification)}${u?`<a class="${lead?'btn iv':'tr'}" id="${id}a" aria-labelledby="${id}a ${id}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${hi?`${esc(pub)} पर पढ़ें`:`Read in ${esc(pub)}`}</a>`:''}</p>
+ ${tr?`<details class="og"><summary>${isMT(d)?'Translated by machine':'Translated by LIVABLE'}. See the original</summary><p lang="${esc(d.language)}">${esc(d.title)}</p></details>`:''}${more.length?`<p class="small">${hi?'यह खबर यहां भी':'Also in'}: ${esc(more.join(', '))}</p>`:''}`}
+function drawStories(n){$('#heroSwipe').href=`reel?city=${city}`;
+ const lead=$('#tdLead'),list=$('#swList'),more=$('#swMore');
+ if(!n||n.fail&&kept(lead)){if(!n&&!kept(lead)){lead.innerHTML='<p class="state ld" aria-label="Loading"></p>';list.innerHTML=more.innerHTML=''}return}
+ const hi=hiNow(),day=hi?DAYHI:DAY;
+ $('#tdDay').textContent=day.format(new Date())+(hi?'।':'.');
+ const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?hi?`${ATHI.format(new Date(got))} तक की खबरें।`:`Updated ${dayNo(got)===dayNo(new Date().toISOString())?fmtTime(got):fmtWhen(got)}.`:''; // when LIVABLE last collected a story, not when the page was opened
+ const nw=T.last&&!n.fail?n.rows.filter(d=>new Date(d.collected_at)>new Date(T.last)).length:0,num=nw+(n.full&&nw===n.rows.length?'+':'');
+ $('#tdNew').innerHTML=!T.last||n.fail?'':nw?hi?`आपके पिछली बार आने के बाद <a href="#news">${num} नई खबरें</a>।`:`<a href="#news">${num} new</a> since your last visit, ${esc(ago(T.last))}.`:hi?'आपके पिछली बार आने के बाद कुछ नया नहीं।':`Nothing new since your last visit, ${esc(ago(T.last))}.`;
+ const mine=n.fail?[]:n.rows.filter(d=>unasked(d)&&hoursAgo(d.sort_date)<=24),of=d=>(d.topics||[]).some(t=>follows.has(t)),named=mine.some(namesCity),rows=named?mine.filter(d=>namesCity(d)||of(d)):mine; // a city desk also files state and national news
+ // one row per event, in the reader's language where a paper wrote it in that language; an original also goes before a machine's translation
+ const own=d=>(d.language||'en')===(hi?'hi':'en'),score=d=>named&&!namesCity(d)?-1:(of(d)?8:0)+window.LIVABLE_RANK(d,city)+(own(d)?hi?5:.5:0); // in Hindi a headline that can be read matters more than its subject
+ const S=dedupe(rows).map(o=>({d:o.all.find(own)||o.d,all:o.all})).sort((a,b)=>score(b.d)-score(a.d));
+ const top=[],rest=[];for(const o of S){const t=(o.d.topics||[])[0];(top.length<3&&!top.some(x=>x.d.topics[0]===t||figs(x.d).some(f=>figs(o.d).includes(f)))?top:rest).push(o)} // three subjects, not one subject three times
+ while(top.length<3&&rest.length)top.push(rest.shift());
+ lead.innerHTML=top.length?todayRow(top[0],0,true):`<p class="state">${n.fail?esc(failText(n.fail,'News stories')):hi?'आज शहर के बारे में कोई नई खबर नहीं।':`No new stories about ${esc(CITYN[city])} itself today. All news has the rest.`}</p>`;
+ list.innerHTML=top.slice(1).map((o,i)=>`<li>${todayRow(o,i+1)}</li>`).join('');
+ more.innerHTML=rest.slice(0,7).map((o,i)=>`<li>${todayRow(o,i+3)}</li>`).join('')}
+document.addEventListener('click',e=>{if(e.target.closest('#hdLang'))drawStories(T.news)});
 function storyRow({d,more}){const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}
 // One row per event. Two papers' headlines about the same thing share most words.
 const sig=d=>new Set(headOf(d).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g)||[]);
 const same=(a,b)=>{let k=0;for(const w of a)if(b.has(w))k++;return k/Math.max(1,Math.min(a.size,b.size))>=.5};
-function dedupe(rows){const out=[];for(const d of rows){const s=sig(d),hit=out.find(o=>same(o.s,s));if(hit)hit.more.push(d.publisher);else out.push({d,s,more:[]})}return out}
+function dedupe(rows){const out=[];for(const d of rows){const s=sig(d),hit=out.find(o=>same(o.s,s));if(hit){hit.more.push(d.publisher);hit.all.push(d)}else out.push({d,s,more:[],all:[d]})}return out}
 const CITYW={bhopal:/bhopal|भोपाल/i,dehradun:/dehradun|doon|देहरादून|दून/i,delhi:/delhi|दिल्ली/i,mumbai:/mumbai|bombay|मुंबई/i,bengaluru:/bengaluru|bangalore|बेंगलुरु|बेंगलूरु|बेंगलुरू/i,lucknow:/lucknow|लखनऊ/i};
 const namesCity=d=>CITYW[city].test(`${d.title||''} ${d.title_en||''}`);
 const dayNo=v=>Math.floor((new Date(v.length===10?v+'T00:00:00+05:30':v).getTime()+198e5)/864e5); // calendar day in India
@@ -274,7 +260,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 document.addEventListener('click',async e=>{
  const f=e.target.closest('[data-follow]');
  if(f){const t=f.dataset.follow;follows.has(t)?follows.delete(t):follows.add(t);store.set('livable-follows',[...follows]);f.setAttribute('aria-pressed',follows.has(t));f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');if(navigator.vibrate)navigator.vibrate(8);drawToday();
-  toast(follows.has(t)?`Following ${topicName(t)}. New stories about it show up in Today.`:`Stopped following ${topicName(t)}.`);return}
+  toast(follows.has(t)?`Following ${topicName(t)}. Its stories now come first in Today.`:`Stopped following ${topicName(t)}.`);return}
  const s=e.target.closest('[data-surl]');
  if(s){const title=s.dataset.stitle,url=s.dataset.surl;
   const home=`${location.origin}/city?city=${city}`; // the story's link goes to its publisher; this one brings people back to LIVABLE

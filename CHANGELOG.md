@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-31 — Today in Bhopal: three stories, nothing to swipe
+
+- The moving stack of cards and "Read today as a list" are gone from `/city`. They showed the same stories as each other, the stack said "Swipe" but could not be swiped, it moved while a person read, and it cut headlines short. In their place are three stories on the page: one large on ivory, two beside it, then "More from today". "Swipe through today" at the top is unchanged and is now the only card view.
+- The order is a fixed rule, the same for the live page and the saved copy (`LIVABLE_RANK`, `rank()`): topics a person follows and matters LIVABLE already follows, then public money and city services, then the rest. The three are on different subjects. A holiday or leisure piece never counts as a city service.
+- A story whose headline carries a followed record's own figure says "LIVABLE is following this" and leads to what is still open.
+- One language at a time. In English, a Hindi headline is shown in translation, marked "Translated by machine", with the paper's own headline one tap away. In Hindi, only the paper's own Hindi, with topics, times and labels in Hindi. Papers' names, sources and labels are kept on every story.
+- The date, the time of the last update and what is new since the last visit are one line under the heading. The air reading is only in the line "Air" just below, not twice.
+- The card view (`/reel`) has Back and Next buttons with a count, larger headlines and the same order. Its figures no longer count up, because a wrong figure was on screen for a second. The "since you last looked" note goes when the first card is left.
+- `docs/design-language.md` has "Everyone can use it", the lasting rules for five age groups, first-time users, Hindi first and old phones; the new `CLAUDE.md` points to it.
+- NOT DONE: `/reel` has no Hindi version, and still ends with two "coming" format previews. The order is made of words and topics, so an important story in unusual words can rank low.
+- NOT CHECKED: real phones, a screen reader, or any real reader of any age.
+
 ## 2026-12-31 — Know Your City: the painted city returns, the page stays short
 
 - `/city` opens with the painted lake again, the city's name in Instrument Serif with its blush asterisk, "Know your city. *Beyond what you're told.*" and "Swipe through today", taken from Git history. The other cities have their drawn skies back.

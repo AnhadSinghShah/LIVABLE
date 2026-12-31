@@ -175,10 +175,42 @@ async function loadToday(){
  drawToday()}
 function drawToday(){const n=T.news;drawCards(n);drawStories(n);drawIndex(n,T.air&&T.air.city===city?T.air:null)}
 // what each line of the record says while it is closed: a figure the section inside explains, with its source and date
+function drawGlance(n,a,storyCount){
+ const hi=hiNow(), pending=hi?'लोड हो रहा है':'Loading', missing=hi?'उपलब्ध नहीं':'Unavailable';
+ const saved=hi?'सहेजा गया':'Saved';
+ const dust=$('#ixAir [data-made]'), stories=$('#ixNews [data-made]');
+ let pm=null, stamp=a?missing:pending;
+ if(a&&Number.isFinite(a.now)){
+  pm=Math.round(a.now);
+  stamp=(a.stale?(hi?'पिछला · ':'Last · '):'')+fmtWhen(a.when);
+ }else if(city==='bhopal'&&dust&&$('#ixAirS [data-made]')){
+  const match=dust.textContent.match(/([0-9]+) µg/);
+  if(match){pm=match[1];stamp=(hi?'पिछला · ':'Last · ')+$('#ixAirS').textContent.split('. ').pop()}
+ }
+ $('#dustValue').textContent=pm==null?'—':pm;
+ if(pm!=null){const unit=document.createElement('small');unit.textContent=' µg/m³';$('#dustValue').append(unit)}
+ $('#dustWhen').textContent=stamp;
+ let count='—',when=n?missing:pending;
+ if(n&&!n.fail){
+  count=storyCount;
+  when=$('#swMade').textContent||(hi?'सभी खबरें':'See archive');
+ }else if(city==='bhopal'&&stories){
+  count=stories.textContent.split(' ')[0];
+  when=saved+' · '+fmtWhen(stories.dataset.made);
+ }
+ $('#storyValue').textContent=count;
+ $('#storyWhen').textContent=when;
+}
 function drawIndex(n,a){const put=(id,h)=>{const e=$('#ix'+id);if(e&&(h||!kept(e)))e.innerHTML=h};
  if(a){if(a.none)$('#ixAir').innerHTML='';else put('Air',a.fail?'':`${band(a.now)[1]}, at ${Math.round(a.now)} µg/m³`);put('AirS',a.none?'No official reading yet':a.fail?'':`Fine dust, ${a.n>1?`average of ${a.n} stations`:esc(stn(a.worst.station_name))}. ${esc(fmtWhen(a.when))}${a.stale?', no newer reading':''}`)}else{put('Air','');if(!kept($('#ixAirS')))put('AirS','Fine dust, official stations')}
- if(n&&!n.fail){const k=n.rows.filter(d=>hoursAgo(d.sort_date)<=24).length;put('News',`${k}${n.full&&k===n.rows.length?'+':''} ${k===1?'story':'stories'} in 24 hours`)}else put('News','');
+ let storyCount;
+ if(n&&!n.fail){
+  const k=n.rows.filter(d=>hoursAgo(d.sort_date)<=24).length;
+  storyCount=String(k)+(n.full&&k===n.rows.length?'+':'');
+  put('News',`${storyCount} ${k===1?'story':'stories'} in 24 hours`);
+ }else put('News','');
  for(const [id,type] of [['Open','followup'],['Money','money']]){const c=HANDC(type);$('#ix'+id).closest('details').hidden=!c;if(c){put(id,esc(c.index[0]));put(id+'S',`${esc(c.index[1])}. ${LABELS[c.label]}`)}}
+ drawGlance(n,a,storyCount);
  const w=beta()?'':ward();if(w){$('#ixWard').textContent=w;delete $('#ixWard').dataset.hi;$('#ixWardA').href='bhopal/ward/'+w}}
 // the ward this phone keeps from the home page: read here, never sent
 const ward=()=>{try{const w=localStorage.getItem('livable-ward-bhopal')||'';return /^\d{1,2}$/.test(w)&&+w>0&&+w<86?w:''}catch(e){return ''}};
@@ -212,7 +244,7 @@ function drawStories(n){$('#heroSwipe').href=`reel?city=${city}`;
  lead.innerHTML=top.length?todayRow(top[0],0,true):`<p class="state">${n.fail?esc(failText(n.fail,'News stories')):hi?'आज शहर के बारे में कोई नई खबर नहीं।':`No new stories about ${esc(CITYN[city])} itself today. All news has the rest.`}</p>`;
  list.innerHTML=top.slice(1).map((o,i)=>`<li>${todayRow(o,i+1)}</li>`).join('');
  more.innerHTML=rest.slice(0,7).map((o,i)=>`<li>${todayRow(o,i+3)}</li>`).join('')}
-document.addEventListener('click',e=>{if(e.target.closest('#hdLang'))drawStories(T.news)});
+document.addEventListener('click',e=>{if(e.target.closest('#hdLang'))drawToday()});
 function storyRow({d,more}){const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}
 // One row per event. Two papers' headlines about the same thing share most words.
@@ -247,8 +279,9 @@ function drawCards(n){
  box.innerHTML=top.length?`<div class="big"><span class="cnt" data-n="${day.length}">${day.length}</span></div><p class="small">stories, mostly about</p><ul class="hb">${top.map(([t,k])=>`<li><span>${esc(topicName(t))}</span><i><b data-w="${Math.round(k/mx*100)}"></b></i><em>${k}</em></li>`).join('')}</ul>`
   :`<p class="empty">No stories with a subject in the last 24 hours.</p>`;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of box.querySelectorAll('[data-w]'))b.style.width=b.dataset.w+'%'}))}
-function drawChips(){$('#tdChips').innerHTML=Object.entries(TOPICS).filter(([t])=>t!=='crime_safety').map(([t,nm])=>`<button type="button" class="chip" data-follow="${t}" aria-pressed="${follows.has(t)}">${esc(nm)}</button>`).join('')}
-drawChips();
+function drawChips(){$('#tdChips').innerHTML=Object.entries(TOPICS).filter(([t])=>t!=='crime_safety').map(([t,nm])=>`<button type="button" class="chip" data-follow="${t}" data-hi="${esc(TOPICS_HI[t]||nm)}" aria-pressed="${follows.has(t)}">${esc(nm)}</button>`).join('')}
+function followedCount(){$('#followCount').textContent=follows.size||''}
+drawChips();followedCount();
 // remember this visit when the person leaves, so the next visit can say what is new
 const saveSeen=()=>store.set('livable-lastseen-'+city,new Date().toISOString());
 addEventListener('pagehide',saveSeen);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSeen()});
@@ -256,8 +289,8 @@ addEventListener('pagehide',saveSeen);document.addEventListener('visibilitychang
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 document.addEventListener('click',async e=>{
  const f=e.target.closest('[data-follow]');
- if(f){const t=f.dataset.follow;follows.has(t)?follows.delete(t):follows.add(t);store.set('livable-follows',[...follows]);f.setAttribute('aria-pressed',follows.has(t));f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');if(navigator.vibrate)navigator.vibrate(8);drawToday();
-  toast(follows.has(t)?`Following ${topicName(t)}. Its stories now come first in Today.`:`Stopped following ${topicName(t)}.`);return}
+ if(f){const t=f.dataset.follow;follows.has(t)?follows.delete(t):follows.add(t);store.set('livable-follows',[...follows]);followedCount();f.setAttribute('aria-pressed',follows.has(t));f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');if(navigator.vibrate)navigator.vibrate(8);drawToday();
+  toast(hiNow()?(TOPICS_HI[t]||topicName(t))+(follows.has(t)?' चुना गया।':' हटाया गया।'):follows.has(t)?`Following ${topicName(t)}. Its stories now come first in Today.`:`Stopped following ${topicName(t)}.`);return}
  const s=e.target.closest('[data-surl]');
  if(s){const title=s.dataset.stitle,url=s.dataset.surl;
   const home=`${location.origin}/city?city=${city}`; // the story's link goes to its publisher; this one brings people back to LIVABLE
@@ -536,6 +569,58 @@ function setCity(c,dir=0,was=null){city=c;document.documentElement.classList.tog
  if(dir){const u=new URL(location.href);u.searchParams.set('city',city);history.replaceState(null,'',u)} // a copied link keeps the city
  setScope(was?was.scope:true);loadToday();loadAir();loadNews(false,!was).then(()=>{if(was&&was.more)capNews(true);if(S.q||was&&S.topic)runSearch(false)})}
 $('#cityPick').addEventListener('change',e=>{const c=e.target.value;toTop();setCity(c,ORDER.indexOf(c)>ORDER.indexOf(city)?1:-1)});
+// Keep the select as a fallback in older browsers and the single change path.
+function enableCityDialog(){
+ const dialog=$('#cityDialog'), select=$('#cityPick'), box=select.parentElement;
+ if(!dialog.showModal)return;
+ const trigger=document.createElement('button');
+ trigger.type='button';
+ trigger.setAttribute('aria-haspopup','dialog');
+ trigger.setAttribute('aria-controls',dialog.id);
+ trigger.setAttribute('aria-labelledby','cityHeading hcity');
+ trigger.append(box.querySelector('svg'));
+ box.append(trigger);
+ select.hidden=true;
+ const choices=Array.from(select.options,option=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=CITYN[option.value];
+  if(option.value!=='bhopal'){
+   const badge=document.createElement('small');
+   badge.textContent='Beta';badge.dataset.hi='बीटा';button.append(badge);
+  }
+  button.addEventListener('click',()=>{
+   dialog.close();
+   if(option.value!==select.value){
+    select.value=option.value;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+  });
+  dialog.querySelector('.chooseList').append(button);
+  return button;
+ });
+ function show(){
+  choices.forEach((b,i)=>b.setAttribute('aria-pressed',i===select.selectedIndex));
+  dialog.showModal();
+  choices[select.selectedIndex].focus();
+ }
+ trigger.addEventListener('click',show);
+ $('#hcity').addEventListener('click',()=>trigger.click());
+ box.classList.add('customPick');
+ dialog.addEventListener('keydown',e=>{
+  const i=choices.indexOf(e.target);
+  if(i<0||!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const n=choices.length;
+  choices[e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowDown'?1:-1)+n)%n].focus();
+ });
+ dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+ });
+}
+enableCityDialog();
 // a page left open (or the installed app) asks again when it is looked at after 15 minutes
 let loadedAt=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-loadedAt>9e5){loadedAt=Date.now();loadToday();loadAir();if(!$('#newsMore').matches('[aria-expanded="true"]'))loadNews(false,false)}});
@@ -563,8 +648,46 @@ $('#record > a.ln').hidden=true;
 topics.hidden=false;
 document.body.classList.add('views');
 function available(p){return !p.hidden&&!p.classList.contains('hide')}
+// Animate a single light surface between the real link positions, including across rows.
+const lens=document.createElement('span');
+lens.className='lens';lens.setAttribute('aria-hidden','true');topics.prepend(lens);
+let flight,previousScroll=scrollY;
+function placeLens(move=false){
+ const a=topics.querySelector('[aria-current]');
+ if(!a||!a.offsetWidth)return;
+ if(!move&&lens.offsetLeft===a.offsetLeft&&lens.offsetTop===a.offsetTop&&lens.offsetWidth===a.offsetWidth&&lens.offsetHeight===a.offsetHeight)return;
+ const from=lens.getBoundingClientRect();
+ if(flight)flight.cancel();
+ Object.assign(lens.style,{left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'});
+ if(!move||!from.width||RMQ.matches||!lens.animate)return;
+ const to=lens.getBoundingClientRect();
+ const x=from.left-to.left,y=from.top-to.top;
+ flight=lens.animate([
+  {transform:'translate('+x+'px,'+y+'px) scale('+from.width/to.width+','+from.height/to.height+')',opacity:.72},
+  {transform:'translate('+x*.46+'px,'+y*.46+'px) scale(1.08,.94)',offset:.24,opacity:.88},
+  {transform:'translate('+-x*.015+'px,'+-y*.015+'px) scale(1.015,1.02)',offset:.72},
+  {transform:'none'}
+ ],{duration:380,easing:'cubic-bezier(.25,.7,.35,1)'});
+}
+function revealTopics(){
+ topics.classList.remove('tucked');
+ previousScroll=scrollY;
+}
+topics.addEventListener('focusin',revealTopics);
+addEventListener('scroll',()=>{
+ const delta=scrollY-previousScroll;
+ if(Math.abs(delta)<10)return;
+ const pinned=topics.getBoundingClientRect().top<=hd.getBoundingClientRect().bottom+2;
+ if(delta<0||!pinned||innerHeight<=480)revealTopics();
+ else if(delta>32&&!topics.querySelector(':focus-visible')){
+  topics.classList.add('tucked');
+  previousScroll=scrollY;
+ }
+},{passive:true});
 function selectTopic(panel,align=false){
+ const moved=current!==panel;
  current=panel;
+ revealTopics();
  panels.forEach((p,i)=>{
   const chosen=p===panel;
   p.classList.toggle('offstage',!chosen);
@@ -575,15 +698,18 @@ function selectTopic(panel,align=false){
    if(chosen){p.classList.add('seen');play(p)}
   }
  });
+ placeLens(moved);
  if(align){
   const anchor=innerHeight<=480?panel:$("#top");
   const top=scrollY+anchor.getBoundingClientRect()[anchor===panel?"top":"bottom"]-(hd.offsetHeight+(parseFloat(getComputedStyle(hd).top)||0));
   scrollTo({top,behavior:'instant'});
+  previousScroll=scrollY;
  }
 }
 function syncTopics(){
  topics.querySelector('[href="memory"]').hidden=beta();
  panels.forEach((p,i)=>links[i].hidden=!available(p));
+ placeLens();
  if(!available(current)){
   history.replaceState(history.state,'',location.pathname+location.search);
   selectTopic(latest);
@@ -609,15 +735,22 @@ addEventListener('popstate',()=>{
 document.addEventListener('click',e=>{
  const a=e.target.closest('main a[href^="#"]');
  if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
- if(topics.contains(a)||a.hash===location.hash){
+ if(topics.contains(a)||a.closest('.glance')||a.hash===location.hash){
   e.preventDefault();
   if(a.hash!==location.hash)history.pushState(null,'',a.hash);
   openAt();
+  if(a.closest('.glance'))topics.querySelector('[aria-current]').focus({preventScroll:true});
  }
 });
-if(window.ResizeObserver)new ResizeObserver(()=>{
+if(window.ResizeObserver){
+ const observer=new ResizeObserver(()=>{
+  placeLens();
+
  document.body.style.setProperty('--topics-height',topics.offsetHeight+'px');
-}).observe(topics);
+ });
+ observer.observe(topics);
+ for(const a of topics.querySelectorAll('a'))observer.observe(a);
+}else addEventListener('resize',()=>placeLens());
 document.body.style.setProperty('--topics-height',topics.offsetHeight+'px');
 const hd=document.querySelector('.hd'),shade=()=>hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',shade,{passive:true});shade(); // the header is clear over the picture until the page scrolls
 let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroGo(false)}},200)});

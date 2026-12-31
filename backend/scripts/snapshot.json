@@ -22,47 +22,47 @@
     "at": "2026-12-30T15:15:00+00:00"
    }
   ],
-  "made": "2026-12-31T07:23:03+05:30"
+  "made": "2026-12-31T12:57:10+05:30"
  },
  "news": {
   "top": [
    {
-    "url": "https://www.freepressjournal.in/bhopal/mp-weather-update-bhopals-day-temperature-plunges-82c-in-two-days-damoh-coldest-at-17c-fog-alert-across-several-districts",
-    "title": "MP Weather Update Bhopal's Day Temperature Plunges 8.2°C In Two Days, Damoh Coldest At 17°C, Fog Alert Across Several Districts",
-    "language": "en",
-    "title_en": null,
-    "title_en_method": null,
-    "publisher": "Free Press Journal",
-    "sort_date": "2026-12-31T01:30:00+00:00",
-    "verification": "unconfirmed",
+    "url": "https://www.patrika.com/live-blog/bhopal-news/mp-weather-today-31-dec-2026-live-update-fog-cold-wave-alert-21380216",
+    "title": "MP Weather Today 31 Dec 2026 Live: भोपाल में भारी ठंड, साल के आखिरी दिन 26 जिलों में कोहरा, कहीं शीतलहर, शाजापुर-राजगढ़ और टीकमगढ़ में कोल्ड-डे",
+    "language": "hi",
+    "title_en": "MP Weather Today 31 Dec 2026: Extreme cold in Bhopal, fog in 26 districts on the last day of the year, cold wave in some places, cold day in Shajapur-Rajgarh and Tikamgarh",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "Patrika News",
+    "sort_date": "2026-12-31T05:01:07+00:00",
+    "verification": "independently_reported",
     "topic": "disaster_weather"
    },
    {
-    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/2026-mp-s-engineering-blunders-collapsed-bridges-sunken-roads-and-missing-approach-roads-2026-12-30",
-    "title": "यादें 2026 कहीं पुल ढहा, कहीं सड़क धंसी, कहीं ब्रिज पर चढ़ने की सड़क ही नहीं; एमपी में अनूठी इंजीनियरिंग",
-    "language": "hi",
-    "title_en": "Memories 2026 Some bridges collapse, some roads collapse, some bridges do not have a road to climb; unique engineering in Madhya Pradesh",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "अमर उजाला",
-    "sort_date": "2026-12-31T00:34:51+00:00",
-    "verification": "unconfirmed",
-    "topic": "roads_transport"
-   },
-   {
-    "url": "https://www.freepressjournal.in/bhopal/bhopal-bmc-plans-anti-encroachment-drive-in-danapani-this-week-clears-way-for-2866-crore-housing-project-with-21255-ews-flats",
-    "title": "Bhopal BMC Plans Anti-Encroachment Drive In Danapani This Week, Clears Way For ₹2,866 Crore Housing Project With 21,255 EWS Flats",
+    "url": "https://www.freepressjournal.in/bhopal/mp-guest-teachers-face-replacement-amid-ongoing-protest-in-bhopal-as-education-department-forms-committee-to-address-demands",
+    "title": "MP Guest Teachers Face Replacement Amid Ongoing Protest In Bhopal As Education Department Forms Committee To Address Demands",
     "language": "en",
     "title_en": null,
     "title_en_method": null,
     "publisher": "Free Press Journal",
-    "sort_date": "2026-12-30T19:30:00+00:00",
+    "sort_date": "2026-12-31T02:30:00+00:00",
     "verification": "unconfirmed",
-    "topic": "housing_land_construction"
+    "topic": "education"
+   },
+   {
+    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/bitter-cold-in-mp-as-the-new-year-begins-fog-in-26-districts-mercury-drops-to-4-4-c-in-sheopur-cold-wave-co-2026-12-31",
+    "title": "एमपी में नए साल में कड़ाके की ठंड 26 जिलों में कोहरा, श्योपुर में 4.4 डिग्री पर पहुंचा पारा, चलेगी शीतलहर",
+    "language": "hi",
+    "title_en": "26 districts in Madhya Pradesh face severe frosts in the new year, fog in 26 districts, reaches 4.4 degrees in Shyopur, will run cold wave",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "अमर उजाला",
+    "sort_date": "2026-12-31T01:43:31+00:00",
+    "verification": "independently_reported",
+    "topic": "disaster_weather"
    }
   ],
-  "day": 78,
+  "day": 72,
   "more": false,
-  "made": "2026-12-31T07:23:03+05:30"
+  "made": "2026-12-31T12:57:10+05:30"
  },
  "open": {
   "ward": {},
@@ -72,7 +72,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-31T07:23:03+05:30"
+  "made": "2026-12-31T12:57:10+05:30"
  },
  "area": {
   "list": [
@@ -223,6 +223,6 @@
     }
    }
   ],
-  "made": "2026-12-31T07:23:03+05:30"
+  "made": "2026-12-31T12:57:10+05:30"
  }
 }

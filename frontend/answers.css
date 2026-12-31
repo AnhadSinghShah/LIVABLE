@@ -19,3 +19,7 @@
 }
 @media(max-width:380px){.ar-answer .ar-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lg .ar-answer .ar-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* While the city is undecided, show the national emergency link only. */
+.ar-cross .ar-bar a:not(:first-child){display:none}
+.ar-cross .ar-bar a:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px}

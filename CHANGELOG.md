@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 — Check the city before giving a local answer
+
+- A search naming another supported city or a recognised PIN now asks which city to use. The old local result is withheld, 112 remains visible, and ordinary problem types can follow the city switch. Private queries are not copied into the destination URL. PIN ranges are suggestions only.
+- Water bill searches in Bhopal and Dehradun now offer an enquiry script and the general office line. No payment portal is implied.
+- Tested in Chromium with Bhopal and Dehradun in both directions, Hindi and English, including the choice to stay. No phone calls or real-user tests.
+
 ## 2027-01-01 — Voice controls and city switching
 
 - Phone links now retain the visible number as the accessible name with a digit-by-digit description. Large text names include the visible symbol. Fix It tiles appear at full contrast. Updated language links, city switching and static contact shortcuts.

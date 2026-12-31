@@ -320,7 +320,7 @@ def test_know_bhopal_is_named_the_same_everywhere():
     for name, page in build.build().items():
         assert "city memory" not in page.lower(), name
         if name.startswith("hi/"):
-            assert page.count('<b lang="hi" data-en="Bhopal">भोपाल</b>') == 1 and "Know Your City" not in page, name
+            assert page.count('<b lang="hi" data-en="Know Your City">अपना शहर जानिए</b>') == 2 and "Know Your City<" not in page, name
     for path in (ROOT / "frontend").rglob("*"):
         if path.suffix in (".html", ".js", ".txt"):
             assert "city memory" not in path.read_text(encoding="utf-8").lower(), path

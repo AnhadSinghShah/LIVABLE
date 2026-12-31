@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-31 — The original navigation is back: Around, Fix It, Know Your City
+
+- The header, its icons, its two-line labels and the ⋮ menu are the ones from before "the slip", taken from Git history. On a phone the three stay at the top while scrolling; the bar along the bottom is gone.
+- Tracking a complaint is the first page in the ⋮ menu, and the "My reports" button returns when the phone keeps any. 112 and the language link stand beside ⋮ in its style.
+- Nothing else changed: the home page, `/report`, `/track` and `/city` keep their contents.
+- NOT DONE: the second row and the search button that only `/city` had in its old header; the sections they led to are now its index.
+- NOT CHECKED: real phones, a screen reader.
+
 ## 2026-12-31 — A new version: the slip
 
 - Three places instead of three product names and a ⋮ menu: Get help, My slips, Bhopal. On a phone they are along the bottom. Every address is unchanged. The new page `/everything` (and `/hi/everything`) lists every page; the footer is six links.

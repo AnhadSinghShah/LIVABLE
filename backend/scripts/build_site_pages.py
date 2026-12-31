@@ -325,32 +325,45 @@ def service_ld(g, hi):
 
 HI_SHELL = (('<html lang="en">', '<html lang="hi">'), ('content="en_IN"', 'content="hi_IN"'), ('<nav aria-label="Skip">', '<nav aria-label="Skip" lang="en">'))
 
-# The three places of the site: icon, address, name. Tabs at the top on a laptop, along the bottom on a phone. Written into every page by shell().
-FEATURES = [("ar", "", ("Get help", "मदद")), ("fx", "track", ("My slips", "मेरी पर्चियां")), ("kc", "city", ("Bhopal", "भोपाल"))]
+# The three things to do here: icon, address, name, what it is for. Written into every page's header and menu by shell().
+FEATURES = [("ar", "", ("Around", "आस-पास"), ("Who to call, now", "किसे कॉल करें, अभी")),
+            ("fx", "report", ("Fix It", "ठीक कराएं"), ("Report it with one photo", "एक फ़ोटो से बताएं")),
+            ("kc", "city", ("Know Your City", "अपना शहर जानिए"), ("Air, public money, news", "हवा, सरकारी पैसा, खबरें"))]
 # The footer, the same everywhere; True: the page has a Hindi twin under hi/. Everything else is one tap further, on /everything.
 BAND = [("everything", ("Everything here", "यहां सब कुछ"), True), ("methodology", ("Methodology", "हम कैसे गिनते हैं"), False), ("corrections", ("Corrections", "सुधार"), False),
         ("privacy", ("Privacy", "निजता"), False), ("terms", ("Terms", "शर्तें"), False), ("about", ("About", "LIVABLE के बारे में"), False)]
+# The ⋮ menu: the other pages. True: the page has a Hindi twin under hi/. Tracking a complaint comes first.
+MENU = [("track", ("Track a problem", "समस्या पर नज़र रखें"), False), ("guide", ("Every guide", "सभी गाइड"), True), ("bhopal/power-cuts", ("Power cuts", "बिजली कटौती"), True), ("scorecard", ("Scorecard", "स्कोरकार्ड"), False),
+        ("moderation", ("What we publish", "हम क्या छापते हैं"), False), ("corrections", ("Corrections", "सुधार"), False), ("terms", ("Terms", "शर्तें"), False),
+        ("bhopal/councillors", ("85 Wards", "85 वार्ड"), True), ("bhopal/zones", ("21 Zones", "21 ज़ोन"), True), ("memory", ("Upper Lake Memory", "बड़े तालाब का रिकॉर्ड"), False), (f"report/bhopal/{snapshot.month()}", ("Monthly Report", "मासिक रिपोर्ट"), False),
+        ("methodology", ("Methodology", "हम कैसे गिनते हैं"), False), ("about", ("About", "LIVABLE के बारे में"), False), ("privacy", ("Privacy", "निजता"), False)]
 IN_PLACE = ("city.html", "report.html", "track.html", "month.html", "nearme.html")  # written in both languages by their own scripts
 
 
 def feature(f, base, hi, here=None):
-    """One tab: icon and name. The other language travels in data-hi or data-en, for the pages that change language in place (LIVABLE_SAY in config.js)."""
-    key, path, (en, h) = f
-    say = f'<b lang="hi" data-en="{en}">{h}</b>' if hi else f'<b data-hi="{h}">{en}</b>'
+    """One feature as a link: icon, name, purpose. The other language travels in data-hi or data-en, for the pages that change language in place (LIVABLE_SAY in config.js)."""
+    key, path, name, use = f
+
+    def say(tag, pair):
+        en, h = pair
+        return f"<{tag}>{en}</{tag}>" if not h else f'<{tag} lang="hi" data-en="{en}">{h}</{tag}>' if hi else f'<{tag} data-hi="{h}">{en}</{tag}>'
     on = ' class="on" aria-current="page"' if here == key else ""
-    return f'<a{on} href="{base + ("" if path else "hi/" if hi else "") + path or "./"}{"?hi=1" if hi and path else ""}"><i class="ic ic-{key}" aria-hidden="true"></i>{say}</a>'
+    return f'<a{on} href="{(base + ("hi/" if hi and not path else path) or "./") + ("?hi=1" if hi and path else "")}"><i class="ic ic-{key}" aria-hidden="true"></i><span>{say("b", name)}{say("small", use)}</span></a>'
+
+
+DOTS = '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg>'
 
 
 ARROW = '<svg class="i" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>'
 
 
 def back_to(name):
-    """Where ← Back leads from a page. None: one of the three tabs, or a page that has its own."""
+    """Where ← Back leads from a page. None: one of the three pillars, or a page that has its own."""
     hi, name = "hi/" if name.startswith("hi/") else "", name.removeprefix("hi/").removesuffix(".html")
-    if name in ("index", "city", "report", "track") or name.startswith("nearme"):
+    if name in ("index", "city", "report") or name.startswith("nearme"):
         return None
-    if name in ("scorecard", "month"):
-        return "track"
+    if name in ("track", "scorecard", "month"):
+        return "track" if name != "track" else "report"
     if name == "memory":
         return "city"
     return hi + ("guide" if name.startswith("guide/") else "bhopal/zones" if re.match(r"bhopal/(zone-|pin/)", name) else "bhopal/councillors" if name.startswith("bhopal/ward/") else "")
@@ -366,18 +379,22 @@ def language(name, page, base, hi):
 
 
 def shell(name, page):
-    """The header, its three tabs and the footer links, the same on every page."""
+    """The header with the three features and the ⋮ menu, and the footer links, the same on every page."""
     if '<header class="hd"' not in page:
         return page
     base = re.search(r'<a class="brand" href="([^"]*)"', page)[1].removeprefix("./")
     hi = '<html lang="hi">' in page
-    here = "fx" if name in ("report.html", "track.html", "month.html", "scorecard.html") else "ar" if name.startswith(("nearme", "guide", "hi/guide", "find", "bhopal/power", "hi/bhopal/power")) or name in ("index.html", "hi/index.html") else "kc" if name in ("city.html", "memory.html") or name.startswith(("bhopal/", "hi/bhopal/")) else ""
-    nav = "".join(feature(f, base, hi, here) for f in FEATURES)
+    here = "fx" if name in ("report.html", "track.html", "month.html", "scorecard.html") else "kc" if name in ("city.html", "memory.html") or name.startswith(("bhopal/", "hi/bhopal/")) else "ar" if name.startswith(("nearme", "guide", "hi/guide", "find")) or name in ("index.html", "hi/index.html") else ""
+
+    def small(links):
+        return "".join(f'<a href="{base}{"hi/" if hi and twin else ""}{x}{"?hi=1" if hi and x == "track" else ""}"' + (f">{h}</a>" if hi else f' data-hi="{h}">{en}</a>') for x, (en, h), twin in links)
+    nav, all3 = ("".join(feature(f, base, hi, at) for f in FEATURES) for at in (here, None))
     sos = '<span class="w">इमरजेंसी </span>112' if hi else '<span class="w" data-hi="इमरजेंसी ">Emergency </span>112'
-    top = f'  <nav class="nav" aria-label="Main">{nav}</nav>\n{language(name, page, base, hi)}  <a class="hb sos" href="tel:112">{sos}</a>\n'
+    top = (f'  <nav class="nav" aria-label="Main">{nav}</nav>\n  <div class="hx">\n{language(name, page, base, hi)}  <a class="hb sos" href="tel:112">{sos}</a>\n  </div>\n'
+           f'  <button type="button" class="ib" popovertarget="mn" aria-label="Menu">{DOTS}</button>\n  <nav class="mn" id="mn" popover aria-label="All pages"><div class="fts">{all3}</div><hr>{small(MENU)}</nav>\n')
     page, n = re.subn(r'(<header class="hd".*?<a class="brand"[^\n]*\n).*?( </div>\n</header>)', lambda m: m[1] + top + m[2], page, count=1, flags=re.S)
     assert n == 1, name
-    band = "".join(f'<a href="{base}{"hi/" if hi and twin else ""}{x}"' + (f">{h}</a>" if hi else f' data-hi="{h}">{en}</a>') for x, (en, h), twin in BAND)
+    band = small(BAND)
     say = (f'LIVABLE सरकार नहीं है। <a href="mailto:{MAIL}">{MAIL}</a>' if hi else f'<span data-hi="LIVABLE सरकार नहीं है।">Livable is not the government.</span> <a href="mailto:{MAIL}">{MAIL}</a>')
     page, n = re.subn(r'<footer.*?</footer>', lambda _: f'<footer>\n <div class="wrap">\n  <nav class="map" aria-label="Site map">{band}</nav>\n  <p class="gov">{say}</p>\n </div>\n</footer>', page, count=1, flags=re.S)
     assert n == 1 or "<footer" not in page, f"{name}: the footer was not found"
@@ -949,13 +966,13 @@ def guide_index(data, hi=False):
     return swap(s, *HI_SHELL) if hi else s
 
 
-# /everything: every page of the site under the tab it belongs to. True: the page has a Hindi twin under hi/.
-EVERYTHING = [(("Get help", "मदद"), [("", ("Who to call", "किसे कॉल करें"), 1), ("guide", ("Every guide", "सभी गाइड"), 1), ("bhopal/power-cuts", ("Power cuts today and tomorrow", "आज और कल की बिजली कटौती"), 1), ("bhopal/zones", ("Zone offices, all 21", "सभी 21 ज़ोन दफ्तर"), 1),
+# /everything: every page of the site under the feature it belongs to. True: the page has a Hindi twin under hi/.
+EVERYTHING = [(("Around", "आस-पास"), [("", ("Who to call", "किसे कॉल करें"), 1), ("guide", ("Every guide", "सभी गाइड"), 1), ("bhopal/power-cuts", ("Power cuts today and tomorrow", "आज और कल की बिजली कटौती"), 1), ("bhopal/zones", ("Zone offices, all 21", "सभी 21 ज़ोन दफ्तर"), 1),
                                     ("bhopal/services", ("Which office fixes what, and how sure we are", "कौन सा दफ्तर क्या ठीक करता है"), 0), ("nearme/dehradun", ("Other cities, in Beta: Dehradun", "दूसरे शहर (Beta): देहरादून"), 0), ("nearme/delhi", ("Delhi", "दिल्ली"), 0),
                                     ("nearme/mumbai", ("Mumbai", "मुंबई"), 0), ("nearme/bengaluru", ("Bengaluru", "बेंगलुरु"), 0), ("nearme/lucknow", ("Lucknow", "लखनऊ"), 0)]),
-              (("My slips", "मेरी पर्चियां"), [("track", ("Your slips, and cases still open in Bhopal", "आपकी पर्चियां, और भोपाल में बाकी शिकायतें"), 0), ("report", ("Report a problem with one photo", "एक फ़ोटो से समस्या बताएं"), 0),
+              (("Fix It", "ठीक कराएं"), [("track", ("Your slips, and cases still open in Bhopal", "आपकी पर्चियां, और भोपाल में बाकी शिकायतें"), 0), ("report", ("Report a problem with one photo", "एक फ़ोटो से समस्या बताएं"), 0),
                                          ("scorecard", ("Scorecard", "स्कोरकार्ड"), 0), (f"report/bhopal/{snapshot.month()}", ("Monthly report", "मासिक रिपोर्ट"), 0)]),
-              (("Bhopal", "भोपाल"), [("city", ("The city today: air, money, promises, news", "आज का शहर: हवा, पैसा, वादे, खबरें"), 0), ("bhopal/councillors", ("Councillors of all 85 wards", "सभी 85 वार्ड के पार्षद"), 1), ("memory", ("The Upper Lake, year by year", "बड़ा तालाब, साल दर साल"), 0),
+              (("Know Your City", "अपना शहर जानिए"), [("city", ("The city today: air, money, promises, news", "आज का शहर: हवा, पैसा, वादे, खबरें"), 0), ("bhopal/councillors", ("Councillors of all 85 wards", "सभी 85 वार्ड के पार्षद"), 1), ("memory", ("The Upper Lake, year by year", "बड़ा तालाब, साल दर साल"), 0),
                                     ("reel", ("Swipe through today", "आज की खबरें, एक-एक करके"), 0)]),
               (("About LIVABLE", "LIVABLE के बारे में"), [("about", ("What this is, and who makes it", "यह क्या है, और कौन बनाता है"), 0), ("methodology", ("Methodology: how we check and label", "हम कैसे जांचते और लेबल करते हैं"), 0), ("corrections", ("Corrections", "सुधार"), 0),
                                                      ("moderation", ("What we publish", "हम क्या छापते हैं"), 0), ("privacy", ("Privacy", "निजता"), 0), ("terms", ("Terms", "शर्तें"), 0)])]

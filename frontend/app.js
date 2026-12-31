@@ -522,6 +522,7 @@ $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="sm
 // which row of the index is open beside it; on a phone the section takes the whole screen (styles.css, :target)
 const openRow=()=>{const at=$('.cty .sec:is(:target,:has(:target))')||$('#air');for(const a of $$('.idx a'))a.toggleAttribute('data-on',a.getAttribute('href')==='#'+at.id);if(location.hash&&at.id===location.hash.slice(1))scrollTo({top:0,behavior:'instant'})};
 addEventListener('hashchange',openRow);openRow();
+const hd=document.querySelector('.hd'),shade=()=>hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',shade,{passive:true});shade(); // the header is clear over the lake until the page scrolls
 LIVABLE_SAY(/[?&]hi\b/.test(location.search)||(()=>{try{return localStorage.getItem('livable-lang')==='hi'}catch(e){return false}})());
 window.LIVABLE_APP={city:()=>city}; // for numbers.js and representatives.js
 // A refresh, or Back from another page, returns to the same city, search and filters; the section is in the address. Kept for this tab only.

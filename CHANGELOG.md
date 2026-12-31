@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-31 — A labelled menu across LIVABLE
+
+- The three main tabs stay in the header. Menu groups the remaining destinations by problems, Bhopal and LIVABLE with direct access to the directory. Browsers without popovers get a directory link. No changes to data or reporting.
+- Checked six pages in Chromium from 320 to 1440 px, including Hindi, keyboard focus and Escape. Added menu regression coverage. No in-person usability tests or older-device checks.
+
 ## 2026-12-31 — Around keeps one column when a problem opens
 
 - A search or tile brings up the answer with Back and the same emergency shortcuts. The full problem list no longer appears alongside a match. Unmatched searches still offer problem choices. Directory and area pages keep their separate layouts.

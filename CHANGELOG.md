@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-31 — The slum-housing promise has a cost and a clearance drive
+
+- The "21,255 homes" card now gives the reported cost (₹2,866.88 crore), the court order of 15 December and the planned clearance of the Danapani land. Source: Free Press Journal, 31 December 2026.
+- The label stays Unconfirmed: one newspaper gives the cost and the drive, and it cites unnamed corporation sources. NOT CHECKED: the court order itself, and a Nai Dunia report of 20 December that would not open.
+
 ## 2026-12-30 — Art direction: a painted lake, a headline serif, no outlines
 
 - The Upper Lake at the top of `/`, `/hi/` and `/city` is now a painting, and it fades into the page. Software paints it (`backend/art/paint_lake.py`) from the founder's photograph; the asterisk beside "Bhopal" says so. The photograph's files are gone from the site and stay in git history. Other cities keep their drawn skies, and never show the lake.

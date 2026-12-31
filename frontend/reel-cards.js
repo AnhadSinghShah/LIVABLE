@@ -39,14 +39,17 @@ window.LIVABLE_REEL_CARDS=[
 },
 {
  id:'slum-free-21255',kind:'record',city:'bhopal',type:'promise',
- kicker:'Promise to track',title:'21,255 homes for slum families, after a 10-year legal hold-up.',
- body:'Nai Dunia reported on 15 December 2026 that Bhopal\'s slum-free housing plan is free of the legal obstacle that stalled it for ten years, and that 21,255 homes for economically weaker families will be built. An announcement is not a home. LIVABLE will track it: tenders, construction, handovers.',
- facts:[['Promised','21,255 EWS homes'],['Stalled for','10 years (as reported)'],['Reported','15 Dec 2026'],['Homes handed over','No public record yet']],
- next:{who:'Bhopal Municipal Corporation',what:'Tender notices for the homes',check:'2027-01-15'},
- status:'Started tracking 15 Dec 2026.',
+ kicker:'Promise to track',title:'21,255 homes promised at Danapani, for ₹2,867 crore. The land is to be cleared first.',
+ body:'The Free Press Journal reported on 31 December 2026 that the Bhopal Municipal Corporation is preparing to remove encroachments from Danapani and the Shahpura Sabji Farm land, and that the drive could begin in the same week; it cites unnamed sources in the corporation. The plan it describes is 21,255 homes for economically weaker families in three phases, for ₹2,866.88 crore. The land had been held up in court for ten years, until the High Court lifted its stay on 15 December. The report does not say where the people living there now will go. An announcement is not a home. LIVABLE will track it: clearance, tenders, construction, handovers.',
+ facts:[['Promised','21,255 EWS homes'],['Project cost, as reported','₹2,866.88 crore'],['Land','71.16 hectares, in three phases'],['Court stay lifted','15 Dec 2026, after 10 years'],['Homes handed over','No public record yet']],
+ next:{who:'Bhopal Municipal Corporation',what:'Say where residents will go, and publish the tenders',check:'2027-01-15'},
+ status:'The cost and the date of the drive come from one newspaper. LIVABLE has not seen the court order or a notice from the corporation. Tracked since 15 Dec 2026.',
  label:'unconfirmed',
- sources:[{name:'Nai Dunia (Hindi)',url:'https://www.naidunia.com/madhya-pradesh/bhopal-bhopal-to-become-slum-free-the-project-is-now-free-from-the-legal-hurdles-that-had-stalled-it-for-10-years-8483822',published:'2026-12-15'}],
- checked:'2026-12-15',topic:'housing_land_construction'
+ sources:[
+  {name:'Free Press Journal (cost and clearance drive)',url:'https://www.freepressjournal.in/bhopal/bhopal-bmc-plans-anti-encroachment-drive-in-danapani-this-week-clears-way-for-2866-crore-housing-project-with-21255-ews-flats',published:'2026-12-31'},
+  {name:'Free Press Journal (court order)',url:'https://www.freepressjournal.in/bhopal/mp-high-court-clears-way-for-21000-ews-houses-in-bhopal-vacates-decade-old-stay-on-danapani-redevelopment-project',published:'2026-12-16'},
+  {name:'Nai Dunia (Hindi)',url:'https://www.naidunia.com/madhya-pradesh/bhopal-bhopal-to-become-slum-free-the-project-is-now-free-from-the-legal-hurdles-that-had-stalled-it-for-10-years-8483822',published:'2026-12-15'}],
+ checked:'2026-12-31',topic:'housing_land_construction'
 },
 {
  id:'sample-ward',kind:'sample',city:'*',type:'ward',

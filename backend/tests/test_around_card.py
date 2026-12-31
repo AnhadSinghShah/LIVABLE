@@ -167,3 +167,12 @@ def test_foreign_city_or_pin_never_shows_the_home_city_answer():
         assert "tel:155304" not in page and "BMC Help" not in page
     assert 'tel:155304' in see("show('no watr')")
     assert 'tel:155304' in see("show('Bhopal water')")
+
+
+def test_water_bill_is_not_an_outage():
+    for q in ("water bill","paani ka bil","पानी का बिल"):
+        page = see(f"show('{q}')")
+        assert "Water bill" in page and "general contact" in page
+        assert 'tel:155304' in page and "There is no water at my home" not in page
+    assert "पानी का बिल" in see("show('पानी का बिल')", HINDI)
+    assert "There is no water at my home" in see("show('no water')")

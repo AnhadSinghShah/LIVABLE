@@ -120,10 +120,10 @@ function draw(focus){
  if(city==='dehradun'&&(!X.open||!X.on(city))){
   document.title=L('Dehradun contacts · LIVABLE','देहरादून के ज़रूरी नंबर · LIVABLE');
   const around=document.querySelector('.nav .ic-ar');
-  if(around)around.closest('a').href=L('/nearme/dehradun','/nearme/dehradun?hi=1');
+  if(around)around.closest('a').href='/nearme/dehradun'+(X.hi?'?hi=1':'');
   box.className='';
   box.innerHTML=shut(L('Reporting is closed in Dehradun.','देहरादून में अभी शिकायत दर्ज नहीं होती।'),
-   L('For Dehradun, call the water, power or municipal office directly.','देहरादून में जल संस्थान, बिजली दफ्तर या नगर निगम को सीधे कॉल करें।'),L('/dehradun/contacts','/hi/dehradun/contacts'));
+   L('For Dehradun, call the water, power or municipal office directly.','देहरादून में जल संस्थान, बिजली दफ्तर या नगर निगम को सीधे कॉल करें।'),'/'+L('','hi/')+'dehradun/contacts');
   return
  }
  if(!X.open||!X.on(city)){box.className='';box.innerHTML=X.open?shut(L(`Coming soon in ${X.cityName(city)}.`,`${X.cityName(city)} में जल्द।`),L('Bhopal is first. LIVABLE has the official numbers for your city.','पहले भोपाल। आपके शहर के आधिकारिक नंबर LIVABLE पर हैं।'),`/nearme/${city}`):shut(L('Not open yet.','अभी शुरू नहीं हुआ।'),L('Until then, LIVABLE has the official number for your problem.','तब तक आपके शहर के आधिकारिक नंबर LIVABLE पर हैं।'),'./');return}

@@ -54,17 +54,19 @@ def pick_air(rows):
 
 
 def pick_stories(rows, now):
-    """The newest three stories, one per event, as dedupe() in app.js. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
+    """The newest three stories, with similar headlines grouped. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
     def words(d):
-        return set(re.findall(r"[a-zऀ-ॿ]{4,}", (d["title_en"] or d["title"]).lower()))
+        return sorted(w for w in re.findall(r"[a-zऀ-ॿ0-9]+", (d["title_en"] or d["title"]).lower()) if w != "across")
     out = []
     for d in rows:
         if d["language"] not in (None, "en") and not d["title_en"] or not d["topics"] or "crime_safety" in d["topics"] or PEOPLE.search(f"{d['title']} {d['title_en'] or ''}"):
             continue
+        if not timedelta(0) <= now - when(d["sort_date"]) <= timedelta(hours=24):
+            continue
         w = words(d)
-        if all(len(w & o) / max(1, min(len(w), len(o))) < .5 for o, _ in out):
+        if w and all(w != o for o, _ in out):
             out.append((w, {k: d[k] for k in ("url", "title", "language", "title_en", "title_en_method", "publisher", "sort_date", "verification")} | {"topic": (d["topics"] or [""])[0]}))
-    day = sum(now - when(d["sort_date"]) <= timedelta(hours=24) for d in rows)
+    day = sum(timedelta(0) <= now - when(d["sort_date"]) <= timedelta(hours=24) for d in rows)
     return {"top": [d for _, d in out[:3]], "day": day, "more": day == len(rows) >= 100} if out else None
 
 
@@ -78,7 +80,7 @@ def pick_area_stories(rows, names, now):
         if (d["language"] not in (None, "en") and not d["title_en"] or "crime_safety" in (d["topics"] or []) or not re.search("bhopal|भोपाल", text, re.I)
                 or PEOPLE.search(text) or re.search("power cut|बिजली", text, re.I) and now - when(d["sort_date"]) > timedelta(days=1)):
             continue
-        w, wards = set(re.findall(r"[a-zऀ-ॿ]{4,}", (d["title_en"] or d["title"]).lower())), {}
+        w, wards = set(re.findall(r"[a-zऀ-ॿ0-9]+", (d["title_en"] or d["title"]).lower())), {}
         for name, places, pat in pats:
             if pat.search(text):
                 for p in places:
@@ -232,6 +234,8 @@ def pages(name, page, s=None):
         page = fill(page, "ol", "swList", stories, news["made"])
         page = fill(page, "p", "swMade", f"<span>{saved['news']}</span>", news["made"])
         cards = [f'<span class="swk">Air · official stations</span><span class="swv"><b>{whole(v)}</b> µg/m³</span><span class="swh">Fine dust: {band(v)[1].lower()}</span><span class="sws">{where[:1].upper() + where[1:]} · {clock(air["at"])}</span>']
+        if not timedelta(0) <= when(made) - when(air["at"]) <= timedelta(hours=3):
+            cards = []
         cards += [f'<span class="swk">{esc(TOPICS.get(d["topic"], "Local news"))} · {clock(d["sort_date"])}</span><span class="swh">{title(d)}</span>{english(d)}<span class="sws">{esc(d["publisher"])} {lab(d["verification"])}</span>' for d in news["top"]]
         page = fill(page, "span", "swCards", "".join(f'<span class="swc">{c}</span>' for c in cards), news["made"])
         page = fill(page, "ul", "tdList", f'<li><span class="k">Air</span><p><b>{whole(v)} µg/m³ · {band(v)[1]}</b> <span class="small">{clock(air["at"])}.</span></p><a class="go" href="#air" aria-label="More: Air">→</a></li>'

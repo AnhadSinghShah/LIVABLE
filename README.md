@@ -1,20 +1,25 @@
 # LIVABLE
 
-**Every Bhopal civic problem, tracked publicly until it is fixed.** LIVABLE is not the government.
+**Is the city you live in actually livable?**
 
-One photo makes a public case. Neighbours join it, residents get the message for the right office on
-days 0, 3, 7, 15, 21 and 30, and a case counts as fixed only after a checked photo or two people say so.
-Live at [livable.today](https://livable.today).
+LIVABLE is a city intelligence, media and experiences company. Our first product,
+[livable.today](https://livable.today), brings together short city briefings,
+local services and public issue tracking. We are independent of government.
+See [our vision and priorities](VISION.md).
+
+A case saved on LIVABLE has its own tracking code. Government filing is separate.
+The Bhopal email pilot requires a verified departmental address before delivery.
+See [complaint operations](docs/complaints.md) and the [channel configuration](frontend/bhopal/channels.json).
 
 - **Report** (`/report`), **Track** (`/track`, `/track/<code>`, `/scorecard`): docs/complaints.md.
 - **Know Bhopal** (`/city`, `/guide`, `/nearme`): who to call, news, air, public money and
-  representatives, each item with its source and date. It supports the first two.
+  representatives, each item with its source and date. The daily preview and swipe feed share [briefing rules](frontend/brief.js).
 - **Bhopal first.** Dehradun, Delhi, Mumbai, Bengaluru and Lucknow are online in Beta and frozen:
   their data still updates, but no new work goes into them until Bhopal works.
 - **How it makes money:** it earns nothing yet. The plan is clearly marked ad spaces on the "who to call" pages,
   matched to the problem and never to the person. Official numbers cannot be bought.
 
-What is done, pending and proposed: [docs/capabilities.md](docs/capabilities.md).
+Historical planning notes (check current code and the changelog for shipped features): [docs/capabilities.md](docs/capabilities.md).
 
 ## Principles the code enforces
 
@@ -65,7 +70,7 @@ prints an ALERT line.
 ```
 db/migrations/     Plain SQL migrations, applied in order, never edited once applied
 db/docker/         Postgres 16 + PostGIS + pgvector image
-backend/livable/   Python package (migrations now; ingestion and API next)
+backend/livable/   Python package for migrations, ingestion and civic operations
 backend/tests/     Tests
 frontend/          Public website: static HTML, CSS and JS, no build step (see frontend/README.md)
 docs/              Decisions, capabilities, plan

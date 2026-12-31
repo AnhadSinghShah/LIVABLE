@@ -114,7 +114,7 @@ def test_numbers_are_grouped_for_the_eye_and_dialled_as_plain_digits():
     out = subprocess.run(["node", "-e", part + f"console.log(JSON.stringify({json.dumps(sorted(found))}.map(num)))"], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [build.num(n) for n in sorted(found)]
     page = see("show('no water')")
-    assert 'href="tel:18002330014" data-need="water" aria-label="Call 1 8 0 0 2 3 3 0 0 1 4">1800 233 0014</a>' in page
+    assert 'href="tel:18002330014" data-need="water" aria-description="Call 1 8 0 0 2 3 3 0 0 1 4">1800 233 0014</a>' in page
     page_ = re.sub(r"<svg.*?</svg>", "", page)
     assert '<span class="ar-num" aria-hidden="true">155304</span>' in page_ and 'href="tel:155304" data-need="water" aria-label="Call now: 1 5 5 3 0 4">Call now</a>' in page_
     assert not re.search(r'href="tel:[^"]*[^\d+"]', page)

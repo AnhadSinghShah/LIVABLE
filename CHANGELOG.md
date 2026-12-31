@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Voice controls and city switching
+
+- Phone links now retain the visible number as the accessible name with a digit-by-digit description. Large text names include the visible symbol. Fix It tiles appear at full contrast. Updated language links, city switching and static contact shortcuts.
+- Checked rendered pages with Chromium and axe-core, not with actual voice control users or independent assistive technology. These checks do not establish WCAG conformance.
+
 ## 2027-01-01 — LIVABLE Desk, private institution pilot
 
 - Separate bilingual WSGI queue and opt-in PostgreSQL schema. Staff claim requests and residents confirm or reopen them. Includes request history and workload counts. No public route, production DB changes, SSO provider, real users or billing.

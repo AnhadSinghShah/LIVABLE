@@ -375,6 +375,8 @@ def back_to(name):
         return None
     if name in ("track", "scorecard", "month"):
         return "track" if name != "track" else "report"
+    if name == "dehradun/contacts":
+        return "nearme/dehradun" + ("?hi=1" if hi else "")
     if name == "memory":
         return "city"
     return hi + ("guide" if name.startswith("guide/") else "bhopal/zones" if re.match(r"bhopal/(zone-|pin/)", name) else "bhopal/councillors" if name.startswith("bhopal/ward/") else "")
@@ -411,6 +413,12 @@ def shell(name, page):
            f'  <nav class="mn" id="mn" popover aria-label="{"मेन्यू" if hi else "Menu"}">{groups}{small(BAND[:1])}</nav>\n')
     page, n = re.subn(r'(<header class="hd".*?<a class="brand"[^\n]*\n).*?( </div>\n</header>)', lambda m: m[1] + top + m[2], page, count=1, flags=re.S)
     assert n == 1, name
+    if name.endswith("/contacts.html") or name == "nearme/dehradun.html":
+        city = "dehradun" if "dehradun" in name else "bhopal"
+        page = page.replace(f'href="{base}report{"?hi=1" if hi else ""}"', f'href="{base}report?city={city}{"&amp;hi=1" if hi else ""}"', 1)
+    if name.endswith("dehradun/contacts.html"):
+        dest = base + "nearme/dehradun" + ("?hi=1" if hi else "")
+        page = re.sub(r'(<nav class="nav"[^>]*><a[^>]*href=")[^"]*', lambda m: m[1] + dest, page, count=1)
     band = small(BAND)
     say = (f'LIVABLE सरकार नहीं है। <a href="mailto:{MAIL}">{MAIL}</a>' if hi else f'<span data-hi="LIVABLE सरकार नहीं है।">Livable is not the government.</span> <a href="mailto:{MAIL}">{MAIL}</a>')
     page, n = re.subn(r'<footer.*?</footer>', lambda _: f'<footer>\n <div class="wrap">\n  <nav class="map" aria-label="Site map">{band}</nav>\n  <p class="gov">{say}</p>\n </div>\n</footer>', page, count=1, flags=re.S)
@@ -984,7 +992,8 @@ def guide_index(data, hi=False):
 
 
 # /everything: every page of the site under the feature it belongs to. True: the page has a Hindi twin under hi/.
-EVERYTHING = [(("Around", "आस-पास"), [("", ("Who to call", "किसे कॉल करें"), 1), ("guide", ("Every guide", "सभी गाइड"), 1), ("bhopal/power-cuts", ("Power cuts today and tomorrow", "आज और कल की बिजली कटौती"), 1), ("bhopal/zones", ("Zone offices, all 21", "सभी 21 ज़ोन दफ्तर"), 1),
+EVERYTHING = [(("City contacts", "शहर के ज़रूरी नंबर"), [("bhopal/contacts", ("Bhopal", "भोपाल"), 1), ("dehradun/contacts", ("Dehradun", "देहरादून"), 1)]),
+              (("Around", "आस-पास"), [("", ("Who to call", "किसे कॉल करें"), 1), ("guide", ("Every guide", "सभी गाइड"), 1), ("bhopal/power-cuts", ("Power cuts today and tomorrow", "आज और कल की बिजली कटौती"), 1), ("bhopal/zones", ("Zone offices, all 21", "सभी 21 ज़ोन दफ्तर"), 1),
                                     ("bhopal/services", ("Which office fixes what, and how sure we are", "कौन सा दफ्तर क्या ठीक करता है"), 0), ("nearme/dehradun", ("Other cities, in Beta: Dehradun", "दूसरे शहर (Beta): देहरादून"), 0), ("nearme/delhi", ("Delhi", "दिल्ली"), 0),
                                     ("nearme/mumbai", ("Mumbai", "मुंबई"), 0), ("nearme/bengaluru", ("Bengaluru", "बेंगलुरु"), 0), ("nearme/lucknow", ("Lucknow", "लखनऊ"), 0)]),
               (("Fix It", "ठीक कराएं"), [("track", ("Your slips, and cases still open in Bhopal", "आपकी पर्चियां, और भोपाल में बाकी शिकायतें"), 0), ("report", ("Report a problem with one photo", "एक फ़ोटो से समस्या बताएं"), 0),
@@ -993,6 +1002,65 @@ EVERYTHING = [(("Around", "आस-पास"), [("", ("Who to call", "किस�
                                     ("reel", ("Swipe through today", "आज की खबरें, एक-एक करके"), 0)]),
               (("About LIVABLE", "LIVABLE के बारे में"), [("about", ("What this is, and who makes it", "यह क्या है, और कौन बनाता है"), 0), ("methodology", ("Methodology: how we check and label", "हम कैसे जांचते और लेबल करते हैं"), 0), ("corrections", ("Corrections", "सुधार"), 0),
                                                      ("moderation", ("What we publish", "हम क्या छापते हैं"), 0), ("privacy", ("Privacy", "निजता"), 0), ("terms", ("Terms", "शर्तें"), 0)])]
+
+
+# A printable contact sheet, built directly from Around's source records.
+def contacts_page(data, city, hi):
+    def t(en, h):
+        return h if hi else en
+
+    bpl = city == "bhopal"
+    place = t("Bhopal", "भोपाल") if bpl else t("Dehradun", "देहरादून")
+    path = city + "/contacts"
+    lang = "hi/" if hi else ""
+    here = lang + path
+    records = {s["id"]: s for s in data["cities"][city]["services"]}
+    primary = [
+        ("bpl-bmc-helpline", t("Water, drains & garbage", "पानी, नाली और कचरा")),
+        ("bpl-mpcz", t("Electricity", "बिजली")),
+        ("bpl-bmc", t("Municipal office", "नगर निगम कार्यालय")),
+    ] if bpl else [
+        ("ddn-ujs", t("Water supply", "पानी की सप्लाई")),
+        ("ddn-upcl", t("Electricity", "बिजली")),
+        ("ddn-nagarnigam", t("Municipal office", "नगर निगम कार्यालय")),
+    ]
+    title = t(f"{place} helplines for water, electricity and municipal services", f"{place} में पानी, बिजली और नगर निगम के हेल्पलाइन नंबर")
+    desc = t(f"Call {place} offices directly. Find " + ("your municipal zone" if bpl else "water offices and power substations") + ", check official sources and see when each number was listed.",
+             f"{place} में सीधे दफ्तर को कॉल करें। " + ("अपने नगर निगम ज़ोन" if bpl else "जल संस्थान और बिजली उपकेंद्र") + " के नंबर, आधिकारिक स्रोत और जांच की तारीख देखें।")
+    items = []
+
+    def row(s, label, local=False):
+        assert s["label"] == "officially_reported" and s["src"]["url"].startswith("https://"), s["id"]
+        phones = s["phones"] if local else s["phones"][:1]
+        calls = "".join(f'<div>{esc(p["label"]) if len(phones)>1 else ""}{phone_a(p)}</div>' for p in phones)
+        items.append({"@type": "ListItem", "position": len(items)+1, "item": {
+            "@type": "GovernmentOrganization", "name": s["name"], "url": s["src"]["url"],
+            "telephone": [tel(p) for p in phones]}})
+        return (f'<li><div><strong>{esc(label)}</strong><small lang="en">{esc(s["name"])}</small>'
+                f'<a class="source-link" href="{esc(s["src"]["url"])}">{t("Source", "स्रोत")} · {t("checked", "जांच")} {day(s["checked"], hi)}</a></div>'
+                f'<div class="call-links">{calls}</div></li>')
+
+    rows = "".join(row(records[key], label) for key, label in primary)
+    body = (f'<div class="contacts"><h1>{t(place + " contacts", place + " के ज़रूरी नंबर")}</h1>'
+            f'<p>{t("In danger?", "खतरा है?")} <a href="tel:112">{t("Call 112", "112 पर कॉल करें")}</a></p>'
+            f'<ul>{rows}</ul>')
+    if bpl:
+        body += (f'<h2>{t("Your neighbourhood", "आपका इलाका")}</h2><div class="city-tools">'
+                 f'<a href="/{lang}bhopal/zones">{t("Find my zone office", "मेरा ज़ोन दफ्तर")}</a>'
+                 f'<a href="/{lang}bhopal/councillors">{t("Find my councillor", "मेरे पार्षद")}</a>'
+                 f'<a href="/{lang}bhopal/power-cuts">{t("Planned power cuts", "बिजली कटौती का समय")}</a></div>')
+    else:
+        body += f'<h2>{t("Local offices", "स्थानीय दफ्तर")}</h2><p>{t("The area is the office location. Check which office serves your street.", "इलाका दफ्तर का पता है। पूछ लें कि आपकी गली किस दफ्तर के अधीन है।")}</p>'
+        for cat, heading in [("water", t("Water offices", "जल संस्थान")), ("electricity", t("Power offices", "बिजली दफ्तर"))]:
+            offices = sorted((s for s in records.values() if s.get("area") and s["cat"] == cat), key=lambda s: s["area"])
+            assert offices
+            local = "".join(row(s, s["area"], True) for s in offices)
+            body += f'<details><summary>{heading} <span>{len(offices)}</span></summary><ul>{local}</ul></details>'
+    body += f'<p>{t("Listed by the office. Calls have not been verified.", "दफ्तर के प्रकाशित नंबर हैं। कॉल करके जांच नहीं हुई है।")}</p></div>'
+    page = list_page(here, title + " · LIVABLE", desc, body)
+    graph = ld(crumbs(("LIVABLE", lang), (title, here)), {"@type": "ItemList", "name": title, "itemListElement": items})
+    page = page.replace("</head>", twins(path) + graph + "</head>", 1)
+    return swap(page, *HI_SHELL) if hi else page
 
 
 def everything_page(hi=False):
@@ -1036,7 +1104,7 @@ def power_cuts_page(data, hi=False):
 def sitemap(data, areas):
     """No lastmod: a date nobody updates is worse than none, and search engines treat it as optional."""
     urls = [SITE + p for p in PAGES]
-    twice = ["", "guide", *(f"guide/{x}" for x in GUIDES), "everything", "bhopal/zones"] + [f"bhopal/zone-{n}" for n in range(1, 22)] + ["bhopal/power-cuts", "bhopal/councillors"] + [f"bhopal/ward/{n}" for n in range(1, 86)] + [f"bhopal/pin/{p}" for p in sorted(areas)]
+    twice = ["", "bhopal/contacts", "dehradun/contacts", "guide", *(f"guide/{x}" for x in GUIDES), "everything", "bhopal/zones"] + [f"bhopal/zone-{n}" for n in range(1, 22)] + ["bhopal/power-cuts", "bhopal/councillors"] + [f"bhopal/ward/{n}" for n in range(1, 86)] + [f"bhopal/pin/{p}" for p in sorted(areas)]
     urls[:0] = [f"{SITE}/{hi}{x}" for x in twice for hi in ("", "hi/")]
     urls.append(f"{SITE}/report/bhopal/{snapshot.month()}")  # the other cities' pages are Beta: they stay open, and come here when they match Bhopal
     rows = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls)
@@ -1053,6 +1121,11 @@ def llms(data):
 > Every Bhopal civic problem, tracked publicly until it is fixed. Report a problem with one photo, follow every case in the open, and see who to call, with the source and the date it was checked. Independent. Livable is not the government.
 
 In danger, call 112. Numbers change: read the page for the current one, and give its source and checked date with it. "Officially reported" means an official page prints the number. It does not mean LIVABLE has called it. Which wards, colonies and PIN codes belong to a zone is likely, not confirmed by the corporation.
+
+## City contacts
+
+- [Bhopal civic helplines and zone offices](https://livable.today/bhopal/contacts) · [हिंदी](https://livable.today/hi/bhopal/contacts)
+- [Dehradun water offices, electricity substations and Nagar Nigam](https://livable.today/dehradun/contacts) · [हिंदी](https://livable.today/hi/dehradun/contacts). Use these local contacts for Dehradun. The public reporting service is for Bhopal.
 
 ## Problems in Bhopal
 
@@ -1182,6 +1255,7 @@ def build():
     services, channels = load_services(), json.loads((FRONTEND / "bhopal/channels.json").read_text(encoding="utf-8"))
     files |= {f"{h}guide/{k}.html": guide_page(data, services, channels, k, bool(h)) for k in GUIDES for h in ("", "hi/")} | {f"{h}guide.html": guide_index(data, bool(h)) for h in ("", "hi/")}
     files |= {f"{h}everything.html": everything_page(bool(h)) for h in ("", "hi/")}
+    files |= {f"{h}{city}/contacts.html": contacts_page(data, city, bool(h)) for city in ("bhopal", "dehradun") for h in ("", "hi/")}
     files |= bhopal_lists(data)
     files |= {f"{h}bhopal/power-cuts.html": power_cuts_page(data, bool(h)) for h in ("", "hi/")}
     areas = load_areas()
@@ -1210,7 +1284,7 @@ def build():
 
 
 if __name__ == "__main__":
-    for d in ("nearme", "guide", "bhopal", "bhopal/ward", "bhopal/pin", "hi/guide", "hi/bhopal", "hi/bhopal/ward", "hi/bhopal/pin", "b"):
+    for d in ("hi/dehradun", "nearme", "guide", "bhopal", "bhopal/ward", "bhopal/pin", "hi/guide", "hi/bhopal", "hi/bhopal/ward", "hi/bhopal/pin", "b"):
         (FRONTEND / d).mkdir(parents=True, exist_ok=True)
     if "--fresh" in sys.argv:
         snapshot.fetch(area_names(load_data()["cities"]["bhopal"], load_areas()))

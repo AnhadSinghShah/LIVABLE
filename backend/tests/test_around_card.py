@@ -100,7 +100,7 @@ def test_a_hindi_page_opens_in_hindi_and_shares_and_links_hindi_pages():
     page = "document.documentElement.lang='hi';document.body.dataset.need='water'"
     hi, en = see("[els.nmTitle.innerHTML+els.nm.innerHTML+els.nmRes.innerHTML,(press({id:'arLang'}),els.nmTitle.innerHTML+els.nm.innerHTML)]", page)
     assert "पानी की सप्लाई, भोपाल" in hi and "अभी कॉल करें: 1 5 5 3 0 4" in hi and "livable.today%2Fhi%2Fguide%2Fwater-sewage" in hi
-    assert "Water shortage or no supply in Bhopal" in en and "Type your problem or ask LIVABLE..." in en
+    assert "Water shortage or no supply in Bhopal" in en and "Try “no water” or “power cut”" in en
 
 
 def test_numbers_are_grouped_for_the_eye_and_dialled_as_plain_digits():

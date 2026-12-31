@@ -32,7 +32,7 @@ const PAGE=document.body.dataset.city||''; // set on the home page (Bhopal) and 
 const L=(en,h)=>hi?h:en,T=(o,k)=>hi&&o[k+'_hi']||o[k];
 const keep={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
 const HI=document.documentElement.lang==='hi'; // the Hindi home page (/hi/) opens in Hindi whatever was chosen before
-let hi=HI||keep.get('livable-lang')==='hi',lg=keep.get('livable-large')==='1';
+let hi=HI||new URLSearchParams(location.search).get('hi')==='1'||keep.get('livable-lang')==='hi',lg=keep.get('livable-large')==='1';
 let city=PAGE||location.hash.slice(1).split('/')[0],q=(new URLSearchParams(location.search).get('q')||'').slice(0,80);
 const HOME='home' in document.body.dataset,BASE=document.body.dataset.base||'',NEED0=new URLSearchParams(location.search).get('need')||document.body.dataset.need||''; // ?need=water: a shared answer opens on the answer
 const OWN=document.body.dataset.need||''; // an answer page's own need
@@ -452,9 +452,12 @@ const tiles=()=>`<ul class="ar-tiles">${TILES.map(tile).join('')}</ul>
  <p class="ar-rest"><span>${L('Something else:','कुछ और:')}</span> ${REST.map(id=>needEl(id,'ar-l',esc(label(byId(id))))).join(' ')}</p>`;
 // the first screen: the six asked most, water and power larger; the other fourteen wait behind one button
 const UP=icon('<path d="M6 14L14 6M7.500 6H14v6.500"/>'),TOP=['water','power'],SIX=[...TOP,'garbage','sewage','hospital','roads'],FOLD=['water_dirty','power_bill','drainage','streetlight','animals','other','food','licence','tax','police','women','blood','medicine','passport'];
-const topTile=id=>`<li>${needEl(id,'ar-t top',`<span>${icon(DRAW[id])}${UP}</span><b>${esc(label(byId(id)))}</b>`)}</li>`;
+// Contours of water and a current. Decorative only; the text stays visible at all sizes.
+const lines=id=>`<svg class="ar-lines" aria-hidden="true" viewBox="0 0 200 120" fill="none" stroke="currentColor">${Array.from({length:12},(_,i)=>`<path transform="translate(0 ${i*6})" d="${id==='water'?'M0 63C47 63 48 14 96 29S153 60 210 7':'M0 56H60L98 17L86 50L141 -4L124 34L201 -22'}"/>`).join('')}</svg>`;
+const topTile=id=>`<li>${needEl(id,'ar-t top',`${lines(id)}<span>${icon(DRAW[id])}${UP}</span><b>${esc(label(byId(id)))}</b>`)}</li>`;
 const six=()=>`<ul class="ar-tiles">${SIX.map(id=>TOP.includes(id)?topTile(id):tile(id)).join('')}</ul>
  <details class="ar-morep"><summary class="btn ar-dd"><span>${L('More problems','और समस्याएं')}</span>${CHEV}</summary><ul class="ar-tiles">${FOLD.map(tile).join('')}</ul></details>`;
+const contactLink=()=>['bhopal','dehradun'].includes(city)?`<a class="ar-book" href="/${L('','hi/')}${city}/contacts">${icon(DRAW.list)}<b>${esc(cityName(city))} · ${L('City contacts','ज़रूरी नंबर')}</b>${UP}</a>`:'';
 const links=C=>`<ul class="ar-links">${city==='bhopal'?`<li><a href="${BASE}${L('','hi/')}bhopal/power-cuts">${icon(DRAW.power)}${L('Power cuts today','आज की बिजली कटौती')}</a></li>`:''}<li><button type="button" data-where>${icon(DRAW.pin)}${L('Share my location','मेरी जगह भेजें')}</button></li>${C.wards?`<li><button type="button" data-new>${icon(DRAW.hand)}${L(`New to ${esc(C.name)}?`,`${esc(cityName(city))} में नए हैं?`)}</button></li>`:''}<li><button type="button" id="arAll">${icon(DRAW.list)}${L('All numbers','सभी नंबर')}</button></li></ul>`;
 // the first screen's own-area panel: asks once, then opens in one tap
 const areaPanel=C=>!C.wards?'':area||place?`<section class="ar-mine"><div>${tag(L('Your area','आपका इलाका'))}<h3 aria-level="2">${esc(areaTitle(C))}</h3>${area?'':`<p>${esc(cross(place))}.</p>${pickWard(C)}`}</div><p class="ar-more">${area?`<button type="button" class="btn iv" id="arMine">${L('What’s near me','मेरे आसपास')}</button>`:''}<button type="button" class="btn" id="arForget">${L('Change area','इलाका बदलें')}</button></p></section>`
@@ -475,14 +478,20 @@ function render(){
  const C=D.cities[city];
  const at=document.querySelector('.nav [aria-current]');if(at)at.href=city==='bhopal'?L('/','/hi/'):BASE+'nearme/'+city;
  if(window.LIVABLE_SAY)LIVABLE_SAY(hi); // the menu and the cards, in the language chosen
+ document.documentElement.classList.toggle('doon',city==='dehradun');
+ const fix=document.querySelector('.nav .ic-fx');
+ if(fix&&fix.closest)fix.closest('a').href='/report?'+new URLSearchParams({...(['bhopal','dehradun'].includes(city)?{city}:{}),...(hi?{hi:1}:{})});
+ const know=document.querySelector('.nav .ic-kc');
+ if(know&&know.closest){const a=know.closest('a');a.href=city==='dehradun'?L('/dehradun/contacts','/hi/dehradun/contacts'):L('/city','/city?hi=1');
+  a.querySelector('small').textContent=city==='dehradun'?L('Local offices & numbers','स्थानीय दफ्तर और नंबर'):L('Air, public money, news','हवा, सरकारी पैसा, खबरें')}
  document.documentElement.classList.toggle('lake',city==='bhopal'); // the painting is Bhopal's lake
  document.documentElement.classList.toggle('lg',lg);recall();one='';typed=false;box.lang=$('nmTitle').lang=L('en','hi');
  const s0=$('nmSos0');if(s0)s0.remove(); // the static 112 line, shown while loading
- if(HOME)document.title=L('Who to call in Bhopal for water, garbage, power and roads · LIVABLE','भोपाल में किसे कॉल करें: पानी, कचरा, बिजली, सड़क · LIVABLE');else if(!PAGE)document.title=`${C.name} helpline numbers: who to call · LIVABLE`;
+ if(HOME)document.title=L('Who to call in Bhopal for water, garbage, power and roads · LIVABLE','भोपाल में किसे कॉल करें: पानी, कचरा, बिजली, सड़क · LIVABLE');else document.title=`${C.name} helpline numbers: who to call · LIVABLE`;
  main.classList.remove('doc');
  box.innerHTML=`<div class="ar-ask">
   <div class="ar-row"><button type="button" class="btn ar-back" id="nmBack">${BACK}${L('Back','वापस')}</button><button type="button" class="btn" id="arLang" hidden>${L('हिंदी','English')}</button><button type="button" class="btn" id="arLg" aria-pressed="${lg}" aria-label="${L('Large text','बड़े अक्षर')}">${L('A+','अ+')}</button></div>
-  <div class="ar-q">${icon('<circle cx="9" cy="9" r="5.500"/><path d="M13.200 13.200L17 17"/>')}<label class="sr" for="nmQ">${L('What’s wrong?','क्या समस्या है?')}</label><input id="nmQ" type="search" placeholder="${L('Type your problem or ask LIVABLE...','अपनी समस्या लिखें या LIVABLE से पूछें...')}" autocomplete="off" enterkeyhint="search" maxlength="80" value="${esc(q)}">${Speech?`<button type="button" id="arMic" aria-label="${L('Speak instead of typing','लिखने की जगह बोलें')}" aria-pressed="false">${icon('<rect x="7.500" y="2.500" width="5" height="9" rx="2.500"/><path d="M4.500 9.500a5.500 5.500 0 0 0 11 0M10 15v2.500"/>')}</button>`:''}</div>
+  <div class="ar-q">${icon('<circle cx="9" cy="9" r="5.500"/><path d="M13.200 13.200L17 17"/>')}<label class="sr" for="nmQ">${L('What’s wrong?','क्या समस्या है?')}</label><input id="nmQ" type="search" placeholder="${L('Try “no water” or “power cut”','जैसे “पानी नहीं आया”')}" autocomplete="off" enterkeyhint="search" maxlength="80" value="${esc(q)}">${Speech?`<button type="button" id="arMic" aria-label="${L('Speak instead of typing','लिखने की जगह बोलें')}" aria-pressed="false">${icon('<rect x="7.500" y="2.500" width="5" height="9" rx="2.500"/><path d="M4.500 9.500a5.500 5.500 0 0 0 11 0M10 15v2.500"/>')}</button>`:''}</div>
   <p class="ar-msg" id="arMsg" aria-live="polite"></p>
   <div id="arBar">${sosBar(C)}</div></div>
  <div class="ar-home">
@@ -491,6 +500,7 @@ function render(){
   <div id="arTiles">${six()}</div>
  </div>
  <div class="ar-idle">
+  ${contactLink()}
   ${links(C)}
   <div id="arArea0">${areaPanel(C)}</div>
   ${ad('home')}
@@ -582,7 +592,9 @@ box.addEventListener('click',e=>{
  else if('one' in b.dataset){one=b.dataset.one;results()}
  else if(b.dataset.city)go(b.dataset.city)
  else if(b.id==='nmBack'){if(history.state&&history.state.on)history.back();else{home();$('nmQ').focus({preventScroll:true})}}
- else if(b.id==='arLang'){const o=one,f=folds(),y=window.scrollY;hi=!hi;keep.set('livable-lang',hi?'hi':'');if(HOME)history.replaceState(history.state,'',(hi?'/hi/':'/')+location.search);render();one=o;results();unfold(f);$('arLang').focus({preventScroll:true});top(y)}
+ else if(b.id==='arLang'){const o=one,f=folds(),y=window.scrollY;hi=!hi;
+ if(!HOME){const u=new URL(location.href);if(hi)u.searchParams.set('hi','1');else u.searchParams.delete('hi');history.replaceState(history.state,'',u)}
+ keep.set('livable-lang',hi?'hi':'');if(HOME)history.replaceState(history.state,'',(hi?'/hi/':'/')+location.search);render();one=o;results();unfold(f);($('hdLang')||$('arLang')).focus({preventScroll:true});top(y)}
  else if(b.id==='arMine')openArea();
  else if(b.id==='arForget'){setArea('');$('arW0').focus()}
  else if(b.id==='arInstall'&&install||b.dataset.install&&install){install.prompt();install=null;b.hidden=true}

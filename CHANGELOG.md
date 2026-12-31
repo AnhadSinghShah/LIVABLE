@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Local contacts and a narrower offline cache
+
+- Added English and Hindi contact sheets for Bhopal and Dehradun, built from the same sourced offices as Around. Linked the sheets from Around, the directory, sitemap and llms.txt. Kept Dehradun report entry separate from the Bhopal form. Added illustrated shortcuts and a Doon ridge.
+- Restricted offline storage to public assets and clean paths. Tested with a simulated network and Chromium layouts from 320 to 1280 px. No live complaints, independent telephone verification or in-person sessions. Search indexing is unverified.
+
 ## 2026-12-31 — A labelled menu across LIVABLE
 
 - The three main tabs stay in the header. Menu groups the remaining destinations by problems, Bhopal and LIVABLE with direct access to the directory. Browsers without popovers get a directory link. No changes to data or reporting.

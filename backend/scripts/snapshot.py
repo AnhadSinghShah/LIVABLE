@@ -16,8 +16,8 @@ from urllib.parse import urlencode
 FILE = Path(__file__).with_name("snapshot.json")
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 IST = timezone(timedelta(hours=5, minutes=30))
-# headlines about a crime, an accident, an arrest or a death stay off the home page and the ward pages, also when no topic was set
-PEOPLE = re.compile(r"\bFIR\b|accident|jihad|\brape|police|arrest|abscond|murder|stabb|theft|robb|\bdies\b|\bdead\b|death|killed|suicide|पुलिस|हादसा|हादसे|दुर्घटना|जिहाद|दुष्कर्म|थाने|थाना|गिरफ्तार|फरार|हत्या|चोरी|लूट|मौत|आत्महत्या|शव", re.I)
+# headlines about a crime, an accident, an arrest or a death stay off every page that shows headlines unasked, also when no topic was set. frontend/calm.js has the same words for the live lists
+PEOPLE = re.compile(r"\bFIR\b|accident|jihad|\brape|police|arrest|abscond|murder|stabb|theft|robb|\bdies\b|\bdead\b|death|killed|suicide|पुलिस|हादसा|हादसे|दुर्घटना|जिहाद|दुष्कर्म|थाने|थाना|गिरफ्तार|फरार|हत्या|चोरी|लूट|मौत|आत्महत्या|शव|abduct|kidnap|assault|molest|accused|fraud|bribe|terroris|convict|अपहरण|लापता|आरोपी|छेड़छाड़|बलात्कार|धोखाधड़ी|ठगी|घूस|रिश्वत|आतंक|जमानत|पकड़ा|दबोचा", re.I)
 # the same bands, topic names and labels as app.js (test_snapshot.py compares them)
 BANDS = [(30, "Good", "b1"), (60, "Satisfactory", "b2"), (90, "Moderate", "b3"), (120, "Poor", "b4"), (250, "Very poor", "b5"), (float("inf"), "Severe", "b6")]
 TOPICS = {"air_pollution": "Air", "water_sanitation": "Water and drains", "lakes_rivers": "Lakes and rivers", "trees_forests_wildlife": "Trees and wildlife", "waste_cleanliness": "Garbage",

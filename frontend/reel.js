@@ -94,7 +94,7 @@ async function newsCards(skipUrls){
  // Hindi stories still waiting for translation are counted, not shown
  const garbled=t=>/(\b\w+\b)(\W+\1\b){3,}/i.test(t||'');
  const english=d=>d.language==='en'||(d.title_en&&!garbled(d.title_en));
- const useful=docs.filter(d=>english(d)&&!(d.topics||[]).includes('crime_safety')&&!skipUrls.has(d.url));
+ const useful=docs.filter(d=>english(d)&&window.LIVABLE_CALM(d)&&!skipUrls.has(d.url));
  const rank=d=>((d.topics||[]).some(t=>follows.has(t))?2:0)+((d.topics||[]).length?1:0);
  const pick=useful.slice().sort((a,b)=>rank(b)-rank(a)||new Date(b.sort_date)-new Date(a.sort_date)).slice(0,6);
  const cards=pick.map(d=>{

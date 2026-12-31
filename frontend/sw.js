@@ -2,10 +2,10 @@
    Database answers are never cached: stale public records would be shown as current.
    V, AROUND and REEL are written by backend/scripts/build_site_pages.py. V changes whenever one of Around's files does, and the old copies are then deleted. */
 'use strict';
-const V='livable-cdafa7939f';
+const V='livable-0525adb4a7';
 const CITY={"bhopal":"b/around-bhopal.6b48e2befe.js","dehradun":"b/around-dehradun.a7b8f2e12c.js","delhi":"b/around-delhi.0d0efb4528.js","mumbai":"b/around-mumbai.4d2d0759b5.js","bengaluru":"b/around-bengaluru.eec599c118.js","lucknow":"b/around-lucknow.e3927eba65.js"};
 const AROUND=["./","b/around.1908fd433b.css","b/config.bbfa8f97a9.js","b/around-bhopal.6b48e2befe.js","b/pill.e6386468b0.js","around.webmanifest","b/sky-worker.576bbd0de4.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2","fonts/inter-tight-rupee.woff2","fonts/instrument-serif.woff2","fonts/instrument-serif-italic.woff2","img/city/upper-lake-band-tall.webp","b/map-data.2655b466e3.js","b/map-places.32dd0cca1f.js"];
-const REEL=["reel","b/reel.6b9ee5c47a.css","b/config.bbfa8f97a9.js","b/reel.dca7ba0332.js","around.webmanifest","b/sky-worker.576bbd0de4.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
+const REEL=["reel","b/reel.6b9ee5c47a.css","b/config.bbfa8f97a9.js","b/reel.d1d3c41839.js","around.webmanifest","b/sky-worker.576bbd0de4.js","icon.svg","icon-192.png","fonts/inter-tight-latin.woff2"];
 // Only what this phone opened is saved: the home page and the numbers, with the page and city on screen, the reel, or both.
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const open=(await self.clients.matchAll({includeUncontrolled:true,type:'window'})).map(c=>new URL(c.url).pathname),had=u=>caches.match(u,{ignoreSearch:true});

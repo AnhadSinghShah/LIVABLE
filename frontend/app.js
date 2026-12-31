@@ -166,6 +166,7 @@ const ago=v=>{const h=hoursAgo(v);return h<1?'less than an hour ago':h<24?`${Mat
 const headOf=d=>d.title_en&&d.language!=='en'?d.title_en:d.title;
 const headHtml=d=>`<span lang="${esc(d.language||'en')}">${esc(d.title)}</span>`;
 const readable=d=>(d.language||'en')==='en'||!!d.title_en;
+const unasked=d=>readable(d)&&window.LIVABLE_CALM(d); // for every list a person did not search for
 // The "last visit" stays fixed for this browsing session, so a reload does not wipe out what is new.
 function lastVisit(c){const k='livable-sincebase-'+c;let v=null;try{v=sessionStorage.getItem(k)}catch(e){}
  if(v===null){v=store.get('livable-lastseen-'+c,null)||'';try{sessionStorage.setItem(k,v)}catch(e){}}return v||null}
@@ -194,7 +195,7 @@ function drawToday(){
   if(T.last){const nw=n.rows.filter(d=>new Date(d.collected_at)>new Date(T.last)).length;
    row('Since you',nw?`<b>${nw}${n.full?'+':''}</b> new since your last visit, ${esc(ago(T.last))}.`:`Nothing new since your last visit, ${esc(ago(T.last))}.`,nw?'#news':'')}
   else row('Since you','<span class="small">Next visit, this line shows what is new.</span>');
-  if(follows.size){const mine=n.rows.filter(d=>readable(d)&&(d.topics||[]).some(t=>follows.has(t))).slice(0,3);
+  if(follows.size){const mine=n.rows.filter(d=>unasked(d)&&(d.topics||[]).some(t=>follows.has(t))).slice(0,3);
    row('For you',mine.length?`<span class="fy">${mine.map(d=>{const u=safeUrl(d.url);return `<span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)} ${enLine(d)} <span class="small">${esc(topicName((d.topics||[]).find(t=>follows.has(t))))} · ${esc(fmtDate(d.sort_date))}</span></span>`}).join('')}</span>`
     :`<span class="small">Nothing new lately about ${esc([...follows].map(topicName).join(', '))}.</span>`)}
  }
@@ -211,9 +212,9 @@ function drawSwipe(n,a){const href=`reel?city=${city}`;for(const el of $$('#swDe
  const C=[],box=$('#swCards'),list=$('#swList');
  if(a&&a.worst)C.push(`<span class="swk">Air · official ${a.n>1?'stations':'station'}</span><span class="swv"><b>${Math.round(a.now)}</b> µg/m³</span><span class="swh">Fine dust: ${band(a.now)[1].toLowerCase()}</span><span class="sws">${a.n>1?`Average of ${a.n} stations`:esc(stn(a.worst.station_name))} · ${esc(fmtWhen(a.when))}</span>`);
  if(!n||n.fail&&kept(list)){if(box&&!kept(box)){$('#swDeck').classList.toggle('hide',!C.length);box.innerHTML=`<span class="swc">${C[0]||''}</span>`;swK()}return} // no deck until there is something to put on a card
- if(!n.fail)for(const {d} of dedupe(n.rows.filter(readable)).slice(0,4-C.length))
+ if(!n.fail)for(const {d} of dedupe(n.rows.filter(unasked)).slice(0,4-C.length))
   C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${headHtml(d)}</span>${enLine(d)}<span class="sws">${esc(d.publisher||'')} ${lab(d.verification)}</span>`);
- list.innerHTML=n.fail?`<li class="state">${esc(failText(n.fail,'News stories'))}</li>`:dedupe(n.rows.filter(readable)).slice(0,+list.dataset.n||10).map(storyRow).join('')||`<li class="state">No new stories tagged ${esc(CITYN[city])} lately.</li>`;
+ list.innerHTML=n.fail?`<li class="state">${esc(failText(n.fail,'News stories'))}</li>`:dedupe(n.rows.filter(unasked)).slice(0,+list.dataset.n||10).map(storyRow).join('')||`<li class="state">No new stories about ${esc(CITYN[city])} itself. The news list below has the rest.</li>`;
  const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?`Updated ${fmtWhen(got)}`:''; // when LIVABLE last collected a story, not when the page was opened
  if(!box)return; // the home page has the list only
  $('#swDeck').setAttribute('aria-label',`Open Swipe through today for ${CITYN[city]}`);
@@ -237,10 +238,10 @@ function drawLatest(n){const box=$('#tdLatest');
  if(!n||n.fail&&kept(box)){if(!kept(box))box.innerHTML='<li class="state ld" aria-label="Loading"></li>';return}
  if(n.fail){box.innerHTML=`<li class="small">${esc(failText(n.fail,'The stories'))}</li>`;return}
  // a city desk also files state and national news; here prefer stories whose headline names the city
- const rows=n.rows.filter(readable),named=rows.filter(namesCity);
+ const rows=n.rows.filter(unasked),named=rows.filter(namesCity);
  const g=dedupe(named.length?named:rows).slice(0,3); // the feed below has the rest
  box.innerHTML=g.length?g.map(storyRow).join('')
-  :`<li class="small">No new stories tagged ${esc(CITYN[city])} lately.</li>`}
+  :`<li class="small">No new stories about ${esc(CITYN[city])} itself. The news list below has the rest.</li>`}
 // The three cards under the air panel. Each shows only checked records, or says plainly that there are none yet.
 const dayNo=v=>Math.floor((new Date(v.length===10?v+'T00:00:00+05:30':v).getTime()+198e5)/864e5); // calendar day in India
 const inDays=v=>{const n=dayNo(v)-dayNo(new Date().toISOString());return n===0?'today':n===1?'tomorrow':n>1?`in ${n} days`:n===-1?'yesterday':`${-n} days ago`};
@@ -254,7 +255,7 @@ const short=n=>n.replace(/\s*\(.*\)/,'').replace('Free Press Journal','FPJ');
 const cardRec=c=>{const [s,...more]=c.sources||[];return `<h3>${esc(c.title)}</h3>${!c.next&&c.facts&&c.facts.length?`<dl class="facts">${c.facts.slice(0,2).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}${nextRec(c)}<p class="small cs">${lab(c.label)} ${s?`${safeUrl(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.name)}">${esc(short(s.name))}</a>`:esc(short(s.name))}${s.published?` · ${esc(fmtDate(s.published))}`:''}${more.length?` +${more.length}`:''}`:''} ${info(c.id,'Details and sources',moreRec(c))}</p>`};
 const none=what=>`<p class="empty">Nothing checked yet on ${what} for ${esc(CITYN[city])}.</p>`;
 // The checked figures are copied by hand, because no office publishes a running total. Under them, headlines that name the city and an amount in crore, new ones as they are collected.
-const moneyRows=rows=>dedupe(rows.filter(d=>readable(d)&&!(d.topics||[]).includes('crime_safety')&&`${d.title} ${d.title_en||''}`.includes(CITYN[city])));
+const moneyRows=rows=>dedupe(rows.filter(d=>unasked(d)&&`${d.title} ${d.title_en||''}`.includes(CITYN[city])));
 function drawMoney(){const m=HANDC('money'),g=T.money&&T.money.city===city?moneyRows(T.money.rows):[];
  $('#cMoney').innerHTML=(m?cardRec(m):none('the city budget'))+(g.length?`<h4>Crores in the news <span class="small">${g.length} ${g.length===1?'story':'stories'} in 30 days</span></h4><ol class="chg">${g.slice(0,1).map(storyRow).join('')}</ol>`:'')}
 async function loadMoney(){const c=city;try{const rows=await rpc('search_documents',{city:CITYN[c],q:'crore',date_from:isoDaysAgo(30),lim:100})||[];if(c===city){T.money={city:c,rows};drawMoney()}}catch(e){}} // the checked figures stay on their own

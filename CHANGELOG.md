@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 — A quieter city overview
+
+- The city name and chevron open a six-city chooser with keyboard support. The native picker stays available in older browsers. The topic highlight moves between selections and the bar yields space while reading. Scroll back or focus a topic to restore it.
+- Two dated links surface air and story coverage. The extended reading list uses the full width, preferences are collapsed, and installation moves to the utility row. Saved readings are labelled and missing readings stay blank.
+- Checked in Chromium at 320, 390, 768, 861, 1024 and 1280 pixels, including switching cities, Hindi controls, reduced motion, keyboard dismissal, scroll direction and unavailable network data. No physical-device or human testing.
+
 ## 2027-01-01 — Keep the chosen city when switching features
 
 - Around opens the same city in Know Your City. Dehradun contacts are still available in Around. Checked English and Hindi navigation in Chromium for all six cities.

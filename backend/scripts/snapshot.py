@@ -123,12 +123,19 @@ def month_of_news(now):
     return rows
 
 
+def doon_stories(now):
+    rows = ask("rpc/search_documents", city="Dehradun", date_from=(now - timedelta(days=2)).date().isoformat(), lim=100)
+    return pick_stories([d for d in rows if timedelta(0) <= now - when(d["sort_date"]) <= timedelta(days=1)
+                         and re.search(r"\b(?:dehradun|doon)\b|देहरादून|दून", f"{d['title']} {d['title_en'] or ''}", re.I)], now)
+
+
 def fetch(names=()):
     """Each part is read on its own: one that fails or comes back empty keeps its last saved value, with its old time."""
     now = datetime.now(IST).replace(microsecond=0)
     old = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
     for part, read in (("air", lambda: pick_air(ask("rpc/latest_air_quality", city="Bhopal"))),
                        ("news", lambda: pick_stories(ask("rpc/search_documents", city="Bhopal", date_from=(now.astimezone(timezone.utc) - timedelta(days=1)).date().isoformat(), lim=100), now)),
+                       ("doon", lambda: doon_stories(now)),
                        ("open", lambda: pick_open(ask("public_complaints", city="eq.bhopal", status="in.(registered,sent,escalated)", select="ward,pin", limit=1000))),
                        ("area", lambda: pick_area_stories(month_of_news(now), names, now))):
         try:

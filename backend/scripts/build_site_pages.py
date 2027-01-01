@@ -398,7 +398,7 @@ def shell(name, page):
         return page
     base = re.search(r'<a class="brand" href="([^"]*)"', page)[1].removeprefix("./")
     hi = '<html lang="hi">' in page
-    here = "fx" if name in ("report.html", "track.html", "month.html", "scorecard.html") else "kc" if name in ("city.html", "memory.html") or name.startswith(("bhopal/", "hi/bhopal/")) else "ar" if name.startswith(("nearme", "guide", "hi/guide", "find")) or name in ("index.html", "hi/index.html") else ""
+    here = "fx" if name in ("report.html", "track.html", "month.html", "scorecard.html") else "kc" if name in ("city.html", "memory.html", "dehradun/city.html", "hi/dehradun/city.html") or name.startswith(("bhopal/", "hi/bhopal/")) else "ar" if name.startswith(("nearme", "guide", "hi/guide", "find")) or name in ("index.html", "hi/index.html") else ""
 
     def small(links):
         return "".join(f'<a href="{base}{"hi/" if hi and twin else ""}{x}{"?hi=1" if hi and x == "track" else ""}"' + (f">{h}</a>" if hi else f' data-hi="{h}">{en}</a>') for x, (en, h), twin in links)
@@ -408,6 +408,10 @@ def shell(name, page):
     if name.startswith("nearme/") and name.endswith(".html"):
         slug = name.split("/")[-1][:-5]
         nav = nav.replace(f'href="{base}city"', f'href="{base}city?city={slug}"')
+    if name.endswith("dehradun/city.html"):
+        url = base + "city?city=dehradun" + ("&amp;hi=1" if hi else "")
+        nav = nav.replace(f'href="{base}city{"?hi=1" if hi else ""}"', f'href="{url}"')
+        page = page.replace(f'href="{base}city#news"', f'href="{url}#news"')
     groups = "".join(f'<div><h2>{h}</h2>{small(links)}</div>' if hi else
                      f'<div><h2 data-hi="{h}">{en}</h2>{small(links)}</div>' for (en, h), links in MENU)
     label = 'मेन्यू' if hi else '<span data-hi="मेन्यू">Menu</span>'
@@ -422,7 +426,7 @@ def shell(name, page):
     if name.endswith("/contacts.html") or name == "nearme/dehradun.html":
         city = "dehradun" if "dehradun" in name else "bhopal"
         page = page.replace(f'href="{base}report{"?hi=1" if hi else ""}"', f'href="{base}report?city={city}{"&amp;hi=1" if hi else ""}"', 1)
-    if name.endswith("dehradun/contacts.html"):
+    if name.endswith(("dehradun/contacts.html", "dehradun/city.html")):
         dest = base + "nearme/dehradun" + ("?hi=1" if hi else "")
         page = re.sub(r'(<nav class="nav"[^>]*><a[^>]*href=")[^"]*', lambda m: m[1] + dest, page, count=1)
     band = small(BAND)
@@ -1004,7 +1008,7 @@ EVERYTHING = [(("City contacts", "शहर के ज़रूरी नंब�
                                     ("nearme/mumbai", ("Mumbai", "मुंबई"), 0), ("nearme/bengaluru", ("Bengaluru", "बेंगलुरु"), 0), ("nearme/lucknow", ("Lucknow", "लखनऊ"), 0)]),
               (("Fix It", "ठीक कराएं"), [("track", ("Your slips, and cases still open in Bhopal", "आपकी पर्चियां, और भोपाल में बाकी शिकायतें"), 0), ("report", ("Report a problem with one photo", "एक फ़ोटो से समस्या बताएं"), 0),
                                          ("scorecard", ("Scorecard", "स्कोरकार्ड"), 0), (f"report/bhopal/{snapshot.month()}", ("Monthly report", "मासिक रिपोर्ट"), 0)]),
-              (("Know Your City", "अपना शहर जानिए"), [("city", ("The city today: air, money, promises, news", "आज का शहर: हवा, पैसा, वादे, खबरें"), 0), ("bhopal/councillors", ("Councillors of all 85 wards", "सभी 85 वार्ड के पार्षद"), 1), ("memory", ("The Upper Lake, year by year", "बड़ा तालाब, साल दर साल"), 0),
+              (("Know Your City", "अपना शहर जानिए"), [("dehradun/city", ("Dehradun news and services", "देहरादून की खबरें और सेवाएं"), 1), ("city", ("Bhopal today: air, money, promises, news", "आज का शहर: हवा, पैसा, वादे, खबरें"), 0), ("bhopal/councillors", ("Councillors of all 85 wards", "सभी 85 वार्ड के पार्षद"), 1), ("memory", ("The Upper Lake, year by year", "बड़ा तालाब, साल दर साल"), 0),
                                     ("reel", ("Swipe through today", "आज की खबरें, एक-एक करके"), 0)]),
               (("About LIVABLE", "LIVABLE के बारे में"), [("about", ("What this is, and who makes it", "यह क्या है, और कौन बनाता है"), 0), ("methodology", ("Methodology: how we check and label", "हम कैसे जांचते और लेबल करते हैं"), 0), ("corrections", ("Corrections", "सुधार"), 0),
                                                      ("moderation", ("What we publish", "हम क्या छापते हैं"), 0), ("privacy", ("Privacy", "निजता"), 0), ("terms", ("Terms", "शर्तें"), 0)])]
@@ -1069,6 +1073,44 @@ def contacts_page(data, city, hi):
     return swap(page, *HI_SHELL) if hi else page
 
 
+def doon_page(data, hi):
+    """An indexable city entry point with local information even before the first news pull."""
+    def t(en, hindi):
+        return hindi if hi else en
+
+    path = "dehradun/city"
+    here = ("hi/" if hi else "") + path
+    title = t("Dehradun local news, air quality and civic services", "देहरादून की खबरें, हवा और नगर सेवाएं")
+    desc = t("Read local reports from Dehradun, check PM2.5 and find the water or power office for your neighbourhood.",
+             "देहरादून की स्थानीय खबरें और हवा की जानकारी देखें। अपने इलाके के पानी और बिजली दफ्तर का नंबर खोजें।")
+    url = "/city?city=dehradun" + ("&amp;hi=1" if hi else "")
+    body = f'<div class="contacts"><h1>{t("Dehradun", "देहरादून")}</h1><div class="city-tools">'
+    for tab, label in [("swipe", t("City brief", "एक नज़र में")), ("air", t("Air quality · PM2.5", "हवा · PM2.5")), ("news", t("Search local news", "खबरें खोजें"))]:
+        body += f'<a href="{url}#{tab}">{label}</a>'
+    body += '</div>'
+    news = json.loads(snapshot.FILE.read_text(encoding="utf-8")).get("doon")
+    if news:
+        date = snapshot.when(news["made"]).astimezone(snapshot.IST).date()
+        body += f'<h2>{t("Local reports", "स्थानीय खबरें")}</h2><p class="small">{t("Saved on", "सहेजा गया")} {date}</p>'
+        body += '<ul class="stories">' + "".join(snapshot.story(d, hi) for d in news["top"]) + '</ul>'
+    body += f'<h2>{t("Water and electricity", "पानी और बिजली")}</h2>'
+    services = data["cities"]["dehradun"]["services"]
+    for cat, label in [("water", t("Water offices", "जल संस्थान")), ("electricity", t("Power offices", "बिजली दफ्तर"))]:
+        offices = sorted((s for s in services if s.get("area") and s["cat"] == cat), key=lambda s: s["area"])
+        service = next(s for s in services if s["id"] == ("ddn-ujs" if cat == "water" else "ddn-upcl"))
+        assert service["label"] == "officially_reported" and service["src"]["url"].startswith("https://")
+        body += (f'<ul><li><div><strong lang="en">{esc(service["name"])}</strong>'
+                 f'<a class="source-link" href="{esc(service["src"]["url"])}">{t("Source checked", "स्रोत की जांच")} {day(service["checked"], hi)}</a>'
+                 f'</div><div class="call-links">{phone_a(service["phones"][0])}</div></li></ul>')
+        areas = ", ".join(esc(s["area"]) for s in offices[:3])
+        body += f'<p><strong>{label} ({len(offices)})</strong><br><span lang="en">{areas}</span> · <a href="contacts">{t("See all numbers", "सभी नंबर देखें")}</a></p>'
+    body += t("Calls have not been verified. ", "कॉल करके जांच नहीं हुई है। ")
+    body += t("The listed location is the office address. Ask which office covers your street.", "पता दफ्तर का है। पूछें कि आपकी गली किस दफ्तर के अधीन है।") + '</div>'
+    page = list_page(here, title + " · LIVABLE", desc, body)
+    page = page.replace("</head>", twins(path) + ld(crumbs(("LIVABLE", "hi/" if hi else ""), (title, here))) + "</head>", 1)
+    return swap(page, *HI_SHELL) if hi else page
+
+
 def everything_page(hi=False):
     root = "../" if hi else ""
 
@@ -1110,7 +1152,7 @@ def power_cuts_page(data, hi=False):
 def sitemap(data, areas):
     """No lastmod: a date nobody updates is worse than none, and search engines treat it as optional."""
     urls = [SITE + p for p in PAGES]
-    twice = ["", "bhopal/contacts", "dehradun/contacts", "guide", *(f"guide/{x}" for x in GUIDES), "everything", "bhopal/zones"] + [f"bhopal/zone-{n}" for n in range(1, 22)] + ["bhopal/power-cuts", "bhopal/councillors"] + [f"bhopal/ward/{n}" for n in range(1, 86)] + [f"bhopal/pin/{p}" for p in sorted(areas)]
+    twice = ["", "dehradun/city", "bhopal/contacts", "dehradun/contacts", "guide", *(f"guide/{x}" for x in GUIDES), "everything", "bhopal/zones"] + [f"bhopal/zone-{n}" for n in range(1, 22)] + ["bhopal/power-cuts", "bhopal/councillors"] + [f"bhopal/ward/{n}" for n in range(1, 86)] + [f"bhopal/pin/{p}" for p in sorted(areas)]
     urls[:0] = [f"{SITE}/{hi}{x}" for x in twice for hi in ("", "hi/")]
     urls.append(f"{SITE}/report/bhopal/{snapshot.month()}")  # the other cities' pages are Beta: they stay open, and come here when they match Bhopal
     rows = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls)
@@ -1273,6 +1315,7 @@ def build():
     files["zones.js"] = zones_js(data["cities"]["bhopal"], areas)
     files["bhopal/services.html"] = services_page(services, data)
     files["memory.html"] = memory_page((FRONTEND / "memory.html").read_text(encoding="utf-8"))
+    files |= {f"{h}dehradun/city.html": doon_page(data, bool(h)) for h in ("", "hi/")}
     files["sitemap.xml"] = sitemap(data, areas["pins"]["list"])
     files["nearme.html"] = template
     for path in FRONTEND.rglob("*.html"):  # the pages written by hand

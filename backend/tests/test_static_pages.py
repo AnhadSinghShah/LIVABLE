@@ -47,7 +47,7 @@ def test_every_page_offers_the_same_three_things_and_says_who_it_is_not():
         entries = re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*><i class="ic ic-(\w+)" aria-hidden="true"></i><span><b ([^>]*)>([^<]*)</b><small ([^>]*)>([^<]*)</small></span></a>', re.search(block, page, re.S)[1])
         assert [(i, b, u) for _, i, _, b, _, u in entries] == [(i, h if hi else en, uh if hi else ue) for i, en, h, ue, uh in USES], p
         assert all(f'"{en if hi else h}"' in x and f'"{ue if hi else uh}"' in y for (_, _, x, _, y, _), (_, en, h, ue, uh) in zip(entries, USES)), p  # the other language travels with it
-        assert [re.sub(r"^[./]*|\?.*$", "", x[0]) for x in entries] == ["nearme/dehradun" if p.parent.name == "dehradun" and p.name == "contacts.html" else "hi/" if hi else "", "report", "city"], p
+        assert [re.sub(r"^[./]*|\?.*$", "", x[0]) for x in entries] == ["nearme/dehradun" if p.parent.name == "dehradun" and p.name in ("contacts.html", "city.html") else "hi/" if hi else "", "report", "city"], p
         head = page[page.index("<header"):page.index("</header>")]
         menu = re.search(r'<nav class="mn"[^>]*>(.*?)</nav>', head, re.S)[1]
         assert 'popovertarget="mn"' in head and 'class="hb menu-link"' in head, p

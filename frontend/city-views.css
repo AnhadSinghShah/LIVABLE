@@ -1,6 +1,6 @@
 /* Keep the native options legible even when the OS opens a light menu. */
 #cityPick,#cityPick option{color-scheme:light;background:#fff;color:#141412}
-.views{--dock:72px;--spring:cubic-bezier(.2,.85,.24,1.18)}
+.views{--dock:72px;--spring:cubic-bezier(.2,.85,.24,1)}
 .views .hero .frame{min-height:clamp(288px,39vh,480px);min-height:clamp(288px,39svh,480px)}
 .views .hbot{padding-bottom:38px;gap:4vw;grid-template-columns:minmax(0,1fr) minmax(260px,30%)}
 .views .hname{container-type:inline-size;align-items:center}
@@ -42,20 +42,20 @@
 @media(max-width:800px){.views{--dock:52px}}
 @media(max-height:480px){#topics{position:relative;top:auto}.views{--topics-height:0px!important}}
 @media(hover:hover){
- #topics a:not([aria-current]):hover{background:#ffffff12;box-shadow:inset 0 1px #ffffff30,0 5px 12px #0004}
+ #topics a:not([aria-current]):hover{background:#ffffff12;box-shadow:inset 0 1px #ffffff30}
  .views .cpick:hover{background:#10100f}
 }
 @media(prefers-reduced-motion:no-preference){
  .views :is(#topics a,.cpick,.btn,button,.paper,.pn,.tn a){transition:transform .32s var(--spring),background-color .18s,box-shadow .24s}
  .views :is(#topics a,.cpick,.btn,button,.tn a):active{transform:scale(.96)}
  @media(hover:hover) and (pointer:fine){
-  .views :is(#topics a,.cpick,.btn,.paper:has(a),.pn:has(a),.tn a):hover:not(:active){transform:translateY(-2px)}
+  .views :is(.cpick,.btn,.tn a):hover:not(:active){transform:translateY(-2px)}
  }
  #topics [aria-current] svg{animation:cityLift .42s var(--spring)}
  .views :is(.topicTitle,.ln[open]>.lb,#swipe .swg){animation:cityLift .34s var(--spring)}
  .views :is(.topicTitle em,.nbody>*,.topicTitle em>span){animation:cityLift .46s var(--spring)}
  .views .state.ld{animation:cityWait .9s ease-in-out 3 alternate}
- @keyframes cityLift{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:none}}
+ @keyframes cityLift{from{opacity:.55;transform:scale(.99)}to{opacity:1;transform:none}}
  @keyframes cityWait{from{opacity:.7}to{opacity:1}}
 }
 @media(forced-colors:active){#topics a[aria-current]{border:2px solid Highlight}}
@@ -88,10 +88,10 @@
  position:absolute;pointer-events:none;border-radius:17px;
  background:linear-gradient(145deg,#ffffff24,transparent 50%,#f1bdb412),#50383a;
  border:1px solid #f1bdb470;
- box-shadow:inset 0 1px 1px #fff7,inset 0 -1px 4px #f1bdb433,0 5px 15px #0006
+ box-shadow:inset 0 1px 1px #fff7,inset 0 -1px 4px #f1bdb433
 }
-#topics.tucked{opacity:0;pointer-events:none;transform:translateY(-105%)}
-#topics a:active{box-shadow:inset 0 1px #fff7,0 0 18px #f1bdb450;background:#f1bdb425}
+#topics.tucked{opacity:0;pointer-events:none;transform:scale(.98)}
+#topics a:active{box-shadow:inset 0 1px #fff7,inset 0 0 18px #f1bdb450;background:#f1bdb425}
 @media(min-width:1000px){
  #topics a{flex-direction:row;gap:8px;min-height:48px}
  #topics svg{width:19px;height:19px}
@@ -136,7 +136,7 @@ html:has(#cityDialog[open]){overflow:hidden}
 #cityDialog button:focus-visible,.preferences summary:focus-visible,.glance a:focus-visible{outline:3px solid var(--iv);outline-offset:2px}
 @media(hover:hover){
  #cityDialog button:hover{background:#ffffff15}
- .glance a:hover{transform:translateY(-2px);box-shadow:inset 0 1px #fff9,0 5px 16px #0003}
+ .glance a:hover{box-shadow:inset 0 1px #fff9,inset 0 0 12px #0001}
 }
 /* Two shortcuts, one lead and a full-width reading grid. */
 .views .swg{grid-template-rows:auto 1fr auto;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}

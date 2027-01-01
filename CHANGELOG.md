@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 — Keep city and story interactions inside their controls
+
+- Slide only between adjacent topics on the same row. Fade into the destination on long jumps or rapid retaps. Keep glow inside the tab and remove the expanding follow animation. Reserve a row for the story follow button so changing its label does not move Share.
+- State independence once in the shared footer, with a bilingual contact link to the existing complaints mailbox. Keep the service-specific notices. No collection or ranking changes.
+- Local Chromium checked touch switching at 320, 375, 390 and 1280 CSS pixels, including Hindi and reduced motion. Feed requests were stubbed. A simulated story action group checked changing the label at three widths. No physical phone test. Local page tests lacked some image and routing assets, so the full check runs in CI.
+
 ## 2027-01-01 — Shorter waits between city newspaper reads
 
 - Request ten-minute slots on public runners. Make active newspaper feeds on the old 20/50 minute defaults eligible after eight minutes to absorb scheduling jitter. Back off failed fast reads for 50 minutes. Keep air and GDELT on their own schedules and run newspapers first.

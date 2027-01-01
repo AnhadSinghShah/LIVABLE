@@ -65,10 +65,22 @@ def rank(d):
     return 4 * any(m.search(text) for m in FOLLOWED) + 2 * civic + (civic and bool(re.search("crore|lakh|करोड़|लाख", text, re.I)))
 
 
+# Match frontend/calm.js. Labels are inputs, never inferred from headlines or clicks.
+EVIDENCE = {"verified": 4, "officially_reported": 3, "independently_reported": 2, "unconfirmed": 1}
+
+
 def pick_stories(rows, now, city=None):
-    """Three stories in the order of rank(), the newest first among equals, one per event, as dedupe() in app.js. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
+    """Three stories by evidence, then relevance, the newest first among equals, one per event, as dedupe() in app.js. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
     def words(d):
-        return set(re.findall(r"[a-zऀ-ॿ]{4,}", (d["title_en"] or d["title"]).lower()))
+        text = (d["title_en"] or d["title"]).lower()
+        if city:
+            text = re.sub(city, " ", text, flags=re.I)
+        return set(re.findall(r"[a-zऀ-ॿ]{4,}|[0-9]+", text))
+
+    def duplicate(w, other):
+        overlap = len(w & other)
+        return overlap >= 3 and overlap / max(len(w), len(other)) >= .65
+
     def priority(d):
         if not city:
             return rank(d)
@@ -79,10 +91,11 @@ def pick_stories(rows, now, city=None):
         alert = age < timedelta(hours=12) and re.search(
             r"\b(?:fog|rain|rainfall|storm|heatwave|flood|cold wave|weather|snowfall|thunderstorm)\b.{0,40}\b(?:alerts?|warnings?|advisory)\b|\b(?:alerts?|warnings?|advisory)\b.{0,40}\b(?:fog|rainfall|storm|flood|heatwave)\b|(?:कोहर[ाे]|बारिश|शीतलहर|बाढ़|मौसम|लू|बर्फबारी).{0,40}(?:अलर्ट|चेतावनी)|(?:अलर्ट|चेतावनी).{0,40}(?:कोहर[ाे]|बारिश|शीतलहर|बाढ़|मौसम)",
             f"{d['title']} {d['title_en'] or ''}", re.I)
-        return rank(d) + (12 if alert else 9 if change else 0) + 3 * (d["verification"] in ("verified", "officially_reported")) + (2 if age < timedelta(hours=3) else int(age < timedelta(hours=8)))
+        return rank(d) + (12 if alert else 9 if change else 0) + (2 if age < timedelta(hours=3) else int(age < timedelta(hours=8)))
 
     out = []
-    for d in sorted(rows, key=priority, reverse=True):
+    eligible = (d for d in rows if d.get("verification") in EVIDENCE)
+    for d in sorted(eligible, key=lambda d: (EVIDENCE[d["verification"]], priority(d), when(d["sort_date"])), reverse=True):
         if city and (not timedelta(0) <= now - when(d["sort_date"]) < timedelta(days=1)
                      or not re.match(r"https?://", d["url"] or "")
                      or not re.search(city, f"{d['title']} {d['title_en'] or ''}", re.I)):
@@ -90,7 +103,8 @@ def pick_stories(rows, now, city=None):
         if d["language"] not in (None, "en") and not d["title_en"] or not d["topics"] or "crime_safety" in d["topics"] or PEOPLE.search(f"{d['title']} {d['title_en'] or ''}"):
             continue
         w = words(d)
-        if all(len(w & o) / max(1, min(len(w), len(o))) < .5 for o, _ in out):
+        if not any(duplicate(w, o) or (d["title_en"] or d["title"]) == (other["title_en"] or other["title"])
+                   or (city and d["url"] == other["url"]) for o, other in out):
             out.append((w, {k: d[k] for k in ("url", "title", "language", "title_en", "title_en_method", "publisher", "sort_date", "verification")} | {"topic": (d["topics"] or [""])[0]}))
     day = sum(timedelta(0) <= now - when(d["sort_date"]) <= timedelta(hours=24) for d in rows)
     here = [d for _, d in out]
@@ -108,7 +122,7 @@ def pick_stories(rows, now, city=None):
         top = short
     else:
         top += [d for d in here if d not in top]
-    return {"top": top[:3], "day": day, "more": day == len(rows) >= 100} if out else None
+    return {"top": top[:3], "day": day, "more": day == len(rows) >= 100} if out or (city and rows) else None
 
 
 def pick_area_stories(rows, names, now):
@@ -117,6 +131,8 @@ def pick_area_stories(rows, names, now):
     pats = [(name, wards, re.compile("|".join(rf"(?<![\w\u0900-\u097f]){re.escape(x)}(?![\w\u0900-\u097f])" for x in spell), re.I)) for name, spell, wards in names]
     by = {}
     for d in rows:
+        if d.get("verification") not in EVIDENCE:
+            continue
         text = f'{d["title"]} {d["title_en"] or ""}'
         if (d["language"] not in (None, "en") and not d["title_en"] or "crime_safety" in (d["topics"] or []) or not re.search("bhopal|भोपाल", text, re.I)
                 or PEOPLE.search(text) or re.search("power cut|बिजली", text, re.I) and now - when(d["sort_date"]) > timedelta(days=1)):
@@ -286,7 +302,8 @@ def pages(name, page, s=None):
         page = fill(page, "div", "airp", f'<div><div class="airn"><div class="big">{whole(v)}</div>{tag(v)}</div><p class="unit">{esc(air["unit"])} fine dust (PM2.5), {where}<br>{clock(air["at"])}</p></div>'
                     f'<div><div class="chart ld jsl" aria-hidden="true"></div><table class="stations"><thead><tr><th>Station</th><th>PM2.5</th></tr></thead><tbody>{rows}</tbody></table></div>'
                     f'<p class="src">Source: {esc(air["source"])} · {saved["air"]}</p>', made)
-        first, *rest = (today(d, i) for i, d in enumerate(news["top"]))
+        cards = [today(d, i) for i, d in enumerate(news["top"])]
+        first, *rest = cards or ['<p class="state">No local headlines matched this brief in the last 24 hours. See Archive for more.</p>']
         page = fill(page, "article", "tdLead", first, news["made"])
         page = fill(page, "ol", "swList", "".join(f"<li>{x}</li>" for x in rest), news["made"])
         page = fill(page, "span", "swMade", f"<span>{saved['news']}.</span>", news["made"])

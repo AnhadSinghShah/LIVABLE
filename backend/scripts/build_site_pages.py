@@ -1096,7 +1096,7 @@ def doon_page(data, hi):
         body += f'<a href="{url}#{tab}">{label}</a>'
     body += '</div>'
     news = json.loads(snapshot.FILE.read_text(encoding="utf-8")).get("doon")
-    if news:
+    if news and news["top"]:
         date = snapshot.when(news["made"]).astimezone(snapshot.IST).date()
         body += f'<h2>{t("Local reports", "स्थानीय खबरें")}</h2><p class="small">{t("Saved on", "सहेजा गया")} {date}</p>'
         body += '<ul class="stories">' + "".join(snapshot.story(d, hi) for d in news["top"]) + '</ul>'

@@ -12,4 +12,9 @@ window.LIVABLE_RANK=(()=>{
 const CIVIC=['air_pollution','water_sanitation','lakes_rivers','trees_forests_wildlife','waste_cleanliness','roads_transport','housing_land_construction','health','power_electricity','civic_governance'],MONEY=/crore|lakh|करोड़|लाख/i,LIGHT=/new year|tourist|picnic|part(?:y|ies) to|horoscope|box office|न्यू ईयर|पर्यटक|पिकनिक|राशिफल|घूमने/i;
 const text=d=>`${d.title} ${d.title_en||''}`,follow=(d,city)=>(window.LIVABLE_REEL_CARDS||[]).find(c=>c.city===city&&c.match&&c.match.test(text(d)));
 const rank=(d,city)=>{const civic=!LIGHT.test(text(d))&&(d.topics||[]).some(t=>CIVIC.includes(t));return (follow(d,city)?4:0)+(civic?2:0)+(civic&&MONEY.test(text(d))?1:0)};
-return Object.assign(rank,{follow})})();
+// Source labels come from the record. No amount of popularity or freshness
+// can increase this tier. Unknown and disputed labels stay out of automatic picks.
+const tiers=new Map([['verified',4],['officially_reported',3],['independently_reported',2],['unconfirmed',1]]);
+const evidence=d=>tiers.get(d.verification)||0;
+const compare=(a,b)=>evidence(b)-evidence(a);
+return Object.assign(rank,{follow,evidence,compare})})();

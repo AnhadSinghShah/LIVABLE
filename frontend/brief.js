@@ -18,13 +18,16 @@ window.LIVABLE_BRIEF = (() => {
   const age=d=>(now-Date.parse(d.sort_date))/3600000;
   function score(d){
    const change=service.test(text(d)) && age(d)<12;
-   const primary=['officially_reported','verified'].includes(d.verification);
    const own=(d.language||'en')===(hi?'hi':'en');
-   return (alert.test(text(d))&&age(d)<12?12:change?9:0)+(primary?3:0)+(d.topics.some(t=>follows.has(t))?4:0)
+   return (alert.test(text(d))&&age(d)<12?12:change?9:0)
     +window.LIVABLE_RANK(d,city)+(own?2:0)+(age(d)<3?2:age(d)<8?1:0);
   }
-  const compare=(a,b)=>score(b)-score(a)||age(a)-age(b);
-  const ranked=groups.map(({all})=>({all,d:all.filter(d=>local(d,city)).sort(compare)[0]}))
+  const followed=d=>d.topics.some(t=>follows.has(t));
+  const compare=(a,b)=>window.LIVABLE_RANK.compare(a,b)||score(b)-score(a)||followed(b)-followed(a)||age(a)-age(b);
+  const ranked=groups.map(group=>{
+   const all=group.all.filter(d=>window.LIVABLE_RANK.evidence(d)&&local(d,city)).sort(compare);
+   return {all,d:all[0]}
+  })
     .filter(o=>o.d).sort((a,b)=>compare(a.d,b.d));
   let words=0;
   const top=[],used=new Set();

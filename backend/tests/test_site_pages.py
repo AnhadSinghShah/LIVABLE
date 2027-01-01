@@ -464,7 +464,7 @@ def test_doon_discovery_keeps_city_language_and_phone_links():
 def test_doon_snapshot_excludes_stale_and_unrelated_headlines(monkeypatch):
     snap = build.snapshot
     now = snap.when("2027-01-01T12:00:00+05:30")
-    example = json.loads(snap.FILE.read_text())["news"]["top"][0]
+    example = dict(url="https://example.org/local", publisher="Paper", title_en_method=None, verification="unconfirmed")
     def row(title, date):
         return dict(example, title=title, title_en=None, language="en", topics=["roads_transport"], sort_date=date)
 
@@ -481,10 +481,10 @@ def test_doon_snapshot_excludes_stale_and_unrelated_headlines(monkeypatch):
 def test_local_brief_respects_source_age_and_length():
     snap = build.snapshot
     now = snap.when("2027-01-01T12:00:00+05:30")
-    example = json.loads(snap.FILE.read_text())["news"]["top"][0]
+    example = dict(url="https://example.org/local", publisher="Paper", title_en_method=None, verification="unconfirmed")
 
     def row(title, topic, when=now):
-        return dict(example, title=title, title_en=None, language="en", topics=[topic],
+        return dict(example, title=title, title_en=None, language="en", topics=[topic], url=f"https://example.org/{topic}",
                     sort_date=when.isoformat(), verification="unconfirmed")
 
     rows = [row("Bhopal new school opens", "education"),
@@ -510,7 +510,7 @@ def test_recent_doon_weather_alert_outranks_a_newer_video():
     import subprocess
 
     now = build.snapshot.when("2027-01-01T13:00:00+05:30")
-    example = json.loads(build.snapshot.FILE.read_text())["news"]["top"][0]
+    example = dict(url="https://example.org/local", publisher="Paper", title_en_method=None, verification="unconfirmed")
     for warning in ("देहरादून में कोहरे का अलर्ट", "Fog warning for Dehradun"):
         rows = [dict(example, title=t, title_en=None, language="en", topics=[topic],
                      sort_date=(now - build.snapshot.timedelta(hours=age)).isoformat(),

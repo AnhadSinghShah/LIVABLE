@@ -90,9 +90,9 @@ async function newsCards(skipUrls){
  // Hindi stories still waiting for translation are counted, not shown
  const garbled=t=>/(\b\w+\b)(\W+\1\b){3,}/i.test(t||'');
  const english=d=>d.language==='en'||(d.title_en&&!garbled(d.title_en));
- const useful=docs.filter(d=>english(d)&&window.LIVABLE_CALM(d)&&!skipUrls.has(d.url));
- const rank=d=>((d.topics||[]).some(t=>follows.has(t))?8:0)+window.LIVABLE_RANK(d,city); // the same order as Today on /city
- const pick=useful.slice().sort((a,b)=>rank(b)-rank(a)||new Date(b.sort_date)-new Date(a.sort_date)).slice(0,6);
+ const useful=docs.filter(d=>d.title&&safeUrl(d.url)&&window.LIVABLE_RANK.evidence(d)&&english(d)&&window.LIVABLE_CALM(d)&&!skipUrls.has(d.url));
+ const rank=d=>window.LIVABLE_RANK(d,city)*2+Number(d.topics.some(t=>follows.has(t)));
+ const pick=useful.slice().sort((a,b)=>window.LIVABLE_RANK.compare(a,b)||rank(b)-rank(a)||new Date(b.sort_date)-new Date(a.sort_date)).slice(0,6);
  const cards=pick.map(d=>{
   const tr=d.language!=='en'&&d.title_en;
   const when=d.published_at?fmtDate(d.published_at):`date not given, first seen ${fmtDate(d.source_seen_at)}`;
@@ -129,7 +129,7 @@ const introHtml=n=>`<section class="card c-intro" id="card-intro">${introPic()}<
   ${city==='bhopal'?'':`<p class="status">${esc(CITYN[city])} is in Beta. Parts LIVABLE has not checked yet are left out.</p>`}<p class="hint" aria-hidden="true">Tap Next, or swipe up</p>${introCredit()}</div></section>`;
 const endHtml=()=>`<section class="card c-end" id="card-end"><div class="ci">
   <p class="kick">You're caught up</p><h2>Come back tomorrow. We'll show you only what changed.</h2>
-  <p class="body">Follow what matters to you and those cards come first.</p>
+  <p class="body">Follow topics to help choose between similar stories.</p>
   <div class="chips">${Object.entries(TOPICS).filter(([t])=>t!=='crime_safety').map(([t,nm])=>`<button type="button" class="chip" data-follow="${t}" aria-pressed="${follows.has(t)}">${esc(nm)}</button>`).join('')}</div>
   <div class="acts"><button type="button" class="act" data-share="reel">Share LIVABLE</button><button type="button" class="act" data-install hidden>Add to home screen</button></div>
   <p class="note" id="waitNote" hidden></p>
@@ -207,7 +207,7 @@ document.addEventListener('click',async e=>{
  if(f){const t=f.dataset.follow;follows.has(t)?follows.delete(t):follows.add(t);store.set('livable-follows',[...follows]);
   document.querySelectorAll(`[data-follow="${t}"]`).forEach(b=>{b.setAttribute('aria-pressed',follows.has(t));if(b.classList.contains('fol'))b.textContent=`${follows.has(t)?'Following':'Follow'} ${TOPICS[t]}`});
   if(navigator.vibrate)navigator.vibrate(8);f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');
-  toast(follows.has(t)?`Following ${TOPICS[t]}. These cards will come first.`:`Stopped following ${TOPICS[t]}.`);return}
+  toast(follows.has(t)?`Following ${TOPICS[t]}. Saved on this phone.`:`Stopped following ${TOPICS[t]}.`);return}
  const y=e.target.closest('[data-story]');
  if(y){const card=document.getElementById('card-'+y.dataset.story),txt=q=>{const x=card.querySelector(q);return x?x.textContent.replace(/\s+/g,' ').trim():''},url=`https://livable.today/reel?city=${city}#${card.id}`;
   y.disabled=true;

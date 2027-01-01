@@ -28,7 +28,10 @@ def test_every_saved_value_carries_its_source_and_time():
         assert re.search(r"\d+", part(page, "em", "ixAir")) and "Saved " in part(page, "em", "ixAir") and re.search(TIME, part(page, "span", "ixAirS"))
         assert re.search(r"\d+", part(page, "em", "ixNews")) and "Saved " in part(page, "em", "ixNews")
         first, rest = part(page, "article", "tdLead"), part(page, "ol", "swList").split("</li>")[:-1]
-        assert len(rest) <= 2 and 'class="btn iv"' in first
+        if SAVED["news"]["top"]:
+            assert len(rest) == len(SAVED["news"]["top"]) - 1 <= 2 and 'class="btn iv"' in first
+        else:
+            assert "No local headlines" in first and not rest and "href=" not in first
         for s, d in zip([first, *rest], SAVED["news"]["top"]):
             assert re.search(TIME, s) and snapshot.esc(d["publisher"]) in s and 'class="lab' in s and snapshot.esc(d["url"]) in s and snapshot.esc(d["title"]) in s
             assert ("Translated by machine" in s) == (bool(d["title_en"]) and d["language"] != "en" and not (d["title_en_method"] or "").startswith("human:"))
@@ -96,8 +99,10 @@ def test_a_part_that_cannot_be_read_keeps_its_old_value(monkeypatch, tmp_path):
 
 
 def test_saved_text_is_escaped():
-    assert "<script" not in snapshot.story({**SAVED["news"]["top"][0], "title": "<script>x</script>", "publisher": "<script>", "url": "javascript:x"})
-    assert "javascript:" not in snapshot.story({**SAVED["news"]["top"][0], "url": "javascript:x"})
+    example = dict(title="Bhopal", title_en=None, language="en", publisher="Paper", topic="education",
+                   verification="unconfirmed", sort_date="2027-01-01T09:00:00+05:30")
+    assert "<script" not in snapshot.story({**example, "title": "<script>x</script>", "publisher": "<script>", "url": "javascript:x"})
+    assert "javascript:" not in snapshot.story({**example, "url": "javascript:x"})
 
 
 def test_a_ward_gets_only_dated_headlines_that_name_bhopal_and_a_place_in_it():
@@ -115,3 +120,35 @@ def test_a_ward_gets_only_dated_headlines_that_name_bhopal_and_a_place_in_it():
 def test_open_complaints_without_a_ward_are_not_given_one():
     got = snapshot.pick_open([{"ward": None, "pin": "462016"}, {"ward": 48, "pin": "462016"}])
     assert got == {"ward": {"48": 1}, "pin": {"462016": 2}, "no_ward": {"462016": 1}}
+
+
+def test_source_strength_before_personalisation_and_age():
+    now = datetime.fromisoformat("2027-01-01T12:00:00+05:30")
+
+    def item(label, title, topic, hour):
+        return dict(title=title, title_en=None, language="en", publisher="Paper", title_en_method=None,
+                    verification=label, topics=[topic], url=f"https://example.org/{label}",
+                    sort_date=f"2027-01-01T{hour:02}:00:00+05:30")
+
+    blocked = [item(v, "Bhopal storm warning", "disaster_weather", 12) for v in
+               ("disputed", "citizen_submitted", "no_public_update_found", "unknown", None)]
+    rows = [*blocked, item("unconfirmed", "Bhopal water supply suspended", "water_sanitation", 12),
+            item("independently_reported", "Bhopal sewer repairs", "waste_cleanliness", 10),
+            item("officially_reported", "Bhopal bus timetable", "roads_transport", 7),
+            item("verified", "Bhopal school admissions", "education", 1)]
+    expected = ["verified", "officially_reported", "independently_reported"]
+    assert [d["verification"] for d in snapshot.pick_stories(rows, now, "bhopal")["top"]] == expected
+    empty = snapshot.pick_stories(blocked, now, "bhopal")
+    assert empty["top"] == []
+    page = snapshot.pages("city.html", (ROOT / "frontend/city.html").read_text(),
+                          {**SAVED, "news": dict(empty, made=now.isoformat())})
+    assert "No local headlines" in page and "Bhopal storm warning" not in page
+    code = """globalThis.window={};require(process.argv[1]);require(process.argv[2]);
+    const rows=JSON.parse(process.argv[3]), groups=rows.map(d=>({all:[d]}));
+    const select=g=>window.LIVABLE_BRIEF.select(g,'bhopal',false,new Set(['water_sanitation','disaster_weather']),Date.parse(process.argv[4]));
+    const {top,rest}=select(groups), merged=select([{all:rows}]).top[0];
+    console.log(JSON.stringify([top.map(o=>o.d.verification),rest.map(o=>o.d.verification),
+      merged.d.verification,merged.all.map(d=>d.verification)]))"""
+    result = subprocess.check_output(["node", "-e", code, str(ROOT / "frontend/calm.js"),
+                                     str(ROOT / "frontend/brief.js"), json.dumps(rows), now.isoformat()], text=True)
+    assert json.loads(result) == [expected, ["unconfirmed"], "verified", expected + ["unconfirmed"]]

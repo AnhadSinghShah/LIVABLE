@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01 — Give sourcing priority over personalisation
+
+- Use the existing labels in order of evidence for city briefs, saved city headlines and automated Stories picks. Only verified, officially reported, independently reported and unconfirmed reports qualify. Keep the labels and original links. No change to ingestion, label assignment or Archive.
+- Apply the same order within grouped headlines. Exclude withheld sources from the group. Apply a lower label returned for an existing URL on the next successful brief check without waiting for a tap. A successful nonempty feed with no eligible stories clears old saved picks. Transport failures still keep the dated copy.
+- Stop grouping unrelated short saved headlines on city name alone. Adjust the English and Hindi selection explanation and follow feedback.
+- 16 targeted tests passed. Chromium at 390px with simulated data, time and reconnect events checked followed vs official reports, a dispute and the empty state. No live claims were altered or independently fact-checked.
+
 ## 2027-01-01 — Keep city and story interactions inside their controls
 
 - Slide only between adjacent topics on the same row. Fade into the destination on long jumps or rapid retaps. Keep glow inside the tab and remove the expanding follow animation. Reserve a row for the story follow button so changing its label does not move Share.

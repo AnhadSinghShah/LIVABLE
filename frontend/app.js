@@ -167,7 +167,7 @@ const ago=v=>{const h=hoursAgo(v);return h<1?'less than an hour ago':h<24?`${Mat
 const headOf=d=>d.title_en&&d.language!=='en'?d.title_en:d.title;
 const headHtml=d=>`<span lang="${esc(d.language||'en')}">${esc(d.title)}</span>`;
 const readable=d=>(d.language||'en')==='en'||!!d.title_en;
-const unasked=d=>readable(d)&&window.LIVABLE_CALM(d); // for every list a person did not search for
+const unasked=d=>readable(d)&&window.LIVABLE_RANK.evidence(d)&&window.LIVABLE_CALM(d); // for every list a person did not search for
 // The "last visit" stays fixed for this browsing session, so a reload does not wipe out what is new.
 function lastVisit(c){const k='livable-sincebase-'+c;let v=null;try{v=sessionStorage.getItem(k)}catch(e){}
  if(v===null){v=store.get('livable-lastseen-'+c,null)||'';try{sessionStorage.setItem(k,v)}catch(e){}}return v||null}
@@ -253,6 +253,12 @@ async function checkBrief(){
   }
   // Preserve the reader's position and the last good copy during outages.
   if(!latest.rows.length&&T.news.rows.some(d=>hoursAgo(d.sort_date)<24))return;
+  // A withdrawn or downgraded label must not wait for a tap on Show updates.
+  const tier=window.LIVABLE_RANK.evidence;
+  const changed=new Map(latest.rows.filter(d=>d.url).map(d=>[d.url,d]));
+  if(T.news.rows.some(d=>changed.has(d.url)&&tier(changed.get(d.url))<tier(d))){
+   pendingBrief=null;refreshBrief.hidden=true;T.news=latest;drawToday();return
+  }
   pendingBrief=briefKeys(latest)!==briefKeys(T.news)?latest:null;
   refreshBrief.hidden=!pendingBrief
  }catch(e){failed=true}
@@ -344,7 +350,7 @@ function briefGroups(n){
  const hi=hiNow(),now=n.received||Date.now();
  const rows=n.fail?[]:n.rows.filter(d=>{
   const age=now-Date.parse(d.sort_date);
-  return d.title&&safeUrl(d.url)&&age>=0&&age<86400000&&window.LIVABLE_CALM(d)
+  return window.LIVABLE_RANK.evidence(d)&&d.title&&safeUrl(d.url)&&age>=0&&age<86400000&&window.LIVABLE_CALM(d)
     &&(readable(d)||hi&&d.language==='hi')&&window.LIVABLE_BRIEF.local(d,city)
  });
  return window.LIVABLE_BRIEF.select(dedupe(rows),city,hi,follows,now)
@@ -411,7 +417,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 document.addEventListener('click',async e=>{
  const f=e.target.closest('[data-follow]');
  if(f){const t=f.dataset.follow;follows.has(t)?follows.delete(t):follows.add(t);store.set('livable-follows',[...follows]);followedCount();f.setAttribute('aria-pressed',follows.has(t));f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');if(navigator.vibrate)navigator.vibrate(8);drawToday();
-  toast(hiNow()?(TOPICS_HI[t]||topicName(t))+(follows.has(t)?' चुना गया।':' हटाया गया।'):follows.has(t)?`Following ${topicName(t)}. Its stories now come first in Today.`:`Stopped following ${topicName(t)}.`);return}
+  toast(hiNow()?(TOPICS_HI[t]||topicName(t))+(follows.has(t)?' चुना गया।':' हटाया गया।'):follows.has(t)?`Following ${topicName(t)}. Saved on this phone.`:`Stopped following ${topicName(t)}.`);return}
  const s=e.target.closest('[data-surl]');
  if(s){const title=s.dataset.stitle,url=s.dataset.surl;
   const home=`${location.origin}/city?city=${city}`; // the story's link goes to its publisher; this one brings people back to LIVABLE

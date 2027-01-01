@@ -16,8 +16,8 @@ from urllib.parse import urlencode
 FILE = Path(__file__).with_name("snapshot.json")
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 IST = timezone(timedelta(hours=5, minutes=30))
-# headlines about a crime, an accident, an arrest or a death stay off the home page and the ward pages, also when no topic was set
-PEOPLE = re.compile(r"\bFIR\b|accident|jihad|\brape|police|arrest|abscond|murder|stabb|theft|robb|\bdies\b|\bdead\b|death|killed|suicide|पुलिस|हादसा|हादसे|दुर्घटना|जिहाद|दुष्कर्म|थाने|थाना|गिरफ्तार|फरार|हत्या|चोरी|लूट|मौत|आत्महत्या|शव", re.I)
+# headlines about a crime, an accident, an arrest or a death stay off every page that shows headlines unasked, also when no topic was set. frontend/calm.js has the same words for the live lists
+PEOPLE = re.compile(r"\bFIR\b|accident|jihad|\brape|police|arrest|abscond|murder|stabb|theft|robb|\bdies\b|\bdead\b|death|killed|suicide|पुलिस|हादसा|हादसे|दुर्घटना|जिहाद|दुष्कर्म|थाने|थाना|गिरफ्तार|फरार|हत्या|चोरी|लूट|मौत|आत्महत्या|शव|abduct|kidnap|assault|molest|accused|fraud|bribe|terroris|convict|अपहरण|लापता|आरोपी|छेड़छाड़|बलात्कार|धोखाधड़ी|ठगी|घूस|रिश्वत|आतंक|जमानत|पकड़ा|दबोचा", re.I)
 # the same bands, topic names and labels as app.js (test_snapshot.py compares them)
 BANDS = [(30, "Good", "b1"), (60, "Satisfactory", "b2"), (90, "Moderate", "b3"), (120, "Poor", "b4"), (250, "Very poor", "b5"), (float("inf"), "Severe", "b6")]
 TOPICS = {"air_pollution": "Air", "water_sanitation": "Water and drains", "lakes_rivers": "Lakes and rivers", "trees_forests_wildlife": "Trees and wildlife", "waste_cleanliness": "Garbage",
@@ -53,19 +53,34 @@ def pick_air(rows):
             "stations": [{"name": re.sub(r",\s*[^,]+?\s+-\s+[A-Z]{2,}$", "", r["station_name"]), "value": r["value"], "at": r["measured_at"]} for r in pm[:3]]}
 
 
+CIVIC = {"air_pollution", "water_sanitation", "lakes_rivers", "trees_forests_wildlife", "waste_cleanliness", "roads_transport", "housing_land_construction", "health", "power_electricity", "civic_governance"}
+LIGHT = re.compile(r"new year|tourist|picnic|part(?:y|ies) to|horoscope|box office|न्यू ईयर|पर्यटक|पिकनिक|राशिफल|घूमने", re.I)  # holidays and leisure are not a city service, whatever the topic says
+FOLLOWED = [re.compile(m, re.I) for m in re.findall(r"\bmatch:/(.+?)/i,", (FRONTEND / "reel-cards.js").read_text(encoding="utf-8"))]
+
+
+def rank(d):
+    """LIVABLE_RANK in frontend/calm.js: what LIVABLE already follows, then public money and city services, then the rest."""
+    text = f'{d["title"]} {d["title_en"] or ""}'
+    civic = bool(CIVIC & set(d["topics"] or [])) and not LIGHT.search(text)
+    return 4 * any(m.search(text) for m in FOLLOWED) + 2 * civic + (civic and bool(re.search("crore|lakh|करोड़|लाख", text, re.I)))
+
+
 def pick_stories(rows, now):
-    """The newest three stories, one per event, as dedupe() in app.js. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
+    """Three stories in the order of rank(), the newest first among equals, one per event, as dedupe() in app.js. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
     def words(d):
         return set(re.findall(r"[a-zऀ-ॿ]{4,}", (d["title_en"] or d["title"]).lower()))
     out = []
-    for d in rows:
+    for d in sorted(rows, key=rank, reverse=True):
         if d["language"] not in (None, "en") and not d["title_en"] or not d["topics"] or "crime_safety" in d["topics"] or PEOPLE.search(f"{d['title']} {d['title_en'] or ''}"):
             continue
         w = words(d)
         if all(len(w & o) / max(1, min(len(w), len(o))) < .5 for o, _ in out):
             out.append((w, {k: d[k] for k in ("url", "title", "language", "title_en", "title_en_method", "publisher", "sort_date", "verification")} | {"topic": (d["topics"] or [""])[0]}))
     day = sum(now - when(d["sort_date"]) <= timedelta(hours=24) for d in rows)
-    return {"top": [d for _, d in out[:3]], "day": day, "more": day == len(rows) >= 100} if out else None
+    here = [d for _, d in out if re.search("bhopal|भोपाल", f"{d['title']} {d['title_en'] or ''}", re.I)] or [d for _, d in out]
+    top = [d for i, d in enumerate(here) if d["topic"] not in [x["topic"] for x in here[:i]]]  # three subjects, as on the live page
+    top += [d for d in here if d not in top]
+    return {"top": top[:3], "day": day, "more": day == len(rows) >= 100} if out else None
 
 
 def pick_area_stories(rows, names, now):
@@ -181,6 +196,15 @@ def story(d, hi=False):
     return f'<li><span class="when">{clock(d["sort_date"])}</span><div>{link}{english(d)}<span class="small">{esc(d["publisher"])}{topic} {lab(d["verification"])}</span></div></li>'
 
 
+def today(d, i):
+    """todayRow() in app.js, in English: the first story is the large one."""
+    tr = d["title_en"] and d["language"] not in (None, "en")
+    by = "Translated by LIVABLE" if (d["title_en_method"] or "").startswith("human:") else "Translated by machine"
+    link = f'<a class="{"tr" if i else "btn iv"}" id="td{i}a" aria-labelledby="td{i}a td{i}" href="{esc(d["url"])}" target="_blank" rel="noopener noreferrer">Read in {esc(d["publisher"])}</a>' if re.match(r"https?://", d["url"]) else ""
+    return (f'<p class="tk"><b>{esc(TOPICS.get(d["topic"], "Local news"))}</b> {clock(d["sort_date"])}</p><h3 id="td{i}" lang="{esc("en" if tr else d["language"] or "en")}">{esc(d["title_en"] if tr else d["title"])}</h3>'
+            + f'<p class="tm">{lab(d["verification"])}{link}</p>' + (f'<details class="og"><summary>{by}. See the original</summary><p lang="{esc(d["language"])}">{esc(d["title"])}</p></details>' if tr else ""))
+
+
 def fill(page, tag_, id_, inside, made):
     """Replaces what is inside one element; it carries data-made on the first child, which the scripts look for (kept() in app.js)."""
     inside = re.sub(r"^<(\w+)", rf'<\1 data-made="{made}"', inside, count=1)
@@ -221,20 +245,17 @@ def pages(name, page, s=None):
     if name == "city.html":
         v, made = air["value"], air["made"]
         where = f"average of {air['n']} stations" if air["n"] > 1 else esc(air["stations"][0]["name"])
-        page = fill(page, "p", "hfact", f'<span class="hfk" title="{saved["air"]}">Latest air</span><b>{whole(v)} µg/m³ · {band(v)[1]}</b> <a href="#air">{clock(air["at"])} · {esc(air["source"])}</a>', made)
+        page = fill(page, "em", "ixAir", f'<span title="{saved["air"]}">{band(v)[1]}, at {whole(v)} µg/m³</span>', made)
+        page = fill(page, "span", "ixAirS", f'<span>Fine dust, {where}. {clock(air["at"])}</span>', made)
+        page = fill(page, "em", "ixNews", f'<span title="{saved["news"]}">{news["day"]}{"+" if news["more"] else ""} stories in 24 hours</span>', news["made"])
         rows = "".join(f'<tr><td>{esc(x["name"])}</td><td><b>{whole(x["value"])}</b> <span class="small">{band(x["value"])[1]}, {clock(x["at"])}</span></td></tr>' for x in air["stations"])
         page = fill(page, "div", "airp", f'<div><div class="airn"><div class="big">{whole(v)}</div>{tag(v)}</div><p class="unit">{esc(air["unit"])} fine dust (PM2.5), {where}<br>{clock(air["at"])}</p></div>'
                     f'<div><div class="chart ld jsl" aria-hidden="true"></div><table class="stations"><thead><tr><th>Station</th><th>PM2.5</th></tr></thead><tbody>{rows}</tbody></table></div>'
                     f'<p class="src">Source: {esc(air["source"])} · {saved["air"]}</p>', made)
-        stories = "".join(map(story, news["top"]))
-        page = fill(page, "ol", "swList", stories, news["made"])
-        page = fill(page, "p", "swMade", f"<span>{saved['news']}</span>", news["made"])
-        cards = [f'<span class="swk">Air · official stations</span><span class="swv"><b>{whole(v)}</b> µg/m³</span><span class="swh">Fine dust: {band(v)[1].lower()}</span><span class="sws">{where[:1].upper() + where[1:]} · {clock(air["at"])}</span>']
-        cards += [f'<span class="swk">{esc(TOPICS.get(d["topic"], "Local news"))} · {clock(d["sort_date"])}</span><span class="swh">{title(d)}</span>{english(d)}<span class="sws">{esc(d["publisher"])} {lab(d["verification"])}</span>' for d in news["top"]]
-        page = fill(page, "span", "swCards", "".join(f'<span class="swc">{c}</span>' for c in cards), news["made"])
-        page = fill(page, "ol", "tdLatest", stories, news["made"])
-        page = fill(page, "ul", "tdList", f'<li><span class="k">Air</span><p><b>{whole(v)} µg/m³ · {band(v)[1]}</b> <span class="small">{clock(air["at"])}.</span></p><a class="go" href="#air" aria-label="More: Air">→</a></li>'
-                    f'<li><span class="k">News</span><p><b>{news["day"]}{"+" if news["more"] else ""}</b> local stories in the 24 hours to {clock(news["made"])}.</p><a class="go" href="#news" aria-label="More: News">→</a></li>', made)
+        first, *rest = (today(d, i) for i, d in enumerate(news["top"]))
+        page = fill(page, "article", "tdLead", first, news["made"])
+        page = fill(page, "ol", "swList", "".join(f"<li>{x}</li>" for x in rest), news["made"]) if rest else page
+        page = fill(page, "span", "swMade", f"<span>{saved['news']}.</span>", news["made"])
     return page
 
 

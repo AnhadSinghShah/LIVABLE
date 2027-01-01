@@ -57,7 +57,7 @@ function ward(){const s=spot(),e=$('cvWard');if(!e)return;if(s.wards.length===1)
 // "Use my location": worked out on this phone against LIVABLE's own ward map. LIVABLE never gets the position; it stays on this phone only when the person ticks the map link.
 const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 // the page carries Bhopal's numbers; Dehradun's are fetched when that is the city. Without them the emergency card still shows 112
-const cityData=()=>D.cities[city].services?Promise.resolve():add('nearme-data/dehradun.js').catch(()=>{});
+const cityData=()=>!X.on(city)||D.cities[city].services?Promise.resolve():add('nearme-data/dehradun.js').catch(()=>{});
 async function here(b){b.disabled=true;say('m_where',L('Finding your area…','आपका इलाका ढूंढ रहे हैं…'),1);
  try{const [p]=await Promise.all([new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:60000})),add('map-data.js'),add('map-places.js')]);
   const M=window.LIVABLE_MAP,[x0,y0,x1,y1]=M.bounds,{latitude:a,longitude:o,accuracy}=p.coords,c=document.createElement('canvas').getContext('2d');
@@ -117,6 +117,15 @@ const three=()=>{const t=tile();return `${top(1)}<h1 id="fxH" tabindex="-1">${L(
 const opt=()=>{const e=$('cvOpt');if(e)e.textContent=F.need==='other'?L('(say what it is)','(क्या है, लिखें)'):L('(optional)','(ज़रूरी नहीं)')};
 function draw(focus){
  document.documentElement.lang=L('en','hi');X.say();document.title=L('Report a civic problem in Bhopal · LIVABLE','भोपाल में समस्या बताएं · LIVABLE');
+ if(city==='dehradun'&&(!X.open||!X.on(city))){
+  document.title=L('Dehradun contacts · LIVABLE','देहरादून के ज़रूरी नंबर · LIVABLE');
+  const around=document.querySelector('.nav .ic-ar');
+  if(around)around.closest('a').href='/nearme/dehradun'+(X.hi?'?hi=1':'');
+  box.className='';
+  box.innerHTML=shut(L('Reporting is closed in Dehradun.','देहरादून में अभी शिकायत दर्ज नहीं होती।'),
+   L('For Dehradun, call the water, power or municipal office directly.','देहरादून में जल संस्थान, बिजली दफ्तर या नगर निगम को सीधे कॉल करें।'),'/'+L('','hi/')+'dehradun/contacts');
+  return
+ }
  if(!X.open||!X.on(city)){box.className='';box.innerHTML=X.open?shut(L(`Coming soon in ${X.cityName(city)}.`,`${X.cityName(city)} में जल्द।`),L('Bhopal is first. LIVABLE has the official numbers for your city.','पहले भोपाल। आपके शहर के आधिकारिक नंबर LIVABLE पर हैं।'),`/nearme/${city}`):shut(L('Not open yet.','अभी शुरू नहीं हुआ।'),L('Until then, LIVABLE has the official number for your problem.','तब तक आपके शहर के आधिकारिक नंबर LIVABLE पर हैं।'),'./');return}
  if(at>1&&!F.need)at=1;if(at>2&&!F.shots.photo)at=2;
  box.className='fx-s'+at;box.innerHTML=[one,two,three][at-1]();
@@ -154,8 +163,15 @@ async function send(){if(busy||!check())return;busy=true;const b=$('cvGo'),step=
   await X.rpc('complaint_done',{p_code:ticket.code,p_owner:ticket.owner,p_device:X.device()});
   done({code:ticket.code,owner:ticket.owner,city,need:F.need,area:F.area,pin:F.pin,what,on:X.today(),...(F.mapOn&&F.map?{map:F.map}:{})})
  }catch(e){if(['not_found','bad_form','same_photo','upload'].includes(e.message))ticket=null;busy=false;b.disabled=false;b.textContent=L('Try again','फिर कोशिश करें');say('m_all',X.wrong(e))}}
-function done(c){sent=true;X.tally('sent');const saved=X.save(c),d=X.dept(c.city,c.need),mail=X.sends(c.city,c.need),cm=X.CH[c.city].escalation;
- const time=new Intl.DateTimeFormat(L('en-IN','hi-IN'),{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}).format(new Date());
+let receipt;
+function done(c){
+ sent=true;X.tally('sent');
+ receipt={c,saved:X.save(c),when:new Date()};
+ showReceipt(receipt)
+}
+function showReceipt({c,saved,when}){
+ const d=X.dept(c.city,c.need),mail=X.sends(c.city,c.need),cm=X.CH[c.city].escalation;
+ const time=new Intl.DateTimeFormat(L('en-IN','hi-IN'),{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}).format(when);
  box.className='fx-done';box.innerHTML=`<section class="fx-print" id="cvDone" tabindex="-1" aria-label="${L('Complaint registered','शिकायत दर्ज हो गई')}">${X.slip(c,{head:`<h1>${L('Registered','दर्ज हो गई')}</h1>`,
    rows:[[L('Area','इलाका'),`${esc(c.area)}, ${esc(c.pin)}`],[L('Date','तारीख'),`${X.day(c.on)}, <span class="sl-time">${time}</span>`],[L('Photo','फ़ोटो'),F.show?L('public after a check','जांच के बाद सार्वजनिक'):L('not public','सार्वजनिक नहीं')],[L('Status','स्थिति'),X.waits(c)]],sum:X.need(c.need)})}</section>
   ${saved?'':`<p class="fx-note">${L('This browser could not save it. Take a screenshot.','यह ब्राउज़र इसे नहीं रख सका। स्क्रीनशॉट ले लें।')}</p>`}
@@ -199,5 +215,17 @@ async function back(){let d=null;try{const n=performance.getEntriesByType('navig
  if(!d)return;if(CITIES.includes(d.city))city=d.city;Object.assign(F,d.f);at=d.at;
  for(const [k,u] of Object.entries(d.held||{}))try{const b=new Blob([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'});F.shots[k]={...await P.prepare(b),blob:b};held[k]=u}catch(e){}
  return d.y}
+// The language switch redraws from the existing form state. Never submit or save a receipt twice.
+box.insertAdjacentHTML('beforebegin',X.langBtn());
+$('cvLang').addEventListener('click',()=>{
+ if(busy&&!sent)return;
+ X.flip();
+ const u=new URL(location.href);
+ if(X.hi)u.searchParams.set('hi','1');else u.searchParams.delete('hi');
+ history.replaceState(history.state,'',u);
+ document.documentElement.lang=L('en','hi');
+ if(receipt)showReceipt(receipt);else draw();
+ $('hdLang').focus({preventScroll:true})
+});
 back().then(y=>cityData().then(()=>{draw();if(y)scrollTo(0,y)}));
 })();

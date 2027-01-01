@@ -7,12 +7,16 @@ A swipeable, one-card-per-screen feed for a city. Built 2026-12-15 as a prototyp
 | Kind | Where it comes from | What it may say |
 | --- | --- | --- |
 | `live` air | `latest_air_quality`, `air_quality_series` | Hourly readings are highlighted above India's 24-hour limits (PM2.5 60, PM10 100) but only *judged* when one station has 16+ hourly readings in the last 24 hours. |
-| `live` desk | `search_documents` (city, last 3 days, max 6) | English headlines, or Hindi headlines as published with the English machine translation under them (labelled; garbled translations dropped). Untranslated Hindi stories are counted on the last card, not shown. Headline as published, publisher, date rule from the main site. Crime stories are left out of the reel. Stories that already have a researched card are skipped. |
+| `live` desk | `search_documents` (city, last 3 days, max 6) | English headlines, or the English machine translation of a Hindi one (labelled, with the paper's own headline one tap away; garbled translations dropped). Ordered by `LIVABLE_RANK` in `calm.js`, as Today is. Untranslated Hindi stories are counted on the last card, not shown. Headline as published, publisher, date rule from the main site. Crime stories are left out of the reel. Stories that already have a researched card are skipped. |
 | `record` | `frontend/reel-cards.js`, researched by hand | Must cite a working source URL with its publication date and the date LIVABLE checked it. Allegations are attributed ("the petitioner says"), never in our words. |
 | `sample` | `frontend/reel-cards.js` | Format preview. Says "Sample · format preview, no real data" on screen. Contains no numbers. |
 
+## Moving between cards
+
+Next and Back buttons at the foot, the arrow keys, or a swipe. Numbers do not count up: a wrong figure was on screen while they did.
+
 ## Motion (built)
-- Cards build in as they arrive (staggered fade and rise, headline unblurs), numbers count up, air bars grow towards a tick at the 24-hour limit, soft glow per card type.
+- Cards build in as they arrive (staggered fade and rise, headline unblurs), air bars grow towards a tick at the 24-hour limit, soft glow per card type.
 - The outgoing card sinks back as the next slides over it (CSS scroll-driven animations; Chrome on Android, desktop Chrome and Edge. Other browsers just snap).
 - Intro card shows the drawn city sky from sky.js, slowly drifting (or a licensed photograph if one is set in `PHOTO`).
 - Reduced-motion setting: only fades, no movement.

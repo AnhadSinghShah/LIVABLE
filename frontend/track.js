@@ -3,7 +3,7 @@
 'use strict';
 document.documentElement.classList.add('js');
 (()=>{
-const X=window.LIVABLE_CIVIC,P=window.LIVABLE_PHOTO,box=document.getElementById('tk'),$=id=>document.getElementById(id),{L,esc,day}=X;
+const X=window.LIVABLE_CIVIC,P=window.LIVABLE_PHOTO,box=document.getElementById('tk'),$=id=>document.getElementById(id),{L,esc,day}=X,N=window.LIVABLE_NEEDS;
 let code=((/\/track\/([^/]+)/.exec(location.pathname)||[])[1]||new URLSearchParams(location.search).get('code')||'').toUpperCase(),t=null,said='';
 const C=window.LIVABLE_CASE,G=window.LIVABLE_LADDER,plain=h=>h.replace(/&amp;/g,'&');
 const mineOf=()=>X.mine().find(c=>c.code===code);
@@ -14,20 +14,26 @@ const card=()=>LIVABLE_CARD({kick:`${L('Public case','सार्वजनि�
  note:L('Same problem? Join here:','आपके यहाँ भी? यहाँ जुड़ें:'),url:X.url(t.code),file:t.code,text:X.ask(t)});
 function one(){
  $('tkT').textContent=t.status==='removed'?t.code:X.need(t.need);$('tkL').textContent='';document.title=t.status==='removed'?t.code:C.head(t).title;
- box.innerHTML=`<p class="ar-row">${X.langBtn()}<a class="btn" href="/track">${L('My cases','मेरी शिकायतें')}</a></p>${C.html(t,{today:X.today(),me:has(metooKey),tapped:has(tapKey),mine:t.mine?mineOf():null,push:X.CFG.pushKey,said})}${t.status==='removed'?lists():''}`}
-const row=c=>{const s=c.live;return `<li class="pn dkp"><h3><a href="/track/${esc(c.code)}">${X.need(c.need)}</a></h3><p>${s?X.place(s):`${esc(c.area)} · ${esc(c.pin)}`}</p><p class="cv-wait4">${s&&s.status!=='removed'?X.waits(s):''}</p><p>${s?`<span class="pill">${C.status(s)}</span> ${X.daysText(s.days)}`:c.gone?L('Removed','हटाई गई'):L('Could not check it just now.','अभी जांच नहीं हो सकी।')}</p><p class="small">${esc(c.code)}, ${day(c.on)}</p></li>`};
+ box.innerHTML=`${X.langBtn()}<p class="ar-row"><a class="btn" href="/track">${L('My slips','मेरी पर्चियां')}</a></p>${C.html(t,{today:X.today(),me:has(metooKey),tapped:has(tapKey),mine:t.mine?mineOf():null,push:X.CFG.pushKey,said})}${t.status==='removed'?lists():''}`}
+// a slip: what this phone keeps, on paper. One mark for every day it has waited, 60 at most.
+const paper=h=>`<li><i class="slot"></i><div class="out"><div class="paper">${h}</div></div></li>`,ticks=n=>n>0?`<p class="ticks" aria-hidden="true">${'<i></i>'.repeat(Math.min(n,60))}</p>`:'';
+const row=c=>{const s=c.live,n=s?s.days:X.days(c.on,X.today());return paper(`<h3><a href="/track/${esc(c.code)}${X.hi?'?hi':''}">${X.need(c.need)}</a></h3><p>${s?X.place(s):`${esc(c.area)} · ${esc(c.pin)}`}</p>${s&&s.status!=='fixed'&&s.status!=='removed'?ticks(n):''}<p class="cv-wait4">${s&&s.status!=='removed'?X.waits(s):''}</p><p>${s?`<b>${C.status(s)}</b>, ${X.daysText(s.days)}`:c.gone?L('Removed','हटाई गई'):L('Could not check it just now.','अभी जांच नहीं हो सकी।')}</p><p class="small">${esc(c.code)}, ${day(c.on)}</p>`)};
+// the official complaint numbers saved on Get help (nearme.js, livable-complaints). That page also asks whether it is fixed, so the slip leads there.
+const saved=()=>{try{return JSON.parse(X.keep.get('livable-complaints')||'[]').filter(c=>c&&N.byId(c.need)&&/^\d{4}-\d\d-\d\d$/.test(c.on)&&typeof c.no==='string')}catch(e){return []}};
+const kept=c=>{const n=X.days(c.on,X.today());return paper(`<h3>${esc(X.T(N.byId(c.need),'name'))}</h3>${ticks(n)}<p>${n<1?L('Complained today','आज शिकायत की'):L(`Waiting ${X.daysText(n)}`,`${X.daysText(n)} से इंतज़ार`)}</p><p>${L('Complaint number','शिकायत नंबर')} <b>${esc(c.no)}</b><br><span class="small">${day(c.on)}${c.to==='cm'?`, ${L('CM Helpline','सीएम हेल्पलाइन')}`:''}</span></p><p><a class="btn iv" href="${c.city==='bhopal'?L('/','/hi/'):'/nearme/'+esc(c.city)}?need=${esc(c.need)}">${L('Is it fixed?','ठीक हुआ?')}</a></p>`)};
+const none=()=>`<ul class="slips">${paper(`<h2>${L('No slips yet','अभी कोई पर्ची नहीं')}</h2><p>${L('When an office gives you a complaint number, save it from the answer page. It is kept here, with the days counted.','जब दफ्तर शिकायत नंबर दे, उसे जवाब वाले पेज से यहाँ रखें। दिन अपने आप गिने जाएंगे।')}</p><p class="ar-more"><a class="btn iv" href="${L('/','/hi/')}">${L('Get help','मदद')}</a><a class="btn" href="/report">${L('Report a problem','समस्या बताएं')}</a></p>`)}</ul>`;
 const lists=()=>X.find(),drawn=/^\/track\/[^/]/.test(location.pathname)&&!!$('tkNext'); // the server has already written this case: it stays until the fresh answer replaces it
 const lang=()=>{document.documentElement.lang=L('en','hi');X.say()};
 // /track: the server's list stays; this phone's own cases go above it
 async function mine(){const l=X.mine(),e=$('tkMine');if(X.hi&&!/[?&]hi\b/.test(location.search))return location.replace(`/track${location.search}${location.search?'&':'?'}hi`);
- const show=()=>{e.innerHTML=`<p class="ar-row">${X.langBtn()}<a class="btn iv" href="/report">${L('Report a problem','समस्या बताएं')}</a></p>${l.length?`<h2>${L('My cases','मेरी शिकायतें')}</h2><p class="small">${L('Kept on this phone only.','सिर्फ इसी फ़ोन पर रखी हैं।')}</p><ul class="cv-cards">${l.map(row).join('')}</ul>`:''}`};
+ const show=()=>{const k=saved();e.innerHTML=`${X.langBtn()}${k.length+l.length?`<ul class="slips">${k.map(kept).join('')}${l.map(row).join('')}</ul><p class="ar-more"><a class="btn iv" href="/report">${L('Report a problem','समस्या बताएं')}</a></p>`:none()}`};
  show();if(!l.length)return;
  try{const rows=await X.list({code:`in.(${l.map(c=>c.code).join(',')})`});for(const c of l){c.live=rows.find(r=>r.code===c.code);c.gone=!c.live}show()}catch(e){}}
 async function load(first){
  lang();if(!code)return mine();
  if(first&&!drawn){$('tkT').textContent=code;box.innerHTML=`<p class="state ld" aria-label="${L('Loading','खुल रहा है')}"></p>`}
  try{t=await X.rpc('complaint_track',{p_code:code,p_owner:X.owner(code)});code=t.code;one();if(location.hash==='#abuse'&&$('tkBad'))$('tkBad').click();return true}
- catch(e){if(first&&drawn&&e.message==='network')return;box.innerHTML=`<p class="ar-row">${X.langBtn()}</p><p role="alert">${X.wrong(e)}</p>${e.message==='not_found'?lists():`<p><button type="button" class="btn iv" id="tkRe">${L('Try again','फिर कोशिश करें')}</button></p>`}`}}
+ catch(e){if(first&&drawn&&e.message==='network')return;box.innerHTML=`${X.langBtn()}<p role="alert">${X.wrong(e)}</p>${e.message==='not_found'?lists():`<p><button type="button" class="btn iv" id="tkRe">${L('Try again','फिर कोशिश करें')}</button></p>`}`}}
 const act=async(f,b,ok,then)=>{const m=$('tkMsg');try{const r=await X.rpc(f,b);if(then)then();said=typeof ok==='function'?ok(r):ok;await load();said='';const n=$('tkMsg');if(n)n.scrollIntoView({block:'center'});return r}catch(e){m.textContent=X.wrong(e);m.scrollIntoView({block:'center'})}};
 const mine1=o=>({p_code:code,p_owner:X.owner(code),...o});
 

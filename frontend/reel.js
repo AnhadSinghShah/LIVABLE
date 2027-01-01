@@ -37,10 +37,7 @@ async function read(base,fn,p){
 
 /* ---------- card pieces ---------- */
 const lab=v=>v&&LABELS[v]?`<span class="lab ${v}">${LABELS[v]}</span>`:`<span class="lab none">Not yet labelled</span>`;
-// wrap numbers so they can count up when the card arrives (text stays correct without JS)
-// dates and years are left alone: a counting year looks like a glitch
-const nums=t=>/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/.test(t)?esc(t):esc(t).replace(/(?<![A-Za-z\d.])\d[\d,]*(\.\d+)?(?![A-Za-z\d])/g,m=>/^(19|20)\d\d$/.test(m)?m:`<span class="n" data-count="${m}">${m}</span>`);
-const factsHtml=f=>f&&f.length?`<dl class="facts">${f.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${nums(v)}</dd></div>`).join('')}</dl>`:'';
+const factsHtml=f=>f&&f.length?`<dl class="facts">${f.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:'';
 const actions=(c)=>`<div class="acts">
  ${c.topic?`<button type="button" class="act fol" data-follow="${esc(c.topic)}" aria-pressed="${follows.has(c.topic)}">${follows.has(c.topic)?'Following':'Follow'} ${esc(TOPICS[c.topic]||'')}</button>`:''}
  <button type="button" class="act" data-share="${esc(c.id)}">Share</button><button type="button" class="act" data-story="${esc(c.id)}">Story picture</button></div>`;
@@ -51,8 +48,7 @@ function cardHtml(c){
  return `<section class="card t-${esc(c.type)}${sample?' sample':''}" id="card-${esc(c.id)}" data-id="${esc(c.id)}" aria-roledescription="card">
  <div class="ci">
   <p class="kick">${sample?'<span class="smp">Sample · format preview, no real data</span>':''}${esc(c.kicker)}</p>
-  <h2 ${c.lang?`lang="${esc(c.lang)}"`:''}>${c.type==='desk'?esc(c.title):nums(c.title)}</h2>
-  ${c.sub?`<p class="sub" ${c.subLang?`lang="${esc(c.subLang)}"`:''}>${c.sub}</p>`:''}
+  ${c.sub?`<h2 class="sub">${c.sub[0]}</h2><details class="og"><summary>${c.sub[1]}. See the original</summary><p class="pub" lang="${esc(c.lang)}">${esc(c.title)}</p></details>`:`<h2 ${c.lang?`lang="${esc(c.lang)}"`:''}>${esc(c.title)}</h2>`}
   ${c.html||''}
   ${c.body?`<p class="body">${esc(c.body)}</p>`:''}
   ${factsHtml(c.facts)}
@@ -80,7 +76,7 @@ async function airCard(){
  const title=over.length?`${over.length} of ${verdicts.length} 24-hour averages are above India's limit right now.`
   :verdicts.length?`All ${verdicts.length} 24-hour averages are within India's limit.`
   :`Dirtiest reading now: ${STD[worst.pollutant].name} ${Math.round(worst.value)} at ${worst.station_name.split(',')[0]}.`;
- const tbl=`<table class="air"><thead><tr><th>Station</th><th>PM2.5</th><th>PM10</th></tr></thead><tbody>${stations.map(st=>{const g=p=>{const r=rows.find(x=>x.station_name===st&&x.pollutant===p);return r?`<span class="n ${r.value>STD[p].lim?'hi':''}" data-count="${Math.round(r.value)}">${Math.round(r.value)}</span><i class="bar${r.value>STD[p].lim?' hi':''}" data-w="${Math.min(1,r.value/STD[p].lim/2).toFixed(3)}"><b></b></i>`:'—'};return`<tr><td>${esc(st.split(',')[0])}</td><td>${g('pm25')}</td><td>${g('pm10')}</td></tr>`}).join('')}</tbody></table>
+ const tbl=`<table class="air"><thead><tr><th>Station</th><th>PM2.5</th><th>PM10</th></tr></thead><tbody>${stations.map(st=>{const g=p=>{const r=rows.find(x=>x.station_name===st&&x.pollutant===p);return r?`<span class="n ${r.value>STD[p].lim?'hi':''}">${Math.round(r.value)}</span><i class="bar${r.value>STD[p].lim?' hi':''}" data-w="${Math.min(1,r.value/STD[p].lim/2).toFixed(3)}"><b></b></i>`:'—'};return`<tr><td>${esc(st.split(',')[0])}</td><td>${g('pm25')}</td><td>${g('pm10')}</td></tr>`}).join('')}</tbody></table>
  <p class="note">Bars: the tick in the middle is India's 24-hour limit. Latest hourly readings, µg/m³, ${esc(fmtTime(worst.measured_at))} ${esc(fmtDate(worst.measured_at))}. India's 24-hour limits: PM2.5 ${STD.pm25.lim}, PM10 ${STD.pm10.lim}. ${verdicts.length?'':'One hour is not a 24-hour average, so no reading is judged yet; numbers above the limit are only highlighted.'}</p>`;
  return {id:'air-now',kind:'live',type:'air',kicker:'Air, measured now',title,html:tbl,label:'officially_reported',
   sources:[{name:`${[...new Set(rows.map(r=>r.operator).filter(Boolean))].join(', ')||'State pollution board'} stations via OpenAQ`,url:'https://explore.openaq.org/'}],topic:'air_pollution'}}
@@ -94,15 +90,15 @@ async function newsCards(skipUrls){
  // Hindi stories still waiting for translation are counted, not shown
  const garbled=t=>/(\b\w+\b)(\W+\1\b){3,}/i.test(t||'');
  const english=d=>d.language==='en'||(d.title_en&&!garbled(d.title_en));
- const useful=docs.filter(d=>english(d)&&!(d.topics||[]).includes('crime_safety')&&!skipUrls.has(d.url));
- const rank=d=>((d.topics||[]).some(t=>follows.has(t))?2:0)+((d.topics||[]).length?1:0);
+ const useful=docs.filter(d=>english(d)&&window.LIVABLE_CALM(d)&&!skipUrls.has(d.url));
+ const rank=d=>((d.topics||[]).some(t=>follows.has(t))?8:0)+window.LIVABLE_RANK(d,city); // the same order as Today on /city
  const pick=useful.slice().sort((a,b)=>rank(b)-rank(a)||new Date(b.sort_date)-new Date(a.sort_date)).slice(0,6);
  const cards=pick.map(d=>{
   const tr=d.language!=='en'&&d.title_en;
   const when=d.published_at?fmtDate(d.published_at):`date not given, first seen ${fmtDate(d.source_seen_at)}`;
   return {id:'doc-'+d.id,kind:'live',type:'desk',kicker:`Local desk · ${d.publisher||''}`,
    title:d.title,lang:d.language,
-   sub:tr?`<span class="orig">${esc(d.title_en.replace(/^[A-Za-z ]{3,20} News\s+/,''))}</span> <span class="mt">${String(d.title_en_method||'').startsWith('human:')?'Translated by LIVABLE':'Machine-translated'}</span>`:'',subLang:tr?'en':'',
+   sub:tr?[esc(d.title_en.replace(/^[A-Za-z ]{3,20} News\s+/,'')),String(d.title_en_method||'').startsWith('human:')?'Translated by LIVABLE':'Translated by machine']:null,
    label:d.verification,sources:[{name:`${d.publisher||'Publisher'}, ${when}`,url:d.url}],
    topic:(d.topics||[])[0]||null}});
  const waiting=docs.filter(d=>!english(d)&&!skipUrls.has(d.url)).length;
@@ -130,7 +126,7 @@ const introHtml=n=>`<section class="card c-intro" id="card-intro">${introPic()}<
   <p class="kick">Know your city · ${esc(CITYN[city])}</p>
   <h2 id="introN">${n==null?'Reading the public record…':`${n} cards. About ${mins(n)} minute${mins(n)>1?'s':''}.`}</h2>
   <p class="body">${HAND.some(c=>c.city===city&&c.kind==='record')?'Measured air, follow-ups on money and promises, and local stories':'Air from official stations when they report, and local stories'} from the city's papers, in English or with an English translation. Every card says where it came from and how sure we are.</p>
-  ${city==='bhopal'?'':`<p class="status">${esc(CITYN[city])} is in Beta. Parts LIVABLE has not checked yet are left out.</p>`}<p class="hint" aria-hidden="true">Swipe up ↑</p>${introCredit()}</div></section>`;
+  ${city==='bhopal'?'':`<p class="status">${esc(CITYN[city])} is in Beta. Parts LIVABLE has not checked yet are left out.</p>`}<p class="hint" aria-hidden="true">Tap Next, or swipe up</p>${introCredit()}</div></section>`;
 const endHtml=()=>`<section class="card c-end" id="card-end"><div class="ci">
   <p class="kick">You're caught up</p><h2>Come back tomorrow. We'll show you only what changed.</h2>
   <p class="body">Follow what matters to you and those cards come first.</p>
@@ -178,17 +174,9 @@ async function build(){
 
 /* ---------- motion: cards build in as they arrive ---------- */
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function countUp(el){
- const raw=el.dataset.count,dec=(raw.split('.')[1]||'').length,commas=raw.includes(','),to=parseFloat(raw.replace(/,/g,''));
- if(!isFinite(to)||still)return;
- const fmt=v=>commas?v.toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec}):v.toFixed(dec);
- const t0=performance.now(),dur=900+Math.min(600,String(Math.round(to)).length*90);
- const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(step);else el.textContent=raw};
- requestAnimationFrame(step)}
 function arrive(card){
  const ci=card.querySelector('.ci');if(ci)ci.classList.toggle('more',ci.scrollHeight>ci.clientHeight+4);
  if(card.classList.contains('in'))return;card.classList.add('in');
- card.querySelectorAll('[data-count]').forEach((el,i)=>setTimeout(()=>countUp(el),still?0:250+i*60));
  card.querySelectorAll('.bar[data-w]').forEach((b,i)=>setTimeout(()=>b.firstElementChild.style.width=(parseFloat(b.dataset.w)*100)+'%',still?0:300+i*70))}
 
 /* ---------- progress, keys ---------- */
@@ -197,18 +185,22 @@ function setupProgress(){
  const cards=[...document.querySelectorAll('.card')],prog=$('#prog');
  prog.innerHTML=cards.map(()=>'<i></i>').join('');
  io&&io.disconnect();
- io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=cards.indexOf(e.target);arrive(e.target);cards.forEach(c=>c.classList.toggle('on',c===e.target));[...prog.children].forEach((x,j)=>{x.classList.toggle('on',j<=k);x.classList.toggle('cur',j===k)});
+ io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=cards.indexOf(e.target);arrive(e.target);cards.forEach(c=>c.classList.toggle('on',c===e.target));[...prog.children].forEach((x,j)=>{x.classList.toggle('on',j<=k);x.classList.toggle('cur',j===k)});steps(k,cards.length);
   if(e.target.id&&build.done)history.replaceState(null,'',`?city=${city}${e.target.id==='card-intro'?'':'#'+e.target.id}`)}},{threshold:.6});
  cards.forEach(c=>io.observe(c))}
 // the fade at the foot of a long card goes once the reader reaches the end of it
 document.addEventListener('scroll',e=>{const ci=e.target;if(ci.classList&&ci.classList.contains('ci'))ci.classList.toggle('more',ci.scrollTop+ci.clientHeight<ci.scrollHeight-8)},true);
-addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
- const r=$('#reel');if(['ArrowDown','j','PageDown',' '].includes(e.key)){e.preventDefault();r.scrollBy({top:r.clientHeight,behavior:'smooth'})}
- if(['ArrowUp','k','PageUp'].includes(e.key)){e.preventDefault();r.scrollBy({top:-r.clientHeight,behavior:'smooth'})}});
+// every card can be reached with a plain button; swiping is a second way
+const step=n=>{const r=$('#reel');r.scrollBy({top:n*r.clientHeight,behavior:still?'auto':'smooth'})};
+function steps(k,n){$('#at').textContent=k&&k<n-1?`${k} of ${n-2}`:'';if(k)$('#since').hidden=true;$('[data-step="-1"]').disabled=!k;$('[data-step="1"]').disabled=k>=n-1}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b)step(+b.dataset.step)});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,button,summary,a')&&[' ','Enter'].includes(e.key))return;
+ if(['ArrowDown','j','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}
+ if(['ArrowUp','k','PageUp'].includes(e.key)){e.preventDefault();step(-1)}});
 
 /* ---------- follow, share, city ---------- */
-// a headline as written: a number still counting up on screen has its final value in data-count
-const titleOf=(el,q='h2')=>{const h=el.querySelector(q).cloneNode(true);h.querySelectorAll('[data-count]').forEach(n=>{n.textContent=n.dataset.count});return h.textContent.trim()};
+const headQ=el=>el.querySelector('.pub')?'.pub':'h2'; // a shared headline is the paper's own, never a translation
+const titleOf=(el,q=headQ(el))=>el.querySelector(q).textContent.trim();
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
 document.addEventListener('click',async e=>{
  const f=e.target.closest('[data-follow]');
@@ -219,14 +211,14 @@ document.addEventListener('click',async e=>{
  const y=e.target.closest('[data-story]');
  if(y){const card=document.getElementById('card-'+y.dataset.story),txt=q=>{const x=card.querySelector(q);return x?x.textContent.replace(/\s+/g,' ').trim():''},url=`https://livable.today/reel?city=${city}#${card.id}`;
   y.disabled=true;
-  try{if(await LIVABLE_CARD({kick:`${CITYN[city]} · ${txt('.kick')}`,title:titleOf(card),rows:[['English',txt('.sub .orig')&&`${txt('.sub .orig')} (${txt('.sub .mt')})`],...[...card.querySelectorAll('.facts div')].slice(0,3).map(d=>[d.querySelector('dt').textContent,titleOf(d,'dd')])].filter(r=>r[1]),
+  try{if(await LIVABLE_CARD({kick:`${CITYN[city]} · ${txt('.kick')}`,title:titleOf(card),rows:[['English',txt('h2.sub')&&`${txt('h2.sub')} (${txt('.og summary').split('.')[0]})`],...[...card.querySelectorAll('.facts div')].slice(0,3).map(d=>[d.querySelector('dt').textContent,titleOf(d,'dd')])].filter(r=>r[1]),
    label:`${txt('.lab')}. Source: ${[...card.querySelectorAll('.src li')].map(l=>l.textContent.trim()).join('; ')||'see the card'}. Made ${fmtDate(new Date())}.`,note:'Know your city, with sources:',url:'https://livable.today/reel',file:`livable-${city}`,text:`${titleOf(card)}\n${url}`})==='saved')toast('Picture saved to your downloads.')}
   catch(err){toast('Could not make the picture. Take a screenshot instead.')}
   y.disabled=false;return}
  const s=e.target.closest('[data-share]');
  if(s){const id=s.dataset.share,card=id==='reel'?null:document.getElementById('card-'+id);
   const url=new URL(location.href);url.search='?city='+city;url.hash=card?card.id:'';
-  const title=card?card.querySelector('h2').textContent:`LIVABLE: know ${CITYN[city]}`;
+  const title=card?titleOf(card):`LIVABLE: know ${CITYN[city]}`;
   const text=card?`${title} (via LIVABLE, with sources)`:`Swipe through ${CITYN[city]}: measured air, follow-ups and local stories, every card sourced.`;
   try{if(navigator.share){await navigator.share({title,text,url:url.href});return}
    await navigator.clipboard.writeText(`${text}\n${url.href}`);toast('Link copied. Paste it in WhatsApp.')}catch(err){}

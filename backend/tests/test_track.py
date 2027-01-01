@@ -142,7 +142,7 @@ def test_messages_carry_nothing_and_are_off_without_a_key():
 def test_the_plain_file_still_answers_if_functions_are_off():
     assert "/track/* /track 200" in (SITE / "_redirects").read_text()
     html = (SITE / "track.html").read_text(encoding="utf-8")
-    assert not re.search(r'(?:href|src)="(?!/|https?:|#|tel:|data:|mailto:)', html)  # /track/<code> would turn a relative address into /track/styles.css
+    assert not re.search(r'(?:href|src)="(?!/|\?|https?:|#|tel:|data:|mailto:)', html)  # /track/<code> would turn a relative address into /track/styles.css
 
 
 def test_my_reports_is_offered_everywhere():

@@ -25,7 +25,7 @@ let city=CITYN[qcity]?qcity:'bhopal';
 /* ---------- dates, always shown in India time ---------- */
 const TZ='Asia/Kolkata';
 // formatters are made once: building one is slow and these run for every story on the page
-const YF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,year:'numeric'}),DM=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short'}),DMY=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short',year:'numeric'}),TF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true});
+const YF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,year:'numeric'}),DM=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short'}),DMY=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,day:'numeric',month:'short',year:'numeric'}),TF=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true}),DAY=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}),ATHI=new Intl.DateTimeFormat('hi-IN',{timeZone:TZ,day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}),DAYHI=new Intl.DateTimeFormat('hi-IN',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});
 const yearOf=d=>YF.format(d);
 const fmtDate=v=>{if(!v)return'';const d=new Date(v.length===10?v+'T12:00:00+05:30':v);if(isNaN(d))return'';return (yearOf(d)!==yearOf(new Date())?DMY:DM).format(d)};
 const fmtTime=v=>{const d=new Date(v);return isNaN(d)?'':TF.format(d).replace(/\s?(am|pm)/i,(m,a)=>' '+a.toLowerCase())};
@@ -103,7 +103,7 @@ async function loadAir(){
  const day24=rpc('air_quality_series',{city:CITYN[c],pollutant:'pm25',hours:24}).catch(()=>[]); // asked for at the same time, not after
  let rows;
  try{rows=await rpc('latest_air_quality',{city:CITYN[c]})}
- catch(e){if(c!==city)return;T.air={city,fail:true};drawToday();if(kept(box))box.querySelector('.chart').remove();else box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
+ catch(e){if(c!==city)return;T.air={city,fail:true};drawToday();if(kept(box))box.querySelector('.chart')?.remove();else box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
  if(c!==city)return; // the city changed while this was loading
  const pm=(rows||[]).filter(r=>r.pollutant==='pm25'&&r.is_measured!==false&&r.value!=null);
  if(!pm.length){T.air={city,none:true};drawToday();box.innerHTML=`<p class="state">No fine dust reading has been published for ${esc(CITYN[c])} yet.</p>`;return}
@@ -145,14 +145,11 @@ function chart(s){
 
 /* ---------- motion: things count up and draw in when they come into view ---------- */
 const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
-function countUp(el){const n=+el.dataset.n;if(!isFinite(n))return;if(RMQ.matches){el.textContent=nfmt(n);return}
- const t0=performance.now(),d=900;const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=nfmt(Math.round(n*e));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 const nfmt=v=>new Intl.NumberFormat('en-IN').format(v);
 function play(sec){if(!sec)return;
  if(!sec.classList.contains('seen')){return} // runs when the section scrolls into view
  sec.classList.remove('play');void sec.offsetWidth;sec.classList.add('play');
- for(const el of sec.querySelectorAll('.cnt'))countUp(el);
- for(const el of sec.querySelectorAll('.nbig')){const v=+el.textContent.replace(/[^\d]/g,'');if(el.textContent.trim()&&/^\s*[\d,]+\s*$/.test(el.textContent)){el.dataset.n=v;countUp(el)}}}
+}
 // any part of a section in view counts: a share of a tall section (the feed, after Show more) could never be reached, leaving it blank
 const seenIO=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){en.target.classList.add('seen');play(en.target);seenIO.unobserve(en.target)}},{rootMargin:'0px 0px -10% 0px'});
 for(const el of $$('.sec'))seenIO.observe(el);
@@ -166,6 +163,7 @@ const ago=v=>{const h=hoursAgo(v);return h<1?'less than an hour ago':h<24?`${Mat
 const headOf=d=>d.title_en&&d.language!=='en'?d.title_en:d.title;
 const headHtml=d=>`<span lang="${esc(d.language||'en')}">${esc(d.title)}</span>`;
 const readable=d=>(d.language||'en')==='en'||!!d.title_en;
+const unasked=d=>readable(d)&&window.LIVABLE_CALM(d); // for every list a person did not search for
 // The "last visit" stays fixed for this browsing session, so a reload does not wipe out what is new.
 function lastVisit(c){const k='livable-sincebase-'+c;let v=null;try{v=sessionStorage.getItem(k)}catch(e){}
  if(v===null){v=store.get('livable-lastseen-'+c,null)||'';try{sessionStorage.setItem(k,v)}catch(e){}}return v||null}
@@ -175,73 +173,91 @@ async function loadToday(){
  try{const rows=await rpc('search_documents',{city:CITYN[c],date_from:isoDaysAgo(Math.ceil(since)),lim:100});if(c!==city)return;
   T.news={rows:rows||[],full:(rows||[]).length>=100}}catch(e){if(c!==city)return;T.news={fail:e}}
  drawToday()}
-const airLine=a=>`<b>${Math.round(a.now)} µg/m³ · ${band(a.now)[1]}</b>`;
-function drawToday(){
- const L=[],row=(k,html,href,cls='')=>L.push(`<li${cls?` class="${cls}"`:''}><span class="k">${k}</span><p>${html}</p>${href?`<a class="go" href="${href}" aria-label="More: ${esc(k)}">→</a>`:''}</li>`);
- const a=T.air&&T.air.city===city?T.air:null;
- if(!a)row('Air','<span class="ld" aria-label="Loading"></span>');
- else if(a.fail||a.none)row('Air',`<span class="small">${a.none?'No official fine dust reading for '+esc(CITYN[city])+' yet.':'Air readings could not load just now.'}</span>`);
- else row('Air',`${airLine(a)} <span class="small">${esc(fmtWhen(a.when))}.</span>${a.stale?' <span class="small">No newer reading yet.</span>':''}`,'#air');
- const n=T.news;
- if(!n)row('News','<span class="ld" aria-label="Loading"></span>');
- else if(n.fail)row('News',`<span class="small">${esc(failText(n.fail,'News stories'))}</span>`);
- else{
-  const day=n.rows.filter(d=>hoursAgo(d.sort_date)<=24),plus=n.full&&day.length===n.rows.length?'+':'';
-  const tc={};for(const d of day)for(const t of d.topics||[])tc[t]=(tc[t]||0)+1;
-  const top=Object.entries(tc).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([t])=>topicName(t));
-  const list=top.length>1?top.slice(0,-1).join(', ')+' and '+top[top.length-1]:top[0];
-  row('News',day.length?`<b>${day.length}${plus}</b> local ${day.length===1?'story':'stories'} in the last 24 hours${list?`, most about ${esc(list)}`:''}.`:`No new stories tagged ${esc(CITYN[city])} in the last 24 hours.`,'#news');
-  if(T.last){const nw=n.rows.filter(d=>new Date(d.collected_at)>new Date(T.last)).length;
-   row('Since you',nw?`<b>${nw}${n.full?'+':''}</b> new since your last visit, ${esc(ago(T.last))}.`:`Nothing new since your last visit, ${esc(ago(T.last))}.`,nw?'#news':'')}
-  else row('Since you','<span class="small">Next visit, this line shows what is new.</span>');
-  if(follows.size){const mine=n.rows.filter(d=>readable(d)&&(d.topics||[]).some(t=>follows.has(t))).slice(0,3);
-   row('For you',mine.length?`<span class="fy">${mine.map(d=>{const u=safeUrl(d.url);return `<span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)} ${enLine(d)} <span class="small">${esc(topicName((d.topics||[]).find(t=>follows.has(t))))} · ${esc(fmtDate(d.sort_date))}</span></span>`}).join('')}</span>`
-    :`<span class="small">Nothing new lately about ${esc([...follows].map(topicName).join(', '))}.</span>`)}
+function drawToday(){const n=T.news;drawCards(n);drawStories(n);drawIndex(n,T.air&&T.air.city===city?T.air:null)}
+// what each line of the record says while it is closed: a figure the section inside explains, with its source and date
+function drawGlance(a){
+ const hi=hiNow(), pending=hi?'लोड हो रहा है':'Loading', missing=hi?'उपलब्ध नहीं':'Unavailable';
+ const dust=$('#ixAir [data-made]');
+ let pm=null, stamp=a?missing:pending;
+ if(a&&Number.isFinite(a.now)){
+  pm=Math.round(a.now);
+  stamp=(a.stale?(hi?'पिछला · ':'Last · '):'')+fmtWhen(a.when);
+ }else if(city==='bhopal'&&dust&&$('#ixAirS [data-made]')){
+  const match=dust.textContent.match(/([0-9]+) µg/);
+  if(match){pm=match[1];stamp=(hi?'पिछला · ':'Last · ')+$('#ixAirS').textContent.split('. ').pop()}
  }
- if(n&&!n.fail||!kept($('#tdList')))$('#tdList').innerHTML=L.join('');
- // when LIVABLE last found a story for this city, not when the page was opened
- const got=n&&!n.fail&&n.rows.length?n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,''):'';
- $('#tdUpd').textContent=got?`Newest story collected ${fmtWhen(got)}`:'';
- drawLatest(n);drawCards(n);
- drawSwipe(n,a);heroFact(a)}
-// Swipe through today, previewed on the home page: the first cards of the city's swipe view, built from the same
-// air reading and stories as Pulse. Nothing is written for the preview; a card that has no data is left out.
-let swTimer=0,swOn=false;
-function drawSwipe(n,a){const href=`reel?city=${city}`;for(const el of $$('#swDeck,#heroSwipe'))el.href=href;
- const C=[],box=$('#swCards'),list=$('#swList');
- if(a&&a.worst)C.push(`<span class="swk">Air · official ${a.n>1?'stations':'station'}</span><span class="swv"><b>${Math.round(a.now)}</b> µg/m³</span><span class="swh">Fine dust: ${band(a.now)[1].toLowerCase()}</span><span class="sws">${a.n>1?`Average of ${a.n} stations`:esc(stn(a.worst.station_name))} · ${esc(fmtWhen(a.when))}</span>`);
- if(!n||n.fail&&kept(list)){if(box&&!kept(box)){$('#swDeck').classList.toggle('hide',!C.length);box.innerHTML=`<span class="swc">${C[0]||''}</span>`;swK()}return} // no deck until there is something to put on a card
- if(!n.fail)for(const {d} of dedupe(n.rows.filter(readable)).slice(0,4-C.length))
-  C.push(`<span class="swk">${esc((d.topics||[])[0]?topicName(d.topics[0]):'Local news')} · ${esc(ago(d.sort_date))}</span><span class="swh">${headHtml(d)}</span>${enLine(d)}<span class="sws">${esc(d.publisher||'')} ${lab(d.verification)}</span>`);
- list.innerHTML=n.fail?`<li class="state">${esc(failText(n.fail,'News stories'))}</li>`:dedupe(n.rows.filter(readable)).slice(0,+list.dataset.n||10).map(storyRow).join('')||`<li class="state">No new stories tagged ${esc(CITYN[city])} lately.</li>`;
- const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?`Updated ${fmtWhen(got)}`:''; // when LIVABLE last collected a story, not when the page was opened
- if(!box)return; // the home page has the list only
- $('#swDeck').setAttribute('aria-label',`Open Swipe through today for ${CITYN[city]}`);
- $('#swDeck').classList.toggle('hide',!C.length);
- box.innerHTML=C.map(h=>`<span class="swc">${h}</span>`).join('');swK();swCycle()}
-const swK=()=>[...$('#swCards').children].forEach((c,i)=>c.style.setProperty('--k',i)); // CSSOM, not a style attribute: the CSP forbids those
-// the top card slides up and goes to the back every few seconds, only while the deck is on screen and not hovered
-function swCycle(){clearInterval(swTimer);if(RMQ.matches||!swOn)return;
- swTimer=setInterval(()=>{const box=$('#swCards'),f=box.firstElementChild;if(!f||box.children.length<2||$('#swDeck').matches(':hover,:focus-visible'))return;
-  f.classList.add('out');setTimeout(()=>{f.classList.toggle('out',false);box.append(f);swK()},420)},3400)}
-if($('#swDeck'))new IntersectionObserver(es=>{swOn=es[es.length-1].isIntersecting;swOn?swCycle():clearInterval(swTimer)}).observe($('#swDeck'));
+ $('#dustValue').textContent=pm==null?'—':pm;
+ if(pm!=null){const unit=document.createElement('small');unit.textContent=' µg/m³';$('#dustValue').append(unit)}
+ $('#dustWhen').textContent=stamp;
+}
+// Keep the shortcut useful even with no live air or news response.
+function cityShortcut(){
+ const hi=hiNow(), prefix=hi?'hi/':'';
+ $('#early').textContent=hi?'बीटा · सीमित जानकारी':'Beta · Limited coverage';
+ const [kind,label,action,path]=city==='bhopal'
+  ?[hi?'बिजली':'Electricity',hi?'बिजली कटौती':'Power cuts',hi?'इलाके और समय':'Areas & times',prefix+'bhopal/power-cuts']
+  :city==='dehradun'
+   ?[hi?'स्थानीय मदद':'Local help',hi?'शहर के दफ्तर':'City offices',hi?'नंबर देखें':'Find a number',prefix+'dehradun/contacts']
+   :[hi?'स्थानीय मदद':'Local help',hi?'हेल्पलाइन':'Helplines',hi?'नंबर देखें':'Find a number','nearme/'+city+(hi?'?hi=1':'')];
+ $('#quickCity').href=path;
+ $('#quickKind').textContent=kind;
+ $('#quickLabel').textContent=label;
+ $('#quickAction').textContent=action;
+ $('#quickCity').classList.toggle('calls',city!=='bhopal');
+}
+function drawIndex(n,a){const put=(id,h)=>{const e=$('#ix'+id);if(e&&(h||!kept(e)))e.innerHTML=h};
+ if(a){if(a.none)$('#ixAir').innerHTML='';else put('Air',a.fail?'':`${band(a.now)[1]}, at ${Math.round(a.now)} µg/m³`);put('AirS',a.none?'No official reading yet':a.fail?'':`Fine dust, ${a.n>1?`average of ${a.n} stations`:esc(stn(a.worst.station_name))}. ${esc(fmtWhen(a.when))}${a.stale?', no newer reading':''}`)}else{put('Air','');if(!kept($('#ixAirS')))put('AirS','Fine dust, official stations')}
+ if(n&&!n.fail){
+  const k=n.rows.filter(d=>hoursAgo(d.sort_date)<=24).length;
+  const storyCount=String(k)+(n.full&&k===n.rows.length?'+':'');
+  put('News',`${storyCount} ${k===1?'story':'stories'} in 24 hours`);
+ }else put('News','');
+ for(const [id,type] of [['Open','followup'],['Money','money']]){const c=HANDC(type);$('#ix'+id).closest('details').hidden=!c;if(c){put(id,esc(c.index[0]));put(id+'S',`${esc(c.index[1])}. ${LABELS[c.label]}`)}}
+ drawGlance(a);
+ const w=beta()?'':ward();if(w){$('#ixWard').textContent=w;delete $('#ixWard').dataset.hi;$('#ixWardA').href='bhopal/ward/'+w}}
+// the ward this phone keeps from the home page: read here, never sent
+const ward=()=>{try{const w=localStorage.getItem('livable-ward-bhopal')||'';return /^\d{1,2}$/.test(w)&&+w>0&&+w<86?w:''}catch(e){return ''}};
+// Today: one lead with the rest under More, one language at a time, nothing to swipe. The order is LIVABLE_RANK (calm.js), topics a person follows first.
+const hiNow=()=>$('#hdLang').lang==='en'; // the button names the other language
+const LABELS_HI={verified:'सत्यापित',officially_reported:'आधिकारिक स्रोत से',independently_reported:'स्वतंत्र रिपोर्ट',citizen_submitted:'नागरिक ने भेजी',unconfirmed:'अपुष्ट',disputed:'विवादित',no_public_update_found:'कोई सार्वजनिक अपडेट नहीं मिला'};
+const TOPICS_HI={air_pollution:'हवा',water_sanitation:'पानी और नाली',lakes_rivers:'तालाब और नदियां',trees_forests_wildlife:'पेड़ और वन्यजीव',waste_cleanliness:'कचरा',roads_transport:'सड़क और परिवहन',housing_land_construction:'ज़मीन और निर्माण',disaster_weather:'मौसम',health:'स्वास्थ्य',power_electricity:'बिजली',civic_governance:'नगर सरकार',education:'शिक्षा'};
+const agoHi=v=>{const h=Math.round(hoursAgo(v));return h<1?'एक घंटे से कम पहले':h<24?`${h} घंटे पहले`:h<48?'कल':`${Math.round(h/24)} दिन पहले`};
+const figs=d=>`${d.title} ${d.title_en||''}`.match(/\d[\d,]*\d(?= ?(?:crore|lakh|करोड़|लाख))/gi)||[];
+function todayRow({d,all},i,lead){const hi=hiNow(),tr=!hi&&inEnglish(d),u=safeUrl(d.url),t=(d.topics||[]).find(x=>follows.has(x))||(d.topics||[])[0],id='td'+i,c=window.LIVABLE_RANK.follow(d,city);
+ const more=all.map(x=>x.publisher).filter((v,k,a)=>v&&v!==d.publisher&&a.indexOf(v)===k),pub=d.publisher||(hi?'मूल स्रोत':'the original');
+ return `<p class="tk"><b>${esc(t?hi&&TOPICS_HI[t]||topicName(t):hi?'शहर':'Local news')}</b> ${esc(hi?agoHi(d.sort_date):ago(d.sort_date))}${follows.has(t)?` · ${hi?'आपका विषय':'you follow this'}`:''}</p>
+ <h3 id="${id}" lang="${esc(tr?'en':d.language||'en')}">${esc(tr?d.title_en:d.title)}</h3>
+ ${c?`<p class="tf"><b>${hi?'LIVABLE इस पर नज़र रख रहा है।':'LIVABLE is following this.'}</b> <span lang="en">${esc(c.title)}</span> <a href="#promises">${hi?'देखें, क्या बाकी है':'See what is still open'}</a></p>`:''}
+ <p class="tm">${hi?lab(d.verification).replace(LABELS[d.verification]||'Not yet labelled',LABELS_HI[d.verification]||'अभी लेबल नहीं'):lab(d.verification)}${u?`<a class="${lead?'btn iv':'tr'}" id="${id}a" aria-labelledby="${id}a ${id}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${hi?`${esc(pub)} पर पढ़ें`:`Read in ${esc(pub)}`}</a>`:''}</p>
+ ${tr?`<details class="og"><summary>${isMT(d)?'Translated by machine':'Translated by LIVABLE'}. See the original</summary><p lang="${esc(d.language)}">${esc(d.title)}</p></details>`:''}${more.length?`<p class="small">${hi?'यह खबर यहां भी':'Also in'}: ${esc(more.join(', '))}</p>`:''}`}
+function drawStories(n){$('#heroSwipe').href=`reel?city=${city}`;
+ const lead=$('#tdLead'),list=$('#swList'),more=$('#swMore');
+ if(!n||n.fail&&kept(lead)){if(!n&&!kept(lead)){
+  for(const node of $$('#tdDay,#swMade,#tdNew'))node.textContent='';
+  lead.innerHTML='<p class="state ld" aria-label="Loading"></p>';list.innerHTML=more.innerHTML=''}return}
+ const hi=hiNow(),day=hi?DAYHI:DAY;
+ $('#tdDay').textContent=day.format(new Date())+(hi?'।':'.');
+ const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?hi?`${ATHI.format(new Date(got))} तक की खबरें।`:`Updated ${dayNo(got)===dayNo(new Date().toISOString())?fmtTime(got):fmtWhen(got)}.`:''; // when LIVABLE last collected a story, not when the page was opened
+ const nw=T.last&&!n.fail?n.rows.filter(d=>new Date(d.collected_at)>new Date(T.last)).length:0,num=nw+(n.full&&nw===n.rows.length?'+':'');
+ $('#tdNew').innerHTML=!T.last||n.fail?'':nw?hi?`आपके पिछली बार आने के बाद <a href="#news">${num} नई खबरें</a>।`:`<a href="#news">${num} new</a> since your last visit, ${esc(ago(T.last))}.`:hi?'आपके पिछली बार आने के बाद कुछ नया नहीं।':`Nothing new since your last visit, ${esc(ago(T.last))}.`;
+ const mine=n.fail?[]:n.rows.filter(d=>unasked(d)&&hoursAgo(d.sort_date)<=24),of=d=>(d.topics||[]).some(t=>follows.has(t)),named=mine.some(namesCity),rows=named?mine.filter(d=>namesCity(d)||of(d)):mine; // a city desk also files state and national news
+ // one row per event, in the reader's language where a paper wrote it in that language; an original also goes before a machine's translation
+ const own=d=>(d.language||'en')===(hi?'hi':'en'),score=d=>named&&!namesCity(d)?-1:(of(d)?8:0)+window.LIVABLE_RANK(d,city)+(own(d)?hi?5:.5:0); // in Hindi a headline that can be read matters more than its subject
+ const S=dedupe(rows).map(o=>({d:o.all.find(own)||o.d,all:o.all})).sort((a,b)=>score(b.d)-score(a.d));
+ const top=[],rest=[];for(const o of S){const t=(o.d.topics||[])[0];(top.length<3&&!top.some(x=>x.d.topics[0]===t||figs(x.d).some(f=>figs(o.d).includes(f)))?top:rest).push(o)} // three subjects, not one subject three times
+ while(top.length<3&&rest.length)top.push(rest.shift());
+ lead.innerHTML=top.length?todayRow(top[0],0,true):`<p class="state">${n.fail?esc(failText(n.fail,'News stories')):hi?'आज शहर के बारे में कोई नई खबर नहीं।':`No new stories about ${esc(CITYN[city])} itself today. All news has the rest.`}</p>`;
+ list.innerHTML=top.slice(1).map((o,i)=>`<li>${todayRow(o,i+1)}</li>`).join('');
+ more.innerHTML=rest.slice(0,7).map((o,i)=>`<li>${todayRow(o,i+3)}</li>`).join('')}
+document.addEventListener('click',e=>{if(e.target.closest('#hdLang')){cityShortcut();drawToday()}});
 function storyRow({d,more}){const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}
-// Latest changes: newest readable stories, one per event. Two papers' headlines about the same thing share most words.
+// One row per event. Two papers' headlines about the same thing share most words.
 const sig=d=>new Set(headOf(d).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g)||[]);
 const same=(a,b)=>{let k=0;for(const w of a)if(b.has(w))k++;return k/Math.max(1,Math.min(a.size,b.size))>=.5};
-function dedupe(rows){const out=[];for(const d of rows){const s=sig(d),hit=out.find(o=>same(o.s,s));if(hit)hit.more.push(d.publisher);else out.push({d,s,more:[]})}return out}
+function dedupe(rows){const out=[];for(const d of rows){const s=sig(d),hit=out.find(o=>same(o.s,s));if(hit){hit.more.push(d.publisher);hit.all.push(d)}else out.push({d,s,more:[],all:[d]})}return out}
 const CITYW={bhopal:/bhopal|भोपाल/i,dehradun:/dehradun|doon|देहरादून|दून/i,delhi:/delhi|दिल्ली/i,mumbai:/mumbai|bombay|मुंबई/i,bengaluru:/bengaluru|bangalore|बेंगलुरु|बेंगलूरु|बेंगलुरू/i,lucknow:/lucknow|लखनऊ/i};
 const namesCity=d=>CITYW[city].test(`${d.title||''} ${d.title_en||''}`);
-function drawLatest(n){const box=$('#tdLatest');
- if(!n||n.fail&&kept(box)){if(!kept(box))box.innerHTML='<li class="state ld" aria-label="Loading"></li>';return}
- if(n.fail){box.innerHTML=`<li class="small">${esc(failText(n.fail,'The stories'))}</li>`;return}
- // a city desk also files state and national news; here prefer stories whose headline names the city
- const rows=n.rows.filter(readable),named=rows.filter(namesCity);
- const g=dedupe(named.length?named:rows).slice(0,3); // the feed below has the rest
- box.innerHTML=g.length?g.map(storyRow).join('')
-  :`<li class="small">No new stories tagged ${esc(CITYN[city])} lately.</li>`}
-// The three cards under the air panel. Each shows only checked records, or says plainly that there are none yet.
 const dayNo=v=>Math.floor((new Date(v.length===10?v+'T00:00:00+05:30':v).getTime()+198e5)/864e5); // calendar day in India
 const inDays=v=>{const n=dayNo(v)-dayNo(new Date().toISOString());return n===0?'today':n===1?'tomorrow':n>1?`in ${n} days`:n===-1?'yesterday':`${-n} days ago`};
 // whose move it is and the day to watch; the rest, with when LIVABLE looks again, is behind the ⓘ. A check that was missed says so
@@ -254,13 +270,13 @@ const short=n=>n.replace(/\s*\(.*\)/,'').replace('Free Press Journal','FPJ');
 const cardRec=c=>{const [s,...more]=c.sources||[];return `<h3>${esc(c.title)}</h3>${!c.next&&c.facts&&c.facts.length?`<dl class="facts">${c.facts.slice(0,2).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}${nextRec(c)}<p class="small cs">${lab(c.label)} ${s?`${safeUrl(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.name)}">${esc(short(s.name))}</a>`:esc(short(s.name))}${s.published?` · ${esc(fmtDate(s.published))}`:''}${more.length?` +${more.length}`:''}`:''} ${info(c.id,'Details and sources',moreRec(c))}</p>`};
 const none=what=>`<p class="empty">Nothing checked yet on ${what} for ${esc(CITYN[city])}.</p>`;
 // The checked figures are copied by hand, because no office publishes a running total. Under them, headlines that name the city and an amount in crore, new ones as they are collected.
-const moneyRows=rows=>dedupe(rows.filter(d=>readable(d)&&!(d.topics||[]).includes('crime_safety')&&`${d.title} ${d.title_en||''}`.includes(CITYN[city])));
+const moneyRows=rows=>dedupe(rows.filter(d=>unasked(d)&&`${d.title} ${d.title_en||''}`.includes(CITYN[city])));
 function drawMoney(){const m=HANDC('money'),g=T.money&&T.money.city===city?moneyRows(T.money.rows):[];
  $('#cMoney').innerHTML=(m?cardRec(m):none('the city budget'))+(g.length?`<h4>Crores in the news <span class="small">${g.length} ${g.length===1?'story':'stories'} in 30 days</span></h4><ol class="chg">${g.slice(0,1).map(storyRow).join('')}</ol>`:'')}
 async function loadMoney(){const c=city;try{const rows=await rpc('search_documents',{city:CITYN[c],q:'crore',date_from:isoDaysAgo(30),lim:100})||[];if(c===city){T.money={city:c,rows};drawMoney()}}catch(e){}} // the checked figures stay on their own
 function drawCards(n){
  drawMoney();
- const o=HANDC('followup');$('#cOpen').innerHTML=o?cardRec(o):none('an open follow-up');
+ $('#cOpen').innerHTML=['followup','promise'].map(HANDC).filter(Boolean).map(cardRec).join('<hr>')||none('an open follow-up');
  const box=$('#cTopics');
  if(!n||n.fail){box.innerHTML=n?'<p class="small">The stories did not load.</p>':'<p class="state ld" aria-label="Loading"></p>';return}
  const day=n.rows.filter(d=>hoursAgo(d.sort_date)<=24),tc={};for(const d of day)for(const t of d.topics||[])tc[t]=(tc[t]||0)+1;
@@ -268,8 +284,9 @@ function drawCards(n){
  box.innerHTML=top.length?`<div class="big"><span class="cnt" data-n="${day.length}">${day.length}</span></div><p class="small">stories, mostly about</p><ul class="hb">${top.map(([t,k])=>`<li><span>${esc(topicName(t))}</span><i><b data-w="${Math.round(k/mx*100)}"></b></i><em>${k}</em></li>`).join('')}</ul>`
   :`<p class="empty">No stories with a subject in the last 24 hours.</p>`;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of box.querySelectorAll('[data-w]'))b.style.width=b.dataset.w+'%'}))}
-function drawChips(){$('#tdChips').innerHTML=Object.entries(TOPICS).filter(([t])=>t!=='crime_safety').map(([t,nm])=>`<button type="button" class="chip" data-follow="${t}" aria-pressed="${follows.has(t)}">${esc(nm)}</button>`).join('')}
-drawChips();
+function drawChips(){$('#tdChips').innerHTML=Object.entries(TOPICS).filter(([t])=>t!=='crime_safety').map(([t,nm])=>`<button type="button" class="chip" data-follow="${t}" data-hi="${esc(TOPICS_HI[t]||nm)}" aria-pressed="${follows.has(t)}">${esc(nm)}</button>`).join('')}
+function followedCount(){$('#followCount').textContent=follows.size||''}
+drawChips();followedCount();
 // remember this visit when the person leaves, so the next visit can say what is new
 const saveSeen=()=>store.set('livable-lastseen-'+city,new Date().toISOString());
 addEventListener('pagehide',saveSeen);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSeen()});
@@ -277,8 +294,8 @@ addEventListener('pagehide',saveSeen);document.addEventListener('visibilitychang
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 document.addEventListener('click',async e=>{
  const f=e.target.closest('[data-follow]');
- if(f){const t=f.dataset.follow;follows.has(t)?follows.delete(t):follows.add(t);store.set('livable-follows',[...follows]);f.setAttribute('aria-pressed',follows.has(t));f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');if(navigator.vibrate)navigator.vibrate(8);drawToday();
-  toast(follows.has(t)?`Following ${topicName(t)}. New stories about it show up in Today.`:`Stopped following ${topicName(t)}.`);return}
+ if(f){const t=f.dataset.follow;follows.has(t)?follows.delete(t):follows.add(t);store.set('livable-follows',[...follows]);followedCount();f.setAttribute('aria-pressed',follows.has(t));f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');if(navigator.vibrate)navigator.vibrate(8);drawToday();
+  toast(hiNow()?(TOPICS_HI[t]||topicName(t))+(follows.has(t)?' चुना गया।':' हटाया गया।'):follows.has(t)?`Following ${topicName(t)}. Its stories now come first in Today.`:`Stopped following ${topicName(t)}.`);return}
  const s=e.target.closest('[data-surl]');
  if(s){const title=s.dataset.stitle,url=s.dataset.surl;
   const home=`${location.origin}/city?city=${city}`; // the story's link goes to its publisher; this one brings people back to LIVABLE
@@ -340,7 +357,7 @@ async function loadNews(more,auto=true){
  finally{$('#newsMore').disabled=false}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(b){setScope(b.dataset.scope==='city');loadNews(false,false);if(S.q||S.topic)runSearch(false);return}
  const l=e.target.closest('[data-lang]');if(l&&l.dataset.lang!==LANG){setLang(l.dataset.lang);loadNews(false);if(S.q||S.topic)runSearch(false)}});
-// The home page shows 3 stories, up to PAGE (10) on "Show more". Older ones stay reachable through search and the archive.
+// Today shows one lead, up to PAGE (10) on "Show more". Older ones stay reachable through search and the archive.
 const NEWS_CAP=3;
 function capNews(open){const list=$('#newsList'),n=list.querySelectorAll('li.it').length,b=$('#newsMore');
  list.classList.toggle('capped',!open);b.classList.toggle('hide',n<=NEWS_CAP);b.setAttribute('aria-expanded',open);
@@ -521,15 +538,12 @@ const skyMax=()=>innerWidth<=720?520:960;
 // On a city change it closes, swaps city, sky and text out of sight, and opens again. The motion is CSS (.hero.pre).
 const hero=$('#top'),hcv=$('#heroCv'),wait=ms=>new Promise(r=>setTimeout(r,ms));let heroSeq=0;
 LIVABLE_HERO.init($('#top .frame'),$('#hsky'),$('#heroFx'),$('#hbot'));
-// The hero's one useful fact: the air right now, from the same readings as the air section.
-function heroFact(a){const el=$('#hfact');if(!a||a.fail){if(kept(el))return;el.innerHTML='<span class="hfk">Air now</span>'+(a?'No reading just now.':'Reading the stations…');return}el.classList.toggle('hide',!a.worst);if(!a.worst)return;
- el.innerHTML=`<span class="hfk">Air now</span>${airLine(a)} <a href="#air">${esc(fmtWhen(a.when))} · ${esc(a.worst.source_name||'official stations')}${a.stale?' · no newer reading':''}</a>`}
 function heroGo(again){const c=city,my=++heroSeq,ph=PHOTO[c],img=$('#heroPhoto');
  if(again){hero.classList.add('pre');hcv.classList.remove('lit')}
  const room=hcv.parentElement,box={width:room.offsetWidth,height:room.offsetHeight},[w,h]=skySize(box,skyMax()); // not the canvas itself: it has no size while a photograph is shown
  const pic=ph?Promise.resolve(null):skyBitmap(c,w,h).catch(()=>null),photo=ph?loadPhoto(ph):null;
  Promise.all([Promise.race([photo||pic,wait(900)]),wait(again&&!RMQ.matches?340:40)]).then(()=>{if(my!==heroSeq)return;
-  $('#hcity').textContent=CITYN[c];$('#early').textContent=`${CITYN[c]} is in Beta. Parts LIVABLE has not checked yet are left out.`;$('#early').classList.toggle('hide',!beta());$('#sid').classList.toggle('hide',c!=='lucknow');
+  $('#hcity').textContent=CITYN[c];$('#early').classList.toggle('hide',!beta());$('#sid').classList.toggle('hide',c!=='lucknow');
   img.classList.toggle('hide',!ph);hcv.classList.toggle('hide',!!ph);picNote(c);
   if(ph){img.classList.remove('lit');img.alt=PHOTO_CREDIT[c].what;img.style.objectPosition=PHOTO_CREDIT[c].pos||'';img.srcset=photoSet(ph);photo.then(()=>{if(my===heroSeq)img.classList.add('lit')})}
   pic.then(src=>{if(my!==heroSeq||!src)return;hcv.width=w;hcv.height=h;hcv.getContext('2d').drawImage(src,0,0);hcv.classList.add('lit');LIVABLE_HERO.skyReady(hcv);
@@ -545,24 +559,73 @@ function picNote(c){const k=PHOTO_CREDIT[c],el=$('#picNote');if(!el)return;
  el.innerHTML=k&&!k.src?`The picture at the top is a painting made by software from a photograph supplied by LIVABLE’s founder: sunset over a lake with boats and an island. The photographer and date are not recorded here yet. The colours and brush strokes are ours. It is not a live view.`
   :k?`The picture at the top is a photograph: ${esc(k.what)}, by ${esc(k.by)}, taken ${esc(fmtDate(k.taken))}, from <a href="${esc(k.src)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, <a href="${esc(k.licUrl)}" target="_blank" rel="noopener noreferrer">${esc(k.lic)}</a>, ${esc(k.edit||'resized')}. It is not a live view. The falling snow over Dehradun in winter is decoration, not a weather report.`
   :`The picture at the top is drawn and animated by a computer. It is not a photograph or a live view, and its movement shows nothing about the city today.${c==='dehradun'?' The winter snow over Dehradun is decoration, not a weather report.':''}`}
-// picking a city in the header brings its hero back into view
-const toTop=()=>{if(scrollY>0)scrollTo({top:0,behavior:RMQ.matches||scrollY>innerHeight*2?'instant':'smooth'})};
+const toTop=()=>{if(scrollY>0)scrollTo({top:0,behavior:'instant'})};
 const ORDER=Object.keys(CITYN);
-function markCity(){const btns=$$('[data-city]');let on=null;for(const b of btns){const a=b.dataset.city===city;b.setAttribute('aria-current',a?'true':'false');if(a)on=b}
- const pill=$('.cpill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft}px)`;
-  const tr=$('#cities');const l=on.offsetLeft-tr.clientWidth/2+on.offsetWidth/2;tr.scrollTo({left:l,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
 // personal hello under the Lucknow button; placed by hand because the city row scrolls and clips
 function setCity(c,dir=0,was=null){city=c;document.documentElement.classList.toggle('beta-city',beta()); // Lucknow shows a personal aside above the footer (#sid), away from city information
  try{localStorage.setItem('livable-city',c)}catch(e){}
  for(const el of $$('[data-cityname]'))el.textContent=CITYN[city];
- for(const a of $$('[data-around]'))a.href=city==='bhopal'?'./':'nearme/'+city; // Around's home page is Bhopal's
- markCity();
+ const hindi=$('#hdLang').lang==='en';
+ for(const a of $$('[data-around]'))a.href=city==='bhopal'?(hindi?'hi/':'./'):'nearme/'+city+(hindi?'?hi=1':'');
+ $('#cityPick').value=c;cityShortcut();
  document.dispatchEvent(new CustomEvent('livable:city',{detail:{city,dir}}));play($('#numbers'));
- if(dir&&!RMQ.matches)for(const el of $$('.pulse,#airp,.dash3'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
+ if(dir&&!RMQ.matches)for(const el of $$('.rec,.swp'))el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
  document.title=`Know your city: ${CITYN[city]} air, news, representatives and numbers | LIVABLE`;heroGo(!!dir);
  if(dir){const u=new URL(location.href);u.searchParams.set('city',city);history.replaceState(null,'',u)} // a copied link keeps the city
  setScope(was?was.scope:true);loadToday();loadAir();loadNews(false,!was).then(()=>{if(was&&was.more)capNews(true);if(S.q||was&&S.topic)runSearch(false)})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b&&b.dataset.city!==city){toTop();setCity(b.dataset.city,ORDER.indexOf(b.dataset.city)>ORDER.indexOf(city)?1:-1)}});
+$('#cityPick').addEventListener('change',e=>{const c=e.target.value;toTop();setCity(c,ORDER.indexOf(c)>ORDER.indexOf(city)?1:-1)});
+// Keep the select as a fallback in older browsers and the single change path.
+function enableCityDialog(){
+ const dialog=$('#cityDialog'), select=$('#cityPick'), box=select.parentElement;
+ if(!dialog.showModal)return;
+ const trigger=document.createElement('button');
+ trigger.type='button';
+ trigger.setAttribute('aria-haspopup','dialog');
+ trigger.setAttribute('aria-controls',dialog.id);
+ trigger.setAttribute('aria-labelledby','cityHeading hcity');
+ trigger.append(box.querySelector('svg'));
+ box.append(trigger);
+ select.hidden=true;
+ const choices=Array.from(select.options,option=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=CITYN[option.value];
+  if(option.value!=='bhopal'){
+   const badge=document.createElement('small');
+   badge.textContent='Beta';badge.dataset.hi='बीटा';button.append(badge);
+  }
+  button.addEventListener('click',()=>{
+   dialog.close();
+   if(option.value!==select.value){
+    select.value=option.value;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+  });
+  dialog.querySelector('.chooseList').append(button);
+  return button;
+ });
+ function show(){
+  choices.forEach((b,i)=>b.setAttribute('aria-pressed',i===select.selectedIndex));
+  dialog.showModal();
+  choices[select.selectedIndex].focus();
+ }
+ trigger.addEventListener('click',show);
+ $('#hcity').addEventListener('click',()=>trigger.click());
+ box.classList.add('customPick');
+ dialog.addEventListener('keydown',e=>{
+  const i=choices.indexOf(e.target);
+  if(i<0||!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const n=choices.length;
+  choices[e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowDown'?1:-1)+n)%n].focus();
+ });
+ dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+ });
+}
+enableCityDialog();
 // a page left open (or the installed app) asks again when it is looked at after 15 minutes
 let loadedAt=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-loadedAt>9e5){loadedAt=Date.now();loadToday();loadAir();if(!$('#newsMore').matches('[aria-expanded="true"]'))loadNews(false,false)}});
@@ -572,61 +635,141 @@ document.addEventListener('click',e=>{
  const as=e.target.closest('.allst');if(as){for(const t of $$('#airp tr.xs'))t.classList.remove('hide');as.remove();return}
  const r=e.target.closest('[data-retry]');if(r){const k=r.dataset.retry;k==='air'?loadAir():k==='news'?loadNews(false):runSearch(false)}});
 $('#legend').innerHTML=Object.keys(LABELS).map(k=>`<li>${lab(k)} <span class="small">${esc(LDESC[k])}</span></li>`).join('');
-// navbar: a pill slides to the section on screen (pillTo also drives the faint hover pill)
-const pillTo=(p,a)=>{p.classList.toggle('on',!!a);if(a){p.style.width=a.offsetWidth+'px';p.style.transform=`translateX(${a.offsetLeft}px)`}};
-const navPill=()=>pillTo($('.npill'),$('.slide a.on'));
-const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $$('.slide a,.morem>a')){const cur=a.getAttribute('href')==='#'+en.target.id;a.classList.toggle('on',cur);cur?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}navPill()}},{rootMargin:'-45% 0px -50% 0px'});
-for(const id of ['swipe','today','reps','air','numbers','news','about'])io.observe(document.getElementById(id));
-$('.slide').addEventListener('pointerover',e=>{const a=e.target.closest('.slide a');if(a&&e.pointerType==='mouse')pillTo($('.nhov'),a)});
-$('.slide').addEventListener('pointerleave',()=>$('.nhov').classList.remove('on'));
-$('.slide').addEventListener('click',e=>{const a=e.target.closest('.slide a');if(!a)return;if(navigator.vibrate)navigator.vibrate(6);if(RMQ.matches)return;
- a.classList.remove('tick');void a.offsetWidth;a.classList.add('tick');
- const pl=$(a.getAttribute('href')+' .sh .pill');if(pl)setTimeout(()=>{pl.classList.remove('arrive');void pl.offsetWidth;pl.classList.add('arrive')},550)});
-// three-dot menu: every section and page in one list, the only section menu on phones
-const mb=$('#moreb'),mm=$('#morem'),mo=$('#more');
-mm.querySelectorAll('a').forEach((a,i)=>a.style.setProperty('--i',i)); // stagger order for the open animation
-const isOpen=()=>mo.classList.contains('open');
-const moreOpen=o=>{mo.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);if(o)mm.querySelector('a').focus({preventScroll:true})};
-mb.addEventListener('click',()=>{if(navigator.vibrate)navigator.vibrate(6);moreOpen(!isOpen())});
-mm.addEventListener('click',e=>{if(e.target.closest('a'))moreOpen(false)});
-document.addEventListener('click',e=>{if(isOpen()&&!e.target.closest('#more'))moreOpen(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){moreOpen(false);mb.focus()}});
-// navbar search: the button opens into a field in the header; results show in the feed
-const hs=$('#hs'),hq=$('#hq'),hsb=$('#hsb'),hd=$('.hd');
-const hsSize=()=>{const br=$('.brand').getBoundingClientRect(),r=hs.getBoundingClientRect();hd.style.setProperty('--hsw',Math.min(720,r.right-br.right-12)+'px')};
-const hsOpen=o=>{if(o===hd.classList.contains('hs-open'))return;if(o)hsSize();
- hd.classList.toggle('hs-open',o);hsb.setAttribute('aria-expanded',o);hsb.setAttribute('aria-label',o?'Close search':'Search the city’s memory');hq.tabIndex=o?0:-1;
- if(o)hq.focus({preventScroll:true});else if(hs.contains(document.activeElement))hsb.focus({preventScroll:true})};
-hsb.addEventListener('click',()=>hsOpen(!hd.classList.contains('hs-open')));
-hq.addEventListener('input',()=>hs.classList.toggle('typing',!!hq.value));
-hs.addEventListener('submit',e=>{e.preventDefault();const v=hq.value.trim();
- if(!v){if(!RMQ.matches)hs.animate([{transform:'none'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:320});hq.focus();return}
- startSearch(v);hq.value='';hs.classList.remove('typing');hsOpen(false);hq.blur();$('#news').scrollIntoView({behavior:RMQ.matches?'auto':'smooth'})});
-document.addEventListener('click',e=>{if(hd.classList.contains('hs-open')&&!hs.contains(e.target))hsOpen(false)});
-document.addEventListener('keydown',e=>{const t=e.target,typing=t.closest&&t.closest('input,textarea,select,[contenteditable]');
- if(e.key==='Escape'&&hd.classList.contains('hs-open')){hsOpen(false);return}
- if((e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();hsOpen(true)}});
-let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{markCity();navPill();hsSize();if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroGo(false)}},200)});
-if(document.fonts)document.fonts.ready.then(()=>{markCity();navPill()});
-const prog=$('.hprog');let rq=0;
-const onScroll=()=>{hd.classList.toggle('scrolled',scrollY>8);if(!rq)rq=requestAnimationFrame(()=>{rq=0;const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${m>0?Math.min(1,scrollY/m):0})`})};
-addEventListener('scroll',onScroll,{passive:true});onScroll();
-const phoneQ=matchMedia('(max-width:720px)'),ph=()=>{$('#q').placeholder=phoneQ.matches?'Search: drain, lake, 2019':'Search: drain, upper lake 2019, BDA court case';hq.placeholder=phoneQ.matches?'Search the record':'Search the record: drain, lake, 2019'};ph();phoneQ.addEventListener('change',ph);
+// Keep native disclosures until the navigation and the original panels are ready.
+const topics=$('#topics'), panels=[$('#swipe'),...$$('#record > details.ln')];
+const links=panels.map(p=>topics.querySelector('[href="#'+p.id+'"]'));
+const latest=panels[0];
+let current=latest;
+for(const panel of panels.slice(1)){
+ const summary=panel.querySelector('summary'), title=document.createElement('div');
+ title.className='topicTitle';
+ while(summary.firstChild)title.append(summary.firstChild);
+ summary.hidden=true;
+ summary.after(title);
+ panel.removeAttribute('name');
+}
+$('#h-rec').classList.add('sr');
+$('#record > a.ln').hidden=true;
+topics.hidden=false;
+document.body.classList.add('views');
+function available(p){return !p.hidden&&!p.classList.contains('hide')}
+// Animate a single light surface between the real link positions, including across rows.
+const lens=document.createElement('span');
+lens.className='lens';lens.setAttribute('aria-hidden','true');topics.prepend(lens);
+let flight,previousScroll=scrollY;
+function placeLens(move=false){
+ const a=topics.querySelector('[aria-current]');
+ if(!a||!a.offsetWidth)return;
+ if(!move&&lens.offsetLeft===a.offsetLeft&&lens.offsetTop===a.offsetTop&&lens.offsetWidth===a.offsetWidth&&lens.offsetHeight===a.offsetHeight)return;
+ const from=lens.getBoundingClientRect();
+ if(flight)flight.cancel();
+ Object.assign(lens.style,{left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'});
+ if(!move||!from.width||RMQ.matches||!lens.animate)return;
+ const to=lens.getBoundingClientRect();
+ const x=from.left-to.left,y=from.top-to.top;
+ flight=lens.animate([
+  {transform:'translate('+x+'px,'+y+'px) scale('+from.width/to.width+','+from.height/to.height+')',opacity:.72},
+  {transform:'translate('+x*.46+'px,'+y*.46+'px) scale(1.08,.94)',offset:.24,opacity:.88},
+  {transform:'translate('+-x*.015+'px,'+-y*.015+'px) scale(1.015,1.02)',offset:.72},
+  {transform:'none'}
+ ],{duration:380,easing:'cubic-bezier(.25,.7,.35,1)'});
+}
+function revealTopics(){
+ topics.classList.remove('tucked');
+ previousScroll=scrollY;
+}
+topics.addEventListener('focusin',revealTopics);
+addEventListener('scroll',()=>{
+ const delta=scrollY-previousScroll;
+ if(Math.abs(delta)<10)return;
+ const pinned=topics.getBoundingClientRect().top<=hd.getBoundingClientRect().bottom+2;
+ if(delta<0||!pinned||innerHeight<=480)revealTopics();
+ else if(delta>32&&!topics.querySelector(':focus-visible')){
+  topics.classList.add('tucked');
+  previousScroll=scrollY;
+ }
+},{passive:true});
+function selectTopic(panel,align=false){
+ const moved=current!==panel;
+ current=panel;
+ revealTopics();
+ panels.forEach((p,i)=>{
+  const chosen=p===panel;
+  p.classList.toggle('offstage',!chosen);
+  if(chosen)links[i].setAttribute('aria-current','location');
+  else links[i].removeAttribute('aria-current');
+  if(p!==latest){
+   p.open=chosen;
+   if(chosen){p.classList.add('seen');play(p)}
+  }
+ });
+ placeLens(moved);
+ if(align){
+  const anchor=innerHeight<=480?panel:$("#top");
+  const top=scrollY+anchor.getBoundingClientRect()[anchor===panel?"top":"bottom"]-(hd.offsetHeight+(parseFloat(getComputedStyle(hd).top)||0));
+  scrollTo({top,behavior:'instant'});
+  previousScroll=scrollY;
+ }
+}
+function syncTopics(){
+ topics.querySelector('[href="memory"]').hidden=beta();
+ panels.forEach((p,i)=>links[i].hidden=!available(p));
+ placeLens();
+ if(!available(current)){
+  history.replaceState(history.state,'',location.pathname+location.search);
+  selectTopic(latest);
+ }
+}
+const topicCoverage=new MutationObserver(syncTopics);
+for(const p of panels)topicCoverage.observe(p,{attributes:true,attributeFilter:['hidden','class']});
+document.addEventListener('livable:city',syncTopics);
+function openAt(){
+ const target=document.getElementById(location.hash.slice(1));
+ const panel=panels.find(p=>p.contains(target));
+ if(panel&&!available(panel)){history.replaceState(history.state,'',location.pathname+location.search);selectTopic(latest);return}
+ if(panel||!location.hash||target===$('#record'))selectTopic(panel||latest,!!target);
+ if(!target)return;
+ for(let d=target.closest('main details');d;d=d.parentElement.closest('details'))d.open=true;
+ if(target!==panel&&target!==$('#record'))target.scrollIntoView({block:'start',behavior:'instant'});
+}
+addEventListener('hashchange',openAt);
+addEventListener('popstate',()=>{
+ const requested=new URLSearchParams(location.search).get('city')||'bhopal';
+ if(ORDER.includes(requested)&&requested!==city){setCity(requested);openAt()}
+});
+document.addEventListener('click',e=>{
+ const a=e.target.closest('main a[href^="#"]');
+ if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ if(topics.contains(a)||a.closest('.glance')||a.hash===location.hash){
+  e.preventDefault();
+  if(a.hash!==location.hash)history.pushState(null,'',a.hash);
+  openAt();
+  if(a.closest('.glance'))topics.querySelector('[aria-current]').focus({preventScroll:true});
+ }
+});
+if(window.ResizeObserver){
+ const observer=new ResizeObserver(()=>{
+  placeLens();
+
+ document.body.style.setProperty('--topics-height',topics.offsetHeight+'px');
+ });
+ observer.observe(topics);
+ for(const a of topics.querySelectorAll('a'))observer.observe(a);
+}else addEventListener('resize',()=>placeLens());
+document.body.style.setProperty('--topics-height',topics.offsetHeight+'px');
+const hd=document.querySelector('.hd'),shade=()=>hd.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',shade,{passive:true});shade(); // the header is clear over the picture until the page scrolls
+let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>120){lastW=innerWidth;heroGo(false)}},200)});
+LIVABLE_SAY(/[?&]hi\b/.test(location.search)||(()=>{try{return localStorage.getItem('livable-lang')==='hi'}catch(e){return false}})());
 window.LIVABLE_APP={city:()=>city}; // for numbers.js and representatives.js
-// A refresh, or Back from another page, returns to the same city, search, filters and place on the page. Kept for this tab only.
-// The place is a section and the distance into it, because what loads above changes the height.
-const VIEW='livable-city-view',SECS=[...$$('main>section')];
-addEventListener('pagehide',()=>{const s=SECS.filter(x=>x.getBoundingClientRect().top<=80).pop()||SECS[0];
- try{sessionStorage.setItem(VIEW,JSON.stringify({city,lang:LANG,scope:newsCity,q:S.q,topic:S.topic,when:S.when,filters:!$('#filters').classList.contains('hide'),more:$('#newsMore').getAttribute('aria-expanded')==='true',lists:$$('main .tdf').map(d=>d.open),sec:s.id,dy:s.getBoundingClientRect().top}))}catch(e){}});
+// A refresh, or Back from another page, returns to the same city, search and filters; the section is in the address. Kept for this tab only.
+const VIEW='livable-city-view';
+addEventListener('pagehide',()=>{try{sessionStorage.setItem(VIEW,JSON.stringify({city,lang:LANG,scope:newsCity,q:S.q,topic:S.topic,when:S.when,filters:!$('#filters').classList.contains('hide'),more:$('#newsMore').getAttribute('aria-expanded')==='true',lists:$$('main .tdf').map(d=>d.open)}))}catch(e){}});
 const was=(()=>{try{const n=performance.getEntriesByType('navigation')[0];return n&&n.type!=='navigate'&&JSON.parse(sessionStorage.getItem(VIEW))||null}catch(e){return null}})();
 if(was){
- history.scrollRestoration='manual';if(CITYN[was.city])city=was.city;
+ if(!qcity&&CITYN[was.city])city=was.city;
  setLang(was.lang);S.q=was.q||'';S.topic=was.topic||'';S.when=was.when||'';$('#q').value=S.q;$('#topic').value=S.topic;$('#when').value=S.when;
  if(was.filters)$('#ftoggle').click();
  $$('main .tdf').forEach((d,i)=>{d.open=!!(was.lists||[])[i]})}
 setCity(city,0,was);
-if(was){
- let mine=true;const place=()=>{const s=document.getElementById(was.sec);if(mine&&s)scrollTo({top:scrollY+s.getBoundingClientRect().top-was.dy,behavior:'instant'})};
- for(const k of ['wheel','touchstart','keydown','pointerdown'])addEventListener(k,()=>{mine=false},{once:true,passive:true}); // the person moves on: leave the page where they put it
- const ro=new ResizeObserver(place);ro.observe($('main'));place();setTimeout(()=>{mine=false;ro.disconnect()},8000)}
+syncTopics();openAt();
 })();

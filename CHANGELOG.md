@@ -1,9 +1,121 @@
 # Changelog
 
+## 2027-01-01 — A shorter city brief
+
+- Show one sourced headline with its status, put the remaining stories behind More from today, and keep the archive and swipe view accessible. Air sits next to a local shortcut for power schedules in Bhopal, city offices in Dehradun or helplines elsewhere.
+- With the same saved Bhopal data at 390 × 844 in Chromium, the collapsed brief went from 148 to 63 whitespace-separated words. Whole-page height fell from 2,135 to 1,315 CSS pixels. These are layout measurements, not a timed reading study.
+- Checked all six cities and both interface languages across six viewport widths, shortcut destinations and disclosure behaviour. No changes to ranking, indexing or data collection.
+
+## 2027-01-01 — A quieter city overview
+
+- The city name and chevron open a six-city chooser with keyboard support. The native picker stays available in older browsers. The topic highlight moves between selections and the bar yields space while reading. Scroll back or focus a topic to restore it.
+- Two dated links surface air and story coverage. The extended reading list uses the full width, preferences are collapsed, and installation moves to the utility row. Saved readings are labelled and missing readings stay blank.
+- Checked in Chromium at 320, 390, 768, 861, 1024 and 1280 pixels, including switching cities, Hindi controls, reduced motion, keyboard dismissal, scroll direction and unavailable network data. No physical-device or human testing.
+
+## 2027-01-01 — Keep the chosen city when switching features
+
+- Around opens the same city in Know Your City. Dehradun contacts are still available in Around. Checked English and Hindi navigation in Chromium for all six cities.
+
+## 2027-01-01 — One city topic at a time
+
+- Know Your City now has a pinned English/Hindi topic selector on all six city views. The links follow local coverage. Bhopal’s history still opens the Upper Lake timeline. Existing disclosures remain available if JavaScript is off.
+- Kept large city names clear of the selector, set native option colours and wrapped long MP names. Added short press and panel transitions. Readings enter at their actual value. Reduced motion skips the effects.
+- Checked Chromium layouts at 320, 390, 768 and 1280 pixels, with saved content and unavailable network requests. Checked deep links, Back and changing to a city without the selected topic. No real-device or resident study.
+
+## 2027-01-01 — Check the city before giving a local answer
+
+- A search naming another supported city or a recognised PIN now asks which city to use. The old local result is withheld, 112 remains visible, and ordinary problem types can follow the city switch. Private queries are not copied into the destination URL. PIN ranges are suggestions only.
+- Water bill searches in Bhopal and Dehradun now offer an enquiry script and the general office line. No payment portal is implied.
+- Tested in Chromium with Bhopal and Dehradun in both directions, Hindi and English, including the choice to stay. No phone calls or real-user tests.
+
+## 2027-01-01 — Voice controls and city switching
+
+- Phone links now retain the visible number as the accessible name with a digit-by-digit description. Large text names include the visible symbol. Fix It tiles appear at full contrast. Updated language links, city switching and static contact shortcuts.
+- Checked rendered pages with Chromium and axe-core, not with actual voice control users or independent assistive technology. These checks do not establish WCAG conformance.
+
+## 2027-01-01 — LIVABLE Desk, private institution pilot
+
+- Separate bilingual WSGI queue and opt-in PostgreSQL schema. Staff claim requests and residents confirm or reopen them. Includes request history and workload counts. No public route, production DB changes, SSO provider, real users or billing.
+- Checked on disposable PostgreSQL 16 with a non-owner role and in Chromium with synthetic users. No human usability study or live partner deployment. The public reporting form also now switches language in place.
+
+## 2027-01-01 — Local contacts and a narrower offline cache
+
+- Added English and Hindi contact sheets for Bhopal and Dehradun, built from the same sourced offices as Around. Linked the sheets from Around, the directory, sitemap and llms.txt. Kept Dehradun report entry separate from the Bhopal form. Added illustrated shortcuts and a Doon ridge.
+- Restricted offline storage to public assets and clean paths. Tested with a simulated network and Chromium layouts from 320 to 1280 px. No live complaints, independent telephone verification or in-person sessions. Search indexing is unverified.
+
 ## 2026-12-31 — The slum-housing promise has a cost and a clearance drive
 
 - The "21,255 homes" card now gives the reported cost (₹2,866.88 crore), the court order of 15 December and the planned clearance of the Danapani land. Source: Free Press Journal, 31 December 2026.
 - The label stays Unconfirmed: one newspaper gives the cost and the drive, and it cites unnamed corporation sources. NOT CHECKED: the court order itself, and a Nai Dunia report of 20 December that would not open.
+
+## 2026-12-31 — A labelled menu across LIVABLE
+
+- The three main tabs stay in the header. Menu groups the remaining destinations by problems, Bhopal and LIVABLE with direct access to the directory. Browsers without popovers get a directory link. No changes to data or reporting.
+- Checked six pages in Chromium from 320 to 1440 px, including Hindi, keyboard focus and Escape. Added menu regression coverage. No in-person usability tests or older-device checks.
+
+## 2026-12-31 — Around keeps one column when a problem opens
+
+- A search or tile brings up the answer with Back and the same emergency shortcuts. The full problem list no longer appears alongside a match. Unmatched searches still offer problem choices. Directory and area pages keep their separate layouts.
+- Checked the Around card and area tests and local Chromium at 320, 390 and 1366 px, including Hindi at 390 px, keyboard, history, deep links and large text. On short screens large text can require scrolling. No calls made, contact data changes, real-device tests or user sessions.
+
+## 2026-12-31 — Today in Bhopal: three stories, nothing to swipe
+
+- The moving stack of cards and "Read today as a list" are gone from `/city`. They showed the same stories as each other, the stack said "Swipe" but could not be swiped, it moved while a person read, and it cut headlines short. In their place are three stories on the page: one large on ivory, two beside it, then "More from today". "Swipe through today" at the top is unchanged and is now the only card view.
+- The order is a fixed rule, the same for the live page and the saved copy (`LIVABLE_RANK`, `rank()`): topics a person follows and matters LIVABLE already follows, then public money and city services, then the rest. The three are on different subjects. A holiday or leisure piece never counts as a city service.
+- A story whose headline carries a followed record's own figure says "LIVABLE is following this" and leads to what is still open.
+- One language at a time. In English, a Hindi headline is shown in translation, marked "Translated by machine", with the paper's own headline one tap away. In Hindi, only the paper's own Hindi, with topics, times and labels in Hindi. Papers' names, sources and labels are kept on every story.
+- The date, the time of the last update and what is new since the last visit are one line under the heading. The air reading is only in the line "Air" just below, not twice.
+- The card view (`/reel`) has Back and Next buttons with a count, larger headlines and the same order. Its figures no longer count up, because a wrong figure was on screen for a second. The "since you last looked" note goes when the first card is left.
+- `docs/design-language.md` has "Everyone can use it", the lasting rules for five age groups, first-time users, Hindi first and old phones; the new `CLAUDE.md` points to it.
+- NOT DONE: `/reel` has no Hindi version, and still ends with two "coming" format previews. The order is made of words and topics, so an important story in unusual words can rank low.
+- NOT CHECKED: real phones, a screen reader, or any real reader of any age.
+
+## 2026-12-31 — Know Your City: the painted city returns, the page stays short
+
+- `/city` opens with the painted lake again, the city's name in Instrument Serif with its blush asterisk, "Know your city. *Beyond what you're told.*" and "Swipe through today", taken from Git history. The other cities have their drawn skies back.
+- Today's cards rise over the foot of the painting. "Read today as a list" opens the same stories as text, with topics to follow. The cards go round once and then rest.
+- Below them is one list, "Bhopal, on the record": air, what is still open, public money, who represents you, what came before (the Upper Lake timeline), numbers, and the public record with its search. Each line carries its answer and opens where it stands, one at a time. The first three are larger, in mint, blush and lavender as before.
+- One round button beside the city's name changes the city. The row of six cities, the side-by-side panel and the separate section pages of the index are gone.
+- Every section, source, label and section link (`/city#air`, `/city#news` and the rest) is kept, and `#swipe` leads to today's cards again.
+- Page length with everything closed: about 2.3 screens on a laptop and 2.5 on a phone. The version before "the slip" was 9.7 and 13.2.
+- Two page-building scripts changed with it: the saved answers have new wording, and the page loads its hero script. The database and the functions did not change.
+- NOT DONE: the text inside the sections, and the answers for air and news, are still English in the Hindi view; the page says so. The section row and the header search of the older version stay out: the list is the section row, and search is one tap away in the public record. At 320 pixels with 200% text, the city figures and the MP panel still scroll sideways, as before.
+- NOT CHECKED: real phones, a screen reader, or any resident.
+
+## 2026-12-31 — Around's first screen is calm again
+
+- Before anything is asked, the home page has its earlier composition, taken from Git history: one centred column, the painted lake at its earlier height (on a laptop it is slightly darker, because the headline measured 2.8 to 1 against the brightest cloud behind it and now measures 3.5), "Who to call in *Bhopal*" with the city menu as the headline, the pill search bar, one quiet bar with 112, 100, 101 and 108, and six problems with water and power larger. The other fourteen are under "More problems", 1090 as "Women's helpline" among them.
+- The four links and the area lookup are below the problems. Saved complaints stay above them.
+- Kept from the newer version: the language link and 112 in the header, text that follows the reader's size setting, the clearer mark round the search bar when it is in use, tiles that reflow at very large text, and a longer list of problems.
+- An answer looks exactly as before, so on a laptop its left side still says "What do you need?".
+- NOT DONE: letters typed in the search box and then erased can come back after the Back button. It did this before, too.
+- NOT CHECKED: real phones, a screen reader.
+
+## 2026-12-31 — The original navigation is back: Around, Fix It, Know Your City
+
+- The header, its icons, its two-line labels and the ⋮ menu are the ones from before "the slip", taken from Git history. On a phone the three stay at the top while scrolling; the bar along the bottom is gone.
+- Tracking a complaint is the first page in the ⋮ menu, and the "My reports" button returns when the phone keeps any. 112 and the language link stand beside ⋮ in its style.
+- Nothing else changed: the home page, `/report`, `/track` and `/city` keep their contents.
+- NOT DONE: the second row and the search button that only `/city` had in its old header; the sections they led to are now its index.
+- NOT CHECKED: real phones, a screen reader.
+
+## 2026-12-31 — A new version: the slip
+
+- Three places instead of three product names and a ⋮ menu: Get help, My slips, Bhopal. On a phone they are along the bottom. Every address is unchanged. The new page `/everything` (and `/hi/everything`) lists every page; the footer is six links.
+- Get help: twelve problems on the first screen, then search, and one line for the rest. An answer is a paper slip: the number large, one Call button, what to say, who fixes it, what happened, what to do next. On a laptop the problems stay beside it. "What to say" is LIVABLE's own plain wording.
+- My slips (`/track`): the complaint numbers saved on this phone, one mark for each day they have waited, then your reported cases and the public list. The numbers were kept before, but only shown on the home page.
+- Bhopal (`/city`): an index where each line already has its answer (air, open promises, public money, news today). A line opens one section. The moving sky and the swipe preview are gone from this page; the reel is unchanged. `/city#news` and the other section links work, except `#swipe`, which opens the index.
+- Labels: the border shows how firm a fact is, beside the word.
+- Text follows the reader's own size setting (sizes are in rem).
+- Checked with a script in Chromium: 36 pages at two widths with axe (WCAG 2.2 A and AA rules), 320 pixels wide with text at 200%, keyboard on the home page, no script, database down, English and Hindi.
+- NOT DONE: `/city` in Hindi has its index and main headings in Hindi; the text inside the sections is still English, and the page says so. At 320 pixels with 200% text, a few tables, the city figures and the MP panel still scroll sideways.
+- NOT CHECKED: real phones, a screen reader, or any resident. Nobody outside LIVABLE has tried this version.
+
+## 2026-12-31 — Headlines about accused people stay out of the automatic lists
+
+- "Latest changes", the swipe cards, "Read today's stories as a list", "For you" and "Crores in the news" on `/city`, and the reel, show only stories on a city subject, and none about a crime, an accident, an arrest or a death. The saved copy already did this; the live script then put the other headlines back. Both now use one list of words (`frontend/calm.js`, compared with `snapshot.py` by a test), and the list is longer.
+- `/city` says that crime and accident reports are only in the full feed.
+- NOT DONE: the full news feed at the bottom of `/city` still lists every headline. The rule is a list of words, so an unusual headline can still pass.
 
 ## 2026-12-30 — Art direction: a painted lake, a headline serif, no outlines
 

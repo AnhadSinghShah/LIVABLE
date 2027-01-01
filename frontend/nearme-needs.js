@@ -46,7 +46,7 @@ const NEEDS=[
  {id:'emergency',words:{.5:'emergency|urgent|sos|bachao|बचाओ|danger|khatra|आपातकाल'}}];
 // everyday spellings and Hindi words, read as the one word the phrases above use
 const SAME={
- water:'paani pani पानी वाटर',power:'bijli bijlee bijali बिजली electricity electric electrical current करंट पावर vidyut विद्युत',light:'lite lights लाइट batti बत्ती',
+ water:'paani pani watr पानी वाटर',power:'bijli bijlee bijali बिजली electricity electric electrical current करंट पावर vidyut विद्युत',light:'lite lights लाइट batti बत्ती',
  hospital:'aspatal aspataal haspatal अस्पताल हॉस्पिटल dawakhana chikitsalaya चिकित्सालय',doctor:'daktar doctors डॉक्टर',ambulance:'ambulence embulance एम्बुलेंस एंबुलेंस',
  garbage:'गार्बेज kachra kachara kachre kachda कचरा कचरे kooda kuda koora kura कूड़ा trash rubbish waste litter',sanitation:'safai सफाई',sewer:'sewage सीवर सीवेज gutter gatar',drain:'ड्रेन nali naali nala naala नाली नाला',
  road:'sadak sarak सड़क रोड',pothole:'gadda gaddha gaddhe gadde khadda गड्ढा गड्ढे',street:'gali गली स्ट्रीट',tap:'taps nal नल nalka',pole:'khamba खंभा',dirty:'ganda gandi gande गंदा गंदी गंदे contaminated',muddy:'matmaila matmela मटमैला मटमैली',black:'kala kali काला काली',yellow:'pila pili पीला पीली',badbu:'badbudar बदबू बदबूदार',drinking:'pine पीने',saaf:'साफ',

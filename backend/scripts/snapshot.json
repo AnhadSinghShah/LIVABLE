@@ -22,32 +22,10 @@
     "at": "2026-12-30T15:15:00+00:00"
    }
   ],
-  "made": "2026-12-31T07:23:03+05:30"
+  "made": "2026-12-31T19:27:06+05:30"
  },
  "news": {
   "top": [
-   {
-    "url": "https://www.freepressjournal.in/bhopal/mp-weather-update-bhopals-day-temperature-plunges-82c-in-two-days-damoh-coldest-at-17c-fog-alert-across-several-districts",
-    "title": "MP Weather Update Bhopal's Day Temperature Plunges 8.2°C In Two Days, Damoh Coldest At 17°C, Fog Alert Across Several Districts",
-    "language": "en",
-    "title_en": null,
-    "title_en_method": null,
-    "publisher": "Free Press Journal",
-    "sort_date": "2026-12-31T01:30:00+00:00",
-    "verification": "unconfirmed",
-    "topic": "disaster_weather"
-   },
-   {
-    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/2026-mp-s-engineering-blunders-collapsed-bridges-sunken-roads-and-missing-approach-roads-2026-12-30",
-    "title": "यादें 2026 कहीं पुल ढहा, कहीं सड़क धंसी, कहीं ब्रिज पर चढ़ने की सड़क ही नहीं; एमपी में अनूठी इंजीनियरिंग",
-    "language": "hi",
-    "title_en": "Memories 2026 Some bridges collapse, some roads collapse, some bridges do not have a road to climb; unique engineering in Madhya Pradesh",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "अमर उजाला",
-    "sort_date": "2026-12-31T00:34:51+00:00",
-    "verification": "unconfirmed",
-    "topic": "roads_transport"
-   },
    {
     "url": "https://www.freepressjournal.in/bhopal/bhopal-bmc-plans-anti-encroachment-drive-in-danapani-this-week-clears-way-for-2866-crore-housing-project-with-21255-ews-flats",
     "title": "Bhopal BMC Plans Anti-Encroachment Drive In Danapani This Week, Clears Way For ₹2,866 Crore Housing Project With 21,255 EWS Flats",
@@ -58,11 +36,33 @@
     "sort_date": "2026-12-30T19:30:00+00:00",
     "verification": "unconfirmed",
     "topic": "housing_land_construction"
+   },
+   {
+    "url": "https://www.jagran.com/madhya-pradesh/bhopal-bhopal-bairagarh-flyover-214-cr-project-faces-green-clearance-issues-40487219.html",
+    "title": "भोपाल के बैरागढ़ में बिना अनुमति तन गया 6-लेन फ्लाईओवर, बड़े तालाब में मलबा डालने पर उठे सवाल; 214 करोड़ का प्रोजेक्ट विवादों में",
+    "language": "hi",
+    "title_en": "6-lane flyover in Bhopal's Bairagarh collapses without permission, questions arise over dumping debris in a large pond; 214 crore project in disputes",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "दैनिक जागरण",
+    "sort_date": "2026-12-31T10:39:14+00:00",
+    "verification": "unconfirmed",
+    "topic": "lakes_rivers"
+   },
+   {
+    "url": "https://www.mpbreakingnews.in/bhopal/bhopal-indore-flyover-controversy-congress-raised-questions-953124",
+    "title": "184 करोड़ खर्च के बाद भी हवा में लटका भोपाल-इंदौर फ्लाईओवर, चढ़ने-उतरने का रास्ता नहीं, कांग्रेस ने उठाए सवाल",
+    "language": "hi",
+    "title_en": "Bhopal-Indore flyover hanging in the air even after spending 184 crore, no way to get on and off, the Congress raised questions",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "MP Breaking News",
+    "sort_date": "2026-12-30T15:28:12+00:00",
+    "verification": "unconfirmed",
+    "topic": "roads_transport"
    }
   ],
-  "day": 78,
+  "day": 92,
   "more": false,
-  "made": "2026-12-31T07:23:03+05:30"
+  "made": "2026-12-31T19:27:06+05:30"
  },
  "open": {
   "ward": {},
@@ -72,7 +72,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-31T07:23:03+05:30"
+  "made": "2026-12-31T19:27:06+05:30"
  },
  "area": {
   "list": [
@@ -223,6 +223,6 @@
     }
    }
   ],
-  "made": "2026-12-31T07:23:03+05:30"
+  "made": "2026-12-31T19:27:06+05:30"
  }
 }

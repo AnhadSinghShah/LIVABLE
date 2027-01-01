@@ -30,26 +30,30 @@ def test_loading_text_has_no_script_fallback():
             assert 'class="jsl"' in html[max(0, m.start() - 20):m.start() + 1], f"{page.name}: bare '{m.group(1)}' with no fallback"
 
 
-USES = {"Around": ("ar", "आस-पास", "Who to call, now", "किसे कॉल करें, अभी"), "Fix It": ("fx", "ठीक कराएं", "Report it with one photo", "एक फ़ोटो से बताएं"),
-        "Know Your City": ("kc", "अपना शहर जानिए", "Air, public money, news", "हवा, सरकारी पैसा, खबरें")}
+USES = [("ar", "Around", "आस-पास", "Who to call, now", "किसे कॉल करें, अभी"), ("fx", "Fix It", "ठीक कराएं", "Report it with one photo", "एक फ़ोटो से बताएं"),
+        ("kc", "Know Your City", "अपना शहर जानिए", "Air, public money, news", "हवा, सरकारी पैसा, खबरें")]
 HAND_MADE = ("pitch.html", "reel.html", "admin.html")  # a stand-alone demo, the full-screen swipe view, and the owner's desk
 
 
 def test_every_page_offers_the_same_three_things_and_says_who_it_is_not():
-    """Header and ⋮ menu of every page: Around, Fix It, Know Your City, in that order, and nothing else beside them."""
+    """Header of every page: Around, Fix It, Know Your City, in that order; tracking a complaint is in the menu, and 112 in the header."""
     seen = 0
     for p in FRONTEND.rglob("*.html"):
         page = p.read_text(encoding="utf-8")
         if p.name.startswith("google") or p.name in HAND_MADE:
             continue
         hi = '<html lang="hi">' in page
-        entries = re.findall(r'<a\b[^>]*><i class="ic ic-(fx|kc|ar)"[^>]*></i><span>(<b.*?</b>)(?:<em.*?</em>)?<small(.*?)>(.*?)</small></span>', page)
-        assert len(entries) == 6, (p, len(entries))
-        for n, (icon, b, attrs, use) in enumerate(entries):
-            name = list(USES)[n % 3]
-            want, name_hi, en, h = USES[name]
-            assert icon == want and name in b and name_hi in b and use == (h if hi else en) and (en if hi else h) in attrs, (p, name)
-        assert all(x in page for x in ((">About</a>", ">Methodology</a>", ">Corrections</a>", ">Terms</a>", ">Privacy</a>") if not hi else (">निजता</a>", ">सुधार</a>"))), p
+        block = r'<nav class="nav" aria-label="Main">(.*?)</nav>'
+        entries = re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*><i class="ic ic-(\w+)" aria-hidden="true"></i><span><b ([^>]*)>([^<]*)</b><small ([^>]*)>([^<]*)</small></span></a>', re.search(block, page, re.S)[1])
+        assert [(i, b, u) for _, i, _, b, _, u in entries] == [(i, h if hi else en, uh if hi else ue) for i, en, h, ue, uh in USES], p
+        assert all(f'"{en if hi else h}"' in x and f'"{ue if hi else uh}"' in y for (_, _, x, _, y, _), (_, en, h, ue, uh) in zip(entries, USES)), p  # the other language travels with it
+        assert [re.sub(r"^[./]*|\?.*$", "", x[0]) for x in entries] == ["nearme/dehradun" if p.parent.name == "dehradun" and p.name == "contacts.html" else "hi/" if hi else "", "report", "city"], p
+        head = page[page.index("<header"):page.index("</header>")]
+        menu = re.search(r'<nav class="mn"[^>]*>(.*?)</nav>', head, re.S)[1]
+        assert 'popovertarget="mn"' in head and 'class="hb menu-link"' in head, p
+        assert menu.count('<h2') == 3 and 'everything"' in menu and 'ic ic-' not in menu, p
+        assert 'href="tel:112"' in head and re.search(r'<nav class="mn".*?track[?"]', head, re.S), p
+        assert p.name == "404.html" or all(x in page for x in ((">About</a>", ">Methodology</a>", ">Corrections</a>", ">Terms</a>", ">Privacy</a>") if not hi else (">निजता</a>", ">सुधार</a>"))), p
         assert p.name == "404.html" or ("LIVABLE सरकार नहीं है।" if hi else "Livable is not the government.") in page and "complaints@livable.today" in page and 'href="tel:112"' in page, p
         names = re.findall(r'src="(?:/|(?:\.\./)*)b/([\w-]+)\.\w+\.js"', page)
         assert any("pill.js" in BUNDLES.get(f"{n}.js", [f"{n}.js"]) for n in names), p

@@ -524,3 +524,15 @@ def test_recent_doon_weather_alert_outranks_a_newer_video():
         console.log(window.LIVABLE_BRIEF.select(groups,'dehradun',true,new Set(),Date.parse(process.argv[4])).top[0].d.title)"""
         result = subprocess.check_output(["node", "-e", code, str(ROOT / "frontend/calm.js"), str(ROOT / "frontend/brief.js"), json.dumps(rows), now.isoformat()], text=True)
         assert result.strip() == warning
+
+
+def test_report_links_follow_a_new_snapshot_after_import(monkeypatch):
+    # --fresh updates the file in the same Python process that imported the builder.
+    for month in ("2026-12", "2027-01"):
+        monkeypatch.setattr(build.snapshot, "month", lambda: month)
+        files = build.build()
+        for path in ("index.html", "hi/index.html", "city.html", "everything.html", "hi/everything.html", "sitemap.xml"):
+            links = re.findall(r"report/bhopal/([^<\"]+)", files[path])
+            assert set(links) == {month}, (path, links)
+            if path.endswith("everything.html"):
+                assert len(links) >= 2

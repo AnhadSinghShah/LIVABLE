@@ -339,7 +339,7 @@ MENU = [
         ("track", ("Track a problem", "समस्या पर नज़र रखें"), False),
         ("guide", ("Every guide", "सभी गाइड"), True),
         ("scorecard", ("Scorecard", "स्कोरकार्ड"), False),
-        (f"report/bhopal/{snapshot.month()}", ("Monthly report", "मासिक रिपोर्ट"), False),
+        ("report/bhopal/{month}", ("Monthly report", "मासिक रिपोर्ट"), False),
     ]),
     (("Bhopal", "भोपाल"), [
         ("bhopal/power-cuts", ("Power cuts", "बिजली कटौती"), True),
@@ -392,7 +392,13 @@ def language(name, page, base, hi):
     return f'  <a class="hb" id="hdLang" href="{to or "./"}" lang="{"en" if hi else "hi"}"{"" if twin else " data-flip"}>{"English" if hi else "हिंदी"}</a>\n'
 
 
-def shell(name, page):
+def dated_links(groups, month):
+    """Resolve the month after --fresh has saved its snapshot, never at import."""
+    return [(heading, [(path.replace("{month}", month), label, twin) for path, label, twin in items])
+            for heading, items in groups]
+
+
+def shell(name, page, month):
     """The header with the three features and the grouped menu, and the footer links, the same on every page."""
     if '<header class="hd"' not in page:
         return page
@@ -413,7 +419,7 @@ def shell(name, page):
         nav = nav.replace(f'href="{base}city{"?hi=1" if hi else ""}"', f'href="{url}"')
         page = page.replace(f'href="{base}city#news"', f'href="{url}#news"')
     groups = "".join(f'<div><h2>{h}</h2>{small(links)}</div>' if hi else
-                     f'<div><h2 data-hi="{h}">{en}</h2>{small(links)}</div>' for (en, h), links in MENU)
+                     f'<div><h2 data-hi="{h}">{en}</h2>{small(links)}</div>' for (en, h), links in dated_links(MENU, month))
     label = 'मेन्यू' if hi else '<span data-hi="मेन्यू">Menu</span>'
     directory = base + ("hi/" if hi else "") + "everything"
     sos = '<span class="w">इमरजेंसी </span>112' if hi else '<span class="w" data-hi="इमरजेंसी ">Emergency </span>112'
@@ -1007,7 +1013,7 @@ EVERYTHING = [(("City contacts", "शहर के ज़रूरी नंब�
                                     ("bhopal/services", ("Which office fixes what, and how sure we are", "कौन सा दफ्तर क्या ठीक करता है"), 0), ("nearme/dehradun", ("Other cities, in Beta: Dehradun", "दूसरे शहर (Beta): देहरादून"), 0), ("nearme/delhi", ("Delhi", "दिल्ली"), 0),
                                     ("nearme/mumbai", ("Mumbai", "मुंबई"), 0), ("nearme/bengaluru", ("Bengaluru", "बेंगलुरु"), 0), ("nearme/lucknow", ("Lucknow", "लखनऊ"), 0)]),
               (("Fix It", "ठीक कराएं"), [("track", ("Your slips, and cases still open in Bhopal", "आपकी पर्चियां, और भोपाल में बाकी शिकायतें"), 0), ("report", ("Report a problem with one photo", "एक फ़ोटो से समस्या बताएं"), 0),
-                                         ("scorecard", ("Scorecard", "स्कोरकार्ड"), 0), (f"report/bhopal/{snapshot.month()}", ("Monthly report", "मासिक रिपोर्ट"), 0)]),
+                                         ("scorecard", ("Scorecard", "स्कोरकार्ड"), 0), ("report/bhopal/{month}", ("Monthly report", "मासिक रिपोर्ट"), 0)]),
               (("Know Your City", "अपना शहर जानिए"), [("dehradun/city", ("Dehradun news and services", "देहरादून की खबरें और सेवाएं"), 1), ("city", ("Bhopal today: air, money, promises, news", "आज का शहर: हवा, पैसा, वादे, खबरें"), 0), ("bhopal/councillors", ("Councillors of all 85 wards", "सभी 85 वार्ड के पार्षद"), 1), ("memory", ("The Upper Lake, year by year", "बड़ा तालाब, साल दर साल"), 0),
                                     ("reel", ("Swipe through today", "आज की खबरें, एक-एक करके"), 0)]),
               (("About LIVABLE", "LIVABLE के बारे में"), [("about", ("What this is, and who makes it", "यह क्या है, और कौन बनाता है"), 0), ("methodology", ("Methodology: how we check and label", "हम कैसे जांचते और लेबल करते हैं"), 0), ("corrections", ("Corrections", "सुधार"), 0),
@@ -1111,13 +1117,13 @@ def doon_page(data, hi):
     return swap(page, *HI_SHELL) if hi else page
 
 
-def everything_page(hi=False):
+def everything_page(hi, month):
     root = "../" if hi else ""
 
     def link(x, names, twin):
         english = ' <span class="small">(अंग्रेज़ी में)</span>' if hi and not twin and x in ("bhopal/services", "city", "memory", "reel", "about", "methodology", "corrections", "moderation", "privacy", "terms") else ""
         return f'<li><a href="{(x or "./") if twin or not hi else root + x + ("?hi=1" if x in ("track", "report", "city") else "")}">{esc(names[hi])}</a>{english}</li>'
-    body = f" <h1>{'यहां सब कुछ' if hi else 'Everything here'}</h1>\n" + "\n".join(f' <h2>{t[hi]}</h2>\n <ul class="all">{"".join(link(*x) for x in rows)}</ul>' for t, rows in EVERYTHING)
+    body = f" <h1>{'यहां सब कुछ' if hi else 'Everything here'}</h1>\n" + "\n".join(f' <h2>{t[hi]}</h2>\n <ul class="all">{"".join(link(*x) for x in rows)}</ul>' for t, rows in dated_links(EVERYTHING, month))
     s = list_page(("hi/" if hi else "") + "everything", "LIVABLE के सभी पेज: भोपाल के नंबर, शिकायतें और शहर की जानकारी" if hi else "Everything on LIVABLE: every page, in one list",
                   "LIVABLE के सभी पेज एक जगह: किसे कॉल करें, आपकी पर्चियां, भोपाल की जानकारी, और हम कैसे जांचते हैं।" if hi else "Every page of LIVABLE in one list: who to call, your slips and public cases, the city today, and how the facts are checked.", body)
     s = s.replace("</head>", twins("everything") + "</head>", 1)
@@ -1149,12 +1155,12 @@ def power_cuts_page(data, hi=False):
     return swap(s, *HI_SHELL) if hi else s
 
 
-def sitemap(data, areas):
+def sitemap(data, areas, month):
     """No lastmod: a date nobody updates is worse than none, and search engines treat it as optional."""
     urls = [SITE + p for p in PAGES]
     twice = ["", "dehradun/city", "bhopal/contacts", "dehradun/contacts", "guide", *(f"guide/{x}" for x in GUIDES), "everything", "bhopal/zones"] + [f"bhopal/zone-{n}" for n in range(1, 22)] + ["bhopal/power-cuts", "bhopal/councillors"] + [f"bhopal/ward/{n}" for n in range(1, 86)] + [f"bhopal/pin/{p}" for p in sorted(areas)]
     urls[:0] = [f"{SITE}/{hi}{x}" for x in twice for hi in ("", "hi/")]
-    urls.append(f"{SITE}/report/bhopal/{snapshot.month()}")  # the other cities' pages are Beta: they stay open, and come here when they match Bhopal
+    urls.append(f"{SITE}/report/bhopal/{month}")  # the other cities' pages are Beta: they stay open, and come here when they match Bhopal
     rows = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
 
@@ -1296,13 +1302,14 @@ def service_worker(text, home, reel, name):
 
 
 def build():
+    month = snapshot.month()
     data = load_data()
     template = (FRONTEND / "nearme.html").read_text(encoding="utf-8")
     files = {"index.html" if k == "bhopal" else f"nearme/{k}.html": city_page(template, data, k) for k in data["cities"]}
     files["hi/index.html"] = hindi_home(files["index.html"], data)
     services, channels = load_services(), json.loads((FRONTEND / "bhopal/channels.json").read_text(encoding="utf-8"))
     files |= {f"{h}guide/{k}.html": guide_page(data, services, channels, k, bool(h)) for k in GUIDES for h in ("", "hi/")} | {f"{h}guide.html": guide_index(data, bool(h)) for h in ("", "hi/")}
-    files |= {f"{h}everything.html": everything_page(bool(h)) for h in ("", "hi/")}
+    files |= {f"{h}everything.html": everything_page(bool(h), month) for h in ("", "hi/")}
     files |= {f"{h}{city}/contacts.html": contacts_page(data, city, bool(h)) for city in ("bhopal", "dehradun") for h in ("", "hi/")}
     files |= bhopal_lists(data)
     files |= {f"{h}bhopal/power-cuts.html": power_cuts_page(data, bool(h)) for h in ("", "hi/")}
@@ -1316,12 +1323,12 @@ def build():
     files["bhopal/services.html"] = services_page(services, data)
     files["memory.html"] = memory_page((FRONTEND / "memory.html").read_text(encoding="utf-8"))
     files |= {f"{h}dehradun/city.html": doon_page(data, bool(h)) for h in ("", "hi/")}
-    files["sitemap.xml"] = sitemap(data, areas["pins"]["list"])
+    files["sitemap.xml"] = sitemap(data, areas["pins"]["list"], month)
     files["nearme.html"] = template
     for path in FRONTEND.rglob("*.html"):  # the pages written by hand
         files.setdefault(path.relative_to(FRONTEND).as_posix(), path.read_text(encoding="utf-8"))
     for page in [f for f in files if f.endswith(".html")]:
-        files[page] = snapshot.pages(page, shell(page, files[page]))
+        files[page] = snapshot.pages(page, shell(page, files[page], month))
     pages = "".join(snapshot.plain(t) for n, t in files.items() if n.startswith(("index.html", "hi/index.html", "nearme")))
     scripts = "".join((FRONTEND / f).read_text(encoding="utf-8") for f in ("config.js", "nearme.js", "nearme-needs.js", "nearme-ads.js", "pill.js"))
     files["around.css"] = around_css((FRONTEND / "styles.css").read_text(encoding="utf-8"), pages + scripts)

@@ -769,7 +769,7 @@ $('#record > a.ln').hidden=true;
 topics.hidden=false;
 document.body.classList.add('views');
 function available(p){return !p.hidden&&!p.classList.contains('hide')}
-// Animate a single light surface between the real link positions, including across rows.
+// Only slide between neighbours. Never sweep over another tab or across rows.
 const lens=document.createElement('span');
 lens.className='lens';lens.setAttribute('aria-hidden','true');topics.prepend(lens);
 let flight,previousScroll=scrollY;
@@ -777,18 +777,18 @@ function placeLens(move=false){
  const a=topics.querySelector('[aria-current]');
  if(!a||!a.offsetWidth)return;
  if(!move&&lens.offsetLeft===a.offsetLeft&&lens.offsetTop===a.offsetTop&&lens.offsetWidth===a.offsetWidth&&lens.offsetHeight===a.offsetHeight)return;
- const from=lens.getBoundingClientRect();
+ const interrupted=flight?.playState==='running';
  if(flight)flight.cancel();
+ const x=lens.offsetLeft-a.offsetLeft;
+ const adjacent=!interrupted && lens.offsetTop===a.offsetTop && Math.abs(x)<=a.offsetWidth+6
+  && lens.offsetWidth===a.offsetWidth && lens.offsetHeight===a.offsetHeight;
+ const ready=lens.offsetWidth>0;
  Object.assign(lens.style,{left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'});
- if(!move||!from.width||RMQ.matches||!lens.animate)return;
- const to=lens.getBoundingClientRect();
- const x=from.left-to.left,y=from.top-to.top;
+ if(!move||!ready||RMQ.matches||!lens.animate)return;
  flight=lens.animate([
-  {transform:'translate('+x+'px,'+y+'px) scale('+from.width/to.width+','+from.height/to.height+')',opacity:.72},
-  {transform:'translate('+x*.46+'px,'+y*.46+'px) scale(1.08,.94)',offset:.24,opacity:.88},
-  {transform:'translate('+-x*.015+'px,'+-y*.015+'px) scale(1.015,1.02)',offset:.72},
-  {transform:'none'}
- ],{duration:380,easing:'cubic-bezier(.25,.7,.35,1)'});
+  {transform:adjacent?'translateX('+x+'px)':'scale(.94)',opacity:adjacent ? .8 : .35},
+  {transform:'none',opacity:1}
+ ],{duration:adjacent?230:170,easing:'cubic-bezier(.2,.8,.25,1)'});
 }
 function revealTopics(){
  topics.classList.remove('tucked');

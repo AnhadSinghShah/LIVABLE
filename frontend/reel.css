@@ -24,7 +24,7 @@ p{margin:0}
 :is(.toaround,.tofix):active{transform:scale(.92)}
 .toaround.go{animation:goPill .45s cubic-bezier(.3,.7,.3,1)}
 }
-@keyframes goPill{0%{transform:scale(.9)}55%{transform:scale(1.1)}100%{transform:none}}
+@keyframes goPill{0%{transform:scale(.9)}100%{transform:none}}
 .city{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
 .brand sup{color:var(--blush);font-size:.7em}
 .city{display:flex;background:var(--bg2);border-radius:999px;margin-left:auto;min-width:0;overflow-x:auto;scrollbar-width:none}.city::-webkit-scrollbar{display:none}.city button{flex:none}
@@ -52,6 +52,7 @@ p{margin:0}
 .lab{font-size:var(--xs);font-weight:500;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:6px;border:1px solid var(--bd);color:var(--iv)}.lab:lang(hi){letter-spacing:0}
 .lab.disputed,.lab.unconfirmed{color:var(--blush)}.lab.none{color:var(--mut)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .fol{flex:1 0 100%;min-width:0;max-width:100%;overflow-wrap:anywhere;padding-block:8px}
 .act,.chip{border:1px solid var(--bd);background:none;border-radius:999px;min-height:44px;padding:0 16px;font-size:var(--s)}
 .act[aria-pressed=true],.chip[aria-pressed=true]{background:var(--iv);color:var(--ink);border-color:var(--iv)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -127,14 +128,15 @@ p{margin:0}
 .prog i.on:last-of-type,.prog i.on{height:14px}
 .act,.chip{transition:transform .15s,background .2s,color .2s}
 .act:active,.chip:active{transform:scale(.94)}
-.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
-@keyframes pop{40%{transform:scale(1.12)}}
+.pop{animation:pop .24s ease-out}
+@keyframes pop{from{transform:scale(.94)}to{transform:none}}
 
 @media (prefers-reduced-motion:reduce){
  .card .ci>*,.card h2{transform:none!important;transition:opacity .3s}
  .card.on::before,.c-intro .sky{animation:none}
  .card.in .facts div{animation:none}
- .card>.ci{animation:none!important}
+ .card>.ci,.pop{animation:none!important}
+ .ib,.act,.chip,.city button,.prog i{transition:none!important;transform:none!important}
 }
 
 /* ===== refinement pass: lazy cards, no inner scrollbars, fits short and wide screens ===== */

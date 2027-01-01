@@ -160,8 +160,8 @@ h1,h2,h3{text-wrap:balance}
 .btn.iv:hover{background:var(--iv2)}
 .linkb{transition:background .2s,color .2s,border-color .2s,transform .15s var(--ease),opacity .2s}
 .linkb:hover{opacity:.75}
-.pop{animation:pop .38s var(--spring)}
-@keyframes pop{40%{transform:scale(1.08)}}
+.pop{animation:pop .24s ease-out}
+@keyframes pop{from{transform:scale(.94)}to{transform:none}}
 .it h3 a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s var(--ease);text-decoration:none!important}
 .it h3 a:hover{background-size:100% 1px}
 details[open]>:not(summary){animation:fadeUp .3s var(--ease)}
@@ -472,8 +472,8 @@ footer .brand{display:none}}
 @media print{.mycp{display:none}}
 footer .map{display:flex;flex-wrap:wrap;gap:0 24px}
 footer .map a{display:inline-flex;align-items:center;min-height:44px;font-size:var(--s);text-underline-offset:4px}
-footer .gov{margin:8px 0 0;font-size:var(--s);color:var(--mut)}
-footer .gov a{color:inherit}
+footer .gov{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:8px 0 0;font-size:var(--s);color:var(--mut)}
+footer .gov a{display:inline-flex;align-items:center;min-height:44px;color:var(--iv);text-underline-offset:4px}
 .lake body::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:300px;background:linear-gradient(rgba(11,11,10,.62),rgba(11,11,10,.45) 35%,rgba(11,11,10,.55) 50%,var(--bg) 92%),url(img/city/upper-lake-band-tall.webp) 50% 40%/cover}
 @media(min-width:721px){.lake body::before{height:400px;background-image:linear-gradient(rgba(11,11,10,.62),rgba(11,11,10,.4) 30%,rgba(11,11,10,.55) 55%,var(--bg) 92%),url(img/city/upper-lake-band.webp)}}
 .paper{--iv:#111110;--ink:#efe9dc;--bg:#efe9dc;--bg2:#e3dbca;--mut:#55514a;--mut2:#55514a;--ld:#c9c0ae;--bd:#55514a;--hov:#e3dbca;--iv2:#2b2925;--blush:#8c3b47;

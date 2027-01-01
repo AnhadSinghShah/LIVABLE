@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — Restore saved page refresh across a month change
+
+- Read the report month once per build after snapshot collection. Use it for every menu, both language directories and the sitemap. Regression test covers December → January within one process.
+
 ## 2027-01-01 — Measure news delay and reduce waiting
 
 - Pipeline inserts, tag explicit city mentions and topics on new scheduled rows inside the privacy transaction, then reconcile desks and verification as before. Record elapsed time per source.

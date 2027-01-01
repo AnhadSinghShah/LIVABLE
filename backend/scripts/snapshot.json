@@ -22,18 +22,18 @@
     "at": "2026-12-30T15:15:00+00:00"
    }
   ],
-  "made": "2027-01-01T18:34:06+05:30"
+  "made": "2027-01-02T00:24:57+05:30"
  },
  "news": {
   "top": [
    {
-    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/bhopal-today-new-office-timings-begin-cm-to-inaugurate-eodb-secretariat-and-launch-road-safety-campaign-2027-01-01",
-    "title": "भोपाल में आज नए समय पर खुलेंगे सरकारी दफ्तर, CM करेंगे EoDB सचिवालय का उद्घाटन; शुरू होगा सड़क सुरक्षा अभियान",
-    "language": "hi",
-    "title_en": "Government offices to open at new time in Bhopal today, CM to inaugurate EoDB Secretariat; Road safety campaign to start",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "अमर उजाला",
-    "sort_date": "2027-01-01T02:47:00+00:00",
+    "url": "https://www.freepressjournal.in/bhopal/bhopals-214-crore-hanging-flyover-pwd-minister-rakesh-singh-defends-project-rejects-congress-allegations-of-planning-lapses",
+    "title": "Bhopal's ₹214 Crore 'Hanging Flyover': PWD Minister Rakesh Singh Defends Project, Rejects Congress Allegations Of Planning Lapses",
+    "language": "en",
+    "title_en": null,
+    "title_en_method": null,
+    "publisher": "Free Press Journal",
+    "sort_date": "2027-01-01T12:35:20+00:00",
     "verification": "unconfirmed",
     "topic": "roads_transport"
    },
@@ -49,9 +49,9 @@
     "topic": "waste_cleanliness"
    }
   ],
-  "day": 76,
+  "day": 71,
   "more": false,
-  "made": "2027-01-01T18:34:06+05:30"
+  "made": "2027-01-02T00:24:57+05:30"
  },
  "open": {
   "ward": {},
@@ -61,10 +61,24 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2027-01-01T18:34:06+05:30"
+  "made": "2027-01-02T00:24:57+05:30"
  },
  "area": {
   "list": [
+   {
+    "url": "https://www.mpbreakingnews.in/bhopal/bhopal-bmhrc-new-general-medicine-department-opd-timings-953794",
+    "title": "भोपाल में डायबिटीज, बीपी और थायराइड के मरीजों को राहत, BMHRC में शुरू हुआ 27 बेड का नया विभाग",
+    "language": "hi",
+    "title_en": "Relief for Diabetes, BP and Thyroid patients in Bhopal, new 27 bed department started in BMHRC",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "MP Breaking News",
+    "sort_date": "2027-01-01T17:29:30+00:00",
+    "verification": "independently_reported",
+    "topic": "",
+    "wards": {
+     "73": "Bhopal Memorial Hospital"
+    }
+   },
    {
     "url": "https://www.jagran.com/madhya-pradesh/bhopal-bhopal-metro-10-karond-station-pillars-demolished-due-to-error-40484329.html",
     "title": "भोपाल मेट्रो में इंजीनियरिंग की तीसरी बड़ी गड़बड़ी: करोंद स्टेशन के 10 पिलर तोड़े जा रहे, 14 करोड़ रुपये आएगा खर्च",
@@ -212,21 +226,10 @@
     }
    }
   ],
-  "made": "2027-01-01T18:34:06+05:30"
+  "made": "2027-01-02T00:24:57+05:30"
  },
  "doon": {
   "top": [
-   {
-    "url": "https://www.jagran.com/uttarakhand/dehradun-city-uttarakhand-new-year-fog-alert-dehradun-6-districts-warned-40487848.html",
-    "title": "उत्तराखंड में नए साल पर कोहरे का अलर्ट, मैदानों में शुष्क मौसम के बीच देहरादून समेत 6 जिलों के लिए चेतावनी जारी",
-    "language": "hi",
-    "title_en": "New Year fog alert in Uttarakhand, alert issued for 6 districts including Dehradun amid dry weather in the plains",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "दैनिक जागरण",
-    "sort_date": "2027-01-01T02:51:21+00:00",
-    "verification": "unconfirmed",
-    "topic": "disaster_weather"
-   },
    {
     "url": "https://www.amarujala.com/video/dehradun/video-elephant-emerges-from-forest-and-reaches-the-banks-of-shakti-canal-in-dehradun-causing-a-stir-2027-01-01",
     "title": "VIDEO देहरादून में जंगल से निकलकर शक्ति नहर किनारे पहुंचा हाथी, मचा हड़कंप",
@@ -237,10 +240,21 @@
     "sort_date": "2027-01-01T05:44:33+00:00",
     "verification": "unconfirmed",
     "topic": "trees_forests_wildlife"
+   },
+   {
+    "url": "https://www.jagran.com/uttarakhand/dehradun-city-uttarakhand-new-year-fog-alert-dehradun-6-districts-warned-40487848.html",
+    "title": "उत्तराखंड में नए साल पर कोहरे का अलर्ट, मैदानों में शुष्क मौसम के बीच देहरादून समेत 6 जिलों के लिए चेतावनी जारी",
+    "language": "hi",
+    "title_en": "New Year fog alert in Uttarakhand, alert issued for 6 districts including Dehradun amid dry weather in the plains",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "दैनिक जागरण",
+    "sort_date": "2027-01-01T02:51:21+00:00",
+    "verification": "unconfirmed",
+    "topic": "disaster_weather"
    }
   ],
-  "day": 35,
+  "day": 45,
   "more": false,
-  "made": "2027-01-01T18:34:06+05:30"
+  "made": "2027-01-02T00:24:57+05:30"
  }
 }

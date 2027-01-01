@@ -22,47 +22,36 @@
     "at": "2026-12-30T15:15:00+00:00"
    }
   ],
-  "made": "2026-12-31T19:27:06+05:30"
+  "made": "2027-01-01T18:34:06+05:30"
  },
  "news": {
   "top": [
    {
-    "url": "https://www.freepressjournal.in/bhopal/bhopal-bmc-plans-anti-encroachment-drive-in-danapani-this-week-clears-way-for-2866-crore-housing-project-with-21255-ews-flats",
-    "title": "Bhopal BMC Plans Anti-Encroachment Drive In Danapani This Week, Clears Way For ₹2,866 Crore Housing Project With 21,255 EWS Flats",
-    "language": "en",
-    "title_en": null,
-    "title_en_method": null,
-    "publisher": "Free Press Journal",
-    "sort_date": "2026-12-30T19:30:00+00:00",
-    "verification": "unconfirmed",
-    "topic": "housing_land_construction"
-   },
-   {
-    "url": "https://www.jagran.com/madhya-pradesh/bhopal-bhopal-bairagarh-flyover-214-cr-project-faces-green-clearance-issues-40487219.html",
-    "title": "भोपाल के बैरागढ़ में बिना अनुमति तन गया 6-लेन फ्लाईओवर, बड़े तालाब में मलबा डालने पर उठे सवाल; 214 करोड़ का प्रोजेक्ट विवादों में",
+    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/bhopal-today-new-office-timings-begin-cm-to-inaugurate-eodb-secretariat-and-launch-road-safety-campaign-2027-01-01",
+    "title": "भोपाल में आज नए समय पर खुलेंगे सरकारी दफ्तर, CM करेंगे EoDB सचिवालय का उद्घाटन; शुरू होगा सड़क सुरक्षा अभियान",
     "language": "hi",
-    "title_en": "6-lane flyover in Bhopal's Bairagarh collapses without permission, questions arise over dumping debris in a large pond; 214 crore project in disputes",
+    "title_en": "Government offices to open at new time in Bhopal today, CM to inaugurate EoDB Secretariat; Road safety campaign to start",
     "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "दैनिक जागरण",
-    "sort_date": "2026-12-31T10:39:14+00:00",
-    "verification": "unconfirmed",
-    "topic": "lakes_rivers"
-   },
-   {
-    "url": "https://www.mpbreakingnews.in/bhopal/bhopal-indore-flyover-controversy-congress-raised-questions-953124",
-    "title": "184 करोड़ खर्च के बाद भी हवा में लटका भोपाल-इंदौर फ्लाईओवर, चढ़ने-उतरने का रास्ता नहीं, कांग्रेस ने उठाए सवाल",
-    "language": "hi",
-    "title_en": "Bhopal-Indore flyover hanging in the air even after spending 184 crore, no way to get on and off, the Congress raised questions",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "MP Breaking News",
-    "sort_date": "2026-12-30T15:28:12+00:00",
+    "publisher": "अमर उजाला",
+    "sort_date": "2027-01-01T02:47:00+00:00",
     "verification": "unconfirmed",
     "topic": "roads_transport"
+   },
+   {
+    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/bhopal-drops-out-of-cleanliness-rankings-plans-underway-to-overhaul-the-entire-system-waste-collection-to-be-2027-01-01",
+    "title": "स्वच्छता की रैंकिंग से बाहर हुआ भोपाल अब पूरी व्यवस्था बदलने की तैयारी, शहर मेंजीपीएस से कचरे की निगरानी",
+    "language": "hi",
+    "title_en": "Bhopal has fallen out of the cleanliness rankings and is now preparing to change the entire system, monitoring the waste with GPS in the city.",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "अमर उजाला",
+    "sort_date": "2027-01-01T08:43:13+00:00",
+    "verification": "unconfirmed",
+    "topic": "waste_cleanliness"
    }
   ],
-  "day": 92,
+  "day": 76,
   "more": false,
-  "made": "2026-12-31T19:27:06+05:30"
+  "made": "2027-01-01T18:34:06+05:30"
  },
  "open": {
   "ward": {},
@@ -72,7 +61,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2026-12-31T19:27:06+05:30"
+  "made": "2027-01-01T18:34:06+05:30"
  },
  "area": {
   "list": [
@@ -223,6 +212,35 @@
     }
    }
   ],
-  "made": "2026-12-31T19:27:06+05:30"
+  "made": "2027-01-01T18:34:06+05:30"
+ },
+ "doon": {
+  "top": [
+   {
+    "url": "https://www.jagran.com/uttarakhand/dehradun-city-uttarakhand-new-year-fog-alert-dehradun-6-districts-warned-40487848.html",
+    "title": "उत्तराखंड में नए साल पर कोहरे का अलर्ट, मैदानों में शुष्क मौसम के बीच देहरादून समेत 6 जिलों के लिए चेतावनी जारी",
+    "language": "hi",
+    "title_en": "New Year fog alert in Uttarakhand, alert issued for 6 districts including Dehradun amid dry weather in the plains",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "दैनिक जागरण",
+    "sort_date": "2027-01-01T02:51:21+00:00",
+    "verification": "unconfirmed",
+    "topic": "disaster_weather"
+   },
+   {
+    "url": "https://www.amarujala.com/video/dehradun/video-elephant-emerges-from-forest-and-reaches-the-banks-of-shakti-canal-in-dehradun-causing-a-stir-2027-01-01",
+    "title": "VIDEO देहरादून में जंगल से निकलकर शक्ति नहर किनारे पहुंचा हाथी, मचा हड़कंप",
+    "language": "hi",
+    "title_en": "VIDEO Elephant leaves the forest in Dehradun and reaches Shakti Canal",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "अमर उजाला",
+    "sort_date": "2027-01-01T05:44:33+00:00",
+    "verification": "unconfirmed",
+    "topic": "trees_forests_wildlife"
+   }
+  ],
+  "day": 35,
+  "more": false,
+  "made": "2027-01-01T18:34:06+05:30"
  }
 }

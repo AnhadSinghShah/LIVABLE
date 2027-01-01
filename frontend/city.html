@@ -27,9 +27,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="b/styles.a7a6b57c22.css">
-<link rel="stylesheet" href="b/city-views.b138e344f5.css">
+<link rel="stylesheet" href="b/city-views.7f75b3dd5e.css">
 <script src="b/config.1040f2eef9.js" defer></script>
-<script src="b/city.cd0b353c0a.js" defer></script>
+<script src="b/city.d8f9c827be.js" defer></script>
 </head>
 <body class="citypage">
 <!--email_off-->
@@ -98,6 +98,7 @@
    <h2 id="h-swipe"><span data-hi="एक नज़र में">City brief</span></h2>
    <button type="button" class="inf" popovertarget="i-sw" aria-label="More: How today is chosen">ⓘ</button><span class="info" id="i-sw" popover><b data-hi="आज की खबरें कैसे चुनी जाती हैं">How today is chosen</b><span data-hi="पहले आपके चुने विषय और वे बातें जिन पर LIVABLE पहले से नज़र रख रहा है। फिर सरकारी पैसा और शहर की सेवाएं। फिर बाकी। अपराध और हादसों की खबरें सिर्फ़ पूरे रिकॉर्ड में हैं।">First, topics you follow and things LIVABLE already follows. Then public money and city services. Then the rest. Fixed rules choose them, and the headlines are the papers’ own. Crime and accident reports are only in the public record.</span><button type="button" class="x" popovertarget="i-sw" popovertargetaction="hide" aria-label="Close">×</button></span>
     <a class="miniReel" id="heroSwipe" href="reel"><span data-hi="खबरें देखें">Swipe stories</span><span class="arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a>
+  <div role="status"><button id="refreshBrief" class="btn iv" hidden type="button" data-hi="नई खबरें देखें">Show updates</button></div>
    <p class="tdw"><span id="tdDay"></span> <span id="swMade"><!--saved--><span data-made="2026-12-31T19:27:06+05:30">Saved 7:27 pm, 31 Dec.</span><!--/saved--></span></p>
   </div>
   <div class="glance jsl">
@@ -114,7 +115,7 @@
     <strong id="quickLabel">Power cuts</strong><small id="quickAction">Areas &amp; times</small>
    </a>
   </div>
-  <article class="paper tl" id="tdLead"><!--saved--><p data-made="2026-12-31T19:27:06+05:30" class="tk"><b>Land and construction</b> 1:00 am, 31 Dec</p><h3 id="td0" lang="en">Bhopal BMC Plans Anti-Encroachment Drive In Danapani This Week, Clears Way For ₹2,866 Crore Housing Project With 21,255 EWS Flats</h3><p class="tm"><span class="lab unconfirmed">Unconfirmed</span><a class="btn iv" id="td0a" aria-labelledby="td0a td0" href="https://www.freepressjournal.in/bhopal/bhopal-bmc-plans-anti-encroachment-drive-in-danapani-this-week-clears-way-for-2866-crore-housing-project-with-21255-ews-flats" target="_blank" rel="noopener noreferrer">Read in Free Press Journal</a></p><!--/saved--></article>
+  <article class="paper tl" id="tdLead" tabindex="-1"><!--saved--><p data-made="2026-12-31T19:27:06+05:30" class="tk"><b>Land and construction</b> 1:00 am, 31 Dec</p><h3 id="td0" lang="en">Bhopal BMC Plans Anti-Encroachment Drive In Danapani This Week, Clears Way For ₹2,866 Crore Housing Project With 21,255 EWS Flats</h3><p class="tm"><span class="lab unconfirmed">Unconfirmed</span><a class="btn iv" id="td0a" aria-labelledby="td0a td0" href="https://www.freepressjournal.in/bhopal/bhopal-bmc-plans-anti-encroachment-drive-in-danapani-this-week-clears-way-for-2866-crore-housing-project-with-21255-ews-flats" target="_blank" rel="noopener noreferrer">Read in Free Press Journal</a></p><!--/saved--></article>
   <details class="tdf swl" name="ln" id="today">
    <summary><span data-hi="आज की और खबरें">More from today</span><svg class="i ch" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.500 8l4.500 4.500L14.500 8"/></svg></summary>
    <p class="small" id="tdNew"></p>
@@ -211,7 +212,7 @@
  <div class="lb">
   <p>An independent public record of roads, lakes, offices and money. Never private people.</p>
   <div class="cols">
-   <div><h3>What we collect</h3><p>News, official air readings and public figures, every hour. <button type="button" class="inf" popovertarget="i-col" aria-label="More: What we collect">ⓘ</button><span class="info" id="i-col" popover><b>What we collect</b>Local news in English and Hindi from nine news outlets and the GDELT news index, official air readings through OpenAQ, and crime, tree-loss and water figures checked by hand. Collection runs every hour. For older years, an archive of Madhya Pradesh High Court orders that name a public body in Bhopal, from an open court dataset. Private people are never named.<button type="button" class="x" popovertarget="i-col" popovertargetaction="hide" aria-label="Close">×</button></span></p></div>
+   <div><h3>What we collect</h3><p>News, official air readings and public figures, with dates and sources. <button type="button" class="inf" popovertarget="i-col" aria-label="More: What we collect">ⓘ</button><span class="info" id="i-col" popover><b>What we collect</b>Local news in English and Hindi from nine news outlets and the GDELT news index, official air readings through OpenAQ, and crime, tree-loss and water figures checked by hand. Collection runs every hour. For older years, an archive of Madhya Pradesh High Court orders that name a public body in Bhopal, from an open court dataset. Private people are never named.<button type="button" class="x" popovertarget="i-col" popovertargetaction="hide" aria-label="Close">×</button></span></p></div>
    <div><h3>How we label</h3><p>Seven labels. One outlet alone is “Unconfirmed”. <button type="button" class="inf" popovertarget="i-lab" aria-label="More: How we label">ⓘ</button><span class="info" id="i-lab" popover><b>How we label</b>Every story carries one of seven labels, never used interchangeably. One outlet alone is “Unconfirmed”; two outlets with different owners make it “Independently reported”. Tap “Why” under a story to see the reason and who else reported it. <a href="methodology">How labels work</a><button type="button" class="x" popovertarget="i-lab" popovertargetaction="hide" aria-label="Close">×</button></span></p><details class="lg"><summary>The seven labels</summary><ul class="legend" id="legend"></ul></details></div>
    <div><h3>What comes next</h3><p>Bhopal first. <button type="button" class="inf" popovertarget="i-nxt" aria-label="More: What comes next">ⓘ</button><span class="info" id="i-nxt" popover><b>What comes next</b>Bhopal first: public tenders, more places on the city map, tracking issues over time, and reports from residents. The other five cities stay as they are until Bhopal works.<button type="button" class="x" popovertarget="i-nxt" popovertargetaction="hide" aria-label="Close">×</button></span></p></div>
   </div>

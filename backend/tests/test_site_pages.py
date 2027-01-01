@@ -444,3 +444,35 @@ def test_menu_has_direct_links_and_a_directory_fallback():
         assert len(links) == len(set(links)) == 15
         assert menu.count("<h2") == 3
         assert all(any(link.endswith(path) for link in links) for path in ("bhopal/councillors", "bhopal/zones", "guide"))
+
+
+def test_doon_discovery_keeps_city_language_and_phone_links():
+    files = build.build()
+    for prefix in ("", "hi/"):
+        path = prefix + "dehradun/city"
+        page = files[path + ".html"]
+        url = "https://livable.today/" + path
+        assert f'<link rel="canonical" href="{url}">' in page
+        assert f"<loc>{url}</loc>" in files["sitemap.xml"]
+        assert 'href="dehradun/city"' in files[prefix + "everything.html"]
+        assert 'href="tel:1912"' in page and 'href="tel:1916"' in page
+        for tab in ("swipe", "news", "air"):
+            assert "city?city=dehradun" + ("&amp;hi=1" if prefix else "") + "#" + tab in page
+        assert 'href="contacts"' in page and "city#news" not in page
+
+
+def test_doon_snapshot_excludes_stale_and_unrelated_headlines(monkeypatch):
+    snap = build.snapshot
+    now = snap.when("2027-01-01T12:00:00+05:30")
+    example = json.loads(snap.FILE.read_text())["news"]["top"][0]
+    def row(title, date):
+        return dict(example, title=title, title_en=None, language="en", topics=["roads_transport"], sort_date=date)
+
+    def ask(path, **params):
+        assert params["city"] == "Dehradun"
+        return [row("Dehradun buses change routes", now.isoformat()),
+                row("Mumbai roads reopen", now.isoformat()),
+                row("Dehradun park opens", "2026-12-27T10:00:00+05:30")]
+
+    monkeypatch.setattr(snap, "ask", ask)
+    assert [d["title"] for d in snap.doon_stories(now)["top"]] == ["Dehradun buses change routes"]

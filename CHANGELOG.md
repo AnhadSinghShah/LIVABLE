@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Reader-controlled updates and Dehradun discovery
+
+- Check the City Brief while visible about every five minutes. Stage changes behind a bilingual button, keep the last good brief during failures and ignore responses from earlier city visits. This checks the public API, not publisher sites.
+- Use the brand board on city pages. Add linked English and Hindi Dehradun pages with service numbers and dated, locally named reports after the next successful snapshot. Keep the existing Bhopal URL.
+
 ## 2027-01-01 — Separate current air readings from older observations
 
 - City Brief reserves the large PM2.5 number for a reading within the existing three-hour window. Older or saved measurements show a clock and time, with the actual reading in Air. Expiry works while the page stays open.

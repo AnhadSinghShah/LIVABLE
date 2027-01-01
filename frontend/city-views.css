@@ -274,3 +274,12 @@ html:has(#cityDialog[open]){overflow:hidden}
 .swp [role=status]:has(>#refreshBrief){flex-basis:100%}
 .swt:has(#refreshBrief:not([hidden])) .tdw{display:none}
 #refreshBrief{min-height:44px;background:var(--blush);color:var(--bg)}
+
+/* Secondary stories share a single row on wide screens and fold into a list on phones. */
+.views #swList:empty{display:none}
+.views #swList li{padding:14px 0 0;gap:5px}
+.views #swList h3{font:500 21px/1.23 var(--f);letter-spacing:-.015em}
+.views #swList h3:lang(hi){font-size:19px;line-height:1.45;letter-spacing:0}
+.views #swList .tm a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.views #swList .tk,.views #swList .tm{font-size:16px}
+.views #swList .tk b{color:var(--blush)}

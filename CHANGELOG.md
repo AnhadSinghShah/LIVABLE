@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — A shorter local brief
+
+- Show up to three distinct local topics with links, dates and verification status. Prioritise recent changes to services. Preserve publisher wording and keep the first headline intact even when long.
+- Track Dehradun collection separately in the existing freshness job. Clear old secondary headlines when a saved brief shrinks to one item.
+
 ## 2027-01-01 — Reader-controlled updates and Dehradun discovery
 
 - Check the City Brief while visible about every five minutes. Stage changes behind a bilingual button, keep the last good brief during failures and ignore responses from earlier city visits. This checks the public API, not publisher sites.

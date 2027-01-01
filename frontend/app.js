@@ -297,7 +297,7 @@ function todayRow({d,all},i,lead){const hi=hiNow(),tr=!hi&&inEnglish(d),u=safeUr
  return `<p class="tk"><b>${esc(t?hi&&TOPICS_HI[t]||topicName(t):hi?'शहर':'Local news')}</b> <time datetime="${esc(d.sort_date)}">${esc(storyTime(d.sort_date,hi))}</time>${follows.has(t)?` · ${hi?'आपका विषय':'you follow this'}`:''}</p>
  <h3 id="${id}" lang="${esc(tr?'en':d.language||'en')}">${esc(tr?d.title_en:d.title)}</h3>
  ${c?`<p class="tf"><b>${hi?'LIVABLE इस पर नज़र रख रहा है।':'LIVABLE is following this.'}</b> <span lang="en">${esc(c.title)}</span> <a href="#promises">${hi?'देखें, क्या बाकी है':'See what is still open'}</a></p>`:''}
- <p class="tm">${hi?lab(d.verification).replace(LABELS[d.verification]||'Not yet labelled',LABELS_HI[d.verification]||'अभी लेबल नहीं'):lab(d.verification)}${u?`<a class="${lead?'btn iv':'tr'}" id="${id}a" aria-labelledby="${id}a ${id}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${hi?`${esc(pub)} पर पढ़ें`:`${esc(pub)} ↗`}</a>`:''}</p>
+ <p class="tm">${hi?lab(d.verification).replace(LABELS[d.verification]||'Not yet labelled',LABELS_HI[d.verification]||'अभी लेबल नहीं'):lab(d.verification)}${u?`<a class="${lead?'btn iv':'tr'}" id="${id}a" aria-labelledby="${id}a ${id}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${hi?`${esc(pub)} पर पढ़ें`:`Read ${esc(pub)}`}</a>`:''}</p>
  ${tr?`<details class="og"><summary>${isMT(d)?'Translated by machine':'Translated by LIVABLE'}. See the original</summary><p lang="${esc(d.language)}">${esc(d.title)}</p></details>`:''}${more.length?`<p class="small">${hi?'यह खबर यहां भी':'Also in'}: ${esc(more.join(', '))}</p>`:''}`}
 function briefGroups(n){
  const hi=hiNow(),now=n.received||Date.now();

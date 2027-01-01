@@ -89,17 +89,19 @@ def pick_stories(rows, now, city=None):
         w = words(d)
         if all(len(w & o) / max(1, min(len(w), len(o))) < .5 for o, _ in out):
             out.append((w, {k: d[k] for k in ("url", "title", "language", "title_en", "title_en_method", "publisher", "sort_date", "verification")} | {"topic": (d["topics"] or [""])[0]}))
-    day = sum(now - when(d["sort_date"]) <= timedelta(hours=24) for d in rows)
-    here = [d for _, d in out if re.search("bhopal|भोपाल", f"{d['title']} {d['title_en'] or ''}", re.I)] or [d for _, d in out]
+    day = sum(timedelta(0) <= now - when(d["sort_date"]) <= timedelta(hours=24) for d in rows)
+    here = [d for _, d in out]
+    if not city:
+        here = [d for d in here if re.search("bhopal|भोपाल", f"{d['title']} {d['title_en'] or ''}", re.I)] or here
     top = [d for i, d in enumerate(here) if d["topic"] not in [x["topic"] for x in here[:i]]]  # three subjects, as on the live page
     if city:
         short = []
-        words = 0
+        total_words = 0
         for d in top:
             size = len((d["title_en"] or d["title"]).split())
-            if not short or words + size <= 55:
+            if not short or total_words + size <= 55:
                 short.append(d)
-                words += size
+                total_words += size
         top = short
     else:
         top += [d for d in here if d not in top]

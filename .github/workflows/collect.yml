@@ -2,6 +2,10 @@ name: collect
 # Automatic collection. Runs every due source, then trims raw snapshot bytes older
 # than 5 days. Does nothing until the DATABASE_URL secret exists.
 on:
+  # Validate collection on the deployed schedule without waiting for a cron slot.
+  push:
+    branches: [main]
+    paths: ['.github/workflows/collect.yml']
   schedule:
     # GitHub's free scheduler is best-effort: on 15 Dec 2026 it fired this hourly
     # trigger once in 19 hours. Two defences:
@@ -117,7 +121,12 @@ jobs:
             gh api -X POST "repos/${{ github.repository }}/actions/workflows/$1/dispatches" -f ref=main ${3:+-f "$3"} && echo "started $1"
           }
           ago() { date -u -d "$1 minutes ago" +%Y-%m-%dT%H:%M:%SZ; }
-          start refresh-pages.yml "$(ago 330)"
+          # A failed refresh did not publish new pages. Permit a bounded retry,
+          # still checking for a newer run to avoid dispatching duplicates.
+          refresh_age=330
+          latest=$(gh api "repos/${{ github.repository }}/actions/workflows/refresh-pages.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0].conclusion // "pending"')
+          if [ "$latest" = failure ]; then refresh_age=90; fi
+          start refresh-pages.yml "$(ago "$refresh_age")"
           start complaints.yml "$(ago 50)" "inputs[job]=photos"   # photos people agreed to show, and the case pictures
           start check-records.yml "$(ago 1410)"
           start freshness.yml "$(ago 690)"

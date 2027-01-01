@@ -3,6 +3,7 @@
 ## 2027-01-01 — Shorter waits between city newspaper reads
 
 - Request ten-minute slots on public runners. Make active newspaper feeds on the old 20/50 minute defaults eligible after eight minutes to absorb scheduling jitter. Back off failed fast reads for 50 minutes. Keep air and GDELT on their own schedules and run newspapers first.
+- Run collection when the collector workflow changes on main. A failed page build can retry after 90 minutes instead of waiting the full 330 minutes.
 - Report actual successful poll gaps and the fraction under ten minutes in collection logs. Reduce shared brief cache lifetime to 90 seconds while retaining other read and outage policies.
 - The timing goal is unverified until production samples arrive. GitHub scheduling is best effort. This does not change publisher timestamps, add tracking or change public layout.
 

@@ -249,3 +249,20 @@ html:has(#cityDialog[open]){overflow:hidden}
 }
 .views #tdLead>.state{width:100%;color:#443e36}
 .views #tdLead:has(>.state){align-content:center}
+
+/* The large figure is reserved for a recent measurement. */
+.glance [data-reading]:not([data-reading=current]){background:#dee1d8;color:#192622}
+.views .glance a[data-reading] .readingIcon{display:none;position:static;margin-block:auto;width:42px;height:42px;color:#23382f}
+.views .glance a[data-reading=old] .readingIcon{display:block}
+.views .glance [data-reading]:not([data-reading=current]) #dustValue{font-size:clamp(22px,2vw,30px);letter-spacing:-.02em;line-height:1.12}
+.views .glance [data-reading=old] #dustValue{margin-block:0}
+@media(max-width:860px){
+ .views .glance a[data-reading] .readingIcon{width:34px;height:34px}
+ .views .glance [data-reading]:not([data-reading=current]) #dustValue{font-size:20px}
+}
+/* Align both cards when a translated label or date wraps. */
+@supports (grid-template-rows:subgrid){
+ .views .glance:has([data-reading=old]){grid-template-rows:auto 1fr auto auto;row-gap:8px}
+ .views .glance:has([data-reading=old]) a{display:grid;grid-row:span 4;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);align-items:center}
+ .views .glance:has([data-reading=old]) a small{align-self:start}
+}

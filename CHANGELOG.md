@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Separate current air readings from older observations
+
+- City Brief reserves the large PM2.5 number for a reading within the existing three-hour window. Older or saved measurements show a clock and time, with the actual reading in Air. Expiry works while the page stays open.
+- Checked fresh, older, saved and missing data, an in-place expiry and the link to station details with Chromium and local fixtures. Verified Hindi layout at four viewport widths.
+
 ## 2027-01-01 — A shorter city brief
 
 - Show one sourced headline with its status, put the remaining stories behind More from today, and keep the archive and swipe view accessible. Air sits next to a local shortcut for power schedules in Bhopal, city offices in Dehradun or helplines elsewhere.

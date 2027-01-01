@@ -98,6 +98,8 @@ async function enrich(root){
   </details>`)}}
 
 /* ---------- air ---------- */
+const airWindow=3*36e5;
+const pastWindow=when=>Date.now()-Date.parse(when)>airWindow;
 async function loadAir(){
  const c=city,box=$('#airp');if(!kept(box))box.innerHTML='<p class="state ld" aria-label="Loading"></p>';
  const day24=rpc('air_quality_series',{city:CITYN[c],pollutant:'pm25',hours:24}).catch(()=>[]); // asked for at the same time, not after
@@ -105,12 +107,14 @@ async function loadAir(){
  try{rows=await rpc('latest_air_quality',{city:CITYN[c]})}
  catch(e){if(c!==city)return;T.air={city,fail:true};drawToday();if(kept(box))box.querySelector('.chart')?.remove();else box.innerHTML=`<p class="state">${esc(failText(e,'Air readings'))}</p>${e.status===-1||e.status>=500?retryBtn('air'):''}`;return}
  if(c!==city)return; // the city changed while this was loading
- const pm=(rows||[]).filter(r=>r.pollutant==='pm25'&&r.is_measured!==false&&r.value!=null);
+ const pm=(rows||[]).filter(r=>r.pollutant==='pm25'&&r.is_measured!==false&&
+  r.value!=null&&String(r.value).trim()!==''&&Number.isFinite(+r.value)&&r.value>=0&&
+  r.measured_at&&Date.parse(r.measured_at)<=Date.now()).map(r=>({...r,value:+r.value}));
  if(!pm.length){T.air={city,none:true};drawToday();box.innerHTML=`<p class="state">No fine dust reading has been published for ${esc(CITYN[c])} yet.</p>`;return}
  pm.sort((a,b)=>b.value-a.value);
  // the headline is the plain average of the stations that reported around the same time; old readings stay in the table only
- const newest=Math.max(...pm.map(r=>+new Date(r.measured_at))),fresh=pm.filter(r=>newest-new Date(r.measured_at)<=3*36e5);
- const now=fresh.reduce((a,r)=>a+r.value,0)/fresh.length,worst=fresh[0],when=new Date(newest).toISOString(),stale=hoursAgo(when)>3;
+ const newest=Math.max(...pm.map(r=>+new Date(r.measured_at))),fresh=pm.filter(r=>newest-new Date(r.measured_at)<=airWindow);
+ const now=fresh.reduce((a,r)=>a+r.value,0)/fresh.length,worst=fresh[0],when=new Date(newest).toISOString(),stale=pastWindow(when);
  const series=(await day24)||[];
  if(c!==city)return;
  // the chart and the 24-hour check use the station with the most readings
@@ -174,20 +178,36 @@ async function loadToday(){
   T.news={rows:rows||[],full:(rows||[]).length>=100}}catch(e){if(c!==city)return;T.news={fail:e}}
  drawToday()}
 function drawToday(){const n=T.news;drawCards(n);drawStories(n);drawIndex(n,T.air&&T.air.city===city?T.air:null)}
-// what each line of the record says while it is closed: a figure the section inside explains, with its source and date
+// The brief is for decisions now. Older values stay in the dated station detail.
+let airExpiry;
 function drawGlance(a){
- const hi=hiNow(), pending=hi?'लोड हो रहा है':'Loading', missing=hi?'उपलब्ध नहीं':'Unavailable';
- const dust=$('#ixAir [data-made]');
- let pm=null, stamp=a?missing:pending;
+ clearTimeout(airExpiry);
+ const hi=hiNow(), text=(en,h)=>hi?h:en;
+ const value=$('#dustValue'),card=value.parentElement;
+ let state='empty',label=text('No reading','रीडिंग नहीं'),stamp=text('See stations','केंद्र देखें');
  if(a&&Number.isFinite(a.now)){
-  pm=Math.round(a.now);
-  stamp=(a.stale?(hi?'पिछला · ':'Last · '):'')+fmtWhen(a.when);
- }else if(city==='bhopal'&&dust&&$('#ixAirS [data-made]')){
-  const match=dust.textContent.match(/([0-9]+) µg/);
-  if(match){pm=match[1];stamp=(hi?'पिछला · ':'Last · ')+$('#ixAirS').textContent.split('. ').pop()}
+  stamp=fmtWhen(a.when);
+  if(pastWindow(a.when)){
+   state='old';label=text('Last reading','पिछली रीडिंग');
+  }else{
+   state='current';label=String(Math.round(a.now));
+   // A tab may be left open through the morning. Expire without another request.
+   const delay=Date.parse(a.when)+airWindow-Date.now()+1;
+   airExpiry=setTimeout(()=>{if(a.city===city&&a===T.air)drawGlance(a)},delay);
+  }
+ }else if(city==='bhopal'&&kept($('#ixAir'))&&kept($('#ixAirS'))){
+  state='old';label=text('Saved reading','पुरानी रीडिंग');
+  stamp=$('#ixAirS').textContent.split('. ').pop();
+ }else if(!a){
+  state='loading';label=text('Checking','जाँच जारी');stamp=text('Local stations','स्थानीय केंद्र');
+ }else if(a.fail){
+  label=text('Unavailable','उपलब्ध नहीं');stamp=text('View details','विवरण देखें');
  }
- $('#dustValue').textContent=pm==null?'—':pm;
- if(pm!=null){const unit=document.createElement('small');unit.textContent=' µg/m³';$('#dustValue').append(unit)}
+ card.dataset.reading=state;
+ value.textContent=label;
+ if(state==='current'){
+  const unit=document.createElement('small');unit.textContent=' µg/m³';value.append(unit);
+ }
  $('#dustWhen').textContent=stamp;
 }
 // Keep the shortcut useful even with no live air or news response.

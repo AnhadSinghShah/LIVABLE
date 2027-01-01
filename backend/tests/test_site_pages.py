@@ -476,3 +476,31 @@ def test_doon_snapshot_excludes_stale_and_unrelated_headlines(monkeypatch):
 
     monkeypatch.setattr(snap, "ask", ask)
     assert [d["title"] for d in snap.doon_stories(now)["top"]] == ["Dehradun buses change routes"]
+
+
+def test_local_brief_respects_source_age_and_length():
+    snap = build.snapshot
+    now = snap.when("2027-01-01T12:00:00+05:30")
+    example = json.loads(snap.FILE.read_text())["news"]["top"][0]
+
+    def row(title, topic, when=now):
+        return dict(example, title=title, title_en=None, language="en", topics=[topic],
+                    sort_date=when.isoformat(), verification="unconfirmed")
+
+    rows = [row("Bhopal new school opens", "education"),
+            row("Bhopal metro service plans", "roads_transport"),
+            row("Bhopal water supply suspended", "water_sanitation"),
+            row("Bhopal power cut", "power_electricity", now - snap.timedelta(days=2)),
+            row("Mumbai roads closed", "roads_transport"),
+            row("Bhopal " + "announcement " * 60, "health")]
+    got = snap.pick_stories(rows, now, "bhopal")
+    assert got["top"][0]["title"] == "Bhopal water supply suspended"
+    assert len(got["top"]) == 3
+    assert sum(len(d["title"].split()) for d in got["top"]) <= 55
+    assert all(d["title"].startswith("Bhopal") for d in got["top"])
+
+    # When a snapshot shrinks to one story, remove old secondary stories too.
+    data = json.loads(snap.FILE.read_text())
+    data["news"]["top"] = got["top"][:1]
+    page = snap.pages("city.html", (ROOT / "frontend/city.html").read_text(), data)
+    assert "<li" not in page.split('id="swList">')[1].split("</ol>")[0]

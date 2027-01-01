@@ -33,16 +33,20 @@ def rows(conn, now):
     air = conn.execute("""SELECT max(r.measured_at) FROM aq_readings r JOIN aq_stations s ON s.id = r.station_id JOIN places c ON c.id = s.city_id
                            WHERE c.name = 'Bhopal' AND r.pollutant = 'pm25'""").fetchone()[0]
     out.append(("Bhopal PM2.5, newest reading (hourly)", air, AIR))
-    news = conn.execute("""SELECT max(d.collected_at) FROM documents d JOIN document_places dp ON dp.document_id = d.id JOIN places c ON c.id = place_city(dp.place_id)
-                            WHERE c.name = 'Bhopal'""").fetchone()[0]
-    out.append(("Bhopal news, newest story collected (hourly)", news, NEWS))
+    # Separate clocks: a healthy Bhopal feed must never conceal a stalled Dehradun feed.
+    for city in ("Bhopal", "Dehradun"):
+        news = conn.execute("""SELECT max(d.collected_at) FROM documents d
+                               JOIN document_places dp ON dp.document_id = d.id
+                               JOIN places c ON c.id = place_city(dp.place_id)
+                               WHERE c.name = %s AND d.collected_at <= %s""", (city, now)).fetchone()[0]
+        out.append((f"{city} news, newest story collected", news, NEWS))
     return out
 
 
 def saved():
     """What is written into the pages: the date each part was really read (snapshot.py), and the day the official pages last agreed."""
     snap = json.loads((ROOT / "backend/scripts/snapshot.json").read_text(encoding="utf-8"))
-    names = {"air": "air", "news": "headlines", "open": "open complaints by ward", "area": "headlines by ward"}
+    names = {"air": "air", "news": "Bhopal headlines", "doon": "Dehradun headlines", "open": "open complaints by ward", "area": "headlines by ward"}
     out = [(f"Saved in the pages: {names.get(k, k)} (every 6 hours)", datetime.datetime.fromisoformat(v["made"]), SAVED) for k, v in snap.items()]
     for name, file, pattern in (("Zone officers' numbers", "nearme-data/bhopal.js", r'"bpl-zone-\d+".*?"checked":\s*"([\d-]+)"'),
                                 ("Bhopal councillors, mayor and commissioner", "representatives-data.js", r"local:\{body:'Bhopal Municipal.*?checked:'([\d-]+)'"),

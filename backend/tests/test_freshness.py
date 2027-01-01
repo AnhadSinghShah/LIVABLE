@@ -69,9 +69,10 @@ def test_late_data_is_listed(conn, capsys):
     conn.execute("UPDATE sources SET active = (id = %s)", (sid,))
     conn.execute("INSERT INTO fetch_runs (source_id, started_at, finished_at) VALUES (%s, now(), now())", (sid,))
     old = check_freshness.late(check_freshness.rows(conn, now), now)
-    assert [x.split(",")[0] for x in old] == ["Bhopal PM2.5", "Bhopal news"]  # nothing collected yet; the source itself is fine
+    assert [x.split(",")[0] for x in old] == ["Bhopal PM2.5", "Bhopal news", "Dehradun news"]  # nothing collected yet; the source itself is fine
     parts = check_freshness.saved()
-    assert len(parts) == 7 and all(last is None or last.tzinfo for _, last, _ in parts)
+    assert len(parts) == 7 + int("doon" in json.loads((ROOT / "backend/scripts/snapshot.json").read_text()))
+    assert all(last is None or last.tzinfo for _, last, _ in parts)
 
 
 @pytest.mark.parametrize("page,number,there", [

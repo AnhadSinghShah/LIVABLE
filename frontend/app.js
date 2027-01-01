@@ -195,8 +195,9 @@ async function loadToday(){
  scheduleBrief();drawToday()
 }
 function briefKeys(n){
- return JSON.stringify(briefGroups(n).slice(0,10).map(({d,all})=>
-  [d.url,d.title,d.title_en,d.verification,d.sort_date,all.map(x=>x.publisher)]))
+ const {top,rest}=briefGroups(n);
+ return JSON.stringify([top.length,...top.concat(rest).map(({d,all})=>
+  [d.url,d.title,d.title_en,d.verification,d.sort_date,all.map(x=>x.publisher)])])
 }
 async function checkBrief(){
  if(checking||document.hidden||navigator.onLine===false||Date.now()<nextCheck)return;
@@ -210,7 +211,7 @@ async function checkBrief(){
    return
   }
   // Preserve the reader's position and the last good copy during outages.
-  if(!latest.rows.length&&T.news.rows.length)return;
+  if(!latest.rows.length&&T.news.rows.some(d=>hoursAgo(d.sort_date)<24))return;
   pendingBrief=briefKeys(latest)!==briefKeys(T.news)?latest:null;
   refreshBrief.hidden=!pendingBrief
  }catch(e){/* Keep the dated brief. Retry on the next visible check. */}
@@ -286,24 +287,26 @@ function drawIndex(n,a){const put=(id,h)=>{const e=$('#ix'+id);if(e&&(h||!kept(e
  const w=beta()?'':ward();if(w){$('#ixWard').textContent=w;delete $('#ixWard').dataset.hi;$('#ixWardA').href='bhopal/ward/'+w}}
 // the ward this phone keeps from the home page: read here, never sent
 const ward=()=>{try{const w=localStorage.getItem('livable-ward-bhopal')||'';return /^\d{1,2}$/.test(w)&&+w>0&&+w<86?w:''}catch(e){return ''}};
-// Today: one lead with the rest under More, one language at a time, nothing to swipe. The order is LIVABLE_RANK (calm.js), topics a person follows first.
+// Lead and up to two other subjects. All publisher headlines stay intact.
 const hiNow=()=>$('#hdLang').lang==='en'; // the button names the other language
 const LABELS_HI={verified:'सत्यापित',officially_reported:'आधिकारिक स्रोत से',independently_reported:'स्वतंत्र रिपोर्ट',citizen_submitted:'नागरिक ने भेजी',unconfirmed:'अपुष्ट',disputed:'विवादित',no_public_update_found:'कोई सार्वजनिक अपडेट नहीं मिला'};
 const TOPICS_HI={air_pollution:'हवा',water_sanitation:'पानी और नाली',lakes_rivers:'तालाब और नदियां',trees_forests_wildlife:'पेड़ और वन्यजीव',waste_cleanliness:'कचरा',roads_transport:'सड़क और परिवहन',housing_land_construction:'ज़मीन और निर्माण',disaster_weather:'मौसम',health:'स्वास्थ्य',power_electricity:'बिजली',civic_governance:'नगर सरकार',education:'शिक्षा'};
-const agoHi=v=>{const h=Math.round(hoursAgo(v));return h<1?'एक घंटे से कम पहले':h<24?`${h} घंटे पहले`:h<48?'कल':`${Math.round(h/24)} दिन पहले`};
-const figs=d=>`${d.title} ${d.title_en||''}`.match(/\d[\d,]*\d(?= ?(?:crore|lakh|करोड़|लाख))/gi)||[];
+const storyTime=(v,hi)=>hi?ATHI.format(new Date(v)):fmtTime(v)+', '+DM.format(new Date(v));
 function todayRow({d,all},i,lead){const hi=hiNow(),tr=!hi&&inEnglish(d),u=safeUrl(d.url),t=(d.topics||[]).find(x=>follows.has(x))||(d.topics||[])[0],id='td'+i,c=window.LIVABLE_RANK.follow(d,city);
  const more=all.map(x=>x.publisher).filter((v,k,a)=>v&&v!==d.publisher&&a.indexOf(v)===k),pub=d.publisher||(hi?'मूल स्रोत':'the original');
- return `<p class="tk"><b>${esc(t?hi&&TOPICS_HI[t]||topicName(t):hi?'शहर':'Local news')}</b> ${esc(hi?agoHi(d.sort_date):ago(d.sort_date))}${follows.has(t)?` · ${hi?'आपका विषय':'you follow this'}`:''}</p>
+ return `<p class="tk"><b>${esc(t?hi&&TOPICS_HI[t]||topicName(t):hi?'शहर':'Local news')}</b> <time datetime="${esc(d.sort_date)}">${esc(storyTime(d.sort_date,hi))}</time>${follows.has(t)?` · ${hi?'आपका विषय':'you follow this'}`:''}</p>
  <h3 id="${id}" lang="${esc(tr?'en':d.language||'en')}">${esc(tr?d.title_en:d.title)}</h3>
  ${c?`<p class="tf"><b>${hi?'LIVABLE इस पर नज़र रख रहा है।':'LIVABLE is following this.'}</b> <span lang="en">${esc(c.title)}</span> <a href="#promises">${hi?'देखें, क्या बाकी है':'See what is still open'}</a></p>`:''}
- <p class="tm">${hi?lab(d.verification).replace(LABELS[d.verification]||'Not yet labelled',LABELS_HI[d.verification]||'अभी लेबल नहीं'):lab(d.verification)}${u?`<a class="${lead?'btn iv':'tr'}" id="${id}a" aria-labelledby="${id}a ${id}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${hi?`${esc(pub)} पर पढ़ें`:`Read in ${esc(pub)}`}</a>`:''}</p>
+ <p class="tm">${hi?lab(d.verification).replace(LABELS[d.verification]||'Not yet labelled',LABELS_HI[d.verification]||'अभी लेबल नहीं'):lab(d.verification)}${u?`<a class="${lead?'btn iv':'tr'}" id="${id}a" aria-labelledby="${id}a ${id}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${hi?`${esc(pub)} पर पढ़ें`:`Read ${esc(pub)}`}</a>`:''}</p>
  ${tr?`<details class="og"><summary>${isMT(d)?'Translated by machine':'Translated by LIVABLE'}. See the original</summary><p lang="${esc(d.language)}">${esc(d.title)}</p></details>`:''}${more.length?`<p class="small">${hi?'यह खबर यहां भी':'Also in'}: ${esc(more.join(', '))}</p>`:''}`}
-function briefGroups(n){const hi=hiNow();
- const mine=n.fail?[]:n.rows.filter(d=>unasked(d)&&hoursAgo(d.sort_date)>=0&&hoursAgo(d.sort_date)<=24),of=d=>(d.topics||[]).some(t=>follows.has(t)),named=mine.some(namesCity),rows=named?mine.filter(d=>namesCity(d)||of(d)):mine; // a city desk also files state and national news
- // one row per event, in the reader's language where a paper wrote it in that language; an original also goes before a machine's translation
- const own=d=>(d.language||'en')===(hi?'hi':'en'),score=d=>named&&!namesCity(d)?-1:(of(d)?8:0)+window.LIVABLE_RANK(d,city)+(own(d)?hi?5:.5:0); // in Hindi a headline that can be read matters more than its subject
- return dedupe(rows).map(o=>({d:o.all.find(own)||o.d,all:o.all})).sort((a,b)=>score(b.d)-score(a.d));
+function briefGroups(n){
+ const hi=hiNow(),now=n.received||Date.now();
+ const rows=n.fail?[]:n.rows.filter(d=>{
+  const age=now-Date.parse(d.sort_date);
+  return d.title&&safeUrl(d.url)&&age>=0&&age<86400000&&window.LIVABLE_CALM(d)
+    &&(readable(d)||hi&&d.language==='hi')&&window.LIVABLE_BRIEF.local(d,city)
+ });
+ return window.LIVABLE_BRIEF.select(dedupe(rows),city,hi,follows,now)
 }
 function drawStories(n){$('#heroSwipe').href=`reel?city=${city}`;
  const lead=$('#tdLead'),list=$('#swList'),more=$('#swMore');
@@ -315,21 +318,17 @@ function drawStories(n){$('#heroSwipe').href=`reel?city=${city}`;
  const got=n.fail?'':n.rows.reduce((m,d)=>d.collected_at>m?d.collected_at:m,'');$('#swMade').textContent=got?hi?`${ATHI.format(new Date(got))} तक की खबरें।`:`Last story collected ${dayNo(got)===dayNo(new Date().toISOString())?fmtTime(got):fmtWhen(got)}.`:''; // when LIVABLE last collected a story, not when the page was opened
  const nw=T.last&&!n.fail?n.rows.filter(d=>new Date(d.collected_at)>new Date(T.last)).length:0,num=nw+(n.full&&nw===n.rows.length?'+':'');
  $('#tdNew').innerHTML=!T.last||n.fail?'':nw?hi?`आपके पिछली बार आने के बाद <a href="#news">${num} नई खबरें</a>।`:`<a href="#news">${num} new</a> since your last visit, ${esc(ago(T.last))}.`:hi?'आपके पिछली बार आने के बाद कुछ नया नहीं।':`Nothing new since your last visit, ${esc(ago(T.last))}.`;
- const S=briefGroups(n);
- const top=[],rest=[];for(const o of S){const t=(o.d.topics||[])[0];(top.length<3&&!top.some(x=>x.d.topics[0]===t||figs(x.d).some(f=>figs(o.d).includes(f)))?top:rest).push(o)} // three subjects, not one subject three times
- while(top.length<3&&rest.length)top.push(rest.shift());
- lead.innerHTML=top.length?todayRow(top[0],0,true):`<p class="state">${n.fail?esc(failText(n.fail,'News stories')):hi?'आज शहर के बारे में कोई नई खबर नहीं।':`No new stories about ${esc(CITYN[city])} itself today. All news has the rest.`}</p>`;
+ const {top,rest}=briefGroups(n);
+ lead.innerHTML=top.length?todayRow(top[0],0,true):`<p class="state">${n.fail?esc(failText(n.fail,'News stories')):hi?'पिछले 24 घंटे में इस झलक के लिए कोई स्थानीय खबर नहीं मिली।':`No local headlines matched this brief in the last 24 hours. See Archive for more.`}</p>`;
  list.innerHTML=top.slice(1).map((o,i)=>`<li>${todayRow(o,i+1)}</li>`).join('');
  more.innerHTML=rest.slice(0,7).map((o,i)=>`<li>${todayRow(o,i+3)}</li>`).join('')}
 document.addEventListener('click',e=>{if(e.target.closest('#hdLang')){cityShortcut();drawToday()}});
 function storyRow({d,more}){const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}
 // One row per event. Two papers' headlines about the same thing share most words.
-const sig=d=>new Set(headOf(d).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g)||[]);
-const same=(a,b)=>{let k=0;for(const w of a)if(b.has(w))k++;return k>=2&&k/Math.max(1,Math.min(a.size,b.size))>=.5};
+const sig=d=>new Set((headOf(d).toLowerCase().match(/[a-zऀ-ॿ]{4,}|[0-9]+/g)||[]).filter(w=>!window.LIVABLE_BRIEF.local({title:w},city)&&!['today','from','this','with','will','आज','लिए','after','news'].includes(w)));
+const same=(a,b)=>{let k=0;for(const w of a)if(b.has(w))k++;return k>=3&&k/Math.max(a.size,b.size)>=.65};
 function dedupe(rows){const out=[];for(const d of rows){const s=sig(d),hit=out.find(o=>d.url&&d.url===o.d.url||headOf(d)===headOf(o.d)||same(o.s,s));if(hit){hit.more.push(d.publisher);hit.all.push(d)}else out.push({d,s,more:[],all:[d]})}return out}
-const CITYW={bhopal:/bhopal|भोपाल/i,dehradun:/dehradun|doon|देहरादून|दून/i,delhi:/delhi|दिल्ली/i,mumbai:/mumbai|bombay|मुंबई/i,bengaluru:/bengaluru|bangalore|बेंगलुरु|बेंगलूरु|बेंगलुरू/i,lucknow:/lucknow|लखनऊ/i};
-const namesCity=d=>CITYW[city].test(`${d.title||''} ${d.title_en||''}`);
 const dayNo=v=>Math.floor((new Date(v.length===10?v+'T00:00:00+05:30':v).getTime()+198e5)/864e5); // calendar day in India
 const inDays=v=>{const n=dayNo(v)-dayNo(new Date().toISOString());return n===0?'today':n===1?'tomorrow':n>1?`in ${n} days`:n===-1?'yesterday':`${-n} days ago`};
 // whose move it is and the day to watch; the rest, with when LIVABLE looks again, is behind the ⓘ. A check that was missed says so

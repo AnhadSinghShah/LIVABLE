@@ -504,3 +504,23 @@ def test_local_brief_respects_source_age_and_length():
     data["news"]["top"] = got["top"][:1]
     page = snap.pages("city.html", (ROOT / "frontend/city.html").read_text(), data)
     assert "<li" not in page.split('id="swList">')[1].split("</ol>")[0]
+
+
+def test_recent_doon_weather_alert_outranks_a_newer_video():
+    import subprocess
+
+    now = build.snapshot.when("2027-01-01T13:00:00+05:30")
+    example = json.loads(build.snapshot.FILE.read_text())["news"]["top"][0]
+    for warning in ("देहरादून में कोहरे का अलर्ट", "Fog warning for Dehradun"):
+        rows = [dict(example, title=t, title_en=None, language="en", topics=[topic],
+                     sort_date=(now - build.snapshot.timedelta(hours=age)).isoformat(),
+                     verification="unconfirmed", url=f"https://example.org/{age}")
+                for t, topic, age in [("Dehradun wildlife video", "trees_forests_wildlife", 2),
+                                      (warning, "disaster_weather", 5)]]
+        saved = build.snapshot.pick_stories(rows, now, "dehradun|देहरादून")
+        assert saved["top"][0]["title"] == warning
+        code = """globalThis.window={};require(process.argv[1]);require(process.argv[2]);
+        const groups=JSON.parse(process.argv[3]).map(d=>({all:[d]}));
+        console.log(window.LIVABLE_BRIEF.select(groups,'dehradun',true,new Set(),Date.parse(process.argv[4])).top[0].d.title)"""
+        result = subprocess.check_output(["node", "-e", code, str(ROOT / "frontend/calm.js"), str(ROOT / "frontend/brief.js"), json.dumps(rows), now.isoformat()], text=True)
+        assert result.strip() == warning

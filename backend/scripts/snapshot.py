@@ -74,9 +74,12 @@ def pick_stories(rows, now, city=None):
             return rank(d)
         age = now - when(d["sort_date"])
         change = age < timedelta(hours=12) and re.search(
-            r"water supply|power cut|outage|shutdown|road closure|closed|reopen|diversion|diverted|cancelled|resumes?|disrupted|suspended|deadline|कटौती|जलापूर्ति|मार्ग बंद|बिजली बंद|बहाल",
+            r"new office timings|office hours change|नए समय पर खुलेंगे|दफ्तरों का समय|water supply|power cut|outage|shutdown|road closure|closed|reopen|diversion|diverted|cancelled|resumes?|disrupted|suspended|deadline|कटौती|जलापूर्ति|मार्ग बंद|बिजली बंद|बहाल",
             f"{d['title']} {d['title_en'] or ''}", re.I)
-        return rank(d) + 9 * bool(change) + 3 * (d["verification"] in ("verified", "officially_reported")) + (2 if age < timedelta(hours=3) else int(age < timedelta(hours=8)))
+        alert = age < timedelta(hours=12) and re.search(
+            r"\b(?:fog|rain|rainfall|storm|heatwave|flood|cold wave|weather|snowfall|thunderstorm)\b.{0,40}\b(?:alerts?|warnings?|advisory)\b|\b(?:alerts?|warnings?|advisory)\b.{0,40}\b(?:fog|rainfall|storm|flood|heatwave)\b|(?:कोहर[ाे]|बारिश|शीतलहर|बाढ़|मौसम|लू|बर्फबारी).{0,40}(?:अलर्ट|चेतावनी)|(?:अलर्ट|चेतावनी).{0,40}(?:कोहर[ाे]|बारिश|शीतलहर|बाढ़|मौसम)",
+            f"{d['title']} {d['title_en'] or ''}", re.I)
+        return rank(d) + (12 if alert else 9 if change else 0) + 3 * (d["verification"] in ("verified", "officially_reported")) + (2 if age < timedelta(hours=3) else int(age < timedelta(hours=8)))
 
     out = []
     for d in sorted(rows, key=priority, reverse=True):

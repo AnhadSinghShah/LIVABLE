@@ -8,7 +8,8 @@ window.LIVABLE_BRIEF = (() => {
   bengaluru:/\b(?:bengaluru|bangalore)\b|बेंगलुरु|बेंगलूरु|बेंगलुरू/i,
   lucknow:/\blucknow\b|लखनऊ/i
  };
- const service=/\b(?:water supply|power cuts?|outages?|shutdown|road closures?|closed|reopens?|diversions?|diverted|cancelled|resumes?|disrupted|suspended|deadlines?|schools? shut|traffic advisory|heavy rain warning)\b|कटौती|जलापूर्ति|जल प्रदाय|पानी की सप्लाई|रूट डायवर्ट|मार्ग बंद|सड़क बंद|बिजली बंद|आपूर्ति बाधित|स्कूल बंद|अंतिम तिथि|बहाल|यातायात परिवर्तन/i;
+ const alert=/\b(?:fog|rain|rainfall|storm|heatwave|flood|cold wave|weather|snowfall|thunderstorm)\b.{0,40}\b(?:alerts?|warnings?|advisory)\b|\b(?:alerts?|warnings?|advisory)\b.{0,40}\b(?:fog|rainfall|storm|flood|heatwave)\b|(?:कोहर[ाे]|बारिश|शीतलहर|बाढ़|मौसम|लू|बर्फबारी).{0,40}(?:अलर्ट|चेतावनी)|(?:अलर्ट|चेतावनी).{0,40}(?:कोहर[ाे]|बारिश|शीतलहर|बाढ़|मौसम)/i;
+ const service=/\b(?:water supply|power cuts?|outages?|shutdown|road closures?|closed|reopens?|diversions?|diverted|cancelled|resumes?|disrupted|suspended|deadlines?|schools? shut|traffic advisory|new office timings|office hours change)\b|नए समय पर खुलेंगे|दफ्तरों का समय|कटौती|जलापूर्ति|जल प्रदाय|पानी की सप्लाई|रूट डायवर्ट|मार्ग बंद|सड़क बंद|बिजली बंद|आपूर्ति बाधित|स्कूल बंद|अंतिम तिथि|बहाल|यातायात परिवर्तन/i;
  const text=d=>[d.title,d.title_en].filter(Boolean).join(' ');
  const local=(d,city)=>places[city]?.test(text(d));
  const headline=(d,hi)=>!hi && d.language && d.language!=='en' && d.title_en || d.title;
@@ -19,7 +20,7 @@ window.LIVABLE_BRIEF = (() => {
    const change=service.test(text(d)) && age(d)<12;
    const primary=['officially_reported','verified'].includes(d.verification);
    const own=(d.language||'en')===(hi?'hi':'en');
-   return (change?9:0)+(primary?3:0)+(d.topics.some(t=>follows.has(t))?4:0)
+   return (alert.test(text(d))&&age(d)<12?12:change?9:0)+(primary?3:0)+(d.topics.some(t=>follows.has(t))?4:0)
     +window.LIVABLE_RANK(d,city)+(own?2:0)+(age(d)<3?2:age(d)<8?1:0);
   }
   const compare=(a,b)=>score(b)-score(a)||age(a)-age(b);

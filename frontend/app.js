@@ -182,9 +182,49 @@ function briefResult(rows){
  if(!Array.isArray(rows))throw new Error('Missing brief');
  return {rows,full:rows.length>=100,received:Date.now()}
 }
-function scheduleBrief(){
+// Local performance entries only. No article text, URLs, identity or telemetry requests.
+// An arrival is not a view: wait until the heading intersects the visible viewport.
+const observedBrief=new Set();
+const briefNodes=new WeakMap();
+const briefObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  const h=entry.target, sample=briefNodes.get(h);
+  if(!sample||!entry.isIntersecting||entry.intersectionRatio<.25||document.hidden||!h.isConnected)continue;
+  briefObserver.unobserve(h);
+  const {key,received,published,collected}=sample;
+  if(observedBrief.has(key))continue;
+  const visible=Date.now();
+  if(published>collected||collected>received||received>visible)continue;
+  observedBrief.add(key);
+  if(observedBrief.size>150)observedBrief.delete(observedBrief.values().next().value);
+  const name='livable:brief-visible';
+  if(performance.getEntriesByName(name,'mark').length>=150)performance.clearMarks(name);
+  performance.mark(name,{detail:{city,publicationToCollectionMs:collected-published,
+   collectionToReceiptMs:received-collected,receiptToViewMs:visible-received,publicationToViewMs:visible-published}})
+ }
+},{threshold:.25}):null;
+function observeBrief(top,received){
+ if(!briefObserver)return;
+ briefObserver.disconnect();
+ top.forEach(({d},i)=>{
+  const published=Date.parse(d.published_at),collected=Date.parse(d.collected_at);
+  const key=city+'|'+d.url+'|'+published,h=$('#td'+i);
+  if(!h||observedBrief.has(key)||!Number.isFinite(published)||!Number.isFinite(collected))return;
+  briefNodes.set(h,{key,published,collected,received});
+  briefObserver.observe(h)
+ })
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&briefObserver){
+  for(const h of $$('#tdLead h3,#swList h3'))if(briefNodes.has(h)){
+   briefObserver.unobserve(h);briefObserver.observe(h)
+  }
+ }
+});
+function scheduleBrief(failed=false){
  checking=false;
- nextCheck=Date.now()+300000+Math.random()*15000
+ const slow=navigator.connection?.saveData||['slow-2g','2g'].includes(navigator.connection?.effectiveType);
+ nextCheck=Date.now()+(slow||failed?300000:120000)+Math.random()*15000
 }
 async function loadToday(){
  const token=++visit;
@@ -192,7 +232,7 @@ async function loadToday(){
  T.news=null;T.last=lastVisit(city);drawToday();loadMoney();
  try{const rows=await rpc('search_documents',briefParams(city));if(token!==visit)return;
   T.news=briefResult(rows)}catch(e){if(token!==visit)return;T.news={fail:e}}
- scheduleBrief();drawToday()
+ scheduleBrief(!!T.news.fail);drawToday()
 }
 function briefKeys(n){
  const {top,rest}=briefGroups(n);
@@ -200,9 +240,10 @@ function briefKeys(n){
   [d.url,d.title,d.title_en,d.verification,d.sort_date,all.map(x=>x.publisher)])])
 }
 async function checkBrief(){
- if(checking||document.hidden||navigator.onLine===false||Date.now()<nextCheck)return;
+ if(checking||document.hidden||$('#swipe').classList.contains('offstage')||navigator.onLine===false||Date.now()<nextCheck)return;
  checking=true;
  const token=visit;
+ let failed=false;
  try{
   const latest=briefResult(await rpc('search_documents',briefParams(city)));
   if(token!==visit)return;
@@ -214,8 +255,8 @@ async function checkBrief(){
   if(!latest.rows.length&&T.news.rows.some(d=>hoursAgo(d.sort_date)<24))return;
   pendingBrief=briefKeys(latest)!==briefKeys(T.news)?latest:null;
   refreshBrief.hidden=!pendingBrief
- }catch(e){/* Keep the dated brief. Retry on the next visible check. */}
- finally{if(token===visit)scheduleBrief()}
+ }catch(e){failed=true}
+ finally{if(token===visit)scheduleBrief(failed)}
 }
 refreshBrief.addEventListener('click',()=>{
  if(!pendingBrief)return;
@@ -223,7 +264,7 @@ refreshBrief.addEventListener('click',()=>{
  $('#tdLead').focus({preventScroll:true});
  $('#tdLead').scrollIntoView({block:'center',behavior:'instant'})
 });
-setInterval(checkBrief,30000);
+setInterval(checkBrief,15000);
 document.addEventListener('visibilitychange',checkBrief);
 addEventListener('online',checkBrief);
 addEventListener('pageshow',checkBrief);
@@ -321,7 +362,8 @@ function drawStories(n){$('#heroSwipe').href=`reel?city=${city}`;
  const {top,rest}=briefGroups(n);
  lead.innerHTML=top.length?todayRow(top[0],0,true):`<p class="state">${n.fail?esc(failText(n.fail,'News stories')):hi?'पिछले 24 घंटे में इस झलक के लिए कोई स्थानीय खबर नहीं मिली।':`No local headlines matched this brief in the last 24 hours. See Archive for more.`}</p>`;
  list.innerHTML=top.slice(1).map((o,i)=>`<li>${todayRow(o,i+1)}</li>`).join('');
- more.innerHTML=rest.slice(0,7).map((o,i)=>`<li>${todayRow(o,i+3)}</li>`).join('')}
+ more.innerHTML=rest.slice(0,7).map((o,i)=>`<li>${todayRow(o,i+3)}</li>`).join('');
+ observeBrief(top,n.received)}
 document.addEventListener('click',e=>{if(e.target.closest('#hdLang')){cityShortcut();drawToday()}});
 function storyRow({d,more}){const u=safeUrl(d.url),pubs=[d.publisher,...more].filter((v,i,a)=>v&&a.indexOf(v)===i);
  return `<li><span class="when">${esc(ago(d.sort_date))}</span><div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${headHtml(d)}</a>`:headHtml(d)}${enLine(d)}<span class="small">${esc(pubs.join(' and '))}${(d.topics||[])[0]?` · ${esc(topicName(d.topics[0]))}`:''} ${lab(d.verification)}</span></div></li>`}
@@ -777,6 +819,7 @@ function selectTopic(panel,align=false){
    if(chosen){p.classList.add('seen');play(p)}
   }
  });
+ if(panel===latest)checkBrief();
  placeLens(moved);
  if(align){
   const anchor=innerHeight<=480?panel:$("#top");

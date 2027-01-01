@@ -5,14 +5,14 @@ on:
   schedule:
     # GitHub's free scheduler is best-effort: on 15 Dec 2026 it fired this hourly
     # trigger once in 19 hours. Two defences:
-    #  * backup triggers at :22, :37 and :52. They only start a runner when the repo is
+    #  * additional ten-minute slots for newspapers. They only start a runner when the repo is
     #    public (unlimited free minutes); in a private repo the job is skipped before
     #    any runner starts, so they cost nothing.
     #  * every source is "due"-based, so a run after a missed hour catches up.
     # Still only 6 to 11 runs a day, so each run also starts collect-timer.yml, which
     # starts the next one an hour later. These triggers restart that chain if it breaks.
     - cron: "7 * * * *"
-    - cron: "22,37,52 * * * *"
+    - cron: "17,27,37,47,57 * * * *"
   workflow_dispatch:
 
 concurrency:

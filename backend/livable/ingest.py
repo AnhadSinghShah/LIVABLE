@@ -164,17 +164,23 @@ def hours_since_clean(conn: psycopg.Connection, slug: str) -> float:
 
 
 def due_sources(conn: psycopg.Connection) -> list[str]:
-    """Active sources whose poll interval has passed since their last run started."""
+    """Prioritise news before long air/GDELT reads. Back off a failed or interrupted fast feed."""
     rows = conn.execute(
         """SELECT s.slug
              FROM sources s
              LEFT JOIN LATERAL (
-                 SELECT max(started_at) AS last FROM fetch_runs WHERE source_id = s.id
+                 SELECT started_at AS last, finished_at, error FROM fetch_runs
+                  WHERE source_id = s.id ORDER BY started_at DESC, id DESC LIMIT 1
              ) r ON true
-            WHERE s.active AND (r.last IS NULL OR r.last + s.poll_interval <= now())
+            WHERE s.active AND (r.last IS NULL OR r.last + CASE
+                WHEN (r.finished_at IS NULL OR r.error IS NOT NULL) AND s.poll_interval < interval '20 minutes'
+                  THEN interval '50 minutes'
+                ELSE s.poll_interval END <= now())
             ORDER BY s.slug"""
     ).fetchall()
-    return [slug for (slug,) in rows if slug in ADAPTERS or slug in (OPENAQ_SLUG, METRO_SLUG)]
+    due = [slug for (slug,) in rows if slug in ADAPTERS or slug in (OPENAQ_SLUG, METRO_SLUG)]
+    slow = {OPENAQ_SLUG, METRO_SLUG, "gdelt-doc"}
+    return sorted(due, key=lambda slug: slug in slow)
 
 
 def report_failure(conn: psycopg.Connection, slug: str, error: str, asked_for: bool) -> int:

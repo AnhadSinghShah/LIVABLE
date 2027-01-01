@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01 — Measure news delay and reduce waiting
+
+- Pipeline inserts, tag explicit city mentions and topics on new scheduled rows inside the privacy transaction, then reconcile desks and verification as before. Record elapsed time per source.
+- After tagging, log median and 90th percentile publisher-to-collection minutes for up to 100 recent search results per pilot city. Missing publication timestamps and reversed clocks are counted separately.
+- Check for brief changes about every 2–2½ minutes on the active tab, retaining a longer interval on errors or slow/data-saving connections. Reader acceptance still controls updates.
+- Browser performance marks named `livable:brief-visible` record first viewport intersection per dated live story during a visit, with stage durations in milliseconds. These remain local. Receipt includes time before the visit, cache and fetch delays. Visibility includes time readers wait before opening the brief and does not imply comprehension.
+
 ## 2027-01-01 — A shorter local brief
 
 - Show up to three distinct local topics with links, dates and verification status. Prioritise recent changes to services, office timings and local weather warnings. Preserve publisher wording and keep the first headline intact even when long.

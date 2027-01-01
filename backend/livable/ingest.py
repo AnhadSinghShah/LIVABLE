@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,6 +44,7 @@ def run_source(
     adapter: Adapter,
     fetcher: Fetcher,
     store: SnapshotStore,
+    *, early_tags: bool = False,
 ) -> RunResult:
     source_id = conn.execute("SELECT id FROM sources WHERE slug = %s", (adapter.slug,)).fetchone()
     if source_id is None:
@@ -55,6 +57,7 @@ def run_source(
     conn.commit()
 
     seen = new = 0
+    new_ids = []
     status: int | None = None
     error: str | None = None
     try:
@@ -78,22 +81,43 @@ def run_source(
                         (run_id, url, digest, key, resp.content_type),
                     ).fetchone()[0]
 
-                for doc in adapter.parse(resp.content):
-                    seen += 1
-                    inserted = conn.execute(
+                # Psycopg pipelines the inserts while preserving per-row conflict handling.
+                params = [(source_id, snapshot_id, doc.url, doc.title, doc.extract, doc.language,
+                           doc.published_at, doc.publisher, doc.source_seen_at)
+                          for doc in adapter.parse(resp.content)]
+                seen += len(params)
+                if not params:
+                    continue
+                with conn.cursor() as cur:
+                    cur.executemany(
                         """INSERT INTO documents
                                (source_id, snapshot_id, url, title, extract, language,
                                 published_at, publisher, source_seen_at)
                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                           ON CONFLICT (url) DO NOTHING
-                           RETURNING id""",
-                        (source_id, snapshot_id, doc.url, doc.title, doc.extract, doc.language,
-                         doc.published_at, doc.publisher, doc.source_seen_at),
-                    ).fetchone()
-                    if inserted:
-                        new += 1
+                           ON CONFLICT (url) DO NOTHING RETURNING id""",
+                        params, returning=True,
+                    )
+                    while True:
+                        inserted = cur.fetchone()
+                        if inserted:
+                            new_ids.append(inserted[0])
+                        if not cur.nextset():
+                            break
+            new = len(new_ids)
             if new:
                 label_sensitive(conn, commit=False)
+                if early_tags:
+                    # Same transaction as the privacy gate. Desk inference, translation,
+                    # verification and the full reconciliation still run after collection.
+                    from livable.tagging import tag_city_mentions
+                    from livable.topics import label_topics
+
+                    try:
+                        with conn.transaction():
+                            tag_city_mentions(conn, only=new_ids)
+                            label_topics(conn, only=new_ids)
+                    except psycopg.Error as exc:
+                        print(f"early tags deferred to --tag ({type(exc).__name__})", file=sys.stderr)
     except (RobotsDisallowed, RuntimeError, ValueError, OSError) as exc:
         error = f"{type(exc).__name__}: {exc}"
         seen = new = 0
@@ -196,6 +220,13 @@ def main(argv: list[str] | None = None) -> int:
             from livable.verify import run as verify
 
             stories, labels = verify(conn)
+            from livable.news_delay import report
+
+            try:
+                with conn.transaction():
+                    report(conn)
+            except psycopg.Error as exc:
+                print(f"news delay unavailable ({type(exc).__name__})", file=sys.stderr)
             print(f"grouped new items into {stories} story(ies); {labels} verification label(s) set or changed")
             return 0
         if args.verify_all:
@@ -232,7 +263,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{slug}: no adapter yet", file=sys.stderr)
                 exit_code = 1
                 continue
-            result = run_source(conn, ADAPTERS[slug](), fetcher, store)
+            started = time.monotonic()
+            result = run_source(conn, ADAPTERS[slug](), fetcher, store, early_tags=args.due)
+            print(f"{slug}: source transaction {time.monotonic() - started:.2f}s")
             if result.error:
                 exit_code |= report_failure(conn, slug, result.error, bool(args.source))
             else:

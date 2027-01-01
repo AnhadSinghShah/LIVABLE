@@ -92,21 +92,22 @@ def _regex(english: tuple[str, ...], hindi: tuple[str, ...]) -> str:
     return rf"(\m({eng})\M|{hin})"
 
 
-def label_topics(conn: psycopg.Connection) -> int:
+def label_topics(conn: psycopg.Connection, *, only=None) -> int:
     """Add topic labels to documents. Idempotent. Returns labels added."""
-    added = 0
+    params = []
     for topic, (english, hindi) in TOPICS.items():
         rx = _regex(english, hindi)
-        cur = conn.execute(
+        params.append((topic, RULE, rx, only is None, only or [], rx, topic))
+    with conn.cursor() as cur:
+        cur.executemany(
             """
             INSERT INTO labels (document_id, kind, value, applied_by, reason)
             SELECT d.id, 'category', %s, %s, 'headline contains: ' || substring(lower(d.title) FROM %s)
               FROM documents d
-             WHERE lower(d.title) ~ %s
+             WHERE (%s OR d.id = ANY(%s)) AND lower(d.title) ~ %s
                AND NOT EXISTS (SELECT 1 FROM labels l WHERE l.document_id = d.id AND l.value = %s)
-            """,
-            (topic, RULE, rx, rx, topic),
-        )
-        added += cur.rowcount
-    conn.commit()
+            """, params)
+        added = cur.rowcount
+    if only is None:
+        conn.commit()
     return added

@@ -1,28 +1,28 @@
 {
  "air": {
-  "value": 46.666666666666664,
+  "value": 18.0,
   "n": 3,
-  "at": "2027-01-02T04:30:00+00:00",
+  "at": "2027-01-02T10:30:00+00:00",
   "unit": "µg/m³",
   "source": "OpenAQ API v3",
   "stations": [
    {
-    "name": "Paryavaran Parisar",
-    "value": 60,
-    "at": "2027-01-02T04:15:00+00:00"
+    "name": "T T Nagar",
+    "value": 23,
+    "at": "2027-01-02T10:30:00+00:00"
    },
    {
     "name": "Idgah Hills",
-    "value": 42,
-    "at": "2027-01-02T04:00:00+00:00"
+    "value": 18,
+    "at": "2027-01-02T10:00:00+00:00"
    },
    {
-    "name": "T T Nagar",
-    "value": 38,
-    "at": "2027-01-02T04:30:00+00:00"
+    "name": "Paryavaran Parisar",
+    "value": 13,
+    "at": "2027-01-02T10:15:00+00:00"
    }
   ],
-  "made": "2027-01-02T12:44:25+05:30"
+  "made": "2027-01-02T18:25:00+05:30"
  },
  "news": {
   "top": [
@@ -38,20 +38,31 @@
     "topic": "housing_land_construction"
    },
    {
-    "url": "https://www.mpbreakingnews.in/bhopal/bhopal-gps-garbage-collection-adampur-waste-management-plan-953891",
-    "title": "भोपाल में बदलेगी कचरा प्रबंधन व्यवस्था, GPS से होगी कचरा गाड़ियों की निगरानी, आदमपुर में पुराने कचरे का होगा निपटान",
-    "language": "hi",
-    "title_en": "Waste management system will be changed in Bhopal, garbage trucks will be monitored by GPS, old garbage will be disposed of in Adampur",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "MP Breaking News",
-    "sort_date": "2027-01-02T04:20:19+00:00",
+    "url": "https://www.freepressjournal.in/bhopal/aiims-bhopal-introduces-advanced-cervical-disc-replacement-surgery-offering-hope-to-patients-with-spine-disorders",
+    "title": "AIIMS Bhopal Introduces Advanced Cervical Disc Replacement Surgery, Offering Hope To Patients With Spine Disorders",
+    "language": "en",
+    "title_en": null,
+    "title_en_method": null,
+    "publisher": "Free Press Journal",
+    "sort_date": "2027-01-02T12:35:46+00:00",
     "verification": "unconfirmed",
-    "topic": "waste_cleanliness"
+    "topic": "health"
+   },
+   {
+    "url": "https://www.deshbandhu.co.in/madhyapardesh/congress-demands-an-investigation-into-bridges-built-in-bhopal-pwd-minister-defends-the-bairagarh-flyover-339337",
+    "title": "भोपाल में बने पुलों की जांच की कांग्रेस ने उठाई मांग , पीडब्ल्यूडी मंत्री ने बैरागढ़ फ्लाईओवर का किया बचाव",
+    "language": "hi",
+    "title_en": "Congress calls for inspection of bridges in Bhopal, PWD minister defends Bairagarh flyover",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "deshbandhu.co.in",
+    "sort_date": "2027-01-02T02:45:00+00:00",
+    "verification": "unconfirmed",
+    "topic": "roads_transport"
    }
   ],
-  "day": 66,
+  "day": 61,
   "more": false,
-  "made": "2027-01-02T12:44:25+05:30"
+  "made": "2027-01-02T18:25:00+05:30"
  },
  "open": {
   "ward": {},
@@ -61,7 +72,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2027-01-02T12:44:25+05:30"
+  "made": "2027-01-02T18:25:00+05:30"
  },
  "area": {
   "list": [
@@ -226,7 +237,7 @@
     }
    }
   ],
-  "made": "2027-01-02T12:44:25+05:30"
+  "made": "2027-01-02T18:25:00+05:30"
  },
  "doon": {
   "top": [
@@ -253,8 +264,8 @@
     "topic": "roads_transport"
    }
   ],
-  "day": 51,
+  "day": 67,
   "more": false,
-  "made": "2027-01-02T12:44:25+05:30"
+  "made": "2027-01-02T18:25:00+05:30"
  }
 }

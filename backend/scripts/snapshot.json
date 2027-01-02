@@ -1,28 +1,28 @@
 {
  "air": {
-  "value": 76.66666666666667,
+  "value": 39.0,
   "n": 3,
-  "at": "2026-12-30T15:45:00+00:00",
+  "at": "2027-01-02T00:30:00+00:00",
   "unit": "µg/m³",
   "source": "OpenAQ API v3",
   "stations": [
    {
+    "name": "Paryavaran Parisar",
+    "value": 48,
+    "at": "2027-01-02T00:15:00+00:00"
+   },
+   {
     "name": "Idgah Hills",
-    "value": 80,
-    "at": "2026-12-30T15:00:00+00:00"
+    "value": 39,
+    "at": "2027-01-02T00:00:00+00:00"
    },
    {
     "name": "T T Nagar",
-    "value": 78,
-    "at": "2026-12-30T15:45:00+00:00"
-   },
-   {
-    "name": "Paryavaran Parisar",
-    "value": 72,
-    "at": "2026-12-30T15:15:00+00:00"
+    "value": 30,
+    "at": "2027-01-02T00:30:00+00:00"
    }
   ],
-  "made": "2027-01-02T02:02:50+05:30"
+  "made": "2027-01-02T08:23:35+05:30"
  },
  "news": {
   "top": [
@@ -49,9 +49,9 @@
     "topic": "waste_cleanliness"
    }
   ],
-  "day": 70,
+  "day": 72,
   "more": false,
-  "made": "2027-01-02T02:02:50+05:30"
+  "made": "2027-01-02T08:23:35+05:30"
  },
  "open": {
   "ward": {},
@@ -61,7 +61,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2027-01-02T02:02:50+05:30"
+  "made": "2027-01-02T08:23:35+05:30"
  },
  "area": {
   "list": [
@@ -226,7 +226,7 @@
     }
    }
   ],
-  "made": "2027-01-02T02:02:50+05:30"
+  "made": "2027-01-02T08:23:35+05:30"
  },
  "doon": {
   "top": [
@@ -240,21 +240,10 @@
     "sort_date": "2027-01-01T05:44:33+00:00",
     "verification": "unconfirmed",
     "topic": "trees_forests_wildlife"
-   },
-   {
-    "url": "https://www.jagran.com/uttarakhand/dehradun-city-uttarakhand-new-year-fog-alert-dehradun-6-districts-warned-40487848.html",
-    "title": "उत्तराखंड में नए साल पर कोहरे का अलर्ट, मैदानों में शुष्क मौसम के बीच देहरादून समेत 6 जिलों के लिए चेतावनी जारी",
-    "language": "hi",
-    "title_en": "New Year fog alert in Uttarakhand, alert issued for 6 districts including Dehradun amid dry weather in the plains",
-    "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "दैनिक जागरण",
-    "sort_date": "2027-01-01T02:51:21+00:00",
-    "verification": "unconfirmed",
-    "topic": "disaster_weather"
    }
   ],
-  "day": 46,
+  "day": 49,
   "more": false,
-  "made": "2027-01-02T02:02:50+05:30"
+  "made": "2027-01-02T08:23:35+05:30"
  }
 }

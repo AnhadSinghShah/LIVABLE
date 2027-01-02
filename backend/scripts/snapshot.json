@@ -1,57 +1,57 @@
 {
  "air": {
-  "value": 39.0,
+  "value": 46.666666666666664,
   "n": 3,
-  "at": "2027-01-02T00:30:00+00:00",
+  "at": "2027-01-02T04:30:00+00:00",
   "unit": "µg/m³",
   "source": "OpenAQ API v3",
   "stations": [
    {
     "name": "Paryavaran Parisar",
-    "value": 48,
-    "at": "2027-01-02T00:15:00+00:00"
+    "value": 60,
+    "at": "2027-01-02T04:15:00+00:00"
    },
    {
     "name": "Idgah Hills",
-    "value": 39,
-    "at": "2027-01-02T00:00:00+00:00"
+    "value": 42,
+    "at": "2027-01-02T04:00:00+00:00"
    },
    {
     "name": "T T Nagar",
-    "value": 30,
-    "at": "2027-01-02T00:30:00+00:00"
+    "value": 38,
+    "at": "2027-01-02T04:30:00+00:00"
    }
   ],
-  "made": "2027-01-02T08:23:35+05:30"
+  "made": "2027-01-02T12:44:25+05:30"
  },
  "news": {
   "top": [
    {
-    "url": "https://www.freepressjournal.in/bhopal/bhopals-214-crore-hanging-flyover-pwd-minister-rakesh-singh-defends-project-rejects-congress-allegations-of-planning-lapses",
-    "title": "Bhopal's ₹214 Crore 'Hanging Flyover': PWD Minister Rakesh Singh Defends Project, Rejects Congress Allegations Of Planning Lapses",
-    "language": "en",
-    "title_en": null,
-    "title_en_method": null,
-    "publisher": "Free Press Journal",
-    "sort_date": "2027-01-01T12:35:20+00:00",
-    "verification": "unconfirmed",
-    "topic": "roads_transport"
+    "url": "https://www.mpbreakingnews.in/bhopal/bhopal-danapani-anti-encroachment-drive-begins-48-structures-to-be-953867",
+    "title": "भोपाल के दानापानी में अतिक्रमण हटाने की कार्रवाई शुरू, 48 निर्माणों पर चलेगा बुलडोजर, 1500 जवान तैनात",
+    "language": "hi",
+    "title_en": "Operation to remove encroachment started at Danapani in Bhopal, bulldozer will run on 48 constructions, 1500 personnel deployed",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "MP Breaking News",
+    "sort_date": "2027-01-02T03:43:02+00:00",
+    "verification": "independently_reported",
+    "topic": "housing_land_construction"
    },
    {
-    "url": "https://www.amarujala.com/madhya-pradesh/bhopal/bhopal-drops-out-of-cleanliness-rankings-plans-underway-to-overhaul-the-entire-system-waste-collection-to-be-2027-01-01",
-    "title": "स्वच्छता की रैंकिंग से बाहर हुआ भोपाल अब पूरी व्यवस्था बदलने की तैयारी, शहर मेंजीपीएस से कचरे की निगरानी",
+    "url": "https://www.mpbreakingnews.in/bhopal/bhopal-gps-garbage-collection-adampur-waste-management-plan-953891",
+    "title": "भोपाल में बदलेगी कचरा प्रबंधन व्यवस्था, GPS से होगी कचरा गाड़ियों की निगरानी, आदमपुर में पुराने कचरे का होगा निपटान",
     "language": "hi",
-    "title_en": "Bhopal has fallen out of the cleanliness rankings and is now preparing to change the entire system, monitoring the waste with GPS in the city.",
+    "title_en": "Waste management system will be changed in Bhopal, garbage trucks will be monitored by GPS, old garbage will be disposed of in Adampur",
     "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "अमर उजाला",
-    "sort_date": "2027-01-01T08:43:13+00:00",
+    "publisher": "MP Breaking News",
+    "sort_date": "2027-01-02T04:20:19+00:00",
     "verification": "unconfirmed",
     "topic": "waste_cleanliness"
    }
   ],
-  "day": 72,
+  "day": 66,
   "more": false,
-  "made": "2027-01-02T08:23:35+05:30"
+  "made": "2027-01-02T12:44:25+05:30"
  },
  "open": {
   "ward": {},
@@ -61,7 +61,7 @@
   "no_ward": {
    "462016": 1
   },
-  "made": "2027-01-02T08:23:35+05:30"
+  "made": "2027-01-02T12:44:25+05:30"
  },
  "area": {
   "list": [
@@ -226,24 +226,35 @@
     }
    }
   ],
-  "made": "2027-01-02T08:23:35+05:30"
+  "made": "2027-01-02T12:44:25+05:30"
  },
  "doon": {
   "top": [
    {
-    "url": "https://www.amarujala.com/video/dehradun/video-elephant-emerges-from-forest-and-reaches-the-banks-of-shakti-canal-in-dehradun-causing-a-stir-2027-01-01",
-    "title": "VIDEO देहरादून में जंगल से निकलकर शक्ति नहर किनारे पहुंचा हाथी, मचा हड़कंप",
+    "url": "https://www.jagran.com/uttarakhand/dehradun-city-dehradun-aqi-nears-200-air-quality-worsens-amid-fog-40488869.html",
+    "title": "देहरादून की सर्दी में सांस लेना पड़ रहा भारी, वाहनों के धुएं और धूल से बिगड़ी हवा; अगले कुछ दिन अलर्ट",
     "language": "hi",
-    "title_en": "VIDEO Elephant leaves the forest in Dehradun and reaches Shakti Canal",
+    "title_en": "Heavy breathing in the winter of Dehradun, air aggravated by smoke and dust from vehicles; alert for the next few days",
     "title_en_method": "mt:nllb-200-3.3B",
-    "publisher": "अमर उजाला",
-    "sort_date": "2027-01-01T05:44:33+00:00",
+    "publisher": "दैनिक जागरण",
+    "sort_date": "2027-01-02T04:54:59+00:00",
     "verification": "unconfirmed",
-    "topic": "trees_forests_wildlife"
+    "topic": "air_pollution"
+   },
+   {
+    "url": "https://www.jagran.com/uttarakhand/dehradun-city-niranjanpur-mandi-gets-new-complex-parking-relief-in-dehradun-40488810.html",
+    "title": "देहरादून में सालों बाद खत्म होगी जाम की झंझट, निरंजनपुर मंडी को मिलने जा रही अपनी पहली पार्किंग",
+    "language": "hi",
+    "title_en": "After years of traffic jams in Dehradun, Niranjanpur Mandi is getting its first parking.",
+    "title_en_method": "mt:nllb-200-3.3B",
+    "publisher": "दैनिक जागरण",
+    "sort_date": "2027-01-02T02:44:54+00:00",
+    "verification": "unconfirmed",
+    "topic": "roads_transport"
    }
   ],
-  "day": 49,
+  "day": 51,
   "more": false,
-  "made": "2027-01-02T08:23:35+05:30"
+  "made": "2027-01-02T12:44:25+05:30"
  }
 }

@@ -136,7 +136,7 @@ def test_source_strength_before_personalisation_and_age():
             item("independently_reported", "Bhopal sewer repairs", "waste_cleanliness", 10),
             item("officially_reported", "Bhopal bus timetable", "roads_transport", 7),
             item("verified", "Bhopal school admissions", "education", 1)]
-    expected = ["verified", "officially_reported", "independently_reported"]
+    expected = ["unconfirmed", "verified", "officially_reported"]  # the water cut leads, its label unchanged; the rest by evidence
     assert [d["verification"] for d in snapshot.pick_stories(rows, now, "bhopal")["top"]] == expected
     empty = snapshot.pick_stories(blocked, now, "bhopal")
     assert empty["top"] == []
@@ -151,4 +151,16 @@ def test_source_strength_before_personalisation_and_age():
       merged.d.verification,merged.all.map(d=>d.verification)]))"""
     result = subprocess.check_output(["node", "-e", code, str(ROOT / "frontend/calm.js"),
                                      str(ROOT / "frontend/brief.js"), json.dumps(rows), now.isoformat()], text=True)
-    assert json.loads(result) == [expected, ["unconfirmed"], "verified", expected + ["unconfirmed"]]
+    assert json.loads(result) == [expected, ["independently_reported"], "verified", ["verified", "officially_reported", "independently_reported", "unconfirmed"]]
+
+
+def test_only_a_real_and_recent_cut_closure_or_warning_goes_before_the_evidence():
+    now = datetime.fromisoformat("2027-01-01T12:00:00+05:30")
+    cases = [("Bhopal water supply suspended in 40 colonies", "water_sanitation", 11, True), ("भोपाल में आज बिजली कटौती", "power_electricity", 9, True),
+             ("Bhopal road closed for bridge work", "roads_transport", 9, True), ("Fog alert for Bhopal", "disaster_weather", 9, True),
+             ("Bhopal engineer suspended over road tender", "roads_transport", 11, False), ("Bhopal water supply scheme worth ₹50 crore approved", "water_sanitation", 11, False),
+             ("Bhopal school case closed", "education", 11, False), ("Bhopal water supply suspended in 40 colonies", "water_sanitation", -1, False)]
+    rows = [dict(title=t, title_en=None, language="en", topics=[k], sort_date=(now.replace(hour=h) if h >= 0 else datetime.fromisoformat("2026-12-31T20:00:00+05:30")).isoformat()) for t, k, h, _ in cases]
+    code = "globalThis.window={};require(process.argv[1]);console.log(JSON.stringify(JSON.parse(process.argv[2]).map(d=>window.LIVABLE_RANK.urgent(d,Date.parse(process.argv[3])))))"
+    live = json.loads(subprocess.check_output(["node", "-e", code, str(ROOT / "frontend/calm.js"), json.dumps(rows), now.isoformat()], text=True))
+    assert live == [c[3] for c in cases] == [snapshot.urgent(d, now) for d in rows]

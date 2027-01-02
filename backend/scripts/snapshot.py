@@ -66,11 +66,20 @@ def rank(d):
 
 
 # Match frontend/calm.js. Labels are inputs, never inferred from headlines or clicks.
+SERVICE = {"water_sanitation", "power_electricity", "roads_transport", "waste_cleanliness", "health"}
+CUT, ALERT = (re.compile(re.search(rf"\bconst {n}=/(.+?)/i[,;]", (FRONTEND / "calm.js").read_text(encoding="utf-8"))[1], re.I) for n in ("CUT", "ALERT"))
 EVIDENCE = {"verified": 4, "officially_reported": 3, "independently_reported": 2, "unconfirmed": 1}
 
 
+def urgent(d, now):
+    """urgent() in frontend/calm.js: a service cut, a closed road or a weather warning from the last 12 hours."""
+    text = f"{d['title']} {d['title_en'] or ''}"
+    return (timedelta(0) <= now - when(d["sort_date"]) < timedelta(hours=12) and not LIGHT.search(text)
+            and bool(ALERT.search(text) or CUT.search(text) and SERVICE & set(d["topics"] or [])))
+
+
 def pick_stories(rows, now, city=None):
-    """Three stories by evidence, then relevance, the newest first among equals, one per event, as dedupe() in app.js. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
+    """Three stories: what is urgent first, then by evidence, then relevance, the newest first among equals, one per event, as dedupe() in app.js. Only stories on a city topic; crime and accidents are left out, also because the saved copy stays in this public repository's history."""
     def words(d):
         text = (d["title_en"] or d["title"]).lower()
         if city:
@@ -88,14 +97,11 @@ def pick_stories(rows, now, city=None):
         change = age < timedelta(hours=12) and re.search(
             r"new office timings|office hours change|नए समय पर खुलेंगे|दफ्तरों का समय|water supply|power cut|outage|shutdown|road closure|closed|reopen|diversion|diverted|cancelled|resumes?|disrupted|suspended|deadline|कटौती|जलापूर्ति|मार्ग बंद|बिजली बंद|बहाल",
             f"{d['title']} {d['title_en'] or ''}", re.I)
-        alert = age < timedelta(hours=12) and re.search(
-            r"\b(?:fog|rain|rainfall|storm|heatwave|flood|cold wave|weather|snowfall|thunderstorm)\b.{0,40}\b(?:alerts?|warnings?|advisory)\b|\b(?:alerts?|warnings?|advisory)\b.{0,40}\b(?:fog|rainfall|storm|flood|heatwave)\b|(?:कोहर[ाे]|बारिश|शीतलहर|बाढ़|मौसम|लू|बर्फबारी).{0,40}(?:अलर्ट|चेतावनी)|(?:अलर्ट|चेतावनी).{0,40}(?:कोहर[ाे]|बारिश|शीतलहर|बाढ़|मौसम)",
-            f"{d['title']} {d['title_en'] or ''}", re.I)
-        return rank(d) + (12 if alert else 9 if change else 0) + (2 if age < timedelta(hours=3) else int(age < timedelta(hours=8)))
+        return rank(d) + (9 if change else 0) + (2 if age < timedelta(hours=3) else int(age < timedelta(hours=8)))
 
     out = []
     eligible = (d for d in rows if d.get("verification") in EVIDENCE)
-    for d in sorted(eligible, key=lambda d: (EVIDENCE[d["verification"]], priority(d), when(d["sort_date"])), reverse=True):
+    for d in sorted(eligible, key=lambda d: (bool(city) and urgent(d, now), EVIDENCE[d["verification"]], priority(d), when(d["sort_date"])), reverse=True):
         if city and (not timedelta(0) <= now - when(d["sort_date"]) < timedelta(days=1)
                      or not re.match(r"https?://", d["url"] or "")
                      or not re.search(city, f"{d['title']} {d['title_en'] or ''}", re.I)):

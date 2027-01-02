@@ -2,6 +2,11 @@
 
 Each entry: date, decision, why, and what would make us revisit it.
 
+## 2027-01-02 — Urgent service news goes before the evidence order
+- **Why:** a person has to act on a water cut today. One paper is often the only source for it. Evidence still orders everything else, and the label is always shown.
+- **Limits:** a list of words decides what is urgent, so unusual wording can be missed and a wrong report from one paper can lead for up to 12 hours.
+- **Revisit when:** a false or stale alert has led the brief.
+
 ## 2026-12-30 — A painting instead of the photograph, and one serif for headlines
 - **Why:** founder decision, after the brand board: calm surfaces and editorial headlines. Replaces "one typeface" and the Bhopal photograph of 22 December.
 - **Limits:** the painting comes from a photograph whose photographer and date are not recorded, and the page says so. Bhopal's lake is shown for Bhopal only.

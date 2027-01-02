@@ -16,6 +16,7 @@ const SAFE24=60; // India's national standard for PM2.5, 24-hour average, µg/m�
 // India's AQI bands for PM2.5 (CPCB), meant for 24-hour averages; used on the latest readings only as a rough guide
 const BANDS=[[30,'Good','b1'],[60,'Satisfactory','b2'],[90,'Moderate','b3'],[120,'Poor','b4'],[250,'Very poor','b5'],[Infinity,'Severe','b6']];
 const band=v=>BANDS.find(b=>Math.round(v)<=b[0]);
+const BANDS_HI={Good:'अच्छी',Satisfactory:'संतोषजनक',Moderate:'मध्यम',Poor:'खराब','Very poor':'बहुत खराब',Severe:'गंभीर'};
 const bandTag=v=>{const b=band(v);return `<span class="band ${b[2]}">${b[1]}</span>`};
 const PAGE=10;
 // every visit opens on Bhopal unless the link names a city (?city=dehradun, for reels and bio links); a city picked here is still remembered for the swipe view
@@ -306,6 +307,16 @@ function drawGlance(a){
   const unit=document.createElement('small');unit.textContent=' µg/m³';value.append(unit);
  }
  $('#dustWhen').textContent=stamp;
+ if(state==='current'){
+  // the number alone says nothing to most readers; the same rough band as in the Air section
+  const word=document.createElement('b');word.textContent=text(band(a.now)[1],BANDS_HI[band(a.now)[1]]);$('#dustWhen').prepend(word);
+ }
+}
+// What LIVABLE keeps watching stays on the first page: the figure, its label, and the way to the full record.
+function drawOwed(){
+ const hi=hiNow(),L=[['followup','promises','Still open','अधूरे काम'],['money','money','Public money','सरकारी पैसा']].map(x=>[HANDC(x[0]),...x.slice(1)]).filter(x=>x[0]);
+ $('#owed').hidden=!L.length;
+ $('#owed').innerHTML=L.map(([c,at,en,h])=>`<li><a href="#${at}"><span>${hi?h:en}</span><b lang="en">${esc(c.index[0])}</b><small lang="en">${esc(c.index[1])}</small></a>${hi?lab(c.label).replace(LABELS[c.label],LABELS_HI[c.label]):lab(c.label)}</li>`).join('')
 }
 // Keep the shortcut useful even with no live air or news response.
 function cityShortcut(){
@@ -330,7 +341,7 @@ function drawIndex(n,a){const put=(id,h)=>{const e=$('#ix'+id);if(e&&(h||!kept(e
   put('News',`${storyCount} ${k===1?'story':'stories'} in 24 hours`);
  }else put('News','');
  for(const [id,type] of [['Open','followup'],['Money','money']]){const c=HANDC(type);$('#ix'+id).closest('details').hidden=!c;if(c){put(id,esc(c.index[0]));put(id+'S',`${esc(c.index[1])}. ${LABELS[c.label]}`)}}
- drawGlance(a);
+ drawOwed();drawGlance(a);
  const w=beta()?'':ward();if(w){$('#ixWard').textContent=w;delete $('#ixWard').dataset.hi;$('#ixWardA').href='bhopal/ward/'+w}}
 // the ward this phone keeps from the home page: read here, never sent
 const ward=()=>{try{const w=localStorage.getItem('livable-ward-bhopal')||'';return /^\d{1,2}$/.test(w)&&+w>0&&+w<86?w:''}catch(e){return ''}};

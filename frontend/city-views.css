@@ -267,8 +267,6 @@ html:has(#cityDialog[open]){overflow:hidden}
  .views .glance:has([data-reading=old]) a small{align-self:start}
 }
 
-.citypage{--sf:var(--f)}
-.citypage .hword{font-family:var(--f);font-weight:400;letter-spacing:-.065em;line-height:1.06}
 .views.beta-city .hword{font-size:min(118px,calc((100cqi - 76px)*.20))}
 #refreshBrief[hidden],.swp [role=status]:has(>#refreshBrief[hidden]){display:none}
 .swp [role=status]:has(>#refreshBrief){flex-basis:100%}
@@ -278,8 +276,21 @@ html:has(#cityDialog[open]){overflow:hidden}
 /* Secondary stories share a single row on wide screens and fold into a list on phones. */
 .views #swList:empty{display:none}
 .views #swList li{padding:14px 0 0;gap:5px}
-.views #swList h3{font:500 21px/1.23 var(--f);letter-spacing:-.015em}
-.views #swList h3:lang(hi){font-size:19px;line-height:1.45;letter-spacing:0}
+.views #swList h3{font:400 25px/1.16 var(--sf);letter-spacing:-.01em}
+.views #swList h3:lang(hi){font-family:var(--f);font-weight:500;font-size:19px;line-height:1.45;letter-spacing:0}
 .views #swList .tm a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .views #swList .tk,.views #swList .tm{font-size:16px}
 .views #swList .tk b{color:var(--blush)}
+
+.views .glance #dustWhen b{display:block;font-weight:600}
+/* Two figures from the record, under the day's stories. */
+.owed{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;list-style:none;padding:0;margin:0}
+.owed[hidden]{display:none}
+.owed li{display:grid;gap:8px;justify-items:start;align-content:start;border-top:1px solid var(--ld);padding:14px 0 18px}
+.owed a{display:grid;gap:4px;width:100%;min-height:44px;color:var(--iv);text-decoration:none}
+.owed span:not(.lab),.owed small{font:450 16px/1.35 var(--f);color:var(--mut)}
+.owed b{font:400 34px/1.1 var(--sf);color:var(--blush)}
+.owed li:nth-child(2) b{color:var(--lav)}
+.owed a:hover small{text-decoration:underline}
+.owed a:focus-visible{outline:3px solid var(--iv);outline-offset:3px}
+@media(max-width:860px){.owed{column-gap:20px}.owed b{font-size:27px}}

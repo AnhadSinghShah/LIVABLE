@@ -1,6 +1,6 @@
 /* Keep the native options legible even when the OS opens a light menu. */
 #cityPick,#cityPick option{color-scheme:light;background:#fff;color:#141412}
-.views{--dock:72px;--spring:cubic-bezier(.2,.85,.24,1.18)}
+.views{--dock:72px;--spring:cubic-bezier(.2,.85,.24,1)}
 .views .hero .frame{min-height:clamp(288px,39vh,480px);min-height:clamp(288px,39svh,480px)}
 .views .hbot{padding-bottom:38px;gap:4vw;grid-template-columns:minmax(0,1fr) minmax(260px,30%)}
 .views .hname{container-type:inline-size;align-items:center}
@@ -42,20 +42,20 @@
 @media(max-width:800px){.views{--dock:52px}}
 @media(max-height:480px){#topics{position:relative;top:auto}.views{--topics-height:0px!important}}
 @media(hover:hover){
- #topics a:not([aria-current]):hover{background:#ffffff12;box-shadow:inset 0 1px #ffffff30,0 5px 12px #0004}
+ #topics a:not([aria-current]):hover{background:#ffffff12;box-shadow:inset 0 1px #ffffff30}
  .views .cpick:hover{background:#10100f}
 }
 @media(prefers-reduced-motion:no-preference){
  .views :is(#topics a,.cpick,.btn,button,.paper,.pn,.tn a){transition:transform .32s var(--spring),background-color .18s,box-shadow .24s}
  .views :is(#topics a,.cpick,.btn,button,.tn a):active{transform:scale(.96)}
  @media(hover:hover) and (pointer:fine){
-  .views :is(#topics a,.cpick,.btn,.paper:has(a),.pn:has(a),.tn a):hover:not(:active){transform:translateY(-2px)}
+  .views :is(.cpick,.btn,.tn a):hover:not(:active){transform:translateY(-2px)}
  }
  #topics [aria-current] svg{animation:cityLift .42s var(--spring)}
  .views :is(.topicTitle,.ln[open]>.lb,#swipe .swg){animation:cityLift .34s var(--spring)}
  .views :is(.topicTitle em,.nbody>*,.topicTitle em>span){animation:cityLift .46s var(--spring)}
  .views .state.ld{animation:cityWait .9s ease-in-out 3 alternate}
- @keyframes cityLift{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:none}}
+ @keyframes cityLift{from{opacity:.55;transform:scale(.99)}to{opacity:1;transform:none}}
  @keyframes cityWait{from{opacity:.7}to{opacity:1}}
 }
 @media(forced-colors:active){#topics a[aria-current]{border:2px solid Highlight}}
@@ -86,12 +86,12 @@
 #topics a[aria-current]{color:white;font-weight:600;text-shadow:0 1px 4px #0006}
 #topics .lens{
  position:absolute;pointer-events:none;border-radius:17px;
- background:linear-gradient(145deg,#ffffff24,transparent 50%,#d0dcff12),#374252;
- border:1px solid #c6d7fa70;
- box-shadow:inset 0 1px 1px #fff7,inset 0 -1px 4px #b3c9ff33,0 5px 15px #0006
+ background:linear-gradient(145deg,#ffffff24,transparent 50%,#f1bdb412),#50383a;
+ border:1px solid #f1bdb470;
+ box-shadow:inset 0 1px 1px #fff7,inset 0 -1px 4px #f1bdb433
 }
-#topics.tucked{opacity:0;pointer-events:none;transform:translateY(-105%)}
-#topics a:active{box-shadow:inset 0 1px #fff7,0 0 18px #b4cbff50;background:#b6cdff25}
+#topics.tucked{opacity:0;pointer-events:none;transform:scale(.98)}
+#topics a:active{box-shadow:inset 0 1px #fff7,inset 0 0 18px #f1bdb450;background:#f1bdb425}
 @media(min-width:1000px){
  #topics a{flex-direction:row;gap:8px;min-height:48px}
  #topics svg{width:19px;height:19px}
@@ -136,13 +136,13 @@ html:has(#cityDialog[open]){overflow:hidden}
 #cityDialog button:focus-visible,.preferences summary:focus-visible,.glance a:focus-visible{outline:3px solid var(--iv);outline-offset:2px}
 @media(hover:hover){
  #cityDialog button:hover{background:#ffffff15}
- .glance a:hover{transform:translateY(-2px);box-shadow:inset 0 1px #fff9,0 5px 16px #0003}
+ .glance a:hover{box-shadow:inset 0 1px #fff9,inset 0 0 12px #0001}
 }
 /* Two shortcuts, one lead and a full-width reading grid. */
 .views .swg{grid-template-rows:auto 1fr auto;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .views .tl{grid-row:1/3;align-self:stretch;align-content:center}
 .glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-self:stretch}
-.glance a{display:flex;position:relative;flex-direction:column;justify-content:space-between;gap:12px;min-height:170px;padding:clamp(14px,1.6vw,24px);text-decoration:none;color:#111716;background:#c6dfd2;border-radius:20px;overflow-wrap:anywhere}
+.glance a{display:flex;position:relative;flex-direction:column;justify-content:space-between;gap:12px;min-height:170px;padding:clamp(14px,1.6vw,24px);text-decoration:none;color:#111716;background:#d5e4d7;border-radius:20px;overflow-wrap:anywhere}
 .glance a+a{color:#101622}
 .glance a>span{font-weight:550;padding-right:22px}
 .glance svg{position:absolute;right:14px;top:18px}
@@ -206,8 +206,8 @@ html:has(#cityDialog[open]){overflow:hidden}
 .views .glance a>span{font-size:16px}
 .views .glance a>svg:not(.serviceMark){top:14px;right:12px}
 .glance a:before{content:"";position:absolute;z-index:-1;pointer-events:none;width:90%;aspect-ratio:1;right:-37%;top:3%;border-radius:50%;border:1px solid #15231c26;box-shadow:0 0 0 13px #ffffff21,0 0 0 14px #18202017,0 0 0 28px #ffffff18,0 0 0 29px #18202012}
-#quickCity{background:#b6caf3;justify-content:flex-start}
-#quickCity .serviceMark{position:static;margin-block:auto;width:42px;height:42px;color:#19273f}
+#quickCity{background:#ece6d9;justify-content:flex-start}
+#quickCity .serviceMark{position:static;margin-block:auto;width:42px;height:42px;color:#96434f}
 #quickCity:not(.calls) .phone,#quickCity.calls .bolt{display:none}
 #quickCity strong{font-size:clamp(24px,2.5vw,36px);line-height:1.08;letter-spacing:-.025em}
 #quickCity small{line-height:1.25}
@@ -249,3 +249,37 @@ html:has(#cityDialog[open]){overflow:hidden}
 }
 .views #tdLead>.state{width:100%;color:#443e36}
 .views #tdLead:has(>.state){align-content:center}
+
+/* The large figure is reserved for a recent measurement. */
+.glance [data-reading]:not([data-reading=current]){background:#d5e4d7;color:#192622}
+.views .glance a[data-reading] .readingIcon{display:none;position:static;margin-block:auto;width:42px;height:42px;color:#23382f}
+.views .glance a[data-reading=old] .readingIcon{display:block}
+.views .glance [data-reading]:not([data-reading=current]) #dustValue{font-size:clamp(22px,2vw,30px);letter-spacing:-.02em;line-height:1.12}
+.views .glance [data-reading=old] #dustValue{margin-block:0}
+@media(max-width:860px){
+ .views .glance a[data-reading] .readingIcon{width:34px;height:34px}
+ .views .glance [data-reading]:not([data-reading=current]) #dustValue{font-size:20px}
+}
+/* Align both cards when a translated label or date wraps. */
+@supports (grid-template-rows:subgrid){
+ .views .glance:has([data-reading=old]){grid-template-rows:auto 1fr auto auto;row-gap:8px}
+ .views .glance:has([data-reading=old]) a{display:grid;grid-row:span 4;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);align-items:center}
+ .views .glance:has([data-reading=old]) a small{align-self:start}
+}
+
+.citypage{--sf:var(--f)}
+.citypage .hword{font-family:var(--f);font-weight:400;letter-spacing:-.065em;line-height:1.06}
+.views.beta-city .hword{font-size:min(118px,calc((100cqi - 76px)*.20))}
+#refreshBrief[hidden],.swp [role=status]:has(>#refreshBrief[hidden]){display:none}
+.swp [role=status]:has(>#refreshBrief){flex-basis:100%}
+.swt:has(#refreshBrief:not([hidden])) .tdw{display:none}
+#refreshBrief{min-height:44px;background:var(--blush);color:var(--bg)}
+
+/* Secondary stories share a single row on wide screens and fold into a list on phones. */
+.views #swList:empty{display:none}
+.views #swList li{padding:14px 0 0;gap:5px}
+.views #swList h3{font:500 21px/1.23 var(--f);letter-spacing:-.015em}
+.views #swList h3:lang(hi){font-size:19px;line-height:1.45;letter-spacing:0}
+.views #swList .tm a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.views #swList .tk,.views #swList .tm{font-size:16px}
+.views #swList .tk b{color:var(--blush)}

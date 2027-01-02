@@ -17,7 +17,7 @@ RULE = "rule:title-mentions-city"
 CONFIDENCE = 0.6
 
 
-def tag_city_mentions(conn: psycopg.Connection) -> int:
+def tag_city_mentions(conn: psycopg.Connection, *, only=None) -> int:
     """Tag untagged documents whose title mentions a city. Returns links added."""
     cur = conn.execute(
         """
@@ -26,14 +26,15 @@ def tag_city_mentions(conn: psycopg.Connection) -> int:
           FROM documents d
           JOIN places p ON p.level = 'city'
           CROSS JOIN LATERAL unnest(p.aliases || p.name) AS a(alias)
-         WHERE d.title ~* ('(^|[^' || %s || '])' || a.alias || '($|[^' || %s || ']|वास)')
+         WHERE (%s OR d.id = ANY(%s)) AND d.title ~* ('(^|[^' || %s || '])' || a.alias || '($|[^' || %s || ']|वास)')
            AND NOT EXISTS (SELECT 1 FROM document_places x
                             WHERE x.document_id = d.id AND x.place_id = p.id)
         ON CONFLICT DO NOTHING
         """,
-        (RULE, CONFIDENCE, LETTERS, LETTERS),
+        (RULE, CONFIDENCE, only is None, only or [], LETTERS, LETTERS),
     )
-    conn.commit()
+    if only is None:
+        conn.commit()
     return cur.rowcount
 
 

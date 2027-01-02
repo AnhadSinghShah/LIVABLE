@@ -1,4 +1,4 @@
-// GET /rest/v1/rpc/<name>?...: the website's public reads, kept for 5 minutes in Cloudflare's cache so that many visitors make one database call.
+// GET /rest/v1/rpc/<name>?...: the website's public reads, kept for 90 seconds (city brief) or 5 minutes (other reads) in Cloudflare's cache so that many visitors make one database call.
 // Only the read functions below, only GET. Complaints and counts that a tap changes are not here: they go straight to the database.
 const DB = 'https://zmpjzdvcmwggvpdovdzw.supabase.co/rest/v1/rpc/'; // the same address as supabaseUrl in frontend/config.js (tested)
 const READS = new Set(['search_documents', 'latest_air_quality', 'air_quality_series', 'crime_news_days', 'story_details', 'search_similar', 'search_archive', 'archive_coverage', 'public_corrections']);
@@ -22,7 +22,13 @@ export async function onRequestGet({ request, params, waitUntil }) {
   }
   // a failed read is never kept, so it cannot be shown as an answer later
   if (!r.ok) return (r.status >= 500 || r.status === 429) && (await old()) || say(await r.text(), r.status, 'no-store');
-  const out = say(await r.text(), 200, 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+  // Only the shared first page of the city brief needs a short lifetime.
+  const q = url.searchParams;
+  const brief = params.fn === 'search_documents' && q.get('lim') === '100' && q.has('city') &&
+    q.has('date_from') && [...q.keys()].every(k => ['city', 'date_from', 'lim'].includes(k));
+  const out = say(await r.text(), 200, brief
+    ? 'public, max-age=30, s-maxage=90, stale-while-revalidate=30'
+    : 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
   waitUntil(Promise.all([cache.put(key, out.clone()), out.clone().text().then((t) => cache.put(last, say(t, 200, 'public, max-age=86400')))]));
   return out;
 }

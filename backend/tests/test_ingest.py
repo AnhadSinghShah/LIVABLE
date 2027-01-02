@@ -245,3 +245,68 @@ def test_dropped_connection_then_success():
 
     fetcher, _ = _paced_fetcher(handler)
     assert fetcher.get("https://example.test/feed").status == 200
+
+
+def test_due_batch_search_and_delay_before_reconciliation(conn, store, capsys):
+    from livable.sources.base import DocumentCandidate
+    from livable.news_delay import report, distribution
+    from livable.tagging import tag_city_mentions
+    from livable.topics import label_topics
+    from datetime import timedelta
+
+    class Feed(FpjSitemapAdapter):
+        def parse(self, content):
+            published = datetime.now(timezone.utc) - timedelta(minutes=18)
+            first = DocumentCandidate("https://example.org/a", "Bhopal water supply", "en", published)
+            return [first, first, DocumentCandidate("https://example.org/b", "Bhopal school opens", "en"),
+                    DocumentCandidate("https://example.org/c", "Bhopal rape case", "en"),
+                    DocumentCandidate("https://example.org/d", "Dehradun school opens", "en",
+                                      published + timedelta(hours=1))]
+
+    got = run_source(conn, Feed(), fpj_fetcher(), store, early_tags=True)
+    assert got.error is None and (got.items_seen, got.items_new) == (5, 4)
+    rows = conn.execute("SELECT title, topics FROM search_documents(city => 'Bhopal')").fetchall()
+    assert {r[0] for r in rows} == {"Bhopal water supply", "Bhopal school opens"}
+    assert "education" in dict(rows)["Bhopal school opens"]
+    assert not tag_city_mentions(conn) and not label_topics(conn)
+    report(conn)
+    log = capsys.readouterr().out
+    assert "Bhopal | published to collected | n=1 " in log and "missing=1 invalid=0 sampled=2" in log
+    assert "Dehradun | published to collected | n=0 | missing=0 invalid=1" in log
+    assert distribution([180, 120, 60]) == "n=3 p50=2.0m p90=3.0m"
+
+
+def test_early_tag_failure_preserves_collected_rows_for_reconciliation(conn, store, monkeypatch):
+    import psycopg
+    from livable import topics
+
+    def fail(*args, **kwargs):
+        raise psycopg.Error("simulated tagging outage")
+
+    monkeypatch.setattr(topics, "label_topics", fail)
+    got = run_source(conn, FpjSitemapAdapter(), fpj_fetcher(), store, early_tags=True)
+    assert got.error is None and got.items_new == 2
+    assert conn.execute("SELECT count(*) FROM documents").fetchone()[0] == 2
+    assert conn.execute("SELECT count(*) FROM document_places").fetchone()[0] == 0
+
+
+def test_city_poll_slots_and_error_backoff(conn):
+    conn.execute("UPDATE sources SET active = false")
+    rows = conn.execute("""UPDATE sources SET active = true
+                            WHERE slug IN ('amarujala-news-sitemap', 'jagran-news-sitemap',
+                                           'gdelt-doc', 'openaq') RETURNING slug, id, poll_interval""").fetchall()
+    by_slug = {slug: (sid, interval) for slug, sid, interval in rows}
+    assert by_slug['amarujala-news-sitemap'][1].total_seconds() == 480
+    assert by_slug['gdelt-doc'][1].total_seconds() >= 3600
+    assert by_slug['openaq'][1].total_seconds() >= 1200
+    assert due_sources(conn)[:2] == ['amarujala-news-sitemap', 'jagran-news-sitemap']
+    for slug, minutes, error in [('jagran-news-sitemap', 7, None), ('amarujala-news-sitemap', 10, '429')]:
+        conn.execute("""INSERT INTO fetch_runs (source_id, started_at, finished_at, error)
+                        VALUES (%s, now() - make_interval(mins => %s), now(), %s)""",
+                     (by_slug[slug][0], minutes, error))
+    assert not set(due_sources(conn)) & {'amarujala-news-sitemap', 'jagran-news-sitemap'}
+    conn.execute("UPDATE fetch_runs SET started_at = started_at - interval '3 minutes'")
+    assert 'jagran-news-sitemap' in due_sources(conn)
+    assert 'amarujala-news-sitemap' not in due_sources(conn)
+    conn.execute("UPDATE fetch_runs SET started_at = started_at - interval '50 minutes'")
+    assert 'amarujala-news-sitemap' in due_sources(conn)

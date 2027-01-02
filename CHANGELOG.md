@@ -1,5 +1,56 @@
 # Changelog
 
+## 2027-01-02 — Clean-air money: the two weeks are over, no public report found
+
+- The ₹283 crore card now says that the report the tribunal asked for could not be found in public by 2 January 2027. It is checked again on 21 January, the day after the hearing.
+- NOT CHECKED: the tribunal's case files. Only the news, the stories LIVABLE collected and the recent reports on the tribunal's home page were searched, so a report may have been filed and not published.
+
+## 2027-01-01 — Give sourcing priority over personalisation
+
+- Use the existing labels in order of evidence for city briefs, saved city headlines and automated Stories picks. Only verified, officially reported, independently reported and unconfirmed reports qualify. Keep the labels and original links. No change to ingestion, label assignment or Archive.
+- Apply the same order within grouped headlines. Exclude withheld sources from the group. Apply a lower label returned for an existing URL on the next successful brief check without waiting for a tap. A successful nonempty feed with no eligible stories clears old saved picks. Transport failures still keep the dated copy.
+- Stop grouping unrelated short saved headlines on city name alone. Adjust the English and Hindi selection explanation and follow feedback.
+- 16 targeted tests passed. Chromium at 390px with simulated data, time and reconnect events checked followed vs official reports, a dispute and the empty state. No live claims were altered or independently fact-checked.
+
+## 2027-01-01 — Keep city and story interactions inside their controls
+
+- Slide only between adjacent topics on the same row. Fade into the destination on long jumps or rapid retaps. Keep glow inside the tab and remove the expanding follow animation. Reserve a row for the story follow button so changing its label does not move Share.
+- State independence once in the shared footer, with a bilingual contact link to the existing complaints mailbox. Keep the service-specific notices. No collection or ranking changes.
+- Local Chromium checked touch switching at 320, 375, 390 and 1280 CSS pixels, including Hindi and reduced motion. Feed requests were stubbed. A simulated story action group checked changing the label at three widths. No physical phone test. Local page tests lacked some image and routing assets, so the full check runs in CI.
+
+## 2027-01-01 — Shorter waits between city newspaper reads
+
+- Request ten-minute slots on public runners. Make active newspaper feeds on the old 20/50 minute defaults eligible after eight minutes to absorb scheduling jitter. Back off failed fast reads for 50 minutes. Keep air and GDELT on their own schedules and run newspapers first.
+- Run collection when the collector workflow changes on main. A failed page build can retry after 90 minutes instead of waiting the full 330 minutes.
+- Report actual successful poll gaps and the fraction under ten minutes in collection logs. Reduce shared brief cache lifetime to 90 seconds while retaining other read and outage policies.
+- The timing goal is unverified until production samples arrive. GitHub scheduling is best effort. This does not change publisher timestamps, add tracking or change public layout.
+
+## 2027-01-01 — Restore saved page refresh across a month change
+
+- Read the report month once per build after snapshot collection. Use it for every menu, both language directories and the sitemap. Regression test covers December → January within one process.
+
+## 2027-01-01 — Measure news delay and reduce waiting
+
+- Pipeline inserts, tag explicit city mentions and topics on new scheduled rows inside the privacy transaction, then reconcile desks and verification as before. Record elapsed time per source.
+- After tagging, log median and 90th percentile publisher-to-collection minutes for up to 100 recent search results per pilot city. Missing publication timestamps and reversed clocks are counted separately.
+- Check for brief changes about every 2–2½ minutes on the active tab, retaining a longer interval on errors or slow/data-saving connections. Reader acceptance still controls updates.
+- Browser performance marks named `livable:brief-visible` record first viewport intersection per dated live story during a visit, with stage durations in milliseconds. These remain local. Receipt includes time before the visit, cache and fetch delays. Visibility includes time readers wait before opening the brief and does not imply comprehension.
+
+## 2027-01-01 — A shorter local brief
+
+- Show up to three distinct local topics with links, dates and verification status. Prioritise recent changes to services, office timings and local weather warnings. Preserve publisher wording and keep the first headline intact even when long.
+- Track Dehradun collection separately in the existing freshness job. Clear old secondary headlines when a saved brief shrinks to one item.
+
+## 2027-01-01 — Reader-controlled updates and Dehradun discovery
+
+- Check the City Brief while visible about every five minutes. Stage changes behind a bilingual button, keep the last good brief during failures and ignore responses from earlier city visits. This checks the public API, not publisher sites.
+- Use the brand board on city pages. Add linked English and Hindi Dehradun pages with service numbers and dated, locally named reports after the next successful snapshot. Keep the existing Bhopal URL.
+
+## 2027-01-01 — Separate current air readings from older observations
+
+- City Brief reserves the large PM2.5 number for a reading within the existing three-hour window. Older or saved measurements show a clock and time, with the actual reading in Air. Expiry works while the page stays open.
+- Checked fresh, older, saved and missing data, an in-place expiry and the link to station details with Chromium and local fixtures. Verified Hindi layout at four viewport widths.
+
 ## 2027-01-01 — A shorter city brief
 
 - Show one sourced headline with its status, put the remaining stories behind More from today, and keep the archive and swipe view accessible. Air sits next to a local shortcut for power schedules in Bhopal, city offices in Dehradun or helplines elsewhere.

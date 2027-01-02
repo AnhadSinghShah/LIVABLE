@@ -52,7 +52,7 @@ def test_every_need_has_a_guide_that_answers_it():
 
 def test_home_is_around_with_every_number_before_a_script_runs():
     files = build.build()
-    for name, words in (("index.html", ("Who to call in Bhopal", "Livable is not the government.")), ("hi/index.html", ("भोपाल", "LIVABLE सरकार नहीं है।"))):
+    for name, words in (("index.html", ("Who to call in Bhopal", "LIVABLE is an independent civic platform.")), ("hi/index.html", ("भोपाल", "LIVABLE एक स्वतंत्र नागरिक मंच है।"))):
         home = files[name]
         assert home.count("<h1") == 1 and all(w in home for w in words) and all(f'href="tel:{n}"' in home for n in (112, 100, 101, 108, *(() if "hi/" in name else (155304, 1912)))), name
     assert not (ROOT / "functions/index.js").exists()  # nothing stands between a visitor and the page
@@ -444,3 +444,95 @@ def test_menu_has_direct_links_and_a_directory_fallback():
         assert len(links) == len(set(links)) == 15
         assert menu.count("<h2") == 3
         assert all(any(link.endswith(path) for link in links) for path in ("bhopal/councillors", "bhopal/zones", "guide"))
+
+
+def test_doon_discovery_keeps_city_language_and_phone_links():
+    files = build.build()
+    for prefix in ("", "hi/"):
+        path = prefix + "dehradun/city"
+        page = files[path + ".html"]
+        url = "https://livable.today/" + path
+        assert f'<link rel="canonical" href="{url}">' in page
+        assert f"<loc>{url}</loc>" in files["sitemap.xml"]
+        assert 'href="dehradun/city"' in files[prefix + "everything.html"]
+        assert 'href="tel:1912"' in page and 'href="tel:1916"' in page
+        for tab in ("swipe", "news", "air"):
+            assert "city?city=dehradun" + ("&amp;hi=1" if prefix else "") + "#" + tab in page
+        assert 'href="contacts"' in page and "city#news" not in page
+
+
+def test_doon_snapshot_excludes_stale_and_unrelated_headlines(monkeypatch):
+    snap = build.snapshot
+    now = snap.when("2027-01-01T12:00:00+05:30")
+    example = dict(url="https://example.org/local", publisher="Paper", title_en_method=None, verification="unconfirmed")
+    def row(title, date):
+        return dict(example, title=title, title_en=None, language="en", topics=["roads_transport"], sort_date=date)
+
+    def ask(path, **params):
+        assert params["city"] == "Dehradun"
+        return [row("Dehradun buses change routes", now.isoformat()),
+                row("Mumbai roads reopen", now.isoformat()),
+                row("Dehradun park opens", "2026-12-27T10:00:00+05:30")]
+
+    monkeypatch.setattr(snap, "ask", ask)
+    assert [d["title"] for d in snap.doon_stories(now)["top"]] == ["Dehradun buses change routes"]
+
+
+def test_local_brief_respects_source_age_and_length():
+    snap = build.snapshot
+    now = snap.when("2027-01-01T12:00:00+05:30")
+    example = dict(url="https://example.org/local", publisher="Paper", title_en_method=None, verification="unconfirmed")
+
+    def row(title, topic, when=now):
+        return dict(example, title=title, title_en=None, language="en", topics=[topic], url=f"https://example.org/{topic}",
+                    sort_date=when.isoformat(), verification="unconfirmed")
+
+    rows = [row("Bhopal new school opens", "education"),
+            row("Bhopal metro service plans", "roads_transport"),
+            row("Bhopal water supply suspended", "water_sanitation"),
+            row("Bhopal power cut", "power_electricity", now - snap.timedelta(days=2)),
+            row("Mumbai roads closed", "roads_transport"),
+            row("Bhopal " + "announcement " * 60, "health")]
+    got = snap.pick_stories(rows, now, "bhopal")
+    assert got["top"][0]["title"] == "Bhopal water supply suspended"
+    assert len(got["top"]) == 3
+    assert sum(len(d["title"].split()) for d in got["top"]) <= 55
+    assert all(d["title"].startswith("Bhopal") for d in got["top"])
+
+    # When a snapshot shrinks to one story, remove old secondary stories too.
+    data = json.loads(snap.FILE.read_text())
+    data["news"]["top"] = got["top"][:1]
+    page = snap.pages("city.html", (ROOT / "frontend/city.html").read_text(), data)
+    assert "<li" not in page.split('id="swList">')[1].split("</ol>")[0]
+
+
+def test_recent_doon_weather_alert_outranks_a_newer_video():
+    import subprocess
+
+    now = build.snapshot.when("2027-01-01T13:00:00+05:30")
+    example = dict(url="https://example.org/local", publisher="Paper", title_en_method=None, verification="unconfirmed")
+    for warning in ("देहरादून में कोहरे का अलर्ट", "Fog warning for Dehradun"):
+        rows = [dict(example, title=t, title_en=None, language="en", topics=[topic],
+                     sort_date=(now - build.snapshot.timedelta(hours=age)).isoformat(),
+                     verification="unconfirmed", url=f"https://example.org/{age}")
+                for t, topic, age in [("Dehradun wildlife video", "trees_forests_wildlife", 2),
+                                      (warning, "disaster_weather", 5)]]
+        saved = build.snapshot.pick_stories(rows, now, "dehradun|देहरादून")
+        assert saved["top"][0]["title"] == warning
+        code = """globalThis.window={};require(process.argv[1]);require(process.argv[2]);
+        const groups=JSON.parse(process.argv[3]).map(d=>({all:[d]}));
+        console.log(window.LIVABLE_BRIEF.select(groups,'dehradun',true,new Set(),Date.parse(process.argv[4])).top[0].d.title)"""
+        result = subprocess.check_output(["node", "-e", code, str(ROOT / "frontend/calm.js"), str(ROOT / "frontend/brief.js"), json.dumps(rows), now.isoformat()], text=True)
+        assert result.strip() == warning
+
+
+def test_report_links_follow_a_new_snapshot_after_import(monkeypatch):
+    # --fresh updates the file in the same Python process that imported the builder.
+    for month in ("2026-12", "2027-01"):
+        monkeypatch.setattr(build.snapshot, "month", lambda: month)
+        files = build.build()
+        for path in ("index.html", "hi/index.html", "city.html", "everything.html", "hi/everything.html", "sitemap.xml"):
+            links = re.findall(r"report/bhopal/([^<\"]+)", files[path])
+            assert set(links) == {month}, (path, links)
+            if path.endswith("everything.html"):
+                assert len(links) >= 2

@@ -13,14 +13,14 @@ window.LIVABLE_REEL_CARDS=[
  kicker:'Follow-up',title:'₹283 crore for cleaner air, ₹79 crore of it unspent. A tribunal wants to know what was done.',
  body:'On 18 December 2026 the Bhopal Municipal Corporation told the National Green Tribunal it had received ₹283.05 crore for clean air between 2019-20 and 2025-26 and spent ₹203.66 crore, or 72%. The bench asked for a further action-taken report within two weeks. In May the same bench had asked the corporation and the state pollution board to account for ₹192 crore received under the National Clean Air Programme alone; the new total also counts 15th Finance Commission grants, so the two figures are not the same thing.',
  facts:[['Received, 2019-20 to 2025-26','₹283.05 crore'],['Spent','₹203.66 crore (72%)'],['Who asked','NGT Central Zone Bench'],['Petitioners','Bhopal Citizens Forum and Rashid Noor Khan']],
- next:{who:'Bhopal Municipal Corporation',what:'Action-taken report, asked for within two weeks of 18 Dec',hearing:'2027-01-20',check:'2027-01-02'},
- status:'LIVABLE has not seen the tribunal’s written order. The dates come from the two reports.',
+ next:{who:'Bhopal Municipal Corporation',what:'Action-taken report, asked for within two weeks of 18 Dec',hearing:'2027-01-20',check:'2027-01-21'},
+ status:'No public update found. The two weeks ended on 1 January 2027. On 2 January LIVABLE found no such report in the news or among the recent reports on the tribunal’s home page; it may have been filed without being published. LIVABLE has not seen the tribunal’s written order. The dates come from the two news reports.',
  label:'independently_reported',
  sources:[
   {name:'Free Press Journal',url:'https://www.freepressjournal.in/bhopal/bhopal-utilises-only-72-of-283-crore-clean-air-funds-ngt-seeks-action-taken-report-within-two-weeks',published:'2026-12-20'},
   {name:'Ground Report',url:'https://www.groundreport.in/latest/ngt-gives-bhopal-two-weeks-to-report-on-clean-air-spending/',published:'2026-12-19'},
   {name:'Free Press Journal (May hearing)',url:'https://www.freepressjournal.in/bhopal/national-green-tribunal-central-zone-bench-in-bhopal-questions-bmc-and-mppcb-use-of-192-crore-ncap-funds',published:'2026-05-21'}],
- checked:'2026-12-22',topic:'air_pollution'
+ checked:'2027-01-02',topic:'air_pollution'
 },
 {
  id:'bmc-budget-vs-collection',kind:'record',city:'bhopal',type:'money',

@@ -13,14 +13,14 @@ window.LIVABLE_REEL_CARDS=[
  kicker:'Follow-up',title:'₹283 crore for cleaner air, ₹79 crore of it unspent. A tribunal wants to know what was done.',
  body:'On 18 December 2026 the Bhopal Municipal Corporation told the National Green Tribunal it had received ₹283.05 crore for clean air between 2019-20 and 2025-26 and spent ₹203.66 crore, or 72%. The bench asked for a further action-taken report within two weeks. In May the same bench had asked the corporation and the state pollution board to account for ₹192 crore received under the National Clean Air Programme alone; the new total also counts 15th Finance Commission grants, so the two figures are not the same thing.',
  facts:[['Received, 2019-20 to 2025-26','₹283.05 crore'],['Spent','₹203.66 crore (72%)'],['Who asked','NGT Central Zone Bench'],['Petitioners','Bhopal Citizens Forum and Rashid Noor Khan']],
- next:{who:'Bhopal Municipal Corporation',what:'Action-taken report, asked for within two weeks of 18 Dec',hearing:'2027-01-20',check:'2027-01-02'},
- status:'LIVABLE has not seen the tribunal’s written order. The dates come from the two reports.',
+ next:{who:'Bhopal Municipal Corporation',what:'Action-taken report, asked for within two weeks of 18 Dec',hearing:'2027-01-20',check:'2027-01-21'},
+ status:'No public update found. The two weeks ended on 1 January 2027. On 2 January LIVABLE found no such report in the news or among the recent reports on the tribunal’s home page; it may have been filed without being published. LIVABLE has not seen the tribunal’s written order. The dates come from the two news reports.',
  label:'independently_reported',
  sources:[
   {name:'Free Press Journal',url:'https://www.freepressjournal.in/bhopal/bhopal-utilises-only-72-of-283-crore-clean-air-funds-ngt-seeks-action-taken-report-within-two-weeks',published:'2026-12-20'},
   {name:'Ground Report',url:'https://www.groundreport.in/latest/ngt-gives-bhopal-two-weeks-to-report-on-clean-air-spending/',published:'2026-12-19'},
   {name:'Free Press Journal (May hearing)',url:'https://www.freepressjournal.in/bhopal/national-green-tribunal-central-zone-bench-in-bhopal-questions-bmc-and-mppcb-use-of-192-crore-ncap-funds',published:'2026-05-21'}],
- checked:'2026-12-22',topic:'air_pollution'
+ checked:'2027-01-02',topic:'air_pollution'
 },
 {
  id:'bmc-budget-vs-collection',kind:'record',city:'bhopal',type:'money',
@@ -42,14 +42,17 @@ window.LIVABLE_REEL_CARDS=[
 },
 {
  id:'slum-free-21255',kind:'record',city:'bhopal',type:'promise',match:/\b21,?255\b/i,
- kicker:'Promise to track',title:'21,255 homes for slum families, after a 10-year legal hold-up.',
- body:'Nai Dunia reported on 15 December 2026 that Bhopal\'s slum-free housing plan is free of the legal obstacle that stalled it for ten years, and that 21,255 homes for economically weaker families will be built. An announcement is not a home. LIVABLE will track it: tenders, construction, handovers.',
- facts:[['Promised','21,255 EWS homes'],['Stalled for','10 years (as reported)'],['Reported','15 Dec 2026'],['Homes handed over','No public record yet']],
- next:{who:'Bhopal Municipal Corporation',what:'Tender notices for the homes',check:'2027-01-15'},
- status:'Started tracking 15 Dec 2026.',
+ kicker:'Promise to track',title:'21,255 homes promised at Danapani, for ₹2,867 crore. The land is to be cleared first.',
+ body:'The Free Press Journal reported on 31 December 2026 that the Bhopal Municipal Corporation is preparing to remove encroachments from Danapani and the Shahpura Sabji Farm land, and that the drive could begin in the same week; it cites unnamed sources in the corporation. The plan it describes is 21,255 homes for economically weaker families in three phases, for ₹2,866.88 crore. The land had been held up in court for ten years, until the High Court lifted its stay on 15 December. The report does not say where the people living there now will go. An announcement is not a home. LIVABLE will track it: clearance, tenders, construction, handovers.',
+ facts:[['Promised','21,255 EWS homes'],['Project cost, as reported','₹2,866.88 crore'],['Land','71.16 hectares, in three phases'],['Court stay lifted','15 Dec 2026, after 10 years'],['Homes handed over','No public record yet']],
+ next:{who:'Bhopal Municipal Corporation',what:'Say where residents will go, and publish the tenders',check:'2027-01-15'},
+ status:'The cost and the date of the drive come from one newspaper. LIVABLE has not seen the court order or a notice from the corporation. Tracked since 15 Dec 2026.',
  label:'unconfirmed',
- sources:[{name:'Nai Dunia (Hindi)',url:'https://www.naidunia.com/madhya-pradesh/bhopal-bhopal-to-become-slum-free-the-project-is-now-free-from-the-legal-hurdles-that-had-stalled-it-for-10-years-8483822',published:'2026-12-15'}],
- checked:'2026-12-15',topic:'housing_land_construction'
+ sources:[
+  {name:'Free Press Journal (cost and clearance drive)',url:'https://www.freepressjournal.in/bhopal/bhopal-bmc-plans-anti-encroachment-drive-in-danapani-this-week-clears-way-for-2866-crore-housing-project-with-21255-ews-flats',published:'2026-12-31'},
+  {name:'Free Press Journal (court order)',url:'https://www.freepressjournal.in/bhopal/mp-high-court-clears-way-for-21000-ews-houses-in-bhopal-vacates-decade-old-stay-on-danapani-redevelopment-project',published:'2026-12-16'},
+  {name:'Nai Dunia (Hindi)',url:'https://www.naidunia.com/madhya-pradesh/bhopal-bhopal-to-become-slum-free-the-project-is-now-free-from-the-legal-hurdles-that-had-stalled-it-for-10-years-8483822',published:'2026-12-15'}],
+ checked:'2026-12-31',topic:'housing_land_construction'
 },
 {
  id:'sample-ward',kind:'sample',city:'*',type:'ward',

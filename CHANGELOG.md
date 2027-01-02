@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02 — Clean-air money: the two weeks are over, no public report found
+
+- The ₹283 crore card now says that the report the tribunal asked for could not be found in public by 2 January 2027. It is checked again on 21 January, the day after the hearing.
+- NOT CHECKED: the tribunal's case files. Only the news, the stories LIVABLE collected and the recent reports on the tribunal's home page were searched, so a report may have been filed and not published.
+
 ## 2027-01-01 — Give sourcing priority over personalisation
 
 - Use the existing labels in order of evidence for city briefs, saved city headlines and automated Stories picks. Only verified, officially reported, independently reported and unconfirmed reports qualify. Keep the labels and original links. No change to ingestion, label assignment or Archive.
@@ -88,6 +93,11 @@
 
 - Added English and Hindi contact sheets for Bhopal and Dehradun, built from the same sourced offices as Around. Linked the sheets from Around, the directory, sitemap and llms.txt. Kept Dehradun report entry separate from the Bhopal form. Added illustrated shortcuts and a Doon ridge.
 - Restricted offline storage to public assets and clean paths. Tested with a simulated network and Chromium layouts from 320 to 1280 px. No live complaints, independent telephone verification or in-person sessions. Search indexing is unverified.
+
+## 2026-12-31 — The slum-housing promise has a cost and a clearance drive
+
+- The "21,255 homes" card now gives the reported cost (₹2,866.88 crore), the court order of 15 December and the planned clearance of the Danapani land. Source: Free Press Journal, 31 December 2026.
+- The label stays Unconfirmed: one newspaper gives the cost and the drive, and it cites unnamed corporation sources. NOT CHECKED: the court order itself, and a Nai Dunia report of 20 December that would not open.
 
 ## 2026-12-31 — A labelled menu across LIVABLE
 

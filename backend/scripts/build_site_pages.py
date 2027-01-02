@@ -436,8 +436,8 @@ def shell(name, page, month):
         dest = base + "nearme/dehradun" + ("?hi=1" if hi else "")
         page = re.sub(r'(<nav class="nav"[^>]*><a[^>]*href=")[^"]*', lambda m: m[1] + dest, page, count=1)
     band = small(BAND)
-    say = (f'LIVABLE एक स्वतंत्र नागरिक मंच है। <a href="mailto:{MAIL}">संपर्क करें</a>' if hi else
-           f'<span data-hi="LIVABLE एक स्वतंत्र नागरिक मंच है।">LIVABLE is an independent civic platform.</span> <a href="mailto:{MAIL}" data-hi="संपर्क करें">Contact us</a>')
+    say = (f'LIVABLE एक स्वतंत्र नागरिक मंच है, सरकार नहीं। <a href="mailto:{MAIL}">संपर्क करें</a>' if hi else
+           f'<span data-hi="LIVABLE एक स्वतंत्र नागरिक मंच है, सरकार नहीं।">LIVABLE is an independent civic platform, not the government.</span> <a href="mailto:{MAIL}" data-hi="संपर्क करें">Contact us</a>')
     page, n = re.subn(r'<footer.*?</footer>', lambda _: f'<footer>\n <div class="wrap">\n  <nav class="map" aria-label="Site map">{band}</nav>\n  <p class="gov">{say}</p>\n </div>\n</footer>', page, count=1, flags=re.S)
     assert n == 1 or "<footer" not in page, f"{name}: the footer was not found"
     if (back := back_to(name)) is not None:  # a link first; pill.js goes back in the phone's own history when the visitor came from another page here

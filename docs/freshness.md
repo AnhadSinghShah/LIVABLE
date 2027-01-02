@@ -15,7 +15,7 @@
 - A failed read is tried 3 times, 30 and 60 seconds apart (`livable/fetch.py`), then again in the next hourly run. Every run is a row in `fetch_runs`.
 - `freshness.yml` looks twice a day at the age of the data itself. A late one fails the job and goes to the owner's Telegram.
 - GitHub fires schedules hours late, so `collect.yml` starts the others when they are due, and `collect-timer.yml` starts the next collection.
-- Pages: `max-age=60, s-maxage=300, stale-while-revalidate=600`. A page can therefore be up to about 10 minutes behind a deploy on a phone that had it open. When the database does not answer, a public read gives its last good answer, up to a day old, with each row's own date. Public reads go through `functions/rest/v1/rpc/[fn].js`: 60 seconds in the browser, 5 minutes at Cloudflare, and up to 10 more minutes in a browser that shows the old answer while it fetches a new one. Complaints and "me too" are never cached.
+- Pages: `max-age=60, s-maxage=300, stale-while-revalidate=600`. A page can therefore be up to about 10 minutes behind a deploy on a phone that had it open. When the database does not answer, a public read gives its last good answer, up to a day old, with each row's own date. Public reads go through `functions/rest/v1/rpc/[fn].js`: 60 seconds in the browser, 5 minutes at Cloudflare (30 and 90 seconds for the city brief), and up to 10 more minutes in a browser that shows the old answer while it fetches a new one. Complaints and "me too" are never cached.
 
 ## Morning Pulse
 

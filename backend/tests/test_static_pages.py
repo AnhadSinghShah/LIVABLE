@@ -54,7 +54,7 @@ def test_every_page_offers_the_same_three_things_and_says_who_it_is_not():
         assert menu.count('<h2') == 3 and 'everything"' in menu and 'ic ic-' not in menu, p
         assert 'href="tel:112"' in head and re.search(r'<nav class="mn".*?track[?"]', head, re.S), p
         assert p.name == "404.html" or all(x in page for x in ((">About</a>", ">Methodology</a>", ">Corrections</a>", ">Terms</a>", ">Privacy</a>") if not hi else (">निजता</a>", ">सुधार</a>"))), p
-        assert p.name == "404.html" or ("LIVABLE एक स्वतंत्र नागरिक मंच है।" if hi else "LIVABLE is an independent civic platform.") in page and ('href="mailto:complaints@livable.today">संपर्क करें</a>' if hi else 'href="mailto:complaints@livable.today" data-hi="संपर्क करें">Contact us</a>') in page and 'href="tel:112"' in page, p
+        assert p.name == "404.html" or ("LIVABLE एक स्वतंत्र नागरिक मंच है, सरकार नहीं।" if hi else "LIVABLE is an independent civic platform, not the government.") in page and ('href="mailto:complaints@livable.today">संपर्क करें</a>' if hi else 'href="mailto:complaints@livable.today" data-hi="संपर्क करें">Contact us</a>') in page and 'href="tel:112"' in page, p
         names = re.findall(r'src="(?:/|(?:\.\./)*)b/([\w-]+)\.\w+\.js"', page)
         assert any("pill.js" in BUNDLES.get(f"{n}.js", [f"{n}.js"]) for n in names), p
         seen += 1

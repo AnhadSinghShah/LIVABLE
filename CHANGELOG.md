@@ -1,5 +1,17 @@
 # Changelog
 
+## 2027-01-02 — After the review of PRs 156 to 173: urgent news leads again, and the record is back on the city page
+
+- **City brief and Stories:** a water or power cut, a closed road or a weather warning from the last 12 hours leads, even when one paper reported it. Its label stays beside it. After that the order is by evidence, as since 1 January. PR 173 had let any report from two papers or an official source push a water cut out of the three. A cut counts only on a story about that service, so "engineer suspended" and "scheme approved" do not lead. The live page and the saved copy use the same words (tested).
+- **Know Your City:** "Still open" and "Public money" are shown under the day's stories again, each with its figure and label. They link to the full record. Bhopal only, because no other city has such a record.
+- **Air:** the number has its word again ("Good", "Poor"), in English and Hindi. It is the same rough band as in the Air section.
+- **Footer:** says again that LIVABLE is not the government, on every page in both languages.
+- **Headlines on Know Your City** use the serif again, as decided on 30 December.
+- **AGENTS.md** sends ChatGPT Codex to CLAUDE.md, which now has rules for two assistants in one repository.
+- Checked by simulation: Chromium at 360, 390 and 1366 pixels, English, Hindi and Dehradun, with an automated WCAG 2.2 AA scan. The urgent rule was also run on Bhopal headlines of 29 to 31 December and Dehradun headlines of 30 December to 2 January: four matched, all real cuts or warnings.
+- NOT DONE: the private maintenance desk is still in this repository. News is still read about once an hour, not every 10 minutes: the collection log of 2 January shows a middle gap of 60 minutes.
+- NOT CHECKED: real phones, a screen reader, real readers, or the new Hindi lines with a fluent reader.
+
 ## 2027-01-01 — Give sourcing priority over personalisation
 
 - Use the existing labels in order of evidence for city briefs, saved city headlines and automated Stories picks. Only verified, officially reported, independently reported and unconfirmed reports qualify. Keep the labels and original links. No change to ingestion, label assignment or Archive.

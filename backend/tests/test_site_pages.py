@@ -52,7 +52,7 @@ def test_every_need_has_a_guide_that_answers_it():
 
 def test_home_is_around_with_every_number_before_a_script_runs():
     files = build.build()
-    for name, words in (("index.html", ("Who to call in Bhopal", "LIVABLE is an independent civic platform.")), ("hi/index.html", ("भोपाल", "LIVABLE एक स्वतंत्र नागरिक मंच है।"))):
+    for name, words in (("index.html", ("Who to call in Bhopal", "LIVABLE is an independent civic platform, not the government.")), ("hi/index.html", ("भोपाल", "LIVABLE एक स्वतंत्र नागरिक मंच है, सरकार नहीं।"))):
         home = files[name]
         assert home.count("<h1") == 1 and all(w in home for w in words) and all(f'href="tel:{n}"' in home for n in (112, 100, 101, 108, *(() if "hi/" in name else (155304, 1912)))), name
     assert not (ROOT / "functions/index.js").exists()  # nothing stands between a visitor and the page

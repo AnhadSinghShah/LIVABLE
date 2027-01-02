@@ -92,7 +92,7 @@ async function newsCards(skipUrls){
  const english=d=>d.language==='en'||(d.title_en&&!garbled(d.title_en));
  const useful=docs.filter(d=>d.title&&safeUrl(d.url)&&window.LIVABLE_RANK.evidence(d)&&english(d)&&window.LIVABLE_CALM(d)&&!skipUrls.has(d.url));
  const rank=d=>window.LIVABLE_RANK(d,city)*2+Number(d.topics.some(t=>follows.has(t)));
- const pick=useful.slice().sort((a,b)=>window.LIVABLE_RANK.compare(a,b)||rank(b)-rank(a)||new Date(b.sort_date)-new Date(a.sort_date)).slice(0,6);
+ const pick=useful.slice().sort((a,b)=>window.LIVABLE_RANK.urgent(b)-window.LIVABLE_RANK.urgent(a)||window.LIVABLE_RANK.compare(a,b)||rank(b)-rank(a)||new Date(b.sort_date)-new Date(a.sort_date)).slice(0,6);
  const cards=pick.map(d=>{
   const tr=d.language!=='en'&&d.title_en;
   const when=d.published_at?fmtDate(d.published_at):`date not given, first seen ${fmtDate(d.source_seen_at)}`;
